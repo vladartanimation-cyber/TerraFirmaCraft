@@ -90,7 +90,7 @@ public abstract class CustomComponent implements ICustomComponent
     }
 
     /**
-     * Same code flow as {@link IComponentRenderContext#renderIngredient(GuiGraphics, int, int, int, int, Ingredient)} but with a {@code List<ItemStack>} instead.
+     * Same code flow as {@link IComponentRenderContext#renderIngredient(GuiGraphicsExtractor, int, int, int, int, Ingredient)} but with a {@code List<ItemStack>} instead.
      */
     protected void renderItemStacks(IComponentRenderContext context, GuiGraphicsExtractor graphics, int x, int y, int mouseX, int mouseY, List<ItemStack> stacks)
     {

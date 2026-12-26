@@ -7,7 +7,7 @@
 package net.dries007.tfc.compat.patchouli.component;
 
 import java.util.Arrays;
-import net.minecraft.client.gui.GuiGraphicsExtractorExtractor;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -23,7 +23,7 @@ import net.dries007.tfc.util.data.KnappingPattern;
 
 public class KnappingComponent extends RecipeComponent<KnappingRecipe>
 {
-    public static void render(GuiGraphicsExtractorExtractor graphics, IComponentRenderContext context, int mouseX, int mouseY, KnappingRecipe recipe, ItemStack resultStack, @Nullable Identifier highTexture, @Nullable Identifier lowTexture, int x0, int y0)
+    public static void render(GuiGraphicsExtractor graphics, IComponentRenderContext context, int mouseX, int mouseY, KnappingRecipe recipe, ItemStack resultStack, @Nullable Identifier highTexture, @Nullable Identifier lowTexture, int x0, int y0)
     {
         graphics.blit(GuiPipeline.TEXTURED, PatchouliIntegration.TEXTURE, x0, y0, 0, 0, 116, 90, 256, 256);
 
@@ -53,7 +53,7 @@ public class KnappingComponent extends RecipeComponent<KnappingRecipe>
         context.renderItemStack(graphics, 95, 37, mouseX, mouseY, resultStack);
     }
 
-    private static void drawSquare(GuiGraphicsExtractorExtractor graphics, @Nullable Identifier texture, int x0, int y0, int x, int y)
+    private static void drawSquare(GuiGraphicsExtractor graphics, @Nullable Identifier texture, int x0, int y0, int x, int y)
     {
         if (texture != null)
         {
@@ -83,7 +83,7 @@ public class KnappingComponent extends RecipeComponent<KnappingRecipe>
     }
 
     @Override
-    public void render(GuiGraphicsExtractorExtractor graphics, IComponentRenderContext context, float partialTicks, int mouseX, int mouseY)
+    public void extractRenderState(GuiGraphicsExtractor graphics, IComponentRenderContext context, float partialTicks, int mouseX, int mouseY)
     {
         if (recipe == null || inputs == null) return;
 

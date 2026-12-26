@@ -74,7 +74,7 @@ public class RockKnappingComponent extends CustomComponent
 
             renderSetup(graphics);
             KnappingComponent.render(graphics, context, mouseX, mouseY, recipe.recipe(), recipe.outputStack(), recipe.texture(), null, x, y);
-            graphics.pose().popPose();
+            graphics.pose().popMatrix();
         }
     }
 
