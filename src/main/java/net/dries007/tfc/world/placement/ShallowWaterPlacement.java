@@ -12,14 +12,14 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
-import net.minecraft.world.level.levelgen.placement.PlacementModifier;
-import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
+
+
 
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.world.Codecs;
 
-public class ShallowWaterPlacement extends PlacementModifier
+public class ShallowWaterPlacement extends StreamPlacementModifier
 {
     public static final MapCodec<ShallowWaterPlacement> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         Codecs.POSITIVE_INT.optionalFieldOf("min_depth", 0).forGetter(c -> c.minDepth),
@@ -55,8 +55,8 @@ public class ShallowWaterPlacement extends PlacementModifier
     }
 
     @Override
-    public PlacementModifierType<?> type()
+    public MapCodec<ShallowWaterPlacement> codec()
     {
-        return TFCPlacements.SHALLOW_WATER.get();
+        return CODEC;
     }
 }
