@@ -9,7 +9,7 @@ package net.dries007.tfc.common.blocks.crop;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -33,7 +33,7 @@ import net.dries007.tfc.util.Helpers;
 
 public class DecayingBlock extends ExtendedBlock implements EntityBlockExtension
 {
-    public static final ResourceLocation DECAYING_DYNAMIC_DROP_ID = Helpers.identifier("decaying");
+    public static final Identifier DECAYING_DYNAMIC_DROP_ID = Helpers.identifier("decaying");
 
     public static boolean isRotten(Level level, BlockPos pos)
     {

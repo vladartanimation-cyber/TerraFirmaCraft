@@ -9,7 +9,7 @@ package net.dries007.tfc.common.blocks.devices;
 import java.util.Locale;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.network.chat.Component;
@@ -18,7 +18,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -63,11 +63,11 @@ public class TFCComposterBlock extends BottomSupportedDeviceBlock implements Ent
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
     {
         return level.getBlockEntity(pos, TFCBlockEntities.COMPOSTER.get())
             .map(composter -> composter.use(player.getItemInHand(hand), player, level.isClientSide))
-            .orElse(ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION);
+            .orElse(InteractionResult.TRY_WITH_EMPTY_HAND);
     }
 
     @Override

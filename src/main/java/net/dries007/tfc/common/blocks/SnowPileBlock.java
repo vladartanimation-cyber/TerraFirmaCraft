@@ -15,7 +15,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
-import net.minecraft.world.level.block.SnowyDirtBlock;
+import net.minecraft.world.level.block.SnowyBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import org.jetbrains.annotations.Nullable;
@@ -68,7 +68,7 @@ public class SnowPileBlock extends SnowLayerBlock implements IForgeBlockExtensio
 
         // And update grass with the snowy property
         final BlockPos posBelow = pos.below();
-        level.setBlock(posBelow, Helpers.setProperty(level.getBlockState(posBelow), SnowyDirtBlock.SNOWY, true), 2);
+        level.setBlock(posBelow, Helpers.setProperty(level.getBlockState(posBelow), SnowyBlock.SNOWY, true), 2);
     }
 
     public static void removePileOrSnow(LevelAccessor level, BlockPos pos, BlockState state)
