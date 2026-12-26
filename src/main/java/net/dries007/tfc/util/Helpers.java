@@ -107,8 +107,8 @@ import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.dries007.tfc.common.capabilities.TFCItemHandler;
+import net.dries007.tfc.common.capabilities.TFCItemHandler;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -698,7 +698,7 @@ public final class Helpers
     /**
      * Iterate through all slots in an {@code inventory}.
      */
-    public static Iterable<ItemStack> iterate(IItemHandler inventory)
+    public static Iterable<ItemStack> iterate(TFCItemHandler inventory)
     {
         return iterate(inventory, 0, inventory.getSlots());
     }
@@ -729,7 +729,7 @@ public final class Helpers
     /**
      * Iterate through all slots in an {@code inventory}.
      */
-    public static Iterable<ItemStack> iterate(IItemHandler inventory, int startSlotInclusive, int endSlotExclusive)
+    public static Iterable<ItemStack> iterate(TFCItemHandler inventory, int startSlotInclusive, int endSlotExclusive)
     {
         return () -> new Iterator<>()
         {
@@ -797,17 +797,17 @@ public final class Helpers
         }
     }
 
-    public static void gatherAndConsumeItems(Level level, AABB bounds, IItemHandler inventory, int minSlotInclusive, int maxSlotInclusive)
+    public static void gatherAndConsumeItems(Level level, AABB bounds, TFCItemHandler inventory, int minSlotInclusive, int maxSlotInclusive)
     {
         gatherAndConsumeItems(level.getEntitiesOfClass(ItemEntity.class, bounds, EntitySelector.ENTITY_STILL_ALIVE), inventory, minSlotInclusive, maxSlotInclusive, Integer.MAX_VALUE);
     }
 
-    public static void gatherAndConsumeItems(Level level, AABB bounds, IItemHandler inventory, int minSlotInclusive, int maxSlotInclusive, int maxItemsOverride)
+    public static void gatherAndConsumeItems(Level level, AABB bounds, TFCItemHandler inventory, int minSlotInclusive, int maxSlotInclusive, int maxItemsOverride)
     {
         gatherAndConsumeItems(level.getEntitiesOfClass(ItemEntity.class, bounds, EntitySelector.ENTITY_STILL_ALIVE), inventory, minSlotInclusive, maxSlotInclusive, maxItemsOverride);
     }
 
-    public static void gatherAndConsumeItems(Collection<ItemEntity> items, IItemHandler inventory, int minSlotInclusive, int maxSlotInclusive, int maxItemsOverride)
+    public static void gatherAndConsumeItems(Collection<ItemEntity> items, TFCItemHandler inventory, int minSlotInclusive, int maxSlotInclusive, int maxItemsOverride)
     {
         final List<ItemEntity> availableItemEntities = new ArrayList<>();
         int availableItems = 0;
@@ -922,7 +922,7 @@ public final class Helpers
     /**
      * Remove and return a stack in {@code slot}, replacing it with empty.
      */
-    public static ItemStack removeStack(IItemHandler inventory, int slot)
+    public static ItemStack removeStack(TFCItemHandler inventory, int slot)
     {
         return inventory.extractItem(slot, Integer.MAX_VALUE, false);
     }
@@ -933,7 +933,7 @@ public final class Helpers
      * @param stack The stack to insert. Will be modified (and returned).
      * @return The remainder of {@code stack} after inserting.
      */
-    public static ItemStack mergeInsertStack(IItemHandler inventory, int slot, ItemStack stack)
+    public static ItemStack mergeInsertStack(TFCItemHandler inventory, int slot, ItemStack stack)
     {
         final ItemStack existing = removeStack(inventory, slot);
         final ItemStack remainder = stack.copy();
@@ -948,12 +948,12 @@ public final class Helpers
      * @param stack The stack to be inserted
      * @return The remainder after the stack is inserted, if any
      */
-    public static ItemStack insertAllSlots(IItemHandler inventory, ItemStack stack)
+    public static ItemStack insertAllSlots(TFCItemHandler inventory, ItemStack stack)
     {
         return insertSlots(inventory, stack, 0, inventory.getSlots());
     }
 
-    public static ItemStack insertSlots(IItemHandler inventory, ItemStack stack, int slotStartInclusive, int slotEndExclusive)
+    public static ItemStack insertSlots(TFCItemHandler inventory, ItemStack stack, int slotStartInclusive, int slotEndExclusive)
     {
         for (int slot = slotStartInclusive; slot < slotEndExclusive; slot++)
         {
@@ -971,7 +971,7 @@ public final class Helpers
      *
      * @return {@code true} if any items were inserted
      */
-    public static boolean insertSlotsFromHand(IItemHandler inventory, Player player, ItemStack stack, int amount, int slotStartInclusive, int slotEndExclusive)
+    public static boolean insertSlotsFromHand(TFCItemHandler inventory, Player player, ItemStack stack, int amount, int slotStartInclusive, int slotEndExclusive)
     {
         final int inserted = amount - insertSlots(inventory, stack.copyWithCount(amount), slotStartInclusive, slotEndExclusive).getCount();
         stack.consume(inserted, player);
@@ -981,9 +981,9 @@ public final class Helpers
     /**
      * Inserts every stack from {@code source} that {@code destination} accepts while ignoring creation date and
      * stopping once the destination is full. Inserted items are removed from {@code source} in place; anything that
-     * does not fit (or that {@link IItemHandler#isItemValid} rejects) is left untouched.
+     * does not fit (or that {@link TFCItemHandler#isItemValid} rejects) is left untouched.
      */
-    public static void mergeInsertAll(IItemHandler destination, Container source)
+    public static void mergeInsertAll(TFCItemHandler destination, Container source)
     {
         final int slots = destination.getSlots();
         int cursor = 0;
@@ -1043,7 +1043,7 @@ public final class Helpers
     /**
      * @return {@code true} if any slot in the provided inventory is empty.
      */
-    public static boolean hasOpenSlot(IItemHandler inventory)
+    public static boolean hasOpenSlot(TFCItemHandler inventory)
     {
         for (int slot = 0; slot < inventory.getSlots(); slot++)
         {
@@ -1203,7 +1203,7 @@ public final class Helpers
         return spawnItem(level, pos, stack, 0.5D);
     }
 
-    public static FluidStack mergeOutputFluidIntoSlot(IItemHandlerModifiable inventory, FluidStack fluidStack, float temperature, int slot)
+    public static FluidStack mergeOutputFluidIntoSlot(TFCItemHandler inventory, FluidStack fluidStack, float temperature, int slot)
     {
         if (!fluidStack.isEmpty())
         {
@@ -1366,7 +1366,7 @@ public final class Helpers
     /**
      * Copies the contents of the inventory {@code inventory} into the builder.
      */
-    public static void copyTo(ImmutableList.Builder<ItemStack> builder, IItemHandler inventory)
+    public static void copyTo(ImmutableList.Builder<ItemStack> builder, TFCItemHandler inventory)
     {
         copyTo(builder, iterate(inventory));
     }
@@ -1385,7 +1385,7 @@ public final class Helpers
      *
      * @see #copyTo
      */
-    public static List<ItemStack> copyToAndClear(IItemHandlerModifiable inventory)
+    public static List<ItemStack> copyToAndClear(TFCItemHandler inventory)
     {
         final ImmutableList.Builder<ItemStack> builder = ImmutableList.builder();
         for (int slot = 0; slot < inventory.getSlots(); slot++)
@@ -1400,7 +1400,7 @@ public final class Helpers
      * Copies the contents of the contents list {@code list} into the inventory {@code inventory}. This will copy the minimum of
      * the slot count of the inventory, and the content of the list. If the list is empty, nothing will be copied.
      */
-    public static void copyFrom(List<ItemStack> list, IItemHandlerModifiable inventory)
+    public static void copyFrom(List<ItemStack> list, TFCItemHandler inventory)
     {
         for (int i = 0; i < Math.min(list.size(), inventory.getSlots()); i++)
             inventory.setStackInSlot(i, list.get(i).copy());

@@ -33,7 +33,7 @@ import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.dries007.tfc.common.capabilities.TFCItemHandler;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.Nullable;
 
@@ -343,7 +343,7 @@ public class ChannelFlow
         }
     }
 
-    public static boolean couldBeFilled(IItemHandlerModifiable inventory, FluidStack fluidStack, int slot)
+    public static boolean couldBeFilled(TFCItemHandler inventory, FluidStack fluidStack, int slot)
     {
         if (!fluidStack.isEmpty())
         {

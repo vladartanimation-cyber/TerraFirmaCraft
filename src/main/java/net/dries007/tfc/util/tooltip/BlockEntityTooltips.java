@@ -29,7 +29,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.dries007.tfc.common.capabilities.TFCItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.client.ClimateRenderCache;
@@ -640,7 +640,7 @@ public final class BlockEntityTooltips
     {
         if (entity instanceof PlacedItemBlockEntity placedItem)
         {
-            final IItemHandler inventory = placedItem.getInventory();
+            final TFCItemHandler inventory = placedItem.getInventory();
             for (int slot = 0; slot < inventory.getSlots(); slot++)
             {
                 final ItemStack stack = inventory.getStackInSlot(slot);
