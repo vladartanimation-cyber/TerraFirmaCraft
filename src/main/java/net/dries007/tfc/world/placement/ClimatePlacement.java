@@ -16,8 +16,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
-import net.minecraft.world.level.levelgen.placement.PlacementModifier;
-import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
+
+
 
 import net.dries007.tfc.client.overworld.SolarCalculator;
 import net.dries007.tfc.util.EnvironmentHelpers;
@@ -25,7 +25,7 @@ import net.dries007.tfc.world.Codecs;
 import net.dries007.tfc.world.chunkdata.ChunkData;
 import net.dries007.tfc.world.chunkdata.ForestType;
 
-public class ClimatePlacement extends PlacementModifier
+public class ClimatePlacement extends StreamPlacementModifier
 {
     public static final MapCodec<ClimatePlacement> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         Codec.FLOAT.optionalFieldOf("min_temperature", Float.NEGATIVE_INFINITY).forGetter(c -> c.minTemp),
@@ -150,9 +150,9 @@ public class ClimatePlacement extends PlacementModifier
     }
 
     @Override
-    public PlacementModifierType<?> type()
+    public MapCodec<ClimatePlacement> codec()
     {
-        return TFCPlacements.CLIMATE.get();
+        return CODEC;
     }
 
     // TODO: This bypasses the hemisphere check for usages where the Level cannot be accessed, which is required to get the Climate Model
