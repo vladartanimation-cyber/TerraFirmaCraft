@@ -14,15 +14,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
-import net.minecraft.world.level.levelgen.placement.PlacementModifier;
-import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
+
+
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.world.Codecs;
 
-public class NearFluidPlacement extends PlacementModifier
+public class NearFluidPlacement extends StreamPlacementModifier
 {
     public static final MapCodec<NearFluidPlacement> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("radius", 2).forGetter(c -> c.radius),
@@ -39,9 +39,9 @@ public class NearFluidPlacement extends PlacementModifier
     }
 
     @Override
-    public PlacementModifierType<?> type()
+    public MapCodec<NearFluidPlacement> codec()
     {
-        return TFCPlacements.NEAR_FLUID.get();
+        return CODEC;
     }
 
     @Override
