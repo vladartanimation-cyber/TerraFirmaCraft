@@ -13,12 +13,12 @@ import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
-import net.minecraft.world.level.levelgen.placement.PlacementModifier;
-import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
+
+
 
 import net.dries007.tfc.world.biome.BiomeNoise;
 
-public class OceanRidgePlacement extends PlacementModifier
+public class OceanRidgePlacement extends StreamPlacementModifier
 {
     public static final MapCodec<OceanRidgePlacement> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         Codec.INT.optionalFieldOf("min_distance", Integer.MIN_VALUE).forGetter(c -> c.minDist),
@@ -41,9 +41,9 @@ public class OceanRidgePlacement extends PlacementModifier
     }
 
     @Override
-    public PlacementModifierType<?> type()
+    public MapCodec<OceanRidgePlacement> codec()
     {
-        return TFCPlacements.OCEAN_RIDGE.get();
+        return CODEC;
     }
 
     final boolean isValid(BlockPos pos, long seed)
