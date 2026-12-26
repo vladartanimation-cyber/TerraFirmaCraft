@@ -7,7 +7,6 @@ package net.dries007.tfc.common.capabilities;
 
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
@@ -29,7 +28,7 @@ public class InventoryItemHandler extends ItemStacksResourceHandler implements T
      */
     public NonNullList<ItemStack> getInternalStacks()
     {
-        return copyToList();
+        return stacks;
     }
 
     @Override

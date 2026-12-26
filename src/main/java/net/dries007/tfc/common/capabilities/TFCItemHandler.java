@@ -6,7 +6,6 @@
 package net.dries007.tfc.common.capabilities;
 
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.common.util.ValueIOSerializable;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
@@ -17,7 +16,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
  * The convenience methods preserve the semantics used by TFC's menus and recipes. External mod integrations
  * should expose {@link #getResourceHandler()} through NeoForge capabilities.
  */
-public interface TFCItemHandler extends ResourceHandler<ItemResource>, ValueIOSerializable
+public interface TFCItemHandler extends ResourceHandler<ItemResource>
 {
     /** Directly replace a slot. This is intended for internal inventory operations. */
     void set(int slot, ItemResource resource, int amount);
