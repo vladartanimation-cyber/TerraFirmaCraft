@@ -16,8 +16,10 @@ import net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunct
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.util.Helpers;
@@ -34,12 +36,26 @@ public class CopyFluidFunction extends LootItemConditionalFunction
     {
         if (entity != null && !stack.isEmpty())
         {
-            final IFluidHandlerItem itemHandler = stack.getCapability(Capabilities.FluidHandler.ITEM);
-            final IFluidHandler blockHandler = Helpers.getCapability(Capabilities.FluidHandler.BLOCK, entity);
+            final ResourceHandler<FluidResource> itemHandler = ItemAccess.forStack(stack).getCapability(Capabilities.Fluid.ITEM);
+            final ResourceHandler<FluidResource> blockHandler = Helpers.getCapability(Capabilities.Fluid.BLOCK, entity);
             if (itemHandler != null && blockHandler != null)
             {
-                itemHandler.fill(blockHandler.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.SIMULATE), IFluidHandler.FluidAction.EXECUTE);
-                return itemHandler.getContainer();
+                for (int tank = 0; tank < blockHandler.size(); tank++)
+                {
+                    final FluidResource resource = blockHandler.getResource(tank);
+                    final int amount = blockHandler.getAmountAsInt(tank);
+                    if (!resource.isEmpty() && amount > 0)
+                    {
+                        try (Transaction transaction = Transaction.openRoot())
+                        {
+                            if (itemHandler.insert(resource, amount, transaction) > 0)
+                            {
+                                transaction.commit();
+                            }
+                        }
+                        break;
+                    }
+                }
             }
         }
         return stack;
@@ -52,11 +68,26 @@ public class CopyFluidFunction extends LootItemConditionalFunction
     {
         if (entity != null && !stack.isEmpty())
         {
-            final IFluidHandlerItem itemHandler = stack.getCapability(Capabilities.FluidHandler.ITEM);
-            final IFluidHandler blockHandler = Helpers.getCapability(Capabilities.FluidHandler.BLOCK, entity);
+            final ResourceHandler<FluidResource> itemHandler = ItemAccess.forStack(stack).getCapability(Capabilities.Fluid.ITEM);
+            final ResourceHandler<FluidResource> blockHandler = Helpers.getCapability(Capabilities.Fluid.BLOCK, entity);
             if (itemHandler != null && blockHandler != null)
             {
-                blockHandler.fill(itemHandler.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.SIMULATE), IFluidHandler.FluidAction.EXECUTE);
+                for (int tank = 0; tank < itemHandler.size(); tank++)
+                {
+                    final FluidResource resource = itemHandler.getResource(tank);
+                    final int amount = itemHandler.getAmountAsInt(tank);
+                    if (!resource.isEmpty() && amount > 0)
+                    {
+                        try (Transaction transaction = Transaction.openRoot())
+                        {
+                            if (blockHandler.insert(resource, amount, transaction) > 0)
+                            {
+                                transaction.commit();
+                            }
+                        }
+                        break;
+                    }
+                }
             }
         }
     }

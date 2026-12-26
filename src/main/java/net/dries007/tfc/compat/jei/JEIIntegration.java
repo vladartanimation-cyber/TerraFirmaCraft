@@ -28,7 +28,7 @@ import mezz.jei.api.registration.IRecipeTransferRegistration;
 import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
@@ -144,7 +144,7 @@ public final class JEIIntegration implements IModPlugin
 
     private static final Map<KnappingType, RecipeType<RecipeHolder<KnappingRecipe>>> KNAPPING_TYPES = new HashMap<>();
 
-    public static RecipeType<RecipeHolder<KnappingRecipe>> getKnappingType(Map.Entry<ResourceLocation, KnappingType> entry)
+    public static RecipeType<RecipeHolder<KnappingRecipe>> getKnappingType(Map.Entry<Identifier, KnappingType> entry)
     {
         return KNAPPING_TYPES.computeIfAbsent(entry.getValue(), key -> type(entry.getKey().getPath() + "_knapping", KnappingRecipe.class));
     }
@@ -179,7 +179,7 @@ public final class JEIIntegration implements IModPlugin
     }
 
     @Override
-    public ResourceLocation getPluginUid()
+    public Identifier getPluginUid()
     {
         return Helpers.identifier("jei");
     }
