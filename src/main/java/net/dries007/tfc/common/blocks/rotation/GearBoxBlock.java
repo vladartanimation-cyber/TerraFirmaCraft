@@ -6,8 +6,6 @@
 
 package net.dries007.tfc.common.blocks.rotation;
 
-import net.minecraft.world.level.block.state.properties.EnumProperty;
-
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,12 +28,12 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.blockentities.TFCBlockEntities;
 import net.dries007.tfc.common.blockentities.rotation.RotatingBlockEntity;
-import net.dries007.tfc.common.blocks.EnumProperty<Direction>Block;
+import net.dries007.tfc.common.blocks.DirectionPropertyBlock;
 import net.dries007.tfc.common.blocks.ExtendedProperties;
 import net.dries007.tfc.common.blocks.devices.DeviceBlock;
 import net.dries007.tfc.util.Helpers;
 
-public class GearBoxBlock extends DeviceBlock implements EnumProperty<Direction>Block, ConnectedAxleBlock
+public class GearBoxBlock extends DeviceBlock implements DirectionPropertyBlock, ConnectedAxleBlock
 {
     private final Supplier<? extends AxleBlock> axle;
 
@@ -45,7 +43,7 @@ public class GearBoxBlock extends DeviceBlock implements EnumProperty<Direction>
 
         this.axle = axle;
 
-        registerDefaultState(EnumProperty<Direction>Block.setAllDirections(getStateDefinition().any(), false));
+        registerDefaultState(DirectionPropertyBlock.setAllDirections(getStateDefinition().any(), false));
     }
 
     @Override
@@ -60,7 +58,7 @@ public class GearBoxBlock extends DeviceBlock implements EnumProperty<Direction>
         if (Helpers.isItem(player.getItemInHand(hand), TFCTags.Items.TOOLS_HAMMER))
         {
             Direction direction = player.isShiftKeyDown() ? hitResult.getDirection().getOpposite() : hitResult.getDirection();
-            final BooleanProperty property = EnumProperty<Direction>Block.getProperty(direction);
+            final BooleanProperty property = DirectionPropertyBlock.getProperty(direction);
             final boolean prev = state.getValue(property);
             if (prev || canEnable(state, property))
             {
@@ -108,12 +106,12 @@ public class GearBoxBlock extends DeviceBlock implements EnumProperty<Direction>
     @Override
     protected BlockState rotate(BlockState state, Rotation rot)
     {
-        return EnumProperty<Direction>Block.rotate(state, rot);
+        return DirectionPropertyBlock.rotate(state, rot);
     }
 
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror)
     {
-        return EnumProperty<Direction>Block.mirror(state, mirror);
+        return DirectionPropertyBlock.mirror(state, mirror);
     }
 }
