@@ -7,7 +7,7 @@
 package net.dries007.tfc.common.blocks.rock;
 
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
@@ -107,7 +107,7 @@ public enum Ore
     public Block create(RegistryRock rock)
     {
         // Same hardness as raw rock
-        final BlockBehaviour.Properties properties = Block.Properties.of().mapColor(MapColor.STONE).sound(SoundType.STONE).strength(rock.category().hardness(6.5f), 10).requiresCorrectToolForDrops();
+        final BlockBehaviour.Properties properties = Block.Properties.of().mapColor(MapColor.STONE).sound(BlockSoundSets.STONE).strength(rock.category().hardness(6.5f), 10).requiresCorrectToolForDrops();
         return new Block(properties);
     }
 

@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.PressurePlateBlock;
 import net.minecraft.world.level.block.SlabBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -132,7 +132,7 @@ public enum Rock implements RegistryRock
         SMOOTH((rock, self) -> new Block(properties(rock).strength(rock.category().hardness(6.5f), 10).requiresCorrectToolForDrops()), true),
         COBBLE((rock, self) -> new MossGrowingBlock(properties(rock).strength(rock.category().hardness(5.5f), 10).requiresCorrectToolForDrops(), rock.getBlock(Objects.requireNonNull(self.mossy()))), true),
         BRICKS((rock, self) -> new MossGrowingBlock(properties(rock).strength(rock.category().hardness(6.5f), 10).requiresCorrectToolForDrops(), rock.getBlock(Objects.requireNonNull(self.mossy()))), true),
-        GRAVEL((rock, self) -> new Block(Block.Properties.of().mapColor(rock.color()).sound(SoundType.GRAVEL).instrument(NoteBlockInstrument.SNARE).strength(rock.category().hardness(2.0f))), false),
+        GRAVEL((rock, self) -> new Block(Block.Properties.of().mapColor(rock.color()).sound(BlockSoundSets.GRAVEL).instrument(NoteBlockInstrument.SNARE).strength(rock.category().hardness(2.0f))), false),
         SPIKE((rock, self) -> new RockSpikeBlock(properties(rock).strength(rock.category().hardness(4f), 10).requiresCorrectToolForDrops().lightLevel(TFCBlocks.lavaLoggedBlockEmission()), rock.getBlock(self.anchor())), false),
         CRACKED_BRICKS((rock, self) -> new Block(properties(rock).strength(rock.category().hardness(6.5f), 10).requiresCorrectToolForDrops()), true),
         MOSSY_BRICKS((rock, self) -> new MossSpreadingBlock(properties(rock).strength(rock.category().hardness(6.5f), 10).requiresCorrectToolForDrops()), true),
@@ -156,7 +156,7 @@ public enum Rock implements RegistryRock
         {
             return BlockBehaviour.Properties.of()
                 .mapColor(rock.color())
-                .sound(SoundType.STONE)
+                .sound(BlockSoundSets.STONE)
                 .instrument(NoteBlockInstrument.BASEDRUM);
         }
 
@@ -186,7 +186,7 @@ public enum Rock implements RegistryRock
 
         public SlabBlock createSlab(RegistryRock rock)
         {
-            final BlockBehaviour.Properties properties = BlockBehaviour.Properties.of().mapColor(MapColor.STONE).sound(SoundType.STONE).strength(1.5f, 10).requiresCorrectToolForDrops();
+            final BlockBehaviour.Properties properties = BlockBehaviour.Properties.of().mapColor(MapColor.STONE).sound(BlockSoundSets.STONE).strength(1.5f, 10).requiresCorrectToolForDrops();
             final BlockType mossy = mossy();
             if (mossy == this)
             {
@@ -202,7 +202,7 @@ public enum Rock implements RegistryRock
         public StairBlock createStairs(RegistryRock rock)
         {
             final Supplier<BlockState> state = () -> rock.getBlock(this).get().defaultBlockState();
-            final BlockBehaviour.Properties properties = BlockBehaviour.Properties.of().mapColor(MapColor.STONE).sound(SoundType.STONE).strength(1.5f, 10).requiresCorrectToolForDrops();
+            final BlockBehaviour.Properties properties = BlockBehaviour.Properties.of().mapColor(MapColor.STONE).sound(BlockSoundSets.STONE).strength(1.5f, 10).requiresCorrectToolForDrops();
             final BlockType mossy = mossy();
             if (mossy == this)
             {
@@ -217,7 +217,7 @@ public enum Rock implements RegistryRock
 
         public WallBlock createWall(RegistryRock rock)
         {
-            final BlockBehaviour.Properties properties = BlockBehaviour.Properties.of().mapColor(MapColor.STONE).sound(SoundType.STONE).strength(1.5f, 10).requiresCorrectToolForDrops();
+            final BlockBehaviour.Properties properties = BlockBehaviour.Properties.of().mapColor(MapColor.STONE).sound(BlockSoundSets.STONE).strength(1.5f, 10).requiresCorrectToolForDrops();
             final BlockType mossy = mossy();
             if (mossy == this)
             {
