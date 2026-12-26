@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -44,7 +44,7 @@ import net.dries007.tfc.util.registry.RegistryPlant;
 public abstract class RotatableWaterPlantBlock extends WaterPlantBlock
 {
     public static final BooleanProperty OPEN = TFCBlockStateProperties.OPEN;
-    public static final DirectionProperty FACING = BlockStateProperties.FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
 
     protected static final VoxelShape NORTH_SHAPE = box(4.0, 4.0, 10.0, 12.0, 12.0, 16.0);
     protected static final VoxelShape SOUTH_SHAPE = box(4.0, 4.0, 0.0, 12.0, 12.0, 6.0);
