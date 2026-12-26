@@ -362,7 +362,7 @@ public class SewingTableContainer extends Container implements ISlotCallback, Bu
     {
         private final SewingTableContainer callback;
 
-        public SewingInputSlot(SewingTableContainer callback, IItemHandler inventory, int index, int x, int y)
+        public SewingInputSlot(SewingTableContainer callback, TFCItemHandler inventory, int index, int x, int y)
         {
             super(callback, inventory, index, x, y);
             this.callback = callback;
