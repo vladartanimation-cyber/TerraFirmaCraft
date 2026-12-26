@@ -9,6 +9,7 @@ package net.dries007.tfc.common.fluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.FluidState;
 
@@ -24,7 +25,7 @@ public interface FlowingFluidExtension
         {
             return extension.getSource(level, pos, falling);
         }
-        return fluid.getSource(falling);
+        return fluid.getSource().setValue(BlockStateProperties.FALLING, falling);
     }
 
     FluidState getSource(LevelReader level, BlockPos pos, boolean falling);

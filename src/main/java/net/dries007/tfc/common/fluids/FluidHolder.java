@@ -9,34 +9,45 @@ package net.dries007.tfc.common.fluids;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
- * A collection of a {@link FluidType}, along with a source and flowing {@link FlowingFluid}.
+ * Compatibility handle for a 26.4 fluid, where source and flowing states belong to one registry entry.
  */
-public record FluidHolder<F extends FlowingFluid>(
-    DeferredHolder<FluidType, FluidType> type,
-    DeferredHolder<Fluid, F> flowing,
-    DeferredHolder<Fluid, F> source
-) {
+public record FluidHolder<F extends FlowingFluid>(DeferredHolder<Fluid, F> fluid)
+{
+    public DeferredHolder<Fluid, F> source()
+    {
+        return fluid;
+    }
+
+    public DeferredHolder<Fluid, F> flowing()
+    {
+        return fluid;
+    }
+
+    public DeferredHolder<Fluid, F> type()
+    {
+        return fluid;
+    }
+
     public F getFlowing()
     {
-        return flowing.get();
+        return fluid.get();
     }
 
     public F getSource()
     {
-        return source.get();
+        return fluid.get();
     }
 
-    public FluidType getType()
+    public F getType()
     {
-        return type.value();
+        return fluid.get();
     }
 
     public BlockState createSourceBlock()
     {
-        return source.get().defaultFluidState().createLegacyBlock();
+        return fluid.get().getSource().createLegacyBlock();
     }
 }

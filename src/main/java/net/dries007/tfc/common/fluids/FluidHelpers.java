@@ -95,7 +95,7 @@ public final class FluidHelpers
      */
     public static boolean isInWaterLikeFluid(Entity entity)
     {
-        return entity.isInFluidType((fluidType, value) -> fluidType == TFCFluids.SALT_WATER.type().get() || fluidType == TFCFluids.SPRING_WATER.type().get());
+        return entity.getFluidHeight(TFCFluids.SALT_WATER.getSource()) > 0 || entity.getFluidHeight(TFCFluids.SPRING_WATER.getSource()) > 0;
     }
 
     /**
@@ -103,7 +103,7 @@ public final class FluidHelpers
      */
     public static boolean isEyeInWaterLikeFluid(Entity entity)
     {
-        return entity.isEyeInFluidType(TFCFluids.SALT_WATER.type().get()) || entity.isEyeInFluidType(TFCFluids.SPRING_WATER.type().get());
+        return entity.isEyeInFluid(TFCFluids.SALT_WATER.getSource()) || entity.isEyeInFluid(TFCFluids.SPRING_WATER.getSource());
     }
 
 
@@ -665,7 +665,7 @@ public final class FluidHelpers
 
             // Look for adjacent fluids that are the same, for purposes of flow into this fluid
             // canPassThroughWall detects if a fluid state has a barrier - e.g. via a stair edge - that would prevent it from connecting to the current block.
-            if (offsetFluid.getType() instanceof FlowingFluid && ((FlowingFluidAccessor) self).invoke$canPassThroughWall(direction, level, pos, blockStateIn, offsetPos, offsetState))
+            if (offsetFluid.getType() instanceof FlowingFluid && FlowingFluidAccessor.invoke$canPassThroughWall(direction, level, pos, blockStateIn, offsetPos, offsetState))
             {
                 if (offsetFluid.isSource() && EventHooks.canCreateFluidSource(level, offsetPos, offsetState))
                 {
@@ -723,7 +723,7 @@ public final class FluidHelpers
         FluidState aboveFluid = aboveState.getFluidState();
         if (!aboveFluid.isEmpty() && aboveFluid.getType() instanceof FlowingFluid && ((FlowingFluidAccessor) self).invoke$canPassThroughWall(Direction.UP, level, pos, blockStateIn, abovePos, aboveState))
         {
-            return ((FlowingFluid) aboveFluid.getType()).getFlowing(8, true);
+            return ((FlowingFluid) aboveFluid.getType()).getFlowing(8).setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FALLING, true);
         }
         else
         {
@@ -735,7 +735,7 @@ public final class FluidHelpers
                 return Fluids.EMPTY.defaultFluidState();
             }
             // Cause the maximum adjacent fluid to flow into this block
-            return maxAdjacentFluid.getFlowing(selfFluidAmount, false);
+            return maxAdjacentFluid.getFlowing(selfFluidAmount);
         }
     }
 

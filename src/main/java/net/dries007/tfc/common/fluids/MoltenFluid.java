@@ -6,14 +6,17 @@
 
 package net.dries007.tfc.common.fluids;
 
+import java.util.function.Supplier;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
@@ -21,26 +24,32 @@ import net.minecraft.world.level.material.LavaFluid;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import org.jetbrains.annotations.Nullable;
 
-public abstract class MoltenFluid extends BaseFlowingFluid
+public class MoltenFluid extends BaseFlowingFluid
 {
     private final LavaFluid lava;
 
-    protected MoltenFluid(Properties properties)
+    public MoltenFluid(Fluid.Properties properties, Supplier<? extends LiquidBlock> block)
     {
-        super(properties);
+        super(properties, block);
         this.lava = (LavaFluid) Fluids.LAVA;
     }
 
     @Override
-    protected void animateTick(Level worldIn, BlockPos pos, FluidState state, RandomSource random)
+    protected boolean canConvertToSource(ServerLevel level)
     {
-        lava.animateTick(worldIn, pos, state, random);
+        return false;
     }
 
     @Override
-    protected void randomTick(Level worldIn, BlockPos pos, FluidState state, RandomSource random)
+    protected void animateTick(Level level, BlockPos pos, FluidState state, RandomSource random)
     {
-        lava.randomTick(worldIn, pos, state, random);
+        lava.animateTick(level, pos, state, random);
+    }
+
+    @Override
+    protected void randomTick(Level level, BlockPos pos, FluidState state, RandomSource random)
+    {
+        lava.randomTick(level, pos, state, random);
     }
 
     @Nullable
@@ -51,79 +60,32 @@ public abstract class MoltenFluid extends BaseFlowingFluid
     }
 
     @Override
-    protected boolean isRandomlyTicking()
+    protected void beforeDestroyingBlock(LevelAccessor level, BlockPos pos, BlockState state)
     {
-        return true;
+        level.levelEvent(1501, pos, 0);
     }
 
     @Override
-    protected void beforeDestroyingBlock(LevelAccessor worldIn, BlockPos pos, BlockState state)
+    protected int getSlopeFindDistance(LevelReader level)
     {
-        worldIn.levelEvent(1501, pos, 0);
+        return lava.getSlopeFindDistance(level);
     }
 
     @Override
-    protected int getSlopeFindDistance(LevelReader worldIn)
+    protected int getDropOff(LevelReader level)
     {
-        return lava.getSlopeFindDistance(worldIn);
+        return lava.getDropOff(level);
     }
 
     @Override
-    protected int getDropOff(LevelReader worldIn)
+    public int getTickDelay(LevelReader level)
     {
-        return lava.getDropOff(worldIn);
+        return lava.getTickDelay(level);
     }
 
     @Override
-    public int getTickDelay(LevelReader world)
+    protected int getSpreadDelay(Level level, BlockPos pos, FluidState oldState, FluidState newState)
     {
-        return lava.getTickDelay(world);
-    }
-
-    @Override
-    protected int getSpreadDelay(Level worldIn, BlockPos pos, FluidState fluidState_, FluidState fluidState1_)
-    {
-        return lava.getSpreadDelay(worldIn, pos, fluidState_, fluidState1_);
-    }
-
-    public static class Flowing extends MoltenFluid
-    {
-        public Flowing(Properties properties)
-        {
-            super(properties);
-        }
-
-        public boolean isSource(FluidState state)
-        {
-            return false;
-        }
-
-        public int getAmount(FluidState state)
-        {
-            return state.getValue(LEVEL);
-        }
-
-        protected void createFluidStateDefinition(StateDefinition.Builder<Fluid, FluidState> builder)
-        {
-            super.createFluidStateDefinition(builder.add(LEVEL));
-        }
-    }
-
-    public static class Source extends MoltenFluid
-    {
-        public Source(Properties properties)
-        {
-            super(properties);
-        }
-
-        public boolean isSource(FluidState state)
-        {
-            return true;
-        }
-
-        public int getAmount(FluidState state)
-        {
-            return 8;
-        }
+        return lava.getSpreadDelay(level, pos, oldState, newState);
     }
 }
