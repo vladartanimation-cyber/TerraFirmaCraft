@@ -6,20 +6,13 @@
 
 package net.dries007.tfc.compat.patchouli;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
@@ -27,7 +20,6 @@ import net.neoforged.neoforge.client.event.RenderTooltipEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Vector2ic;
-import org.lwjgl.opengl.GL11;
 import vazkii.patchouli.client.base.ClientTicker;
 import vazkii.patchouli.client.book.BookEntry;
 import vazkii.patchouli.client.book.gui.GuiBook;
@@ -65,7 +57,7 @@ public final class PatchouliClientEventHandler
         if (!TFCConfig.CLIENT.showGuideBookLinksAlways.get()) return;
 
         final Minecraft minecraft = Minecraft.getInstance();
-        final GuiGraphics graphics = event.getGraphics();
+        final GuiGraphicsExtractor graphics = event.getGraphics();
         final ItemStack stack = event.getItemStack();
         final int tooltipX = event.getX();
         final int tooltipY = event.getY();
@@ -121,8 +113,6 @@ public final class PatchouliClientEventHandler
                 y = itemTooltipY + itemTooltipHeight + 20;
             }
 
-            RenderSystem.disableDepthTest();
-
             graphics.fill(x - 4, y - 4, x + 20, y + 26, 0x44000000);
             graphics.fill(x - (backgroundLength - 22), y - (backgroundHeight - 28), x + (backgroundLength - 6), y + (backgroundHeight - 6), 0x44000000);
 
@@ -130,30 +120,12 @@ public final class PatchouliClientEventHandler
             {
                 lexiconLookupTime += ClientTicker.delta;
 
-                int cx = x + 8;
-                int cy = y + 8;
-                float r = 12;
-                float time = 20F;
-                float angles = lexiconLookupTime / time * 360F;
-
-                RenderSystem.enableBlend();
-                RenderSystem.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-
-                BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_COLOR);
-
-                float a = 0.5F + 0.2F * ((float) Math.cos(ClientTicker.total / 10) * 0.5F + 0.5F);
-                buf.addVertex(cx, cy, 0).setColor(0F, 0.5F, 0F, a);
-
-                for (float i = angles; i > 0; i--)
+                int progressWidth = Math.min(20, Math.round(20 * Math.min(lexiconLookupTime / time, 1F)));
+                graphics.fill(x + 2, y + 21, x + 22, y + 24, 0xFF202020);
+                if (progressWidth > 0)
                 {
-                    float rad = (i - 90) / 180f * Mth.PI;
-                    buf.addVertex(cx + Mth.cos(rad) * r, cy + Mth.sin(rad) * r, 0).setColor(0F, 1F, 0F, 1F);
+                    graphics.fill(x + 2, y + 21, x + 2 + progressWidth, y + 24, 0xFF35B46A);
                 }
-
-                buf.addVertex(cx, cy, 0).setColor(0F, 1F, 0F, 0F);
-                BufferUploader.drawWithShader(buf.buildOrThrow());
-
-                RenderSystem.disableBlend();
 
                 if (lexiconLookupTime >= time)
                 {
@@ -171,24 +143,20 @@ public final class PatchouliClientEventHandler
                 lexiconLookupTime = 0F;
             }
 
-            graphics.pose().pushPose();
-            graphics.pose().translate(0, 0, 300);
-            graphics.renderItem(bookStack, x, y);
-            graphics.renderItemDecorations(minecraft.font, bookStack, x, y);
-            graphics.pose().popPose();
+            graphics.nextStratum();
+            graphics.item(bookStack, x, y);
+            graphics.itemDecorations(minecraft.font, bookStack, x, y);
 
-            graphics.pose().pushPose();
-            graphics.pose().translate(0, 0, 500);
-            graphics.drawString(minecraft.font, "?", x + 10, y + 8, 0xFFFFFFFF, true);
+            graphics.nextStratum();
+            graphics.text(minecraft.font, "?", x + 10, y + 8, 0xFFFFFFFF, true);
 
-            graphics.pose().scale(0.5F, 0.5F, 1F);
+            graphics.pose().pushMatrix();
+            graphics.pose().scale(0.5F, 0.5F);
             boolean mac = Minecraft.ON_OSX;
             Component key = Component.literal(PatchouliConfig.get().useShiftForQuickLookup() ? "Shift" : mac ? "Cmd" : "Ctrl")
                 .withStyle(ChatFormatting.BOLD);
-            graphics.drawString(minecraft.font, key, (x + 10) * 2 - 16, (y + 8) * 2 + 20, 0xFFFFFFFF, true);
-            graphics.pose().popPose();
-
-            RenderSystem.enableDepthTest();
+            graphics.text(minecraft.font, key, (x + 10) * 2 - 16, (y + 8) * 2 + 20, 0xFFFFFFFF, true);
+            graphics.pose().popMatrix();
         }
         else
         {
