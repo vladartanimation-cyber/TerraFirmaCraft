@@ -13,14 +13,14 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
-import net.minecraft.world.level.levelgen.placement.PlacementModifier;
-import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
+
+
 
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.util.EnvironmentHelpers;
 import net.dries007.tfc.util.Helpers;
 
-public class NoSolidNeighborsPlacement extends PlacementModifier
+public class NoSolidNeighborsPlacement extends StreamPlacementModifier
 {
     public static final MapCodec<NoSolidNeighborsPlacement> CODEC = MapCodec.unit(new NoSolidNeighborsPlacement());
 
@@ -31,9 +31,9 @@ public class NoSolidNeighborsPlacement extends PlacementModifier
     }
 
     @Override
-    public PlacementModifierType<?> type()
+    public MapCodec<NoSolidNeighborsPlacement> codec()
     {
-        return TFCPlacements.NO_SOLID_NEIGHBORS.get();
+        return CODEC;
     }
 
     private boolean hasNoSolidNeighbors(PlacementContext level, BlockPos pos)
