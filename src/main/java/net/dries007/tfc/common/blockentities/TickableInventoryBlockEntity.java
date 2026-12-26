@@ -7,17 +7,15 @@
 package net.dries007.tfc.common.blockentities;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.common.util.INBTSerializable;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.dries007.tfc.common.capabilities.TFCItemHandler;
 
 /**
  * An extension of {@link InventoryBlockEntity} for block entities that are ticking. This batches sync updates so that they
  * only occur at most once per tick.
  */
-public abstract class TickableInventoryBlockEntity<C extends IItemHandlerModifiable & INBTSerializable<CompoundTag>> extends InventoryBlockEntity<C>
+public abstract class TickableInventoryBlockEntity<C extends TFCItemHandler> extends InventoryBlockEntity<C>
 {
     private boolean needsClientUpdate;
 

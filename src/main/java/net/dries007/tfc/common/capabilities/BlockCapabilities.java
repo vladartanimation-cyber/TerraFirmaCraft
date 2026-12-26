@@ -12,8 +12,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.capabilities.BlockCapability;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.blockentities.BarrelBlockEntity;
@@ -30,7 +30,7 @@ import net.dries007.tfc.util.Helpers;
 
 public final class BlockCapabilities
 {
-    public static final BlockCapability<IItemHandler, @Nullable Direction> ITEM = Capabilities.ItemHandler.BLOCK;
+    public static final BlockCapability<ResourceHandler<ItemResource>, @Nullable Direction> ITEM = Capabilities.Item.BLOCK;
     public static final BlockCapability<IFluidHandler, @Nullable Direction> FLUID = Capabilities.FluidHandler.BLOCK;
 
     /**
@@ -40,7 +40,7 @@ public final class BlockCapabilities
 
     public static void register(RegisterCapabilitiesEvent event)
     {
-        event.registerBlockEntity(ITEM, TFCBlockEntities.ANVIL.get(), (object, context) -> object.getInventory());
+        event.registerBlockEntity(ITEM, TFCBlockEntities.ANVIL.get(), (object, context) -> object.getInventory().getResourceHandler());
         registerInventory(event, TFCBlockEntities.BARREL);
         event.registerBlockEntity(FLUID, TFCBlockEntities.BARREL.get(), BarrelBlockEntity::getSidedFluidInventory);
         registerInventory(event, TFCBlockEntities.BLAST_FURNACE);

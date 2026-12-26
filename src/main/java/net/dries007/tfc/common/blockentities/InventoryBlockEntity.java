@@ -38,9 +38,7 @@ import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.util.INBTSerializable;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.dries007.tfc.common.capabilities.TFCItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
@@ -55,7 +53,7 @@ import net.dries007.tfc.util.Helpers;
  * An abstraction for a tile entity containing at least, an inventory (item handler) capability
  * However, the inventory itself is generic.
  */
-public abstract class InventoryBlockEntity<C extends IItemHandlerModifiable & INBTSerializable<CompoundTag>> extends TFCBlockEntity implements ISlotCallback, MenuProvider, Clearable
+public abstract class InventoryBlockEntity<C extends TFCItemHandler> extends TFCBlockEntity implements ISlotCallback, MenuProvider, Clearable
 {
     public static InventoryFactory<ItemStackHandler> defaultInventory(int slots)
     {
@@ -63,7 +61,7 @@ public abstract class InventoryBlockEntity<C extends IItemHandlerModifiable & IN
     }
 
     protected final C inventory;
-    protected final SidedHandler<IItemHandlerModifiable> sidedInventory;
+    protected final SidedHandler<TFCItemHandler> sidedInventory;
     protected @Nullable Component customName;
     protected final Component defaultName;
     protected @Nullable ResourceKey<LootTable> lootTable;
@@ -95,11 +93,11 @@ public abstract class InventoryBlockEntity<C extends IItemHandlerModifiable & IN
 
     /**
      * Returns the internal view of the sided capability. This is used to implement capability providers in {@link BlockCapabilities}. Note
-     * that this only returns the internal {@link IItemHandler}, as opposed to {@code C}, as different capabilities exposed by the same
+     * that this only returns the internal {@link TFCItemHandler}, as opposed to {@code C}, as different capabilities exposed by the same
      * inventory may want to return different handling for different sides.
      */
     @Nullable
-    public IItemHandler getSidedInventory(@Nullable Direction context)
+    public TFCItemHandler getSidedInventory(@Nullable Direction context)
     {
         return sidedInventory.get(context);
     }

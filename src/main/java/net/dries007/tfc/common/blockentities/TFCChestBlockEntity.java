@@ -16,7 +16,8 @@ import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.capabilities.InventoryWrapper;
@@ -34,7 +35,7 @@ public class TFCChestBlockEntity extends ChestBlockEntity implements PestContain
         return ItemSizeManager.get(stack).getSize(stack).isEqualOrSmallerThan(TFCConfig.SERVER.chestMaximumItemSize.get());
     }
 
-    private @Nullable IItemHandler inventoryHandler = null;
+    private @Nullable ResourceHandler<ItemResource> inventoryHandler = null;
 
     public TFCChestBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state)
     {
@@ -86,7 +87,7 @@ public class TFCChestBlockEntity extends ChestBlockEntity implements PestContain
     }
 
     @Nullable
-    public IItemHandler getInventoryHandler(@Nullable Direction direction)
+    public ResourceHandler<ItemResource> getInventoryHandler(@Nullable Direction direction)
     {
         if (inventoryHandler != null)
         {
@@ -107,6 +108,6 @@ public class TFCChestBlockEntity extends ChestBlockEntity implements PestContain
             chestContainer = this;
         }
 
-        return inventoryHandler = new InventoryWrapper(chestContainer, this);
+        return inventoryHandler = new InventoryWrapper(chestContainer, this).getResourceHandler();
     }
 }
