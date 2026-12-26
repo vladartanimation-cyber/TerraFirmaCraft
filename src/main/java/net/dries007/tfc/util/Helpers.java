@@ -49,6 +49,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Prediction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
@@ -999,6 +1000,15 @@ public final class Helpers
                 }
             }
             source.setItem(slot, remainder);
+        }
+    }
+
+    /** Gives an item stack to a player, dropping any remainder when the inventory is full. */
+    public static void giveItemToPlayer(Player player, ItemStack stack)
+    {
+        if (!stack.isEmpty() && !player.addItem(stack) && !player.level().isClientSide)
+        {
+            player.drop(stack, false, Prediction.SERVER_ONLY);
         }
     }
 

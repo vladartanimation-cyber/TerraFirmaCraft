@@ -15,9 +15,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+
 import org.jetbrains.annotations.Nullable;
 
+import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.common.blockentities.CropBlockEntity;
 
 public interface IPickableCrop
@@ -39,7 +40,7 @@ public interface IPickableCrop
             crop.setGrowth(Mth.nextFloat(random, 0.4f, 0.5f));
             crop.setYield(0f);
             cropBlock.postGrowthTick(level, pos, state, crop);
-            ItemHandlerHelper.giveItemToPlayer(player, yieldItemStack(getFirstFruit(), yield, random));
+            Helpers.giveItemToPlayer(player, yieldItemStack(getFirstFruit(), yield, random));
             return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
         else if (age == maxAge)
@@ -47,7 +48,7 @@ public interface IPickableCrop
             crop.setGrowth(Mth.nextFloat(random, 0.5f, 0.6f));
             crop.setYield(0f);
             cropBlock.postGrowthTick(level, pos, state, crop);
-            ItemHandlerHelper.giveItemToPlayer(player, yieldItemStack(getSecondFruit(), yield, random));
+            Helpers.giveItemToPlayer(player, yieldItemStack(getSecondFruit(), yield, random));
             return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
         return null;

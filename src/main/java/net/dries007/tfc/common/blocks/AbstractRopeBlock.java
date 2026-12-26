@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+
 
 import net.dries007.tfc.common.items.TFCItems;
 import net.dries007.tfc.util.Helpers;
@@ -72,7 +72,7 @@ public class AbstractRopeBlock extends HorizontalDirectionalBlock implements IFo
         positions.reversed().forEach(ropePos -> {
             level.destroyBlock(ropePos, false);
             if (!player.isCreative())
-                ItemHandlerHelper.giveItemToPlayer(player, TFCItems.ROPE.get().getDefaultInstance());
+                Helpers.giveItemToPlayer(player, TFCItems.ROPE.get().getDefaultInstance());
         });
     }
 

@@ -19,8 +19,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.dries007.tfc.common.capabilities.TFCItemHandler;
+
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.TFCTags;
@@ -52,7 +52,7 @@ public class BowlBlock extends BottomSupportedDeviceBlock
         final @Nullable BowlBlockEntity bowl = level.getBlockEntity(pos, TFCBlockEntities.BOWL.get()).orElse(null);
         if (bowl != null)
         {
-            final IItemHandler inventory = bowl.getInventory();
+            final TFCItemHandler inventory = bowl.getInventory();
             final ItemStack held = player.getItemInHand(hand);
             final ItemStack current = inventory.getStackInSlot(0);
             final GlassOperations data = GlassWorking.get(held);
@@ -73,7 +73,7 @@ public class BowlBlock extends BottomSupportedDeviceBlock
 
             if (held.isEmpty() && hand == InteractionHand.MAIN_HAND)
             {
-                ItemHandlerHelper.giveItemToPlayer(player, inventory.extractItem(0, player.isShiftKeyDown() ? 16 : 1, false));
+                Helpers.giveItemToPlayer(player, inventory.extractItem(0, player.isShiftKeyDown() ? 16 : 1, false));
                 Helpers.playSound(level, pos, SoundEvents.SAND_PLACE);
                 return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
@@ -94,7 +94,7 @@ public class BowlBlock extends BottomSupportedDeviceBlock
                     final ItemStack salted = held.split(toSalt);
 
                     FoodCapability.applyTrait(salted, FoodTraits.SALTED);
-                    ItemHandlerHelper.giveItemToPlayer(player, salted);
+                    Helpers.giveItemToPlayer(player, salted);
                     inventory.extractItem(0, toSalt, false);
                     Helpers.playSound(level, pos, SoundEvents.SAND_PLACE);
                     return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);

@@ -32,7 +32,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+
 
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.blockentities.PitKilnBlockEntity;
@@ -155,7 +155,7 @@ public class PitKilnBlock extends DeviceBlock
                         }
                         if (!dropStack.isEmpty())
                         {
-                            ItemHandlerHelper.giveItemToPlayer(player, dropStack);
+                            Helpers.giveItemToPlayer(player, dropStack);
                         }
                         if (stage == stagesToRemove - 1)
                         {

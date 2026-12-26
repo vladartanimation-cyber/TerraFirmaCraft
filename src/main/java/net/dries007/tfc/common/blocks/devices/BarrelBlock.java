@@ -44,7 +44,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.blockentities.BarrelBlockEntity;
@@ -115,7 +115,7 @@ public class BarrelBlock extends SealableDeviceBlock
             {
                 if (state.getValue(RACK) && level.getBlockState(pos.above()).isAir() && hitResult.getLocation().y - pos.getY() > 0.875f)
                 {
-                    ItemHandlerHelper.giveItemToPlayer(player, new ItemStack(TFCBlocks.BARREL_RACK.get().asItem()));
+                    Helpers.giveItemToPlayer(player, new ItemStack(TFCBlocks.BARREL_RACK.get().asItem()));
                     level.setBlockAndUpdate(pos, state.setValue(RACK, false));
                 }
                 else
