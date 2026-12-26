@@ -3,7 +3,7 @@ import groovy.json.JsonSlurper
 
 plugins {
     id("net.neoforged.moddev") version "2.0.151"
-    id("net.neoforged.licenser") version "0.7.2"
+    id("net.neoforged.licenser") version "0.7.5"
 }
 
 
