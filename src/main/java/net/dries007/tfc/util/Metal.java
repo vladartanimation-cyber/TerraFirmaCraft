@@ -360,7 +360,7 @@ public enum Metal implements StringRepresentable, RegistryMetal
         MACE_HEAD(PartType.ALL, true),
         KNIFE(PartType.ALL, metal -> new ToolItem(metal.toolTier(), TFCTags.Blocks.MINEABLE_WITH_KNIFE, 0.6f, -2.0f, base(metal))),
         KNIFE_BLADE(PartType.ALL, true),
-        SCYTHE(PartType.ALL, metal -> new ScytheItem(metal.toolTier(), base(metal)))
+        SCYTHE(PartType.ALL, metal -> new ScytheItem(metal.toolTier(), base(metal))),
         SCYTHE_BLADE(PartType.ALL, true),
         SHEARS(PartType.ALL, metal -> new ShearsItem(base(metal).durability(metal.toolTier().getUses()))),
 
