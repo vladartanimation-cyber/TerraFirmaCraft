@@ -13,14 +13,14 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
-import net.minecraft.world.level.levelgen.placement.PlacementModifier;
-import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
+
+
 
 import net.dries007.tfc.world.Seed;
 import net.dries007.tfc.world.biome.BiomeNoise;
 import net.dries007.tfc.world.noise.Noise2D;
 
-public class IntertidalPlacement extends PlacementModifier
+public class IntertidalPlacement extends StreamPlacementModifier
 {
     public static final MapCodec<IntertidalPlacement> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         Codec.INT.optionalFieldOf("min_elevation", -64).forGetter(c -> c.minElevation),
@@ -48,9 +48,9 @@ public class IntertidalPlacement extends PlacementModifier
     }
 
     @Override
-    public PlacementModifierType<?> type()
+    public MapCodec<IntertidalPlacement> codec()
     {
-        return TFCPlacements.INTERTIDAL.get();
+        return CODEC;
     }
 
     public boolean isValid(Noise2D highTideNoise, BlockPos pos)
