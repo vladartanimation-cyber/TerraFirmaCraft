@@ -126,6 +126,9 @@ neoForge {
 }
 
 dependencies {
+    // Used by Helpers.uncheck for unchecked functional exception handling.
+    implementation("com.machinezoo.noexception:noexception:1.9.1")
+
     // EMI
     compileOnly(group = "curse.maven", name = "pf-emi-1654612", version = emiFileId)
     //runtimeOnly("dev.emi:emi-neoforge:${emiVersion}")

@@ -74,7 +74,7 @@ import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -1058,7 +1058,7 @@ public final class Helpers
      */
     public static void fireSpreaderTick(ServerLevel level, BlockPos pos, RandomSource random, int radius)
     {
-        if (level.getGameRules().getBoolean(GameRules.RULE_DOFIRETICK))
+        if (level.getGameRules().get(GameRules.FIRE_SPREAD_RADIUS_AROUND_PLAYER) != 0)
         {
             for (int i = 0; i < radius; i++)
             {
@@ -1142,7 +1142,7 @@ public final class Helpers
      */
     public static void spawnDropsAtExactCenter(Level level, BlockPos pos, ItemStack stack)
     {
-        if (!level.isClientSide && !stack.isEmpty() && level.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS) && !level.restoringBlockSnapshots)
+        if (!level.isClientSide && !stack.isEmpty() && level.getGameRules().get(GameRules.BLOCK_DROPS) && !level.restoringBlockSnapshots)
         {
             ItemEntity entity = new ItemEntity(level, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, stack, 0D, 0D, 0D);
             entity.setDefaultPickUpDelay();
