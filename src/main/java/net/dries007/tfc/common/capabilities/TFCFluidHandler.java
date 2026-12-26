@@ -10,6 +10,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 /**
  * TFC's fluid-handler convenience API backed by NeoForge's transactional ResourceHandler.
@@ -19,6 +20,68 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
  */
 public interface TFCFluidHandler extends ResourceHandler<FluidResource>
 {
+    /**
+     * Wraps any NeoForge fluid resource handler in TFC's tank-oriented convenience API.
+     * Mutations are still delegated to the wrapped handler's transaction implementation.
+     */
+    static TFCFluidHandler wrap(ResourceHandler<FluidResource> handler)
+    {
+        if (handler instanceof TFCFluidHandler tfc)
+        {
+            return tfc;
+        }
+        return new TFCFluidHandler()
+        {
+            @Override
+            public int size()
+            {
+                return handler.size();
+            }
+
+            @Override
+            public FluidResource getResource(int index)
+            {
+                return handler.getResource(index);
+            }
+
+            @Override
+            public long getAmountAsLong(int index)
+            {
+                return handler.getAmountAsLong(index);
+            }
+
+            @Override
+            public long getCapacityAsLong(int index, FluidResource resource)
+            {
+                return handler.getCapacityAsLong(index, resource);
+            }
+
+            @Override
+            public boolean isValid(int index, FluidResource resource)
+            {
+                return handler.isValid(index, resource);
+            }
+
+            @Override
+            public int insert(int index, FluidResource resource, int amount, TransactionContext transaction)
+            {
+                return handler.insert(index, resource, amount, transaction);
+            }
+
+            @Override
+            public int extract(int index, FluidResource resource, int amount, TransactionContext transaction)
+            {
+                return handler.extract(index, resource, amount, transaction);
+            }
+
+            @Override
+            public ResourceHandler<FluidResource> getResourceHandler()
+            {
+                return handler;
+            }
+        };
+    }
+
     enum FluidAction
     {
         EXECUTE,
