@@ -16,9 +16,10 @@ import net.neoforged.neoforge.transfer.ItemAccessResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import net.dries007.tfc.common.capabilities.TFCFluidHandlerItem;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.blocks.TFCBlocks;
@@ -63,7 +64,12 @@ public final class ItemCapabilities
      */
     public static final ItemCapability<IMold, @Nullable Void> MOLD = ItemCapability.createVoid(Helpers.identifier("mold"), IMold.class);
 
-    public static final ItemCapability<IFluidHandlerItem, @Nullable Void> FLUID = Capabilities.FluidHandler.ITEM;
+    /** TFC's internal convenience view for mold-like and component-backed containers. */
+    public static final ItemCapability<TFCFluidHandlerItem, @Nullable Void> FLUID =
+        ItemCapability.createVoid(Helpers.identifier("fluid"), TFCFluidHandlerItem.class);
+
+    /** Standard NeoForge transfer capability used by automation and other mods. */
+    public static final ItemCapability<ResourceHandler<FluidResource>, ItemAccess> FLUID_ITEM = Capabilities.Fluid.ITEM;
     public static final ItemCapability<ResourceHandler<ItemResource>, ItemAccess> ITEM = Capabilities.Item.ITEM;
 
 
@@ -80,6 +86,7 @@ public final class ItemCapabilities
         event.registerItem(MOLD, ItemCapabilities::forMold, molds);
         event.registerItem(HEAT, ItemCapabilities::forMold, molds);
         event.registerItem(FLUID, ItemCapabilities::forMold, molds);
+        event.registerItem(FLUID_ITEM, (stack, access) -> ItemCapabilities.forMold(stack, null), molds);
 
         final ItemLike[] vessels = Stream.concat(
             TFCItems.GLAZED_VESSELS.values().stream(),
@@ -89,6 +96,7 @@ public final class ItemCapabilities
         event.registerItem(MOLD, ItemCapabilities::forVessel, vessels);
         event.registerItem(HEAT, ItemCapabilities::forVessel, vessels);
         event.registerItem(FLUID, ItemCapabilities::forVessel, vessels);
+        event.registerItem(FLUID_ITEM, (stack, access) -> ItemCapabilities.forVessel(stack, null), vessels);
         event.registerItem(ITEM, ItemCapabilities::forVesselItems, vessels);
 
         final ItemLike[] barrels = TFCBlocks.WOODS.values()
@@ -97,6 +105,7 @@ public final class ItemCapabilities
             .toArray(ItemLike[]::new);
 
         event.registerItem(FLUID, (stack, context) -> new Barrel(stack), barrels);
+        event.registerItem(FLUID_ITEM, (stack, access) -> new Barrel(stack), barrels);
 
         final ItemLike[] lamps = Arrays.stream(Metal.values())
             .filter(m -> Metal.BlockType.LAMP.has(m))
@@ -104,8 +113,18 @@ public final class ItemCapabilities
             .toArray(ItemLike[]::new);
 
         event.registerItem(FLUID, ItemCapabilities::forLamp, lamps);
+        event.registerItem(FLUID_ITEM, (stack, access) -> ItemCapabilities.forLamp(stack, null), lamps);
 
         event.registerItem(FLUID, ItemCapabilities::forBucket,
+            TFCItems.JUG,
+            TFCItems.WOODEN_BUCKET,
+            TFCItems.RED_STEEL_BUCKET,
+            TFCItems.BLUE_STEEL_BUCKET,
+            TFCItems.HEMATITIC_GLASS_BOTTLE,
+            TFCItems.OLIVINE_GLASS_BOTTLE,
+            TFCItems.SILICA_GLASS_BOTTLE,
+            TFCItems.VOLCANIC_GLASS_BOTTLE);
+        event.registerItem(FLUID_ITEM, ItemCapabilities::forBucket,
             TFCItems.JUG,
             TFCItems.WOODEN_BUCKET,
             TFCItems.RED_STEEL_BUCKET,
