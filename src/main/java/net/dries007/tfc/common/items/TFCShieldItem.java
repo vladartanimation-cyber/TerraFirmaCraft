@@ -9,13 +9,13 @@ package net.dries007.tfc.common.items;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShieldItem;
-import net.minecraft.world.item.Tier;
+import net.dries007.tfc.common.LevelTier;
 
 public class TFCShieldItem extends ShieldItem
 {
-    private final Tier tier;
+    private final LevelTier tier;
 
-    public TFCShieldItem(Tier tier, Properties builder)
+    public TFCShieldItem(LevelTier tier, Properties builder)
     {
         super(builder.durability(tier.getUses()));
         this.tier = tier;
@@ -30,7 +30,7 @@ public class TFCShieldItem extends ShieldItem
     @Override
     public boolean isValidRepairItem(ItemStack toRepair, ItemStack repair)
     {
-        return tier.getRepairIngredient().test(repair);
+        return repair.is(tier.material().repairItems());
     }
 
     public float getDamageBlocked()
@@ -38,7 +38,7 @@ public class TFCShieldItem extends ShieldItem
         return Mth.clampedMap(tier.getAttackDamageBonus(), 0f, 12f, 0.25f, 1f);
     }
 
-    public Tier getTier()
+    public LevelTier getTier()
     {
         return tier;
     }
