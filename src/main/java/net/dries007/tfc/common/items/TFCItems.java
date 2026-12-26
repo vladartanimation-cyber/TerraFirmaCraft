@@ -23,6 +23,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.Item.Properties;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MobBucketItem;
+import net.minecraft.world.item.SpawnEggItem;
 
 import net.minecraft.world.item.StandingAndWallBlockItem;
 import net.minecraft.world.item.component.BundleContents;
