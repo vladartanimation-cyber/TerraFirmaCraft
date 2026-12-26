@@ -8,7 +8,7 @@ package net.dries007.tfc.util.loot;
 
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
+import com.mojang.serialization.MapCodec;
 
 import org.jetbrains.annotations.Contract;
 
@@ -16,10 +16,12 @@ public enum IsBurntOutCondition implements LootItemCondition
 {
     INSTANCE;
 
+    public static final MapCodec<IsBurntOutCondition> CODEC = MapCodec.unit(INSTANCE);
+
     @Override
-    public LootItemConditionType getType()
+    public MapCodec<IsBurntOutCondition> codec()
     {
-        return TFCLoot.IS_BURNT_OUT.get();
+        return CODEC;
     }
 
     @Override

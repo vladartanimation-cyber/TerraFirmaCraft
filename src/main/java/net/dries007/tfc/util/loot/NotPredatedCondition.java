@@ -13,7 +13,7 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
+import com.mojang.serialization.MapCodec;
 
 import org.jetbrains.annotations.Contract;
 
@@ -24,10 +24,12 @@ public enum NotPredatedCondition implements LootItemCondition
 {
     INSTANCE;
 
+    public static final MapCodec<NotPredatedCondition> CODEC = MapCodec.unit(INSTANCE);
+
     @Override
-    public LootItemConditionType getType()
+    public MapCodec<NotPredatedCondition> codec()
     {
-        return TFCLoot.NOT_PREDATED.get();
+        return CODEC;
     }
 
     @Override

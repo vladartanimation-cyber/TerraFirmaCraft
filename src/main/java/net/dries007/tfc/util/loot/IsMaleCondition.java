@@ -9,7 +9,7 @@ package net.dries007.tfc.util.loot;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
+import com.mojang.serialization.MapCodec;
 
 import org.jetbrains.annotations.Contract;
 
@@ -19,10 +19,12 @@ public enum IsMaleCondition implements LootItemCondition
 {
     INSTANCE;
 
+    public static final MapCodec<IsMaleCondition> CODEC = MapCodec.unit(INSTANCE);
+
     @Override
-    public LootItemConditionType getType()
+    public MapCodec<IsMaleCondition> codec()
     {
-        return TFCLoot.IS_MALE.get();
+        return CODEC;
     }
 
     @Override
