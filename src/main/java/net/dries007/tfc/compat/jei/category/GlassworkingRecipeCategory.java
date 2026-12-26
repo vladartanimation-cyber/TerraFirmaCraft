@@ -15,7 +15,7 @@ import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphicsExtractorExtractorExtractor;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
@@ -70,7 +70,7 @@ public class GlassworkingRecipeCategory extends BaseRecipeCategory<GlassworkingR
     }
 
     @Override
-    public void draw(GlassworkingRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor graphics, double mouseX, double mouseY)
+    public void draw(GlassworkingRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractorExtractor graphics, double mouseX, double mouseY)
     {
         arrow.draw(graphics, 92, 5);
         arrowAnimated.draw(graphics, 92, 5);
