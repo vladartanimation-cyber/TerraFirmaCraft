@@ -1,0 +1,46 @@
+name: Port branch build
+
+on:
+  push:
+    branches:
+      - port/minecraft-26.4.1-neoforge
+  pull_request:
+    branches:
+      - port/minecraft-26.4.1-neoforge
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tfc-port-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21 (baseline source)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build and test
+        run: ./gradlew build --no-daemon
+
+      - name: Upload JARs
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TerraFirmaCraft-port-baseline
+          path: '**/build/libs/*.jar'
+          if-no-files-found: error
+          retention-days: 14
