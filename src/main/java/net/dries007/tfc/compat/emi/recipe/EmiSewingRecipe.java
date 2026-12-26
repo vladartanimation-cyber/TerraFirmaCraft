@@ -11,8 +11,8 @@ import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.Bounds;
 import dev.emi.emi.api.widget.Widget;
 import dev.emi.emi.api.widget.WidgetHolder;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.common.Tags;
 
 import net.dries007.tfc.client.screen.SewingTableScreen;
@@ -28,7 +28,7 @@ public class EmiSewingRecipe extends AutoLayoutRecipe<SewingRecipe>
 {
     private final SewingRecipe recipe;
 
-    public EmiSewingRecipe(ResourceLocation id, SewingRecipe recipe)
+    public EmiSewingRecipe(Identifier id, SewingRecipe recipe)
     {
         super(EmiIntegration.SEWING, id, recipe);
         this.recipe = recipe;
@@ -134,7 +134,7 @@ public class EmiSewingRecipe extends AutoLayoutRecipe<SewingRecipe>
         }
 
         @Override
-        public void render(GuiGraphics draw, int mouseX, int mouseY, float delta)
+        public void render(GuiGraphicsExtractor draw, int mouseX, int mouseY, float delta)
         {
             drawTex(draw, 0, 0, 8, 14, width, height);
 
@@ -162,27 +162,27 @@ public class EmiSewingRecipe extends AutoLayoutRecipe<SewingRecipe>
             });
         }
 
-        private void drawTex(GuiGraphics draw, int xp, int yp, int u, int v, int w, int h)
+        private void drawTex(GuiGraphicsExtractor draw, int xp, int yp, int u, int v, int w, int h)
         {
             draw.blit(SewingTableScreen.TEXTURE, x + xp, y + yp, u, v, w, h);
         }
 
-        private void drawStitch(GuiGraphics draw, int xp, int yp)
+        private void drawStitch(GuiGraphicsExtractor draw, int xp, int yp)
         {
             drawTex(draw, xp * MATERIAL_SPRITE_SIZE + OFFSET - 2, yp * MATERIAL_SPRITE_SIZE + OFFSET - 2, 192, 0, 5, 5);
         }
 
-        private void drawWool(GuiGraphics draw, int xp, int yp)
+        private void drawWool(GuiGraphicsExtractor draw, int xp, int yp)
         {
             drawTex(draw, xp * MATERIAL_SPRITE_SIZE + OFFSET, yp * MATERIAL_SPRITE_SIZE + OFFSET, 208, 0, MATERIAL_SPRITE_SIZE, MATERIAL_SPRITE_SIZE);
         }
 
-        private void drawBurlap(GuiGraphics draw, int xp, int yp)
+        private void drawBurlap(GuiGraphicsExtractor draw, int xp, int yp)
         {
             drawTex(draw, xp * MATERIAL_SPRITE_SIZE + OFFSET, yp * MATERIAL_SPRITE_SIZE + OFFSET, 208, 16, MATERIAL_SPRITE_SIZE, MATERIAL_SPRITE_SIZE);
         }
 
-        private void drawPips(GuiGraphics draw, int xp, int yp)
+        private void drawPips(GuiGraphicsExtractor draw, int xp, int yp)
         {
             drawTex(draw, xp * MATERIAL_SPRITE_SIZE + OFFSET, yp * MATERIAL_SPRITE_SIZE + OFFSET, 208, 32, MATERIAL_SPRITE_SIZE, MATERIAL_SPRITE_SIZE);
         }
