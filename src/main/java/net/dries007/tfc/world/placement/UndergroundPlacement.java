@@ -12,10 +12,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
-import net.minecraft.world.level.levelgen.placement.PlacementModifier;
-import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
 
-public class UndergroundPlacement extends PlacementModifier
+
+
+public class UndergroundPlacement extends StreamPlacementModifier
 {
     public static final MapCodec<UndergroundPlacement> CODEC = MapCodec.unit(new UndergroundPlacement());
 
@@ -27,8 +27,8 @@ public class UndergroundPlacement extends PlacementModifier
     }
 
     @Override
-    public PlacementModifierType<?> type()
+    public MapCodec<UndergroundPlacement> codec()
     {
-        return TFCPlacements.UNDERGROUND.get();
+        return CODEC;
     }
 }
