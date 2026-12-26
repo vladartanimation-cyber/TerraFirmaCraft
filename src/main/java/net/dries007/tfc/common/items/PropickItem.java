@@ -96,7 +96,7 @@ public class PropickItem extends ToolItem
 
     public PropickItem(LevelTier tier, Properties properties)
     {
-        super(tier, TFCTags.Blocks.MINEABLE_WITH_PROPICK, properties);
+        super(tier, TFCTags.Blocks.MINEABLE_WITH_PROPICK, 0.5f, -2.8f, properties);
 
         this.falseNegativeChance = 0.3f - Mth.clamp(tier.level(), 0, 5) * (0.3f / 5f);
     }

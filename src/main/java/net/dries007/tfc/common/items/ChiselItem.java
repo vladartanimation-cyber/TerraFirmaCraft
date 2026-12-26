@@ -14,12 +14,11 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.dries007.tfc.common.LevelTier;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.player.IPlayerInfo;
@@ -31,9 +30,9 @@ import net.dries007.tfc.util.advancements.TFCAdvancements;
 
 public class ChiselItem extends ToolItem
 {
-    public ChiselItem(Tier tier, Properties properties)
+    public ChiselItem(LevelTier tier, Properties properties)
     {
-        super(tier, TFCTags.Blocks.MINEABLE_WITH_CHISEL, properties);
+        super(tier, TFCTags.Blocks.MINEABLE_WITH_CHISEL, 0.27f, 1.5f, properties);
     }
 
     @Override
@@ -66,7 +65,10 @@ public class ChiselItem extends ToolItem
                         ItemStack extraDrop = recipeUsed.getItemOutput(held);
                         if (!extraDrop.isEmpty())
                         {
-                            ItemHandlerHelper.giveItemToPlayer(player, extraDrop);
+                            if (!player.getInventory().add(extraDrop))
+                            {
+                                player.drop(extraDrop, false);
+                            }
                         }
                     }
                 }

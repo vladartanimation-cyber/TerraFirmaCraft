@@ -9,7 +9,7 @@ package net.dries007.tfc.common.items;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.dries007.tfc.common.LevelTier;
 import net.minecraft.world.item.TooltipFlag;
 
 import net.dries007.tfc.common.TFCTags;
@@ -18,9 +18,9 @@ import net.dries007.tfc.common.component.glass.IGlassworkingTool;
 
 public class GemSawItem extends ToolItem implements IGlassworkingTool
 {
-    public GemSawItem(Tier tier, Properties properties)
+    public GemSawItem(LevelTier tier, Properties properties)
     {
-        super(tier, TFCTags.Blocks.MINEABLE_WITH_GLASS_SAW, properties.attributes(ToolItem.productAttributes(tier, -0.2f, -2.0f)));
+        super(tier, TFCTags.Blocks.MINEABLE_WITH_GLASS_SAW, -0.2f, -2.0f, properties);
     }
 
     @Override
