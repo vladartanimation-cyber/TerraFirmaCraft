@@ -43,7 +43,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.dries007.tfc.common.capabilities.TFCFluidHandler;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -153,7 +153,7 @@ public class BarrelBlock extends SealableDeviceBlock
     {
         if (state.getValue(SEALED) && level.getBlockEntity(pos) instanceof BarrelBlockEntity barrel && Helpers.isItem(player.getMainHandItem(), Tags.Items.RODS_WOODEN))
         {
-            final IFluidHandler tank = barrel.getInventory();
+            final TFCFluidHandler tank = barrel.getInventory();
             final float fill = (float) tank.getFluidInTank(0).getAmount() / tank.getTankCapacity(0);
             final int note = Mth.ceil(fill * 24); // note blocks are 0 -> 24
             level.playSeededSound(null, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, SoundEvents.NOTE_BLOCK_BASEDRUM, SoundSource.RECORDS, 3.0F, NoteBlock.getPitchFromNote(note), level.random.nextLong());

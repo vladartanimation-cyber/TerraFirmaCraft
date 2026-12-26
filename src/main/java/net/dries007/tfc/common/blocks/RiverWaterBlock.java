@@ -8,7 +8,7 @@ package net.dries007.tfc.common.blocks;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.dries007.tfc.common.capabilities.TFCFluidHandler;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.client.ClientHelpers;
@@ -56,7 +56,7 @@ public class RiverWaterBlock extends LiquidBlock implements BucketPickupExtensio
     }
 
     @Override
-    public FluidStack pickupBlock(LevelAccessor level, BlockPos pos, BlockState state, IFluidHandler.FluidAction action)
+    public FluidStack pickupBlock(LevelAccessor level, BlockPos pos, BlockState state, TFCFluidHandler.FluidAction action)
     {
         if (state.getValue(LEVEL) == 0)
         {
@@ -74,9 +74,10 @@ public class RiverWaterBlock extends LiquidBlock implements BucketPickupExtensio
     }
 
     @Override
-    public ItemStack pickupBlock(@Nullable Player player, LevelAccessor level, BlockPos pos, BlockState state)
+    public ItemStack pickupBlock(@Nullable LivingEntity player, LevelAccessor level, BlockPos pos, BlockState state)
     {
-        return new ItemStack(pickupBlock(level, pos, state, IFluidHandler.FluidAction.EXECUTE).getFluid().getBucket());
+        final FluidStack fluid = pickupBlock(level, pos, state, TFCFluidHandler.FluidAction.EXECUTE);
+        return fluid.isEmpty() ? ItemStack.EMPTY : fluid.getFluid().getBucket(fluid);
     }
 
     @Override

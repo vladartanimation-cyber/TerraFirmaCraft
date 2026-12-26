@@ -11,12 +11,12 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.BucketPickup;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.dries007.tfc.common.capabilities.TFCFluidHandler;
 
 /**
  * An extension for {@link BucketPickup} for blocks with more complex pickup behavior, and allows simulation.
  */
 public interface BucketPickupExtension extends BucketPickup
 {
-    FluidStack pickupBlock(LevelAccessor level, BlockPos pos, BlockState state, IFluidHandler.FluidAction action);
+    FluidStack pickupBlock(LevelAccessor level, BlockPos pos, BlockState state, TFCFluidHandler.FluidAction action);
 }
