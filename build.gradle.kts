@@ -141,7 +141,7 @@ dependencies {
     // Patchouli
     // We need to compile against the full JAR, not just the API, because we do some egregious hacks.
     implementation("vazkii.patchouli:patchouli-neoforge:$patchouliVersion")
-    "dataImplementation"("vazkii.patchouli:Patchouli:$patchouliVersion")
+    "dataImplementation"("vazkii.patchouli:patchouli-xplat:$patchouliVersion")
 
     // Jade / The One Probe
     implementation(group = "curse.maven", name = "jade-324717", version = "10398159")
