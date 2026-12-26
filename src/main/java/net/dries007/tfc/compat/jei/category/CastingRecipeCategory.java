@@ -15,12 +15,15 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.component.heat.Heat;
@@ -48,10 +51,16 @@ public class CastingRecipeCategory extends BaseRecipeCategory<CastingRecipe>
             for (FluidStack fluid : recipe.getFluidIngredient().getFluids())
             {
                 final ItemStack filled = input.copy();
-                final @Nullable IFluidHandler fluidHandler = filled.getCapability(Capabilities.FluidHandler.ITEM);
+                final @Nullable ResourceHandler<FluidResource> fluidHandler = ItemAccess.forStack(filled).getCapability(Capabilities.Fluid.ITEM);
                 if (fluidHandler != null)
                 {
-                    fluidHandler.fill(fluid, IFluidHandler.FluidAction.EXECUTE);
+                    try (Transaction transaction = Transaction.openRoot())
+                    {
+                        if (fluidHandler.insert(FluidResource.of(fluid), fluid.getAmount(), transaction) > 0)
+                        {
+                            transaction.commit();
+                        }
+                    }
                     inputs.add(filled);
                 }
             }
@@ -73,7 +82,7 @@ public class CastingRecipeCategory extends BaseRecipeCategory<CastingRecipe>
     }
 
     @Override
-    public void draw(CastingRecipe recipe, IRecipeSlotsView recipeSlots, GuiGraphics stack, double mouseX, double mouseY)
+    public void draw(CastingRecipe recipe, IRecipeSlotsView recipeSlots, GuiGraphicsExtractor stack, double mouseX, double mouseY)
     {
         recipeSlots.findSlotByName(INPUT_SLOT)
             .flatMap(IRecipeSlotView::getDisplayedItemStack)
