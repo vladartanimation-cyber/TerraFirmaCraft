@@ -17,7 +17,7 @@ import dev.emi.emi.api.widget.TextWidget;
 import dev.emi.emi.api.widget.Widget;
 import dev.emi.emi.api.widget.WidgetHolder;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphicsExtractorExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -200,7 +200,7 @@ public class EmiGlassworkingRecipe extends BasicRecipe<GlassworkingRecipe>
         }
 
         @Override
-        public void render(GuiGraphicsExtractor draw, int mouseX, int mouseY, float delta)
+        public void render(GuiGraphicsExtractorExtractor draw, int mouseX, int mouseY, float delta)
         {
             super.render(draw, mouseX, mouseY, delta);
             if (label != null)
@@ -290,7 +290,7 @@ public class EmiGlassworkingRecipe extends BasicRecipe<GlassworkingRecipe>
         }
 
         @Override
-        public void render(GuiGraphicsExtractor draw, int mouseX, int mouseY, float delta)
+        public void render(GuiGraphicsExtractorExtractor draw, int mouseX, int mouseY, float delta)
         {
             text.render(draw, mouseX, mouseY, delta);
             if (prevButton != null)
