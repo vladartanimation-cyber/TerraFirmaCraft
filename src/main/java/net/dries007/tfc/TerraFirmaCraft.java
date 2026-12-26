@@ -21,7 +21,7 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForgeMod;
-import net.neoforged.neoforge.registries.DataPackRegistryEvent;
+import net.neoforged.neoforge.registries.NewDatapackRegistryEvent;
 import net.neoforged.neoforge.registries.NewRegistryEvent;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -243,9 +243,9 @@ public final class TerraFirmaCraft
         event.register(GlassOperation.REGISTRY);
     }
 
-    public void registerDatapackRegistries(DataPackRegistryEvent.NewRegistry event)
+    public void registerDatapackRegistries(NewDatapackRegistryEvent event)
     {
-        event.dataPackRegistry(RockSettings.KEY, RockSettings.CODEC);
+        event.worldRegistry(RockSettings.KEY, RockSettings.CODEC);
     }
 
     public void loadComplete(FMLLoadCompleteEvent event)

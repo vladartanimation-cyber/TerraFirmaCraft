@@ -18,7 +18,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.MenuProvider;
@@ -170,7 +170,7 @@ public abstract class InventoryBlockEntity<C extends IItemHandlerModifiable & IN
         }
         if (nbt.contains(RandomizableContainer.LOOT_TABLE_TAG, Tag.TAG_STRING))
         {
-            lootTable = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.parse(nbt.getString(RandomizableContainer.LOOT_TABLE_TAG)));
+            lootTable = ResourceKey.create(Registries.LOOT_TABLE, Identifier.parse(nbt.getString(RandomizableContainer.LOOT_TABLE_TAG)));
             lootTableSeed = nbt.getLong(RandomizableContainer.LOOT_TABLE_SEED_TAG);
         }
         else
@@ -190,7 +190,7 @@ public abstract class InventoryBlockEntity<C extends IItemHandlerModifiable & IN
         }
         if (lootTable != null)
         {
-            nbt.putString(RandomizableContainer.LOOT_TABLE_TAG, lootTable.location().toString());
+            nbt.putString(RandomizableContainer.LOOT_TABLE_TAG, lootTable.identifier().toString());
             if (lootTableSeed != 0L)
             {
                 nbt.putLong(RandomizableContainer.LOOT_TABLE_SEED_TAG, lootTableSeed);

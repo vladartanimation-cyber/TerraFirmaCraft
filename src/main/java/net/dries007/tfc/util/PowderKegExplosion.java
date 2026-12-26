@@ -9,7 +9,7 @@ package net.dries007.tfc.util;
 import java.util.ArrayList;
 import java.util.List;
 import com.mojang.datafixers.util.Pair;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundExplodePacket;
 import net.minecraft.server.level.ServerLevel;
