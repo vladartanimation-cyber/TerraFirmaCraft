@@ -7,7 +7,7 @@
 package net.dries007.tfc;
 
 import com.mojang.logging.LogUtils;
-import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -15,7 +15,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.Main;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.PlayerRespawnLogic;
+import net.minecraft.server.level.PlayerSpawnFinder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -25,24 +25,23 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.animal.Chicken;
-import net.minecraft.world.entity.animal.IronGolem;
-import net.minecraft.world.entity.animal.SnowGolem;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.animal.chicken.Chicken;
+import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.minecraft.world.entity.animal.golem.SnowGolem;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.monster.Skeleton;
+import net.minecraft.world.entity.monster.skeleton.Skeleton;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.projectile.ThrownPotion;
-import net.minecraft.world.entity.vehicle.Boat;
-import net.minecraft.world.entity.vehicle.Minecart;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.AbstractAbstractThrownPotion;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.entity.vehicle.minecart.Minecart;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
@@ -53,7 +52,7 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -81,8 +80,8 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.common.util.TriState;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.minecraft.util.TriState;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.event.ItemStackedOnOtherEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -105,6 +104,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.player.UseItemOnBlockEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.event.level.ChunkWatchEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
@@ -115,7 +115,6 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
-
 import net.dries007.tfc.client.TFCSounds;
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.blockentities.AbstractFirepitBlockEntity;
@@ -196,6 +195,8 @@ import net.dries007.tfc.util.tracker.WeatherHelpers;
 import net.dries007.tfc.util.tracker.WorldTracker;
 import net.dries007.tfc.world.ChunkGeneratorExtension;
 import net.dries007.tfc.world.chunkdata.ChunkData;
+
+
 
 
 public final class ForgeEventHandler
@@ -279,7 +280,7 @@ public final class ForgeEventHandler
             {
                 if (x > -16 && x <= 16 && z > -16 && z <= 16)
                 {
-                    final BlockPos spawnPos = PlayerRespawnLogic.getSpawnPosInChunk(level, new ChunkPos(chunkPos.x + x, chunkPos.z + z));
+                    final BlockPos spawnPos = PlayerSpawnFinder.getSpawnPosInChunk(level, new ChunkPos(chunkPos.x + x, chunkPos.z + z));
                     if (spawnPos != null)
                     {
                         levelData.setSpawn(spawnPos, 0);
@@ -330,7 +331,7 @@ public final class ForgeEventHandler
         TFCCommands.registerCommands(event.getDispatcher(), event.getBuildContext());
     }
 
-    public static void onBlockBroken(BlockEvent.BreakEvent event)
+    public static void onBlockBroken(BreakBlockEvent event)
     {
         // Trigger a collapse
         final LevelAccessor levelAccess = event.getLevel();
@@ -432,16 +433,16 @@ public final class ForgeEventHandler
 
             if (TFCConfig.SERVER.enableForcedTFCGameRules.get())
             {
-                rules.getRule(GameRules.RULE_NATURAL_REGENERATION).set(false, server);
-                rules.getRule(GameRules.RULE_DOINSOMNIA).set(false, server);
-                rules.getRule(GameRules.RULE_DO_PATROL_SPAWNING).set(false, server);
-                rules.getRule(GameRules.RULE_DO_TRADER_SPAWNING).set(false, server);
+                rules.set(GameRules.NATURAL_HEALTH_REGENERATION, false, server);
+                rules.set(GameRules.SPAWN_PHANTOMS, false, server);
+                rules.set(GameRules.SPAWN_PATROLS, false, server);
+                rules.set(GameRules.SPAWN_WANDERING_TRADERS, false, server);
 
                 LOGGER.info("Updating TFC Relevant Game Rules for level {}.", level.dimension().location());
             }
 
             // This one is non-negotiable, it's required in order for the calendar to function
-            rules.getRule(GameRules.RULE_DAYLIGHT).set(false, server);
+            rules.set(GameRules.ADVANCE_TIME, false, server);
 
             Climate.chooseModelForWorld(level);
 
@@ -753,7 +754,7 @@ public final class ForgeEventHandler
         final Projectile projectile = event.getProjectile();
         final HitResult result = event.getRayTraceResult();
         final Level level = projectile.level();
-        if (projectile instanceof ThrownPotion potion)
+        if (projectile instanceof AbstractThrownPotion potion)
         {
             final PotionContents contents = potion.getItem().get(DataComponents.POTION_CONTENTS);
             if (contents != null && contents.is(Potions.WATER) && !contents.hasEffects())
@@ -876,7 +877,7 @@ public final class ForgeEventHandler
     {
         final LivingEntity entity = event.getEntity();
         final LevelAccessor level = event.getLevel();
-        final MobSpawnType spawn = event.getSpawnType();
+        final EntitySpawnReason spawn = event.getSpawnType();
 
         if (!(event.getLevel().getLevel().getChunkSource().getGenerator() instanceof ChunkGeneratorExtension))
         {
@@ -884,7 +885,7 @@ public final class ForgeEventHandler
         }
 
         // we only care about "natural" spawns
-        if (spawn == MobSpawnType.NATURAL || spawn == MobSpawnType.CHUNK_GENERATION || spawn == MobSpawnType.REINFORCEMENT)
+        if (spawn == EntitySpawnReason.NATURAL || spawn == EntitySpawnReason.CHUNK_GENERATION || spawn == EntitySpawnReason.REINFORCEMENT)
         {
             if (Helpers.isEntity(entity, TFCTags.Entities.MONSTERS))
             {
@@ -1254,7 +1255,7 @@ public final class ForgeEventHandler
             // Possible issues:
             // - Right-click a chest underwater -> it should open the chest, not drink
             // - Try and remove the filter from a Create 'Basin', by right-clicking with an empty hand (create cancels this event)
-            final ItemInteractionResult useBlockResult = state.useItemOn(stack, level, event.getEntity(), event.getHand(), event.getHitVec());
+            final InteractionResult useBlockResult = state.useItemOn(stack, level, event.getEntity(), event.getHand(), event.getHitVec());
             boolean interacted = false;
             if (useBlockResult.consumesAction())
             {
@@ -1263,10 +1264,10 @@ public final class ForgeEventHandler
                     CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, event.getPos(), stack);
                 }
                 event.setCanceled(true);
-                event.setCancellationResult(useBlockResult.result());
+                event.setCancellationResult(useBlockResult);
                 interacted = true;
             }
-            else if (useBlockResult == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION)
+            else if (useBlockResult == InteractionResult.TRY_WITH_EMPTY_HAND)
             {
                 // Mirror vanilla, which tries the empty hand interaction when the item interaction passes
                 final InteractionResult useWithoutItemResult = state.useWithoutItem(level, event.getEntity(), event.getHitVec());
@@ -1337,11 +1338,11 @@ public final class ForgeEventHandler
             InteractionManager.onItemUse(event.getItemStack(), event.getUseOnContext(), false).ifPresent(result -> {
                 event.cancelWithResult(switch (result)
                 {
-                    // This is the inverse of ItemInteractionResult.result()
-                    case SUCCESS, SUCCESS_NO_ITEM_USED -> ItemInteractionResult.SUCCESS;
-                    case CONSUME, CONSUME_PARTIAL -> ItemInteractionResult.CONSUME;
-                    case PASS -> ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-                    case FAIL -> ItemInteractionResult.FAIL;
+                    // This is the inverse of InteractionResult.result()
+                    case SUCCESS, SUCCESS_NO_ITEM_USED -> InteractionResult.SUCCESS;
+                    case CONSUME, CONSUME_PARTIAL -> InteractionResult.CONSUME;
+                    case PASS -> InteractionResult.TRY_WITH_EMPTY_HAND;
+                    case FAIL -> InteractionResult.FAIL;
                 });
             });
         }
@@ -1357,7 +1358,7 @@ public final class ForgeEventHandler
         }
     }
 
-    public static void addReloadListeners(AddReloadListenerEvent event)
+    public static void addReloadListeners(AddServerReloadListenersEvent event)
     {
         DataManagers.REGISTRY.forEach(event::addListener);
         Helpers.setCachedRecipeManager(event.getServerResources().getRecipeManager());
@@ -1379,7 +1380,7 @@ public final class ForgeEventHandler
      * This is when tags are safe to be loaded, so we can do post reload actions that involve querying ingredients.
      * It is fired on both logical server and client after resources are reloaded (or, sent from server).
      * In addition, during the first load on a server in {@link Main}, the server won't exist yet at all.
-     * In that case, we need to rely on the fact that {@link AddReloadListenerEvent} will be fired before that point, and we can capture the server's recipe manager there.
+     * In that case, we need to rely on the fact that {@link AddServerReloadListenersEvent} will be fired before that point, and we can capture the server's recipe manager there.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void onTagsUpdated(TagsUpdatedEvent event)
@@ -1445,7 +1446,7 @@ public final class ForgeEventHandler
 
     public static void onMount(EntityMountEvent event)
     {
-        if (event.getEntityBeingMounted() instanceof Boat && event.getEntityMounting() instanceof Predator)
+        if (event.getEntityBeingMounted() instanceof AbstractBoat && event.getEntityMounting() instanceof Predator)
         {
             event.setCanceled(true);
         }
