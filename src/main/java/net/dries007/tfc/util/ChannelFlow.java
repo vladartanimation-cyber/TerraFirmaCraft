@@ -32,7 +32,9 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.dries007.tfc.common.capabilities.TFCFluidHandler;
+import net.dries007.tfc.common.capabilities.TFCFluidHandlerItem;
+import net.dries007.tfc.common.fluids.FluidHelpers;
 import net.dries007.tfc.common.capabilities.TFCItemHandler;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.Nullable;
@@ -47,14 +49,14 @@ public class ChannelFlow
     public static void fromCrucible(LevelAccessor level, CrucibleBlockEntity source, BlockPos originChannel)
     {
         // This checks that metal is present and molten
-        Optional<IFluidHandler> iFldHandler = MoldTableBlockEntity.getFluidHandlerIfAppropriate(source, Optional.empty());
+        Optional<TFCFluidHandler> iFldHandler = MoldTableBlockEntity.getFluidHandlerIfAppropriate(source, Optional.empty());
         if (iFldHandler.isEmpty())
         {
             return;
         }
 
         // Get fluid properties
-        FluidStack fluidStack = iFldHandler.get().drain(1, IFluidHandler.FluidAction.SIMULATE);
+        FluidStack fluidStack = iFldHandler.get().drain(1, TFCFluidHandler.FluidAction.SIMULATE);
         Fluid fluid = fluidStack.getFluid();
         Identifier fluidKey = BuiltInRegistries.FLUID.getKey(fluid);
 
@@ -348,7 +350,7 @@ public class ChannelFlow
         if (!fluidStack.isEmpty())
         {
             final ItemStack stack = inventory.getStackInSlot(slot);
-            final @Nullable IFluidHandler fluidCap = stack.getCapability(Capabilities.FluidHandler.ITEM);
+            final @Nullable TFCFluidHandlerItem fluidCap = FluidHelpers.getItemFluidHandler(stack);
             if (fluidCap != null)
             {
                 int filled = fluidCap.fill(fluidStack, IFluidHandler.FluidAction.SIMULATE);
