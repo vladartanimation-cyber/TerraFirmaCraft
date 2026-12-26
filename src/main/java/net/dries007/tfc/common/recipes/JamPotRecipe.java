@@ -12,13 +12,13 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+
 
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.blockentities.IPotInventory;
@@ -35,29 +35,29 @@ public class JamPotRecipe extends PotRecipe
         PotRecipe.CODEC.forGetter(c -> c),
         ItemStack.CODEC.fieldOf("unsealed_result").forGetter(c -> c.jarredStack),
         ItemStack.CODEC.fieldOf("sealed_result").forGetter(c -> c.jarredStackWithLid),
-        ResourceLocation.CODEC.fieldOf("texture").forGetter(c -> c.texture)
+        Identifier.CODEC.fieldOf("texture").forGetter(c -> c.texture)
     ).apply(i, JamPotRecipe::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, JamPotRecipe> STREAM_CODEC = StreamCodec.composite(
         PotRecipe.STREAM_CODEC, c -> c,
         ItemStack.STREAM_CODEC, c -> c.jarredStack,
         ItemStack.STREAM_CODEC, c -> c.jarredStackWithLid,
-        ResourceLocation.STREAM_CODEC, c -> c.texture,
+        Identifier.STREAM_CODEC, c -> c.texture,
         JamPotRecipe::new
     );
 
     public static final PotOutput.OutputType OUTPUT_TYPE = (provider, nbt) -> {
         ItemStack stack = ItemStack.parseOptional(provider, nbt.getCompound("unsealed_result"));
         ItemStack stack2 = ItemStack.parseOptional(provider, nbt.getCompound("sealed_result"));
-        ResourceLocation texture = Helpers.resourceLocation(nbt.getString("texture"));
+        Identifier texture = Helpers.identifier(nbt.getString("texture"));
         return new JamPotRecipe.JamOutput(stack, stack2, texture);
     };
 
     private final ItemStack jarredStack;
     private final ItemStack jarredStackWithLid;
-    private final ResourceLocation texture;
+    private final Identifier texture;
 
-    public JamPotRecipe(PotRecipe base, ItemStack jarredStack, ItemStack jarredStackWithLid, ResourceLocation texture)
+    public JamPotRecipe(PotRecipe base, ItemStack jarredStack, ItemStack jarredStackWithLid, Identifier texture)
     {
         super(base);
         this.jarredStack = jarredStack;
@@ -71,7 +71,7 @@ public class JamPotRecipe extends PotRecipe
         return jarredStackWithLid;
     }
 
-    public ResourceLocation getTexture()
+    public Identifier getTexture()
     {
         return texture;
     }
@@ -89,7 +89,7 @@ public class JamPotRecipe extends PotRecipe
         return TFCRecipeSerializers.POT_JAM.get();
     }
 
-    public record JamOutput(ItemStack unsealedStack, ItemStack sealedStack, ResourceLocation texture) implements PotOutput
+    public record JamOutput(ItemStack unsealedStack, ItemStack sealedStack, Identifier texture) implements PotOutput
     {
         @Override
         public boolean isEmpty()
@@ -98,29 +98,31 @@ public class JamPotRecipe extends PotRecipe
         }
 
         @Override
-        public ItemInteractionResult onInteract(IPotInventory entity, Player player, ItemStack clickedWith)
+        public InteractionResult onInteract(IPotInventory entity, Player player, ItemStack clickedWith)
         {
             if (Helpers.isItem(clickedWith, TFCItems.EMPTY_JAR) && !unsealedStack.isEmpty())
             {
                 // take the player's empty jar
                 clickedWith.shrink(1);
                 sealedStack.shrink(1);
-                ItemHandlerHelper.giveItemToPlayer(player, unsealedStack.split(1));
-                return ItemInteractionResult.sidedSuccess(player.level().isClientSide);
+                ItemStack output = unsealedStack.split(1);
+                if (!player.getInventory().add(output)) player.drop(output, false);
+                return InteractionResult.SUCCESS;
             }
             if (Helpers.isItem(clickedWith, TFCTags.Items.EMPTY_JARS_WITH_LID) && !sealedStack.isEmpty())
             {
                 // take the player's empty jar
                 clickedWith.shrink(1);
                 unsealedStack.shrink(1);
-                ItemHandlerHelper.giveItemToPlayer(player, sealedStack.split(1));
+                ItemStack output = sealedStack.split(1);
+                if (!player.getInventory().add(output)) player.drop(output, false);
                 return ItemInteractionResult.sidedSuccess(player.level().isClientSide);
             }
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.PASS;
         }
 
         @Override
-        public ResourceLocation getRenderTexture()
+        public Identifier getRenderTexture()
         {
             return texture;
         }
