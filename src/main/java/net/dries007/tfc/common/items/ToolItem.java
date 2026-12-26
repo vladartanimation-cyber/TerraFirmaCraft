@@ -30,9 +30,9 @@ public class ToolItem extends Item
         return Helpers.isBlock(state.getBlock(), TFCTags.Blocks.CONSUMES_TOOL_DURABILITY) || state.getDestroySpeed(level, pos) != 0.0F;
     }
 
-    public ToolItem(LevelTier tier, TagKey<Block> mineableBlocks, float attackDamage, float attackSpeed, Properties properties)
+    public ToolItem(LevelTier tier, TagKey<Block> mineableBlocks, float attackDamageFactor, float attackSpeed, Properties properties)
     {
-        super(tier.material().applyToolProperties(properties, mineableBlocks, attackDamage, attackSpeed, 0f));
+        super(tier.material().applyToolProperties(properties, mineableBlocks, tier.productAttackDamageBaseline(attackDamageFactor), attackSpeed, 0f));
     }
 
     @Override

@@ -30,9 +30,9 @@ import net.dries007.tfc.util.Helpers;
  */
 public class TFCHoeItem extends Item
 {
-    public TFCHoeItem(LevelTier tier, Properties properties)
+    public TFCHoeItem(LevelTier tier, float attackDamageFactor, float attackSpeed, Properties properties)
     {
-        super(tier.material().applyToolProperties(properties, TFCTags.Blocks.MINEABLE_WITH_HOE, 0.5f, -2.0f, 0f));
+        super(tier.material().applyToolProperties(properties, TFCTags.Blocks.MINEABLE_WITH_HOE, tier.productAttackDamageBaseline(attackDamageFactor), attackSpeed, 0f));
     }
 
     @Override

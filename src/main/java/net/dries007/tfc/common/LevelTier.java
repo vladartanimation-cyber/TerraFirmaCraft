@@ -29,6 +29,11 @@ public interface LevelTier
         return material().attackDamageBonus();
     }
 
+    default float productAttackDamageBaseline(float attackDamageFactor)
+    {
+        return (attackDamageFactor - 1f) * getAttackDamageBonus();
+    }
+
     default int getEnchantmentValue()
     {
         return material().enchantmentValue();

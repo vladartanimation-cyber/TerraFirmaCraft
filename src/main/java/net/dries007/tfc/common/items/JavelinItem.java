@@ -37,9 +37,9 @@ public class JavelinItem extends Item
 {
     private final LevelTier tier;
 
-    public JavelinItem(LevelTier tier, Properties properties)
+    public JavelinItem(LevelTier tier, float attackDamageFactor, float attackSpeed, Properties properties)
     {
-        super(properties.sword(tier.material(), 0.7f, -2.6f));
+        super(tier.material().applySwordProperties(properties, tier.productAttackDamageBaseline(attackDamageFactor), attackSpeed));
         this.tier = tier;
     }
 
