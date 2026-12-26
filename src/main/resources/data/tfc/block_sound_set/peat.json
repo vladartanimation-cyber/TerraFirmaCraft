@@ -1,0 +1,9 @@
+{
+  "volume": 1,
+  "pitch": 1,
+  "break_sound": "tfc:block.peat.break",
+  "step_sound": "tfc:block.peat.step",
+  "place_sound": "tfc:block.peat.place",
+  "hit_sound": "tfc:block.peat.hit",
+  "fall_sound": "tfc:block.peat.fall"
+}

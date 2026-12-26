@@ -1,0 +1,9 @@
+{
+  "volume": 1,
+  "pitch": 1,
+  "break_sound": "tfc:block.charcoal.break",
+  "step_sound": "tfc:block.charcoal.step",
+  "place_sound": "tfc:block.charcoal.place",
+  "hit_sound": "tfc:block.charcoal.hit",
+  "fall_sound": "tfc:block.charcoal.fall"
+}

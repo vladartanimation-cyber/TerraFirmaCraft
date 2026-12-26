@@ -1,0 +1,9 @@
+{
+  "volume": 1,
+  "pitch": 1,
+  "break_sound": "tfc:block.thatch.break",
+  "step_sound": "tfc:block.thatch.step",
+  "place_sound": "tfc:block.thatch.place",
+  "hit_sound": "tfc:block.thatch.hit",
+  "fall_sound": "tfc:block.thatch.fall"
+}

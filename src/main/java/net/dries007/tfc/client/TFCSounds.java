@@ -10,10 +10,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.level.block.SoundType;
-import net.neoforged.neoforge.common.util.DeferredSoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -78,10 +78,10 @@ public final class TFCSounds
     public static final Id BLUE_STEEL_EQUIP = register("item.armor.equip_blue_steel");
     public static final Id RED_STEEL_EQUIP = register("item.armor.equip_red_steel");
 
-    public static final SoundType CHARCOAL = registerBlock("charcoal");
-    public static final SoundType THATCH = registerBlock("thatch");
-    public static final SoundType PEAT = registerBlock("peat");
-    public static final SoundType THIN = registerBlock("thin");
+    public static final ResourceKey<BlockSoundSet> CHARCOAL = registerBlock("charcoal");
+    public static final ResourceKey<BlockSoundSet> THATCH = registerBlock("thatch");
+    public static final ResourceKey<BlockSoundSet> PEAT = registerBlock("peat");
+    public static final ResourceKey<BlockSoundSet> THIN = registerBlock("thin");
 
     // Entities
     public static final EntityId PIG = registerEntity(SoundEvents.PIG_AMBIENT, SoundEvents.PIG_DEATH, SoundEvents.PIG_HURT, SoundEvents.PIG_STEP);
@@ -146,16 +146,9 @@ public final class TFCSounds
         return new Id(SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(Helpers.identifier(name))));
     }
 
-    private static SoundType registerBlock(String name)
+    private static ResourceKey<BlockSoundSet> registerBlock(String name)
     {
-        return new DeferredSoundType(
-            1.0f, 1.0f,
-            register("block.%s.break".formatted(name)),
-            register("block.%s.step".formatted(name)),
-            register("block.%s.place".formatted(name)),
-            register("block.%s.hit".formatted(name)),
-            register("block.%s.fall".formatted(name))
-        );
+        return ResourceKey.create(Registries.BLOCK_SOUND_SET, Helpers.identifier(name));
     }
 
     private static EntityId registerEntity(SoundEvent ambient, SoundEvent death, SoundEvent hurt, SoundEvent step)
