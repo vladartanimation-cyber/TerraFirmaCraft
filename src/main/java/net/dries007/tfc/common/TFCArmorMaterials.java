@@ -7,27 +7,27 @@
 package net.dries007.tfc.common;
 
 import java.util.EnumMap;
-import java.util.List;
-import net.minecraft.util.Util;
 import net.minecraft.core.Holder;
+import net.minecraft.core.ResourceKey;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterial;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.equipment.EquipmentAsset;
+import net.minecraft.world.item.equipment.EquipmentAssets;
 
-import net.dries007.tfc.TerraFirmaCraft;
 import net.dries007.tfc.client.TFCSounds;
 import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.util.registry.HolderHolder;
 
 public final class TFCArmorMaterials
 {
-    public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS = DeferredRegister.create(Registries.ARMOR_MATERIAL, TerraFirmaCraft.MOD_ID);
+    private static final TagKey<Item> NO_REPAIR_INGREDIENT = TagKey.create(Registries.ITEM, Helpers.identifier("no_armor_repair"));
 
     public static final Id COPPER = register("copper", TFCSounds.COPPER_EQUIP, 160, 200, 215, 150, 1, 3, 4, 1, 9, 0f, 0f);
-    public static final Id BISMUTH_BRONZE = register("bismuth_bronze", TFCSounds.BISMUTH_BRONZE_EQUIP,  250, 288, 311, 240, 1, 4, 4, 1, 9, 0f, 0f);
+    public static final Id BISMUTH_BRONZE = register("bismuth_bronze", TFCSounds.BISMUTH_BRONZE_EQUIP, 250, 288, 311, 240, 1, 4, 4, 1, 9, 0f, 0f);
     public static final Id BLACK_BRONZE = register("black_bronze", TFCSounds.BLACK_BRONZE_EQUIP, 285, 340, 336, 262, 1, 4, 4, 1, 9, 0f, 0f);
     public static final Id BRONZE = register("bronze", TFCSounds.BRONZE_EQUIP, 270, 315, 323, 251, 1, 4, 4, 1, 9, 0f, 0f);
     public static final Id WROUGHT_IRON = register("wrought_iron", TFCSounds.WROUGHT_IRON_EQUIP, 429, 495, 528, 370, 1, 4, 5, 2, 12, 0f, 0f);
@@ -42,26 +42,39 @@ public final class TFCArmorMaterials
         int feetDamage, int legDamage, int chestDamage, int headDamage,
         int feetReduction, int legReduction, int chestReduction, int headReduction,
         int enchantability, float toughness, float knockbackResistance
-    ) {
-        return new Id(ARMOR_MATERIALS.register(name, () -> new ArmorMaterial(
-            Util.make(new EnumMap<>(ArmorItem.Type.class), map -> {
-                map.put(ArmorItem.Type.BOOTS, feetReduction);
-                map.put(ArmorItem.Type.LEGGINGS, legReduction);
-                map.put(ArmorItem.Type.CHESTPLATE, chestReduction);
-                map.put(ArmorItem.Type.HELMET, headReduction);
-                map.put(ArmorItem.Type.BODY, chestReduction);
-            }),
+    )
+    {
+        final EnumMap<ArmorType, Integer> defense = new EnumMap<>(ArmorType.class);
+        defense.put(ArmorType.BOOTS, feetReduction);
+        defense.put(ArmorType.LEGGINGS, legReduction);
+        defense.put(ArmorType.CHESTPLATE, chestReduction);
+        defense.put(ArmorType.HELMET, headReduction);
+        defense.put(ArmorType.BODY, chestReduction);
+
+        // 26.4 uses one durability factor for all armor slots. Derive a close
+        // equivalent from the per-slot durability values used by the older API.
+        final int durability = Math.round((
+            feetDamage / 13f +
+            legDamage / 15f +
+            chestDamage / 16f +
+            headDamage / 11f
+        ) / 4f);
+        final ResourceKey<EquipmentAsset> assetId = ResourceKey.create(EquipmentAssets.ROOT_ID, Helpers.identifier(name));
+        final ArmorMaterial material = new ArmorMaterial(
+            durability,
+            defense,
             enchantability,
             equipSound.holder(),
-            () -> Ingredient.EMPTY,
-            List.of(new ArmorMaterial.Layer(Helpers.identifier(name))),
             toughness,
-            knockbackResistance
-        )), feetDamage, legDamage, chestDamage, headDamage);
+            knockbackResistance,
+            NO_REPAIR_INGREDIENT,
+            assetId
+        );
+        return new Id(material, feetDamage, legDamage, chestDamage, headDamage);
     }
 
     public record Id(
-        Holder<ArmorMaterial> holder,
+        ArmorMaterial material,
         int feetDamage,
         int legDamage,
         int chestDamage,

@@ -14,8 +14,8 @@ import java.util.function.Supplier;
 import net.minecraft.core.Holder;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.AnimalArmorItem;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -177,9 +177,9 @@ public enum Metal implements StringRepresentable, RegistryMetal
     }
 
     @Override
-    public Holder<ArmorMaterial> armorMaterial()
+    public ArmorMaterial armorMaterial()
     {
-        return Objects.requireNonNull(armorMaterial).holder();
+        return Objects.requireNonNull(armorMaterial).material();
     }
 
     @Override
