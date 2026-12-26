@@ -18,7 +18,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.dries007.tfc.common.capabilities.TFCFluidHandler;
 
 import net.dries007.tfc.common.blockentities.IPotInventory;
 import net.dries007.tfc.common.recipes.outputs.ItemStackProvider;
@@ -124,7 +124,7 @@ public class SimplePotRecipe extends PotRecipe
                 inventory.setStackInSlot(inventory.inputStart() + i, itemOutputs.get(i));
             }
             inventory.clearFluid();
-            inventory.fill(fluidOutput, IFluidHandler.FluidAction.EXECUTE);
+            inventory.fill(fluidOutput, TFCFluidHandler.FluidAction.EXECUTE);
         }
     }
 }
