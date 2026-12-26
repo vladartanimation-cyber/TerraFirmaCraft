@@ -25,9 +25,7 @@ import com.google.common.collect.ImmutableSet;
 import com.mojang.logging.LogUtils;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.core.BlockPos;
@@ -291,17 +289,17 @@ public final class SelfTests
     @SuppressWarnings("deprecation")
     private static boolean validateModels()
     {
-        final BlockModelShaper shaper = Minecraft.getInstance().getBlockRenderer().getBlockModelShaper();
-        final BakedModel missingModel = shaper.getModelManager().getMissingModel();
-        final TextureAtlasSprite missingParticle = missingModel.getParticleIcon();
+        final var modelSet = Minecraft.getInstance().getModelManager().getBlockStateModelSet();
+        final var missingModel = modelSet.missingModel();
+        final var missingParticle = missingModel.particleMaterial();
 
         final List<BlockState> missingModelErrors = TFCBlocks.BLOCKS.getEntries()
             .stream()
-            .flatMap(states(s -> s.getRenderShape() == RenderShape.MODEL && shaper.getBlockModel(s) == missingModel))
+            .flatMap(states(s -> s.getRenderShape() == RenderShape.MODEL && modelSet.get(s) == missingModel))
             .toList();
         final List<BlockState> missingParticleErrors = TFCBlocks.BLOCKS.getEntries()
             .stream()
-            .flatMap(states(s -> !s.isAir() && !(s.getBlock() instanceof IngotPileBlock) && !(s.getBlock() instanceof PlantBlock) && !(s.getBlock() instanceof BodyPlantBlock) && !(s.getBlock() instanceof TopPlantBlock) && !(s.getBlock() instanceof TFCLeavesBlock) && !(s.getBlock() instanceof ScrapingBlock) && !(s.getBlock() instanceof MoldTableBlock) && shaper.getParticleIcon(s) == missingParticle))
+            .flatMap(states(s -> !s.isAir() && !(s.getBlock() instanceof IngotPileBlock) && !(s.getBlock() instanceof PlantBlock) && !(s.getBlock() instanceof BodyPlantBlock) && !(s.getBlock() instanceof TopPlantBlock) && !(s.getBlock() instanceof TFCLeavesBlock) && !(s.getBlock() instanceof ScrapingBlock) && !(s.getBlock() instanceof MoldTableBlock) && modelSet.getParticleMaterial(s).equals(missingParticle)))
             .toList();
 
         return logErrors("{} block states with missing models:", missingModelErrors, LOGGER)
