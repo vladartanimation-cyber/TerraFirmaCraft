@@ -19,10 +19,11 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.neoforged.neoforge.capabilities.Capabilities;
+
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+
+import net.dries007.tfc.common.capabilities.TFCFluidHandler;
+import net.dries007.tfc.common.capabilities.TFCFluidHandlerItem;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 import net.dries007.tfc.common.blockentities.BarrelBlockEntity;
@@ -84,20 +85,20 @@ public class InstantFluidBarrelRecipe extends BarrelRecipe
         inventory.whileMutable(() -> {
 
             // Extract input fluid - this will be converted, so we need to unconditionally drain all of it, and void excess.
-            final FluidStack primaryFluid = inventory.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE);
+            final FluidStack primaryFluid = inventory.drain(Integer.MAX_VALUE, TFCFluidHandler.FluidAction.EXECUTE);
 
             // This can be invoked either with the stack in the primary input slot, or the stack in the fluid input slot, and the behavior will change accordingly
             // If we match a slot in the input slot, we continue, otherwise we assume matching the fluid IO slots
             final boolean inputIsItemSlot = matches(inventory.getStackInSlot(BarrelBlockEntity.SLOT_ITEM), primaryFluid);
             final ItemStack originalStack = Helpers.removeStack(inventory, inputIsItemSlot ? BarrelBlockEntity.SLOT_ITEM : BarrelBlockEntity.SLOT_FLUID_CONTAINER_IN);
-            final IFluidHandlerItem fluidHandler = originalStack.copyWithCount(1).getCapability(Capabilities.FluidHandler.ITEM);
+            final TFCFluidHandlerItem fluidHandler = FluidHelpers.getItemFluidHandler(originalStack.copyWithCount(1));
 
             if (fluidHandler == null)
             {
                 return;
             }
 
-            final FluidStack addedFluid = fluidHandler.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.SIMULATE);
+            final FluidStack addedFluid = fluidHandler.drain(Integer.MAX_VALUE, TFCFluidHandler.FluidAction.SIMULATE);
 
             // Calculate the multiplier in use for this recipe.
             // Both fluid ingredients are required to be > 0
@@ -110,23 +111,23 @@ public class InstantFluidBarrelRecipe extends BarrelRecipe
             // Figure out exactly how much of the input fluid to consume, and attempt to consume that amount.
             // If we can't consume exactly that amount, we are aggressive and void excess.
             final int targetAddedFluid = multiplier * this.addedFluid.amount();
-            final FluidStack actualAddedFluid = fluidHandler.drain(targetAddedFluid, IFluidHandler.FluidAction.SIMULATE);
+            final FluidStack actualAddedFluid = fluidHandler.drain(targetAddedFluid, TFCFluidHandler.FluidAction.SIMULATE);
             if (actualAddedFluid.isEmpty() || actualAddedFluid.getAmount() < targetAddedFluid)
             {
                 // Drain everything, which was checked earlier
-                fluidHandler.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE);
+                fluidHandler.drain(Integer.MAX_VALUE, TFCFluidHandler.FluidAction.EXECUTE);
             }
             else
             {
                 // We drained exactly how much we needed to
-                fluidHandler.drain(targetAddedFluid, IFluidHandler.FluidAction.EXECUTE);
+                fluidHandler.drain(targetAddedFluid, TFCFluidHandler.FluidAction.EXECUTE);
             }
 
             // Set the output fluid
             final FluidStack outputFluid = this.outputFluid.copy();
 
             outputFluid.setAmount(Math.min(TFCConfig.SERVER.barrelCapacity.get(), outputFluid.getAmount() * multiplier));
-            inventory.fill(outputFluid, IFluidHandler.FluidAction.EXECUTE);
+            inventory.fill(outputFluid, TFCFluidHandler.FluidAction.EXECUTE);
 
             // Set the input item
             // We removed it entirely later, so we just need to put it in the slot where the excess is

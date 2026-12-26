@@ -60,6 +60,11 @@ public final class FluidHelpers
 {
     public static final int BUCKET_VOLUME = 1000;
 
+    public static @Nullable TFCFluidHandlerItem getItemFluidHandler(ItemStack stack)
+    {
+        return itemFluidHandler(stack);
+    }
+
     private static @Nullable TFCFluidHandlerItem itemFluidHandler(ItemStack stack)
     {
         if (stack.isEmpty())

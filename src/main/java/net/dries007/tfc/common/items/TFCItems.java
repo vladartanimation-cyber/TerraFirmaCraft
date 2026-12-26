@@ -23,12 +23,12 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.Item.Properties;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MobBucketItem;
-import net.minecraft.world.item.SignItem;
+
 import net.minecraft.world.item.StandingAndWallBlockItem;
 import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.common.DeferredSpawnEggItem;
+import net.minecraft.world.item.SpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -117,7 +117,7 @@ public final class TFCItems
 
     public static final Map<Wood, ItemId> CHEST_MINECARTS = Helpers.mapOf(Wood.class, wood -> register("wood/chest_minecart/" + wood.name(), () -> new TFCMinecartItem(new Properties(), TFCEntities.CHEST_MINECART, () -> TFCBlocks.WOODS.get(wood).get(Wood.BlockType.CHEST).get().asItem())));
 
-    public static final Map<Wood, ItemId> SIGNS = Helpers.mapOf(Wood.class, wood -> register("wood/sign/" + wood.name(), () -> new SignItem(new Properties(), TFCBlocks.WOODS.get(wood).get(Wood.BlockType.SIGN).get(), TFCBlocks.WOODS.get(wood).get(Wood.BlockType.WALL_SIGN).get())));
+    public static final Map<Wood, ItemId> SIGNS = Helpers.mapOf(Wood.class, wood -> register("wood/sign/" + wood.name(), () -> new StandingAndWallBlockItem(TFCBlocks.WOODS.get(wood).get(Wood.BlockType.SIGN).get(), TFCBlocks.WOODS.get(wood).get(Wood.BlockType.WALL_SIGN).get(), new Properties(), Direction.DOWN)));
 
     public static final Map<Wood, Map<Metal, ItemId>> HANGING_SIGNS = Helpers.mapOf(Wood.class, wood ->
         Helpers.mapOf(Metal.class, Metal::allParts, metal ->
@@ -430,7 +430,7 @@ public final class TFCItems
 
     private static <T extends Mob> ItemId registerSpawnEgg(IdHolder<EntityType<T>> entity)
     {
-        return register("spawn_egg/" + entity.getId().getPath(), () -> new DeferredSpawnEggItem(entity.holder(), 0xffffff, 0xffffff, new Properties()));
+        return register("spawn_egg/" + entity.getId().getPath(), () -> new SpawnEggItem(new Properties().spawns(entity.get())));
     }
 
     private static ItemId register(String name)
