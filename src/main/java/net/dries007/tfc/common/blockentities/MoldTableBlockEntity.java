@@ -436,7 +436,7 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
      * If it does not have them, it implements some default behaviour for every method.
      * Moreover, it adds some custom behaviour for fill
      */
-    public static class MoldBlockInventory implements IFluidHandler, IHeatConsumer, DelegateItemHandler, TFCItemHandler
+    public static class MoldBlockInventory implements IFluidHandler, IHeatConsumer, DelegateItemHandler
     {
         private final MoldTableBlockEntity moldTable;
         private final InventoryItemHandler inventory;

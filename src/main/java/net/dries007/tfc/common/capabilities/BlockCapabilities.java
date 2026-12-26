@@ -73,6 +73,9 @@ public final class BlockCapabilities
 
     private static void registerInventory(RegisterCapabilitiesEvent event, Supplier<? extends BlockEntityType<? extends InventoryBlockEntity<?>>> type)
     {
-        event.registerBlockEntity(ITEM, type.get(), InventoryBlockEntity::getSidedInventory);
+        event.registerBlockEntity(ITEM, type.get(), (object, context) -> {
+            final var handler = object.getSidedInventory(context);
+            return handler == null ? null : handler.getResourceHandler();
+        });
     }
 }

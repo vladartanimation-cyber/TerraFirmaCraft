@@ -294,7 +294,7 @@ public abstract class InventoryBlockEntity<C extends TFCItemHandler> extends TFC
      * A factory interface for the inventory field, allows self references in the constructor
      */
     @FunctionalInterface
-    public interface InventoryFactory<C extends IItemHandlerModifiable & INBTSerializable<CompoundTag>>
+    public interface InventoryFactory<C extends TFCItemHandler>
     {
         C create(InventoryBlockEntity<C> entity);
     }

@@ -604,7 +604,7 @@ public class BarrelBlockEntity extends TickableInventoryBlockEntity<BarrelBlockE
             : 0;
     }
 
-    public static class BarrelInventory implements DelegateItemHandler, DelegateFluidHandler, NonEmptyInput, FluidTankCallback, net.dries007.tfc.common.recipes.input.BarrelInventory, TFCItemHandler
+    public static class BarrelInventory implements DelegateItemHandler, DelegateFluidHandler, NonEmptyInput, FluidTankCallback, net.dries007.tfc.common.recipes.input.BarrelInventory
     {
         public static final FluidContainerInfo INFO = new FluidContainerInfo()
         {
