@@ -44,7 +44,6 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 import net.dries007.tfc.common.capabilities.TFCItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.TerraFirmaCraft;
@@ -60,7 +59,7 @@ import net.dries007.tfc.util.Helpers;
  */
 public abstract class InventoryBlockEntity<C extends TFCItemHandler> extends TFCBlockEntity implements ISlotCallback, MenuProvider, Clearable
 {
-    public static InventoryFactory<ItemStackHandler> defaultInventory(int slots)
+    public static InventoryFactory<InventoryItemHandler> defaultInventory(int slots)
     {
         return self -> new InventoryItemHandler(self, slots);
     }

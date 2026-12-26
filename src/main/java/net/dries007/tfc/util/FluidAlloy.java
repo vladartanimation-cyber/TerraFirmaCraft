@@ -28,7 +28,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+import net.dries007.tfc.common.capabilities.TFCFluidHandler.FluidAction;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.component.fluid.FluidContainerInfo;
