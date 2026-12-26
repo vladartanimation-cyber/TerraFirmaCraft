@@ -17,7 +17,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
-import net.minecraft.world.level.levelgen.placement.PlacementModifier;
+
 
 import net.dries007.tfc.world.Codecs;
 import net.dries007.tfc.world.Seed;
@@ -30,7 +30,7 @@ import net.dries007.tfc.world.volcano.CenteredFeatureNoiseSampler;
  * needs to override {@link #createContext(Seed)} to be able to provide either "generate at the center of",
  * or "generate within a distance of", these features.
  */
-public abstract class CenterOrDistanceToPlacement<T extends CenteredFeatureNoiseSampler> extends PlacementModifier
+public abstract class CenterOrDistanceToPlacement<T extends CenteredFeatureNoiseSampler> extends StreamPlacementModifier
 {
     public static <E extends CenterOrDistanceToPlacement<?>> MapCodec<E> codec(Function3<Boolean, Float, Float, E> factory)
     {
