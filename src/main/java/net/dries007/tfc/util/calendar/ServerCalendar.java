@@ -151,6 +151,7 @@ public final class ServerCalendar extends Calendar
             if ((calendarTicks & 0x100) == 0) checkIfInTheFuture(level);
         }
         updateDayTime(level);
+        CalendarWorldData.get(level).setDirty();
     }
 
     void checkIfInTheFuture(ServerLevel level)

@@ -7,6 +7,8 @@
 package net.dries007.tfc.util.calendar;
 
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -24,6 +26,15 @@ import net.dries007.tfc.config.TFCConfig;
 public class Calendar implements ICalendar
 {
     public static final int DEFAULT_MONTH_LENGTH = 8;
+
+    public static final Codec<Calendar> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+        Codec.INT.fieldOf("daysInMonth").forGetter(c -> c.daysInMonth),
+        Codec.LONG.fieldOf("playerTime").forGetter(c -> c.playerTicks),
+        Codec.LONG.fieldOf("calendarTime").forGetter(c -> c.calendarTicks),
+        Codec.FLOAT.fieldOf("calendarTickRate").forGetter(c -> c.calendarTickRate),
+        Codec.FLOAT.fieldOf("calendarPartialTick").forGetter(c -> c.calendarPartialTick),
+        Codec.BOOL.fieldOf("arePlayersLoggedOn").forGetter(c -> c.arePlayersLoggedOn)
+    ).apply(instance, Calendar::new));
 
     public static final Logger LOGGER = LogUtils.getLogger();
     public static final StreamCodec<ByteBuf, Calendar> STREAM_CODEC = StreamCodec.composite(

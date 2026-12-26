@@ -156,12 +156,12 @@ public class CrucibleBlockEntity extends TickableInventoryBlockEntity<CrucibleBl
         // Fill output
         if (crucible.inventory.isMolten())
         {
-            final FluidStack outputDrop = crucible.inventory.drain(1, IFluidHandler.FluidAction.SIMULATE);
+            final FluidStack outputDrop = crucible.inventory.drain(1, TFCFluidHandler.FluidAction.SIMULATE);
             final FluidStack outputRemainder = Helpers.mergeOutputFluidIntoSlot(crucible.inventory, outputDrop, crucible.temperature, SLOT_OUTPUT);
             if (outputRemainder.isEmpty())
             {
                 // Remainder was emptied, so do the extraction for real
-                crucible.inventory.drain(1, IFluidHandler.FluidAction.EXECUTE);
+                crucible.inventory.drain(1, TFCFluidHandler.FluidAction.EXECUTE);
             }
             crucible.markForSync();
         }

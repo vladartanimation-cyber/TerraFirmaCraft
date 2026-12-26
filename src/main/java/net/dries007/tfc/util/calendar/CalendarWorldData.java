@@ -6,52 +6,40 @@
 
 package net.dries007.tfc.util.calendar;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerLevel;
+import com.mojang.serialization.Codec;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
+
+import net.dries007.tfc.util.Helpers;
 
 import static net.dries007.tfc.TerraFirmaCraft.*;
 
 public class CalendarWorldData extends SavedData
 {
-    private static final String NAME = MOD_ID + "_calendar";
-    private static final Factory<CalendarWorldData> FACTORY = new Factory<>(CalendarWorldData::new, CalendarWorldData
-    ::load);
+    // Identifier.toDebugFileName() keeps the legacy data/tfc_calendar.dat filename.
+    public static final SavedDataType<CalendarWorldData> TYPE = new SavedDataType<>(
+        Helpers.identifier("calendar"),
+        CalendarWorldData::new,
+        Calendar.CODEC.fieldOf("calendar")
+            .xmap(CalendarWorldData::new, data -> Calendars.SERVER)
+            .codec()
+    );
 
-    public static CalendarWorldData get(ServerLevel level)
+    public static CalendarWorldData get(net.minecraft.server.level.ServerLevel level)
     {
-        return level.getDataStorage().computeIfAbsent(FACTORY, NAME);
-    }
-
-    private static CalendarWorldData load(CompoundTag nbt, HolderLookup.Provider provider)
-    {
-        final CalendarWorldData data = new CalendarWorldData();
-        data.calendar.read(nbt.getCompound("calendar"));
-        return data;
+        return level.getDataStorage().computeIfAbsent(TYPE);
     }
 
     private final Calendar calendar;
 
     public CalendarWorldData()
     {
-        this.calendar = new Calendar();
+        this(new Calendar());
     }
 
-    @Override
-    public CompoundTag save(CompoundTag nbt, HolderLookup.Provider registries)
+    private CalendarWorldData(Calendar calendar)
     {
-        nbt.put("calendar", Calendars.SERVER.write());
-        return nbt;
-    }
-
-    /**
-     * Since this updates every tick, and doesn't store a local copy always assume it needs saving to disk
-     */
-    @Override
-    public boolean isDirty()
-    {
-        return true;
+        this.calendar = calendar;
     }
 
     public Calendar getCalendar()
