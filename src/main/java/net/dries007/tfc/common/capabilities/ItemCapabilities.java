@@ -12,9 +12,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.ItemCapability;
+import net.neoforged.neoforge.transfer.ItemAccessResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
-import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.blocks.TFCBlocks;
@@ -26,6 +30,8 @@ import net.dries007.tfc.common.component.heat.HeatCapability;
 import net.dries007.tfc.common.component.heat.HeatComponent;
 import net.dries007.tfc.common.component.heat.HeatDefinition;
 import net.dries007.tfc.common.component.heat.IHeat;
+import net.dries007.tfc.common.component.food.FoodCapability;
+import net.dries007.tfc.common.component.food.FoodTraits;
 import net.dries007.tfc.common.component.mold.IMold;
 import net.dries007.tfc.common.component.mold.Mold;
 import net.dries007.tfc.common.component.mold.Vessel;
@@ -58,7 +64,7 @@ public final class ItemCapabilities
     public static final ItemCapability<IMold, @Nullable Void> MOLD = ItemCapability.createVoid(Helpers.identifier("mold"), IMold.class);
 
     public static final ItemCapability<IFluidHandlerItem, @Nullable Void> FLUID = Capabilities.FluidHandler.ITEM;
-    public static final ItemCapability<IItemHandler, @Nullable Void> ITEM = Capabilities.ItemHandler.ITEM;
+    public static final ItemCapability<ResourceHandler<ItemResource>, ItemAccess> ITEM = Capabilities.Item.ITEM;
 
 
     public static void register(RegisterCapabilitiesEvent event)
@@ -83,7 +89,7 @@ public final class ItemCapabilities
         event.registerItem(MOLD, ItemCapabilities::forVessel, vessels);
         event.registerItem(HEAT, ItemCapabilities::forVessel, vessels);
         event.registerItem(FLUID, ItemCapabilities::forVessel, vessels);
-        event.registerItem(ITEM, ItemCapabilities::forVessel, vessels);
+        event.registerItem(ITEM, ItemCapabilities::forVesselItems, vessels);
 
         final ItemLike[] barrels = TFCBlocks.WOODS.values()
             .stream()
@@ -118,6 +124,71 @@ public final class ItemCapabilities
     public static @Nullable Vessel forVessel(ItemStack stack, @Nullable Void context)
     {
         return stack.getItem() instanceof VesselItem item ? new Vessel(stack, item.containerInfo()) : null;
+    }
+
+    private static @Nullable ResourceHandler<ItemResource> forVesselItems(ItemStack stack, ItemAccess access)
+    {
+        return stack.getItem() instanceof VesselItem ? new VesselItemResourceHandler(access) : null;
+    }
+
+    /**
+     * ResourceHandler view over a vessel's item slots. ItemAccessResourceHandler applies updates transactionally
+     * to the component-bearing vessel stack, while this adapter preserves TFC's hidden preserved-food trait.
+     */
+    private static final class VesselItemResourceHandler extends ItemAccessResourceHandler<ItemResource>
+    {
+        private VesselItemResourceHandler(ItemAccess access)
+        {
+            super(access, net.dries007.tfc.common.component.mold.VesselComponent.SLOTS);
+        }
+
+        private @Nullable Vessel vessel(ItemResource container)
+        {
+            return ItemCapabilities.forVessel(container.toStack(1), null);
+        }
+
+        @Override
+        protected ItemResource getResourceFrom(ItemResource accessResource, int index)
+        {
+            final Vessel vessel = vessel(accessResource);
+            if (vessel == null || !vessel.isInventory()) return ItemResource.EMPTY;
+            final ItemStack content = FoodCapability.removeTrait(vessel.getStackInSlot(index).copy(), FoodTraits.PRESERVED);
+            return ItemResource.of(content);
+        }
+
+        @Override
+        protected int getAmountFrom(ItemResource accessResource, int index)
+        {
+            final Vessel vessel = vessel(accessResource);
+            return vessel == null || !vessel.isInventory() ? 0 : vessel.getStackInSlot(index).getCount();
+        }
+
+        @Override
+        protected ItemResource update(ItemResource accessResource, int index, ItemResource newResource, int newAmount)
+        {
+            final ItemStack container = accessResource.toStack(1);
+            final Vessel vessel = ItemCapabilities.forVessel(container, null);
+            if (vessel == null || !vessel.isInventory()) return ItemResource.EMPTY;
+            vessel.setStackInSlot(index, newResource.toStack(newAmount));
+            return ItemResource.of(container);
+        }
+
+        @Override
+        protected int getCapacity(int index, ItemResource resource)
+        {
+            final Vessel vessel = vessel(itemAccess.getResource());
+            if (vessel == null || !vessel.isInventory()) return 0;
+            final int capacity = vessel.containerInfo().slotCapacity();
+            return resource.isEmpty() ? capacity : Math.min(capacity, resource.getMaxStackSize());
+        }
+
+        @Override
+        public boolean isValid(int index, ItemResource resource)
+        {
+            final Vessel vessel = vessel(itemAccess.getResource());
+            return vessel != null && vessel.isInventory()
+                && (resource.isEmpty() || vessel.containerInfo().canContainItem(resource.toStack()));
+        }
     }
 
     public static @Nullable FluidContainerHandler forLamp(ItemStack stack, @Nullable Void context)
