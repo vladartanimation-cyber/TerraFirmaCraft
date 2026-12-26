@@ -12,7 +12,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -52,7 +52,7 @@ public class LobsterTrapBlock extends DeviceBlock implements IFluidLoggable
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
     {
         if (Helpers.isItem(stack, TFCTags.Items.LOBSTER_BAIT) && state.getValue(TRAP) == TrapState.OPEN)
         {
@@ -60,10 +60,10 @@ public class LobsterTrapBlock extends DeviceBlock implements IFluidLoggable
             {
                 level.getBlockEntity(pos, TFCBlockEntities.LOBSTER_TRAP.get()).ifPresent(trap -> trap.tryBait(player, stack));
             }
-            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+            return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
         // Only an empty hand should fall through to taking the contents, otherwise e.g. trying to add more bait would discard the existing bait
-        return stack.isEmpty() ? ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION : ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+        return stack.isEmpty() ? InteractionResult.TRY_WITH_EMPTY_HAND : InteractionResult.PASS;
     }
 
     @Override
@@ -77,7 +77,7 @@ public class LobsterTrapBlock extends DeviceBlock implements IFluidLoggable
         {
             level.getBlockEntity(pos, TFCBlockEntities.LOBSTER_TRAP.get()).ifPresent(trap -> trap.takeContents(player));
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
     }
 
     @Override
