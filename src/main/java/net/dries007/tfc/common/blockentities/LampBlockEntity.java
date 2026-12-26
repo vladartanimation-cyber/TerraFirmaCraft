@@ -8,13 +8,12 @@ package net.dries007.tfc.common.blockentities;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import net.dries007.tfc.common.capabilities.TFCFluidHandler;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.blocks.devices.LampBlock;
@@ -26,8 +25,8 @@ import net.dries007.tfc.util.data.LampFuel;
 
 public class LampBlockEntity extends TickCounterBlockEntity implements FluidTankCallback
 {
-    protected FluidTank tank;
-    private final SidedHandler<IFluidHandler> sidedFluidInventory;
+    protected InventoryFluidTank tank;
+    private final SidedHandler<TFCFluidHandler> sidedFluidInventory;
     private @Nullable LampFuel cachedFuel;
 
     public LampBlockEntity(BlockPos pos, BlockState state)
@@ -36,7 +35,7 @@ public class LampBlockEntity extends TickCounterBlockEntity implements FluidTank
         this.tank = new InventoryFluidTank(TFCConfig.SERVER.lampCapacity.get(), stack -> LampFuel.get(stack.getFluid(), getBlockState()) != null, this)
         {
             @Override
-            public int fill(FluidStack resource, FluidAction action)
+            public int fill(FluidStack resource, TFCFluidHandler.FluidAction action)
             {
                 final int filled = super.fill(resource, action);
                 if (filled > 0 && action.execute())
@@ -117,7 +116,7 @@ public class LampBlockEntity extends TickCounterBlockEntity implements FluidTank
             resetCounter();
             markForSync();
 
-            final FluidStack used = tank.drain(usage, IFluidHandler.FluidAction.EXECUTE);
+            final FluidStack used = tank.drain(usage, TFCFluidHandler.FluidAction.EXECUTE);
             if (tank.isEmpty() || used.getAmount() < usage)
             {
                 level.setBlockAndUpdate(worldPosition, state.setValue(LampBlock.LIT, false));
@@ -139,22 +138,22 @@ public class LampBlockEntity extends TickCounterBlockEntity implements FluidTank
     }
 
     @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        tank.readFromNBT(provider, tag.getCompound("tank"));
+        tank.deserialize(input.child("tank"));
         cachedFuel = getFuel();
-        super.loadAdditional(tag, provider);
+        super.loadAdditional(input);
     }
 
     @Override
-    public void saveAdditional(CompoundTag tag, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        tag.put("tank", tank.writeToNBT(provider, new CompoundTag()));
-        super.saveAdditional(tag, provider);
+        tank.serialize(output.child("tank"));
+        super.saveAdditional(output);
     }
 
     @Nullable
-    public IFluidHandler getSidedFluidInventory(@Nullable Direction context)
+    public TFCFluidHandler getSidedFluidInventory(@Nullable Direction context)
     {
         return sidedFluidInventory.get(context);
     }

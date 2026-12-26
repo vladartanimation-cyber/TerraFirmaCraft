@@ -22,7 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.dries007.tfc.common.capabilities.TFCFluidHandler;
 import net.dries007.tfc.common.capabilities.TFCItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
@@ -57,7 +57,7 @@ public class PotBlockEntity extends AbstractFirepitBlockEntity<PotBlockEntity.Po
      */
     public static final int PRE_BOIL_TIME = 100;
 
-    private final SidedHandler<IFluidHandler> sidedFluidInventory;
+    private final SidedHandler<TFCFluidHandler> sidedFluidInventory;
     @Nullable private PotOutput output;
     @Nullable private PotRecipe cachedRecipe;
     private int boilingTicks, preBoilingTicks;
@@ -87,7 +87,7 @@ public class PotBlockEntity extends AbstractFirepitBlockEntity<PotBlockEntity.Po
     }
 
     @Nullable
-    public IFluidHandler getSidedFluidInventory(@Nullable Direction context)
+    public TFCFluidHandler getSidedFluidInventory(@Nullable Direction context)
     {
         return sidedFluidInventory.get(context);
     }
@@ -354,7 +354,7 @@ public class PotBlockEntity extends AbstractFirepitBlockEntity<PotBlockEntity.Po
         }
 
         @Override
-        public IFluidHandler getFluidHandler()
+        public TFCFluidHandler getFluidHandler()
         {
             return tank;
         }

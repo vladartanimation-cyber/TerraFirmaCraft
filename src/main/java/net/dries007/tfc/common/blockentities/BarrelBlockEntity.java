@@ -36,7 +36,10 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.dries007.tfc.common.capabilities.TFCFluidHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.dries007.tfc.common.capabilities.TFCItemHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -176,13 +179,13 @@ public class BarrelBlockEntity extends TickableInventoryBlockEntity<BarrelBlockE
         if (!sealed && facing == Direction.UP && level.getGameTime() % 4 == 0 && level.isRainingAt(pos.above()))
         {
             // Fill with water from rain
-            barrel.inventory.fill(new FluidStack(Fluids.WATER, 1), IFluidHandler.FluidAction.EXECUTE);
+            barrel.inventory.fill(new FluidStack(Fluids.WATER, 1), TFCFluidHandler.FluidAction.EXECUTE);
             barrel.markForSync();
         }
     }
 
 
-    private final SidedHandler<IFluidHandler> sidedFluidInventory;
+    private final SidedHandler<TFCFluidHandler> sidedFluidInventory;
     private final CachedMut<RecipeHolder<SealedBarrelRecipe>> recipe = CachedMut.empty();
     private long lastUpdateTick = Integer.MIN_VALUE; // The last tick this barrel was updated in serverTick()
     private long sealedTick; // The tick this barrel was sealed
@@ -212,7 +215,7 @@ public class BarrelBlockEntity extends TickableInventoryBlockEntity<BarrelBlockE
     }
 
     @Nullable
-    public IFluidHandler getSidedFluidInventory(@Nullable Direction context)
+    public TFCFluidHandler getSidedFluidInventory(@Nullable Direction context)
     {
         return sidedFluidInventory.get(context);
     }
@@ -245,7 +248,7 @@ public class BarrelBlockEntity extends TickableInventoryBlockEntity<BarrelBlockE
     {
         return switch (slot)
         {
-            case SLOT_FLUID_CONTAINER_IN -> Helpers.mightHaveCapability(stack, Capabilities.FluidHandler.ITEM);
+            case SLOT_FLUID_CONTAINER_IN -> (!stack.isEmpty() && ItemAccess.forStack(stack).getCapability(ItemCapabilities.FLUID) != null);
             case SLOT_ITEM ->
             {
                 // We only want to deny heavy/huge (aka things that can hold inventory).
@@ -433,7 +436,7 @@ public class BarrelBlockEntity extends TickableInventoryBlockEntity<BarrelBlockE
             final BlockPos faucetPos = pos.relative(facing);
             if (level.getBlockState(faucetPos).isAir())
             {
-                final @Nullable IFluidHandler fluidHandler = level.getCapability(Capabilities.FluidHandler.BLOCK, faucetPos.below(), Direction.UP);
+                final @Nullable ResourceHandler<FluidResource> fluidHandler = level.getCapability(Capabilities.Fluid.BLOCK, faucetPos.below(), Direction.UP);
 
                 if (fluidHandler != null && FluidHelpers.transferExact(this.inventory.tank, fluidHandler, 1))
                 {
@@ -671,7 +674,7 @@ public class BarrelBlockEntity extends TickableInventoryBlockEntity<BarrelBlockE
         }
 
         @Override
-        public IFluidHandler getFluidHandler()
+        public TFCFluidHandler getFluidHandler()
         {
             return tank;
         }
