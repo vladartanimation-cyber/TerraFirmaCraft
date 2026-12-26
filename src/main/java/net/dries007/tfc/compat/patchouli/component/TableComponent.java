@@ -16,11 +16,12 @@ import com.google.gson.annotations.SerializedName;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
@@ -122,7 +123,7 @@ public class TableComponent extends CustomComponent
     }
 
     @Override
-    public void render(GuiGraphics graphics, IComponentRenderContext context, float partialTicks, int mouseX, int mouseY)
+    public void extractRenderState(GuiGraphicsExtractor graphics, IComponentRenderContext context, float partialTicks, int mouseX, int mouseY)
     {
         if (entries != null && !entries.isEmpty())
         {
@@ -139,7 +140,7 @@ public class TableComponent extends CustomComponent
 
             // Draw over the central book-binding graphic with a small bit of texture
             // (0, 0) is at (15, 18) on the patchouli base book texture
-            graphics.blit(PatchouliIntegration.TEXTURE, 86, -8, 186, 0, 70, 162);
+            graphics.blit(GuiPipeline.TEXTURED, PatchouliIntegration.TEXTURE, 86, -8, 186, 0, 70, 162);
 
             if (drawBackground)
             {
@@ -147,7 +148,7 @@ public class TableComponent extends CustomComponent
             }
             if (title != null)
             {
-                graphics.drawString(font, title, 122 - (font.width(title) / 2), 2, 0, false);
+                graphics.text(font, title, 122 - (font.width(title) / 2), 2, 0, false);
             }
 
             int index = 0;
@@ -157,7 +158,7 @@ public class TableComponent extends CustomComponent
                 if (entry.text != null)
                 {
                     if (!drawBackground)
-                        graphics.renderOutline(xo, yo, width + 1, rowHeight + 1, 0xff343330);
+                        graphics.outline(xo, yo, width + 1, rowHeight + 1, 0xff343330);
                     graphics.drawString(font, entry.text, xo + 2, yo, entry.color, false);
                 }
                 else
@@ -192,7 +193,7 @@ public class TableComponent extends CustomComponent
                 }
             }
 
-            graphics.pose().popPose();
+            graphics.pose().popMatrix();
         }
     }
 
