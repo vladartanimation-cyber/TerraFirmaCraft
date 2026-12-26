@@ -7,7 +7,7 @@
 package net.dries007.tfc.world.placement;
 
 import com.mojang.serialization.MapCodec;
-import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
+
 
 import net.dries007.tfc.world.Seed;
 import net.dries007.tfc.world.volcano.CenteredFeatureNoise;
@@ -23,9 +23,9 @@ public class AtollPlacement extends CenterOrDistanceToPlacement<CenteredFeatureN
     }
 
     @Override
-    public PlacementModifierType<?> type()
+    public MapCodec<AtollPlacement> codec()
     {
-        return TFCPlacements.ATOLL.get();
+        return CODEC;
     }
 
     @Override
