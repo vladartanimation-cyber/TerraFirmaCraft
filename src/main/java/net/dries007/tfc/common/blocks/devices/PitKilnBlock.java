@@ -6,14 +6,14 @@
 
 package net.dries007.tfc.common.blocks.devices;
 
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -109,7 +109,7 @@ public class PitKilnBlock extends DeviceBlock
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
     {
         if (!level.isClientSide() && hand == InteractionHand.MAIN_HAND)
         {
@@ -124,14 +124,14 @@ public class PitKilnBlock extends DeviceBlock
                     level.setBlock(pos, state.setValue(STAGE, stage + strawValue), 10);
                     kiln.addStraw(held.split(1), stage + strawValue);
                     Helpers.playPlaceSound(null, level, pos, BlockSoundSets.GRASS);
-                    return ItemInteractionResult.sidedSuccess(level.isClientSide);
+                    return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
                 else if (stage >= STRAW_END && stage < LIT - 1 && Helpers.isItem(item, TFCTags.Items.PIT_KILN_LOGS))
                 {
                     level.setBlock(pos, state.setValue(STAGE, stage + 1), 10);
                     kiln.addLog(held.split(1), stage - LOG_START + 1);
                     Helpers.playPlaceSound(null, level, pos, BlockSoundSets.WOOD);
-                    return ItemInteractionResult.sidedSuccess(level.isClientSide);
+                    return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
                 else if (held.isEmpty())
                 {
@@ -165,12 +165,12 @@ public class PitKilnBlock extends DeviceBlock
                         {
                             level.setBlock(pos, state.setValue(STAGE, stage - stagesToRemove), 10);
                         }
-                        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+                        return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                     }
                 }
             }
         }
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
     @Override
