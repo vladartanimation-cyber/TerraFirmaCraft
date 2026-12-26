@@ -1,19 +1,20 @@
 /*
  * Licensed under the EUPL, Version 1.2.
- * You may obtain a copy of the Licence at:
- * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * You may not use this work except in compliance with the Licence.
  */
 
 package net.dries007.tfc.common.capabilities;
 
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 
 import net.dries007.tfc.common.container.ISlotCallback;
 
-public class InventoryItemHandler extends ItemStackHandler implements ISlotCallback
+public class InventoryItemHandler extends ItemStacksResourceHandler implements TFCItemHandler, ISlotCallback
 {
     private final ISlotCallback callback;
 
@@ -28,11 +29,17 @@ public class InventoryItemHandler extends ItemStackHandler implements ISlotCallb
      */
     public NonNullList<ItemStack> getInternalStacks()
     {
-        return stacks;
+        return copyToList();
     }
 
     @Override
     public int getSlotLimit(int slot)
+    {
+        return callback.getSlotStackLimit(slot);
+    }
+
+    @Override
+    public int getSlotStackLimit(int slot)
     {
         return callback.getSlotStackLimit(slot);
     }
@@ -44,15 +51,22 @@ public class InventoryItemHandler extends ItemStackHandler implements ISlotCallb
     }
 
     @Override
-    protected void onContentsChanged(int slot)
+    public boolean isValid(int slot, ItemResource resource)
     {
-        callback.setAndUpdateSlots(slot);
+        return resource.isEmpty() || callback.isItemValid(slot, resource.toStack());
     }
 
     @Override
-    public int getSlotStackLimit(int slot)
+    protected int getCapacity(int slot, ItemResource resource)
     {
-        return callback.getSlotStackLimit(slot);
+        final int slotLimit = callback.getSlotStackLimit(slot);
+        return resource.isEmpty() ? slotLimit : Math.min(slotLimit, resource.getMaxStackSize());
+    }
+
+    @Override
+    protected void onContentsChanged(int slot, ItemStack previousContents)
+    {
+        callback.setAndUpdateSlots(slot);
     }
 
     @Override

@@ -1,65 +1,69 @@
 /*
  * Licensed under the EUPL, Version 1.2.
- * You may obtain a copy of the Licence at:
- * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * You may not use this work except in compliance with the Licence.
  */
 
 package net.dries007.tfc.common.capabilities;
 
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
-import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
-import org.jetbrains.annotations.NotNull;
-
-/**
- * A delegate interface for {@link IItemHandlerModifiable}
- */
-public interface DelegateItemHandler extends IItemHandlerModifiable
+/** A delegate interface for TFC's internal slot-oriented item inventory API. */
+public interface DelegateItemHandler extends TFCItemHandler
 {
-    IItemHandlerModifiable getItemHandler();
+    TFCItemHandler getItemHandler();
 
     @Override
-    default void setStackInSlot(int slot, ItemStack stack)
+    default ResourceHandler<ItemResource> getResourceHandler()
     {
-        getItemHandler().setStackInSlot(slot, stack);
+        return getItemHandler().getResourceHandler();
     }
 
     @Override
-    default int getSlots()
+    default void set(int slot, ItemResource resource, int amount)
     {
-        return getItemHandler().getSlots();
-    }
-
-    @NotNull
-    @Override
-    default ItemStack getStackInSlot(int slot)
-    {
-        return getItemHandler().getStackInSlot(slot);
-    }
-
-    @NotNull
-    @Override
-    default ItemStack insertItem(int slot, ItemStack stack, boolean simulate)
-    {
-        return getItemHandler().insertItem(slot, stack, simulate);
-    }
-
-    @NotNull
-    @Override
-    default ItemStack extractItem(int slot, int amount, boolean simulate)
-    {
-        return getItemHandler().extractItem(slot, amount, simulate);
+        getItemHandler().set(slot, resource, amount);
     }
 
     @Override
-    default int getSlotLimit(int slot)
+    default int size()
     {
-        return getItemHandler().getSlotLimit(slot);
+        return getItemHandler().size();
     }
 
     @Override
-    default boolean isItemValid(int slot, ItemStack stack)
+    default ItemResource getResource(int slot)
     {
-        return getItemHandler().isItemValid(slot, stack);
+        return getItemHandler().getResource(slot);
+    }
+
+    @Override
+    default long getAmountAsLong(int slot)
+    {
+        return getItemHandler().getAmountAsLong(slot);
+    }
+
+    @Override
+    default long getCapacityAsLong(int slot, ItemResource resource)
+    {
+        return getItemHandler().getCapacityAsLong(slot, resource);
+    }
+
+    @Override
+    default boolean isValid(int slot, ItemResource resource)
+    {
+        return getItemHandler().isValid(slot, resource);
+    }
+
+    @Override
+    default int insert(int slot, ItemResource resource, int amount, net.neoforged.neoforge.transfer.transaction.TransactionContext transaction)
+    {
+        return getItemHandler().insert(slot, resource, amount, transaction);
+    }
+
+    @Override
+    default int extract(int slot, ItemResource resource, int amount, net.neoforged.neoforge.transfer.transaction.TransactionContext transaction)
+    {
+        return getItemHandler().extract(slot, resource, amount, transaction);
     }
 }
