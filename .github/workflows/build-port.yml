@@ -42,7 +42,7 @@ jobs:
 
       - name: Build and publish Patchouli to Maven Local
         working-directory: deps/Patchouli
-        run: ./gradlew :NeoForge:publishToMavenLocal --no-daemon
+        run: ./gradlew :Xplat:publishToMavenLocal :NeoForge:publishToMavenLocal --no-daemon
 
       - name: Build and test TerraFirmaCraft
         run: ./gradlew build --no-daemon
