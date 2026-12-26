@@ -16,6 +16,7 @@ import com.mojang.serialization.Codec;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -128,7 +129,7 @@ public abstract class InventoryBlockEntity<C extends TFCItemHandler> extends TFC
      * @param components The components, containing both original, and new components.
      */
     @Override
-    protected void applyImplicitComponents(DataComponentInput components)
+    protected void applyImplicitComponents(DataComponentGetter components)
     {
         customName = components.get(DataComponents.CUSTOM_NAME);
         final @Nullable SeededContainerLoot loot = components.get(DataComponents.CONTAINER_LOOT);
