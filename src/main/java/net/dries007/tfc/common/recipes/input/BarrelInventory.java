@@ -7,10 +7,10 @@
 package net.dries007.tfc.common.recipes.input;
 
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.dries007.tfc.common.capabilities.TFCFluidHandler;
+import net.dries007.tfc.common.capabilities.TFCItemHandler;
 
-public interface BarrelInventory extends IItemHandlerModifiable, IFluidHandler, NonEmptyInput
+public interface BarrelInventory extends TFCItemHandler, TFCFluidHandler, NonEmptyInput
 {
     /**
      * Run an action while forcing the barrel's underlying state to be mutable, despite the sealed status. This should

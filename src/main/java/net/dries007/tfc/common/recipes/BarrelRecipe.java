@@ -33,7 +33,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.dries007.tfc.common.capabilities.TFCFluidHandler;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import org.jetbrains.annotations.Nullable;
 
@@ -102,7 +102,7 @@ public class BarrelRecipe implements INoopInputRecipe, IRecipePredicate<BarrelIn
         inventory.whileMutable(() -> {
             // Remove all inputs
             final ItemStack stack = Helpers.removeStack(inventory, BarrelBlockEntity.SLOT_ITEM);
-            final FluidStack fluid = inventory.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE);
+            final FluidStack fluid = inventory.drain(Integer.MAX_VALUE, TFCFluidHandler.FluidAction.EXECUTE);
 
             // Calculate the multiplier in use for this recipe
             int multiplier;
@@ -154,7 +154,7 @@ public class BarrelRecipe implements INoopInputRecipe, IRecipePredicate<BarrelIn
                 {
                     final FluidStack retainedFluid = fluid.copy();
                     retainedFluid.setAmount(retainAmount);
-                    inventory.fill(retainedFluid, IFluidHandler.FluidAction.EXECUTE);
+                    inventory.fill(retainedFluid, TFCFluidHandler.FluidAction.EXECUTE);
                 }
             }
             else
@@ -165,7 +165,7 @@ public class BarrelRecipe implements INoopInputRecipe, IRecipePredicate<BarrelIn
                     amount = amount + fluid.getAmount();
                 }
                 outputFluid.setAmount(Math.min(TFCConfig.SERVER.barrelCapacity.get(), amount));
-                inventory.fill(outputFluid, IFluidHandler.FluidAction.EXECUTE);
+                inventory.fill(outputFluid, TFCFluidHandler.FluidAction.EXECUTE);
             }
         });
     }

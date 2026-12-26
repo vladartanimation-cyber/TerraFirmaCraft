@@ -7,7 +7,7 @@
 package net.dries007.tfc.util;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerExplosion;
+import net.minecraft.world.level.ServerExplosion;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;

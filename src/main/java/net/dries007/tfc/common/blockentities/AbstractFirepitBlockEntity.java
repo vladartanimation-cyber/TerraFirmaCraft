@@ -9,7 +9,9 @@ package net.dries007.tfc.common.blockentities;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import com.mojang.serialization.Codec;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -172,34 +174,33 @@ public abstract class AbstractFirepitBlockEntity<C extends net.dries007.tfc.comm
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        temperature = nbt.getFloat("temperature");
-        burnTicks = nbt.getInt("burnTicks");
-        airTicks = nbt.getInt("airTicks");
-        burnTemperature = nbt.getFloat("burnTemperature");
-        lastPlayerTick = nbt.getLong("lastPlayerTick");
-        dirtiness = nbt.getFloat("dirtiness");
-        lastMaxBurnTicks = nbt.getInt("lastMaxBurnTicks");
-        ash = nbt.getInt("ash");
+        temperature = input.read("temperature", Codec.FLOAT).orElse(0f);
+        burnTicks = input.read("burnTicks", Codec.INT).orElse(0);
+        airTicks = input.read("airTicks", Codec.INT).orElse(0);
+        burnTemperature = input.read("burnTemperature", Codec.FLOAT).orElse(0f);
+        lastPlayerTick = input.read("lastPlayerTick", Codec.LONG).orElse(Integer.MIN_VALUE);
+        dirtiness = input.read("dirtiness", Codec.FLOAT).orElse(0f);
+        lastMaxBurnTicks = input.read("lastMaxBurnTicks", Codec.INT).orElse(Integer.MAX_VALUE);
+        ash = input.read("ash", Codec.INT).orElse(0);
 
         needsRecipeUpdate = true;
-
-        super.loadAdditional(nbt, provider);
+        super.loadAdditional(input);
     }
 
     @Override
-    public void saveAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        nbt.putFloat("temperature", temperature);
-        nbt.putInt("burnTicks", burnTicks);
-        nbt.putInt("airTicks", airTicks);
-        nbt.putFloat("burnTemperature", burnTemperature);
-        nbt.putLong("lastPlayerTick", lastPlayerTick);
-        nbt.putFloat("dirtiness", dirtiness);
-        nbt.putInt("lastMaxBurnTicks", lastMaxBurnTicks);
-        nbt.putInt("ash", ash);
-        super.saveAdditional(nbt, provider);
+        output.store("temperature", Codec.FLOAT, temperature);
+        output.store("burnTicks", Codec.INT, burnTicks);
+        output.store("airTicks", Codec.INT, airTicks);
+        output.store("burnTemperature", Codec.FLOAT, burnTemperature);
+        output.store("lastPlayerTick", Codec.LONG, lastPlayerTick);
+        output.store("dirtiness", Codec.FLOAT, dirtiness);
+        output.store("lastMaxBurnTicks", Codec.INT, lastMaxBurnTicks);
+        output.store("ash", Codec.INT, ash);
+        super.saveAdditional(output);
     }
 
     @Override
