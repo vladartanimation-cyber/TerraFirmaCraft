@@ -10,20 +10,20 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.minecraft.world.level.storage.loot.providers.number.LootNumberProviderType;
-import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProvider;
 
 import net.dries007.tfc.common.blockentities.CropBlockEntity;
 
 public class CropYieldProvider extends MinMaxProvider
 {
-    public CropYieldProvider(NumberProvider min, NumberProvider max)
+    public CropYieldProvider(ContextFloatProvider min, ContextFloatProvider max)
     {
         super(min, max);
     }
 
     @Override
-    public float getFloat(LootContext context)
+    public float getFloatUnsafe(LootContext context)
     {
         final BlockEntity entity = context.getParamOrNull(LootContextParams.BLOCK_ENTITY);
         if (entity instanceof CropBlockEntity crop)
@@ -34,7 +34,7 @@ public class CropYieldProvider extends MinMaxProvider
     }
 
     @Override
-    public LootNumberProviderType getType()
+    public MapCodec<CropYieldProvider> codec()
     {
         return TFCLoot.CROP_YIELD.get();
     }

@@ -12,20 +12,20 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.minecraft.world.level.storage.loot.providers.number.LootNumberProviderType;
-import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProvider;
 
 import net.dries007.tfc.common.entities.livestock.TFCAnimalProperties;
 
 public class AnimalYieldProvider extends MinMaxProvider
 {
-    public AnimalYieldProvider(NumberProvider min, NumberProvider max)
+    public AnimalYieldProvider(ContextFloatProvider min, ContextFloatProvider max)
     {
         super(min, max);
     }
 
     @Override
-    public float getFloat(LootContext context)
+    public float getFloatUnsafe(LootContext context)
     {
         final Entity entity = context.getParamOrNull(LootContextParams.THIS_ENTITY);
         final Player player = context.getParamOrNull(LootContextParams.LAST_DAMAGE_PLAYER);
@@ -52,7 +52,7 @@ public class AnimalYieldProvider extends MinMaxProvider
     }
 
     @Override
-    public LootNumberProviderType getType()
+    public MapCodec<AnimalYieldProvider> codec()
     {
         return TFCLoot.ANIMAL_YIELD.get();
     }
