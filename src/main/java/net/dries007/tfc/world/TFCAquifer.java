@@ -15,7 +15,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Aquifer;
-import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
 import net.minecraft.world.level.levelgen.PositionalRandomFactory;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
@@ -125,10 +124,10 @@ public class TFCAquifer implements Aquifer
 
     @Nullable
     @Override
-    public BlockState computeSubstance(DensityFunction.FunctionContext context, double baseNoise)
+    public BlockState computeSubstance(int blockX, int blockY, int blockZ, double baseNoise)
     {
-        // Only used directly by carvers, where it passes in baseNoise = 0, modifiedNoise = 0
-        return sampleState(context.blockX(), context.blockY(), context.blockZ(), baseNoise);
+        // Used directly by aquifer sampling and carving.
+        return sampleState(blockX, blockY, blockZ, baseNoise);
     }
 
     /**
