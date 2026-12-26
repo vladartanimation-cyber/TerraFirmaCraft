@@ -14,13 +14,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
-import net.minecraft.world.level.levelgen.placement.PlacementModifier;
-import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
+
+
 import net.minecraft.world.level.material.Fluids;
 
 import net.dries007.tfc.world.Codecs;
 
-public class FlatEnoughPlacement extends PlacementModifier
+public class FlatEnoughPlacement extends StreamPlacementModifier
 {
     public static final MapCodec<FlatEnoughPlacement> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         Codec.floatRange(0, 1).optionalFieldOf("flatness", 0.5f).forGetter(c -> c.flatness),
@@ -40,9 +40,9 @@ public class FlatEnoughPlacement extends PlacementModifier
     }
 
     @Override
-    public PlacementModifierType<?> type()
+    public MapCodec<FlatEnoughPlacement> codec()
     {
-        return TFCPlacements.FLAT_ENOUGH.get();
+        return CODEC;
     }
 
     @Override
