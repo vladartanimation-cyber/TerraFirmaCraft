@@ -1,4 +1,4 @@
-name: Port branch build
+name: TerraFirmaCraft 26.4.1 port build
 
 on:
   push:
@@ -19,28 +19,41 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 90
     steps:
-      - name: Checkout
+      - name: Checkout TerraFirmaCraft
         uses: actions/checkout@v4
 
-      - name: Set up Java 21 (baseline source)
+      - name: Checkout ported Patchouli dependency
+        uses: actions/checkout@v4
+        with:
+          repository: vladartanimation-cyber/Patchouli
+          ref: port/minecraft-26.4.1-neoforge
+          path: deps/Patchouli
+
+      - name: Set up Java 25
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build and test
+      - name: Build and publish Patchouli to Maven Local
+        working-directory: deps/Patchouli
+        run: ./gradlew :NeoForge:publishToMavenLocal --no-daemon
+
+      - name: Build and test TerraFirmaCraft
         run: ./gradlew build --no-daemon
+        env:
+          VERSION: 0.0.0-port1
 
       - name: Upload JARs
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: TerraFirmaCraft-port-baseline
+          name: TerraFirmaCraft-Minecraft-26.4.1-NeoForge
           path: '**/build/libs/*.jar'
           if-no-files-found: error
           retention-days: 14
