@@ -7,6 +7,7 @@
 package net.dries007.tfc.common.blocks;
 
 import net.dries007.tfc.common.capabilities.InventoryItemHandler;
+import net.minecraft.util.Mth;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
@@ -46,7 +47,7 @@ public class CrateBlock extends DeviceBlock
                 {
                     Helpers.mergeInsertAll(inv, player.getInventory());
                     Helpers.playSound(level, pos, SoundEvents.WOOD_PLACE);
-                    return (level.isClientSide ? (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER) : (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER)_SERVER);
+                    return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
                 if (player.isShiftKeyDown())
                 {
@@ -83,7 +84,7 @@ public class CrateBlock extends DeviceBlock
                 }
 
                 Helpers.playSound(level, pos, SoundEvents.WOOD_HIT);
-                return (level.isClientSide ? (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER) : (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER)_SERVER);
+                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
             else if (crate.isItemValid(0, stack))
             {
@@ -96,7 +97,7 @@ public class CrateBlock extends DeviceBlock
                 crate.recordInsertClick(level.getGameTime());
 
                 Helpers.playSound(level, pos, SoundEvents.WOOD_PLACE);
-                return (level.isClientSide ? (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER) : (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER)_SERVER);
+                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
         }
 
@@ -109,9 +110,26 @@ public class CrateBlock extends DeviceBlock
         return TFCConfig.SERVER.crateEnableAutomation.get();
     }
 
+    private static int calculateRedstoneSignal(InventoryItemHandler inventory)
+    {
+        float fullness = 0.0F;
+        int occupiedSlots = 0;
+        for (int slot = 0; slot < inventory.getSlots(); slot++)
+        {
+            final ItemStack stack = inventory.getStackInSlot(slot);
+            if (!stack.isEmpty())
+            {
+                fullness += (float) stack.getCount() / Math.min(inventory.getSlotLimit(slot), stack.getMaxStackSize());
+                occupiedSlots++;
+            }
+        }
+        fullness /= inventory.getSlots();
+        return Mth.floor(fullness * 14.0F) + (occupiedSlots > 0 ? 1 : 0);
+    }
+
     @Override
     protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos)
     {
-        return level.getBlockEntity(pos) instanceof CrateBlockEntity crate ? ItemHandlerHelper.calcRedstoneFromInventory(crate.getInventory()) : 0;
+        return level.getBlockEntity(pos) instanceof CrateBlockEntity crate ? calculateRedstoneSignal(crate.getInventory()) : 0;
     }
 }

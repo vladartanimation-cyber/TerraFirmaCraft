@@ -94,7 +94,7 @@ public class WindmillBlock extends DeviceBlock implements EntityBlockExtension, 
                 {
                     TFCAdvancements.MAX_WINDMILL.trigger(server);
                 }
-                return (level.isClientSide ? (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER) : (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER)_SERVER);
+                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
             if (count == WindmillBlockEntity.SLOTS || stack.isEmpty())
             {
@@ -106,7 +106,7 @@ public class WindmillBlock extends DeviceBlock implements EntityBlockExtension, 
                 {
                     inv.extractItem(count - 1, 1, false);
                 }
-                return (level.isClientSide ? (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER) : (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER)_SERVER);
+                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;
