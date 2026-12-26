@@ -8,22 +8,27 @@ package net.dries007.tfc.common.component.fluid;
 
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 
-import net.dries007.tfc.common.component.ComponentView;
+import net.dries007.tfc.common.capabilities.TFCFluidHandlerItem;
 import net.dries007.tfc.common.component.TFCComponents;
 
 /**
- * This is a capability implemented on pure fluid containers.
+ * Fluid ResourceHandler implementation for item stacks that store their contents in TFCComponents.FLUID.
  */
-public class FluidContainerHandler extends ComponentView<FluidComponent> implements IFluidHandlerItem, FluidContainer
+public class FluidContainerHandler extends FluidStacksResourceHandler implements TFCFluidHandlerItem, FluidContainer
 {
+    private final ItemStack stack;
     private final FluidContainerInfo containerInfo;
 
     public FluidContainerHandler(ItemStack stack, FluidContainerInfo containerInfo)
     {
-        super(stack, TFCComponents.FLUID, FluidComponent.EMPTY);
+        super(1, containerInfo.fluidCapacity());
+        this.stack = stack;
         this.containerInfo = containerInfo;
+        final FluidStack contents = stack.getOrDefault(TFCComponents.FLUID, FluidComponent.EMPTY).content();
+        stacks.set(0, contents.copy());
     }
 
     @Override
@@ -39,24 +44,20 @@ public class FluidContainerHandler extends ComponentView<FluidComponent> impleme
     }
 
     @Override
-    public FluidStack getFluidInTank(int tank)
+    protected int getCapacity(int index, FluidResource resource)
     {
-        return component.content();
+        return containerInfo.fluidCapacity();
     }
 
     @Override
-    public int fill(FluidStack resource, FluidAction action)
+    public boolean isValid(int index, FluidResource resource)
     {
-        final var remainder = FluidComponent.fill(component.content(), resource, containerInfo);
-        if (action.execute()) apply(new FluidComponent(remainder.content()));
-        return remainder.filled();
+        return resource.isEmpty() || containerInfo.canContainFluid(resource.toStack(1));
     }
 
     @Override
-    public FluidStack drain(int maxDrain, FluidAction action)
+    protected void onContentsChanged(int index, FluidStack previousContents)
     {
-        final var remainder = FluidComponent.drain(component.content(), maxDrain);
-        if (action.execute()) apply(new FluidComponent(remainder.content()));
-        return remainder.drained();
+        stack.set(TFCComponents.FLUID, new FluidComponent(stacks.get(index).copy()));
     }
 }
