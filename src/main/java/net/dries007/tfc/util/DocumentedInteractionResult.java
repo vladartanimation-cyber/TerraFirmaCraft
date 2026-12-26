@@ -9,8 +9,6 @@ package net.dries007.tfc.util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock;
@@ -38,7 +36,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClick
  *     <li>{@link RightClickBlock RightClickBlock} - If cancelled, will return</li>
  *     <li>{@link ItemStack#onItemUseFirst} - If consumed, OR failed, will return</li>
  *     <li>{@link BlockState#useItemOn} - If consumed, will return. Note that this can also skip the next step (via
- *     {@link ItemInteractionResult#SKIP_DEFAULT_BLOCK_INTERACTION SKIP_DEFAULT_BLOCK_INTERACTION}), without consuming.</li>
+ *     {@link InteractionResult#TRY_WITH_EMPTY_HAND TRY_WITH_EMPTY_HAND}), without consuming.</li>
  *     <li>{@link BlockState#useWithoutItem} - If consumed, will return.</li>
  *     <li>{@link ItemStack#useOn}</li>
  * </ol>
@@ -47,7 +45,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClick
  *
  * If we did not target a block, the flow is different. Notably, if the stack is empty, we only receive a client event and have to recreate any
  * handling ourselves. Otherwise, we essentially delegate to {@link ItemStack#use}, which is notable in that it replaces the used item stack
- * with the returned one - hence returning an {@link InteractionResultHolder}.
+ * with the returned one - hence returning an {@link InteractionResult.Success#heldItemTransformedTo}.
  *
  * <h3>Server Interaction Flow</h3>
  *

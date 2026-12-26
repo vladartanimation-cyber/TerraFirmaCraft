@@ -16,7 +16,6 @@ import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.ICancellableEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.entities.livestock.TFCAnimalProperties;
@@ -54,7 +53,10 @@ public final class AnimalProductEvent extends Event implements ICancellableEvent
             {
                 if (player != null)
                 {
-                    ItemHandlerHelper.giveItemToPlayer(player, event.getProduct());
+                    if (!player.getInventory().add(event.getProduct()))
+                    {
+                        Helpers.spawnItem(level, pos, event.getProduct());
+                    }
                 }
                 else
                 {
