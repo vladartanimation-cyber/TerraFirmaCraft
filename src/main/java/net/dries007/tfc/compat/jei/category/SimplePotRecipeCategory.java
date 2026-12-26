@@ -14,7 +14,7 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphicsExtractorExtractorExtractor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -103,7 +103,7 @@ public class SimplePotRecipeCategory extends PotRecipeCategory<PotRecipe>
      * </pre>
      */
     @Override
-    public void draw(PotRecipe recipe, IRecipeSlotsView recipeSlots, GuiGraphicsExtractor stack, double mouseX, double mouseY)
+    public void draw(PotRecipe recipe, IRecipeSlotsView recipeSlots, GuiGraphicsExtractorExtractor stack, double mouseX, double mouseY)
     {
         // fire
         fire.draw(stack, 47, 45);
