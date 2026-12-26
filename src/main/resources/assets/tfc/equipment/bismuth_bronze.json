@@ -1,0 +1,10 @@
+{
+  "layers": {
+    "humanoid": [
+      { "texture": "tfc:bismuth_bronze" }
+    ],
+    "humanoid_leggings": [
+      { "texture": "tfc:bismuth_bronze" }
+    ]
+  }
+}
