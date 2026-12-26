@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -34,7 +34,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.blockentities.TFCBlockEntities;
@@ -64,7 +64,7 @@ public class DryingBricksBlock extends BottomSupportedDeviceBlock
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
     {
         if (Helpers.isItem(stack, asItem()) && !player.isShiftKeyDown() && !state.getValue(DRIED))
         {
@@ -78,14 +78,14 @@ public class DryingBricksBlock extends BottomSupportedDeviceBlock
                 {
                     stack.shrink(1);
                 }
-                return ItemInteractionResult.sidedSuccess(level.isClientSide);
+                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
         }
         else if (stack.isEmpty() && player.isShiftKeyDown())
         {
             int count = state.getValue(COUNT);
             ItemStack drop = new ItemStack(state.getValue(DRIED) ? dryItem.get() : asItem());
-            ItemHandlerHelper.giveItemToPlayer(player, drop);
+            Helpers.giveItemToPlayer(player, drop);
             if (count > 1)
             {
                 level.setBlockAndUpdate(pos, state.setValue(COUNT, count - 1));
@@ -95,9 +95,9 @@ public class DryingBricksBlock extends BottomSupportedDeviceBlock
                 level.setBlockAndUpdate(pos, state.getFluidState().createLegacyBlock());
             }
             playSound(state, level, pos, player);
-            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+            return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
     @Nullable
