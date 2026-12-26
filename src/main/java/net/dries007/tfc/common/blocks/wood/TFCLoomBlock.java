@@ -8,9 +8,9 @@ package net.dries007.tfc.common.blocks.wood;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
@@ -42,7 +42,7 @@ import net.dries007.tfc.common.fluids.IFluidLoggable;
 
 public class TFCLoomBlock extends BottomSupportedDeviceBlock implements IFluidLoggable
 {
-    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final FluidProperty FLUID = TFCBlockStateProperties.WATER;
 
     private static final VoxelShape SHAPE_EAST = box(2, 0, 1, 8, 16, 15);
@@ -50,9 +50,9 @@ public class TFCLoomBlock extends BottomSupportedDeviceBlock implements IFluidLo
     private static final VoxelShape SHAPE_SOUTH = box(1, 0, 2, 15, 16, 8);
     private static final VoxelShape SHAPE_NORTH = box(1, 0, 8, 15, 16, 14);
 
-    private final ResourceLocation textureLocation;
+    private final Identifier textureLocation;
 
-    public TFCLoomBlock(ExtendedProperties properties, ResourceLocation textureLocation)
+    public TFCLoomBlock(ExtendedProperties properties, Identifier textureLocation)
     {
         super(properties, InventoryRemoveBehavior.DROP);
         this.textureLocation = textureLocation;
@@ -72,15 +72,15 @@ public class TFCLoomBlock extends BottomSupportedDeviceBlock implements IFluidLo
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
     {
         if (!level.getFluidState(pos).isEmpty())
         {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
         return level.getBlockEntity(pos, TFCBlockEntities.LOOM.get())
             .map(loom -> loom.onRightClick(player))
-            .orElse(ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION);
+            .orElse(InteractionResult.TRY_WITH_EMPTY_HAND);
     }
 
     @Nullable
@@ -138,7 +138,7 @@ public class TFCLoomBlock extends BottomSupportedDeviceBlock implements IFluidLo
         return false;
     }
 
-    public ResourceLocation getTextureLocation()
+    public Identifier getTextureLocation()
     {
         return textureLocation;
     }

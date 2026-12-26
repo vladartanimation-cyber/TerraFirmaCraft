@@ -9,7 +9,7 @@ package net.dries007.tfc.common.blocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -37,7 +37,7 @@ import net.dries007.tfc.util.Helpers;
 
 public class ShelfBlock extends PlacedItemBlock
 {
-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final VoxelShape TOP_SHAPE = box(0, 15, 0, 16, 16, 16);
     public static final VoxelShape TOP_SHAPE_TALL = box(0, 14, 0, 16, 16, 16);
 
@@ -57,7 +57,7 @@ public class ShelfBlock extends PlacedItemBlock
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
     {
         // Query for a shelf block entity, and don't allow conversion into pit kilns
         // Additionally, if we interact with the top of this block, then we actually want to simulate placing a placed item above the block,
@@ -77,7 +77,7 @@ public class ShelfBlock extends PlacedItemBlock
                     level.setBlockAndUpdate(above, toPlace);
                     if (level.getBlockEntity(above, TFCBlockEntities.PLACED_ITEM.get()).map(e -> e.insertItem(player, stack, hitResult)).orElse(false))
                     {
-                        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+                        return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                     }
                     level.removeBlock(above, false);
                 }
@@ -90,10 +90,10 @@ public class ShelfBlock extends PlacedItemBlock
             final PlacedItemBlockEntity placedItem = level.getBlockEntity(pos, TFCBlockEntities.SHELF.get()).orElse(null);
             if (placedItem != null && placedItem.onRightClick(player, player.getItemInHand(hand), hitResult))
             {
-                return ItemInteractionResult.sidedSuccess(level.isClientSide);
+                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
         }
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
     @Override

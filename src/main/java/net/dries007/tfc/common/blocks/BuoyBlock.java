@@ -10,7 +10,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -58,12 +57,12 @@ public class BuoyBlock extends ExtendedBlock implements EntityBlockExtension
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
     {
         final BuoyBlockEntity buoy = level.getBlockEntity(pos, TFCBlockEntities.BUOY.get()).orElse(null);
         if (buoy == null)
         {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
         if (buoy.isTrapDisconnected())
         {
@@ -71,7 +70,7 @@ public class BuoyBlock extends ExtendedBlock implements EntityBlockExtension
             {
                 buoy.releaseLine(player);
             }
-            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+            return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
         if (!buoy.hasTrap() && Helpers.isItem(stack, TFCBlocks.LOBSTER_TRAP.get().asItem()) && BuoyBlockEntity.canTrapOccupy(level, pos.below()))
         {
@@ -92,7 +91,7 @@ public class BuoyBlock extends ExtendedBlock implements EntityBlockExtension
                     buoy.attachTrap();
                 }
             }
-            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+            return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
         if (Helpers.isItem(stack, TFCItems.ROPE.get()) && buoy.isTrapConnected())
         {
@@ -100,9 +99,9 @@ public class BuoyBlock extends ExtendedBlock implements EntityBlockExtension
             {
                 stack.consume(buoy.sinkTrap(stack.getCount()), player);
             }
-            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+            return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
-        return stack.isEmpty() ? ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION : ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+        return stack.isEmpty() ? InteractionResult.TRY_WITH_EMPTY_HAND : InteractionResult.PASS;
     }
 
     @Override
@@ -122,7 +121,7 @@ public class BuoyBlock extends ExtendedBlock implements EntityBlockExtension
                     buoy.recallTrap(player);
                 }
             }
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
         return InteractionResult.PASS;
     }
