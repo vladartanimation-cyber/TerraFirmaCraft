@@ -11,13 +11,13 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.FloatTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-import snownee.jade.addon.harvest.HarvestToolProvider;
-import snownee.jade.addon.harvest.SimpleToolHandler;
+
+
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.EntityAccessor;
 import snownee.jade.api.IBlockComponentProvider;
@@ -46,43 +46,11 @@ import net.dries007.tfc.util.tooltip.EntityTooltips;
 public class JadeIntegration implements IWailaPlugin
 {
     /**
-     * Replaces the default Jade tool harvest checks with items from TFC (because the correspondence with vanilla tools
-     * might not be obvious, and in TFC, there's no chance that vanilla tools will be used here).
-     * @see HarvestToolProvider
+     * The old custom harvest-tool registration API was removed from Jade 26.x.
+     * Jade's built-in harvest tool provider remains available for the integration.
      */
     public static void registerToolHandlers()
     {
-        HarvestToolProvider.registerHandler(SimpleToolHandler.create(JadeIds.JADE("pickaxe"), List.of(
-            metalTool(Metal.COPPER, Metal.ItemType.PICKAXE),
-            metalTool(Metal.BRONZE, Metal.ItemType.PICKAXE),
-            metalTool(Metal.STEEL, Metal.ItemType.PICKAXE),
-            metalTool(Metal.BLACK_STEEL, Metal.ItemType.PICKAXE)
-        )));
-        register("axe", RockCategory.ItemType.AXE, Metal.ItemType.AXE);
-        register("shovel", RockCategory.ItemType.SHOVEL, Metal.ItemType.SHOVEL);
-        register("hoe", RockCategory.ItemType.HOE, Metal.ItemType.HOE);
-        HarvestToolProvider.registerHandler(SimpleToolHandler.create(JadeIds.JADE("sword"), List.of(
-            TFCItems.ROCK_TOOLS.get(RockCategory.SEDIMENTARY).get(RockCategory.ItemType.KNIFE).asItem()
-        )));
-        HarvestToolProvider.registerHandler(SimpleToolHandler.create(JadeIds.JADE("glass_saw"), List.of(
-            TFCItems.GEM_SAW.asItem()
-        )));
-    }
-
-    private static void register(String name, RockCategory.ItemType stoneType, Metal.ItemType metalType)
-    {
-        HarvestToolProvider.registerHandler(SimpleToolHandler.create(JadeIds.JADE(name), List.of(
-            TFCItems.ROCK_TOOLS.get(RockCategory.SEDIMENTARY).get(stoneType).asItem(),
-            metalTool(Metal.COPPER, metalType),
-            metalTool(Metal.BRONZE, metalType),
-            metalTool(Metal.STEEL, metalType),
-            metalTool(Metal.BLACK_STEEL, metalType)
-        )));
-    }
-
-    private static Item metalTool(Metal metal, Metal.ItemType type)
-    {
-        return TFCItems.METAL_ITEMS.get(metal).get(type).asItem();
     }
 
     @Override
@@ -98,7 +66,7 @@ public class JadeIntegration implements IWailaPlugin
         EntityTooltips.register((name, tooltip, entity) -> register(registry, name, tooltip, entity));
     }
 
-    private void register(IWailaClientRegistration registry, ResourceLocation name, BlockEntityTooltip blockEntityTooltip, Class<? extends Block> block)
+    private void register(IWailaClientRegistration registry, Identifier name, BlockEntityTooltip blockEntityTooltip, Class<? extends Block> block)
     {
         if (blockEntityTooltip == BlockEntityTooltips.PLACED_ITEM)
         {
@@ -113,14 +81,14 @@ public class JadeIntegration implements IWailaPlugin
             }
 
             @Override
-            public ResourceLocation getUid()
+            public Identifier getUid()
             {
                 return name;
             }
         }, block);
     }
 
-    private void register(IWailaClientRegistration registry, ResourceLocation name, EntityTooltip entityTooltip, Class<? extends Entity> entityClass)
+    private void register(IWailaClientRegistration registry, Identifier name, EntityTooltip entityTooltip, Class<? extends Entity> entityClass)
     {
         registry.registerEntityComponent(new IEntityComponentProvider() {
             @Override
@@ -130,7 +98,7 @@ public class JadeIntegration implements IWailaPlugin
             }
 
             @Override
-            public ResourceLocation getUid()
+            public Identifier getUid()
             {
                 return name;
             }
@@ -144,7 +112,7 @@ public class JadeIntegration implements IWailaPlugin
     {
         INSTANCE;
 
-        private static final ResourceLocation UID = Helpers.identifier("placed_item");
+        private static final Identifier UID = Helpers.identifier("placed_item");
         private static final String TEMPERATURES = "tfc:temperatures";
 
         @Override
@@ -179,7 +147,7 @@ public class JadeIntegration implements IWailaPlugin
         }
 
         @Override
-        public ResourceLocation getUid()
+        public Identifier getUid()
         {
             return UID;
         }
