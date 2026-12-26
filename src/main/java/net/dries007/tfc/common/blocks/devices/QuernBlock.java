@@ -11,7 +11,7 @@ import com.mojang.math.Constants;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -28,8 +28,8 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.dries007.tfc.common.capabilities.TFCItemHandler;
+
 
 import net.dries007.tfc.client.IHighlightHandler;
 import net.dries007.tfc.common.TFCTags;
@@ -64,7 +64,7 @@ public class QuernBlock extends DeviceBlock implements IHighlightHandler
         final QuernBlockEntity quern = level.getBlockEntity(pos, TFCBlockEntities.QUERN.get()).orElse(null);
         if (quern != null)
         {
-            final IItemHandler inventory = quern.getInventory();
+            final TFCItemHandler inventory = quern.getInventory();
             final Vec3 hit = result.getLocation();
             if (quern.hasHandstone())
             {
@@ -85,7 +85,7 @@ public class QuernBlock extends DeviceBlock implements IHighlightHandler
         return SelectionPlace.BASE;
     }
 
-    private static ItemInteractionResult insertOrExtract(Level level, QuernBlockEntity quern, IItemHandler inventory, Player player, InteractionHand hand, ItemStack stack, int slot)
+    private static InteractionResult insertOrExtract(Level level, QuernBlockEntity quern, TFCItemHandler inventory, Player player, InteractionHand hand, ItemStack stack, int slot)
     {
         if (!stack.isEmpty())
         {
@@ -94,8 +94,8 @@ public class QuernBlock extends DeviceBlock implements IHighlightHandler
         else
         {
             if (inventory.getStackInSlot(slot).isEmpty())
-                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-            ItemHandlerHelper.giveItemToPlayer(player, inventory.extractItem(slot, inventory.getStackInSlot(slot).getCount(), false));
+                return InteractionResult.TRY_WITH_EMPTY_HAND;
+            Helpers.giveItemToPlayer(player, inventory.extractItem(slot, inventory.getStackInSlot(slot).getCount(), false));
             if (slot == SLOT_HANDSTONE)
             {
                 insertOrExtract(level, quern, inventory, player, hand, ItemStack.EMPTY, SLOT_INPUT); // extract the grinding item too
@@ -103,7 +103,7 @@ public class QuernBlock extends DeviceBlock implements IHighlightHandler
         }
         quern.setAndUpdateSlots(slot);
         quern.markForSync();
-        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
     }
 
     public static final BooleanProperty HAS_HANDSTONE = TFCBlockStateProperties.HAS_HANDSTONE;
@@ -134,11 +134,11 @@ public class QuernBlock extends DeviceBlock implements IHighlightHandler
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
     {
         if (level.getBlockEntity(pos) instanceof QuernBlockEntity quern)
         {
-            final IItemHandler inventory = quern.getInventory();
+            final TFCItemHandler inventory = quern.getInventory();
             final SelectionPlace selection = getPlayerSelection(level, pos, stack, hitResult);
             if (quern.isGrinding())
             {
@@ -155,14 +155,14 @@ public class QuernBlock extends DeviceBlock implements IHighlightHandler
                 case BASE -> insertOrExtract(level, quern, inventory, player, hand, ItemStack.EMPTY, SLOT_OUTPUT);
             };
         }
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
-    private ItemInteractionResult attemptGrind(Level level, BlockPos pos, QuernBlockEntity quern)
+    private InteractionResult attemptGrind(Level level, BlockPos pos, QuernBlockEntity quern)
     {
         return !quern.isConnectedToNetwork() && quern.startGrinding()
-            ? ItemInteractionResult.sidedSuccess(level.isClientSide)
-            : ItemInteractionResult.FAIL;
+            ? (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER)
+            : InteractionResult.FAIL;
     }
 
     @Override
