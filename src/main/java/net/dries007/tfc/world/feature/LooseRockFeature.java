@@ -13,8 +13,8 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+
+
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.blocks.TFCBlockStateProperties;
@@ -27,15 +27,15 @@ import net.dries007.tfc.world.settings.RockSettings;
 /**
  * Places a single loose rock at the target position
  */
-public class LooseRockFeature extends Feature<NoneFeatureConfiguration>
+public class LooseRockFeature extends TFCFeature<TFCEmptyFeatureConfig>
 {
-    public LooseRockFeature(Codec<NoneFeatureConfiguration> codec)
+    public LooseRockFeature(TFCEmptyFeatureConfig config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context)
+    public boolean place(TFCFeaturePlaceContext<TFCEmptyFeatureConfig> context)
     {
         final WorldGenLevel level = context.level();
         final BlockPos pos = context.origin();

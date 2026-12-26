@@ -6,22 +6,24 @@
 
 package net.dries007.tfc.world.feature;
 
+import net.minecraft.world.level.levelgen.feature.SimpleRandomSelectorFeature;
+
 import com.mojang.serialization.Codec;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.SimpleRandomFeatureConfiguration;
+
+
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
-public class MultipleFeature extends Feature<SimpleRandomFeatureConfiguration>
+public class MultipleFeature extends TFCFeature<SimpleRandomSelectorFeature>
 {
-    public MultipleFeature(Codec<SimpleRandomFeatureConfiguration> codec)
+    public MultipleFeature(SimpleRandomSelectorFeature config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<SimpleRandomFeatureConfiguration> context)
+    public boolean place(TFCFeaturePlaceContext<SimpleRandomSelectorFeature> context)
     {
         boolean result = false;
         for (Holder<PlacedFeature> feature : context.config().features)

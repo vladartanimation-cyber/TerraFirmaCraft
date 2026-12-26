@@ -15,24 +15,24 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+
 
 import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.world.chunkdata.ChunkData;
 import net.dries007.tfc.world.noise.Noise2D;
 import net.dries007.tfc.world.noise.OpenSimplex2D;
 
-public class SoilForestAreaFeature extends Feature<SoilForestAreaConfig>
+public class SoilForestAreaFeature extends TFCFeature<SoilForestAreaConfig>
 {
     public static final Noise2D noise = new OpenSimplex2D(913703L);
 
-    public SoilForestAreaFeature(Codec<SoilForestAreaConfig> codec)
+    public SoilForestAreaFeature(SoilForestAreaConfig config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<SoilForestAreaConfig> context)
+    public boolean place(TFCFeaturePlaceContext<SoilForestAreaConfig> context)
     {
         final WorldGenLevel level = context.level();
         final BlockPos pos = context.origin();

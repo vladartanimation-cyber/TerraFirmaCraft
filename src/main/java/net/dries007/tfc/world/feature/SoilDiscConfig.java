@@ -14,12 +14,12 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
+
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.world.Codecs;
 
-public record SoilDiscConfig(Map<Block, BlockState> states, int minRadius, int maxRadius, int height, float integrity) implements FeatureConfiguration
+public record SoilDiscConfig(Map<Block, BlockState> states, int minRadius, int maxRadius, int height, float integrity)
 {
     public static final Codec<SoilDiscConfig> CODEC = RecordCodecBuilder.<SoilDiscConfig>create(instance -> instance.group(
         Codecs.mapListCodec(Codecs.recordPairCodec(

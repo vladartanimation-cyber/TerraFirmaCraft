@@ -15,8 +15,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+
+
 
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.util.Helpers;
@@ -24,15 +24,15 @@ import net.dries007.tfc.world.chunkdata.ChunkData;
 import net.dries007.tfc.world.chunkdata.RockData;
 import net.dries007.tfc.world.noise.Metaballs2D;
 
-public class SeaStacksFeature extends Feature<NoneFeatureConfiguration>
+public class SeaStacksFeature extends TFCFeature<TFCEmptyFeatureConfig>
 {
-    public SeaStacksFeature(Codec<NoneFeatureConfiguration> codec)
+    public SeaStacksFeature(TFCEmptyFeatureConfig config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context)
+    public boolean place(TFCFeaturePlaceContext<TFCEmptyFeatureConfig> context)
     {
         final WorldGenLevel level = context.level();
         final BlockPos pos = context.origin();

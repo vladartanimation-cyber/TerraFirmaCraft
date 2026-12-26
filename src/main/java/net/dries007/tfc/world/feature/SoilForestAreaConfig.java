@@ -14,12 +14,12 @@ import java.util.function.Function;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
+
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.world.Codecs;
 
-public record SoilForestAreaConfig(Map<Block, BlockState> states, int minForest, int maxForest, int priority, int height, float spread, float noiseScale, boolean inverted) implements FeatureConfiguration
+public record SoilForestAreaConfig(Map<Block, BlockState> states, int minForest, int maxForest, int priority, int height, float spread, float noiseScale, boolean inverted)
 {
     public static final Codec<SoilForestAreaConfig> CODEC = RecordCodecBuilder.<SoilForestAreaConfig>create(instance -> instance.group(
         Codecs.mapListCodec(Codecs.recordPairCodec(

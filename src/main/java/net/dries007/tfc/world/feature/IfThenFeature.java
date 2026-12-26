@@ -9,23 +9,23 @@ package net.dries007.tfc.world.feature;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
-public class IfThenFeature extends Feature<IfThenConfig>
+public class IfThenFeature extends TFCFeature<IfThenConfig>
 {
-    private static boolean place(FeaturePlaceContext<IfThenConfig> context, Holder<PlacedFeature> feature)
+    private static boolean place(TFCFeaturePlaceContext<IfThenConfig> context, Holder<PlacedFeature> feature)
     {
         return feature.value().placeWithBiomeCheck(context.level(), context.chunkGenerator(), context.random(), context.origin());
     }
 
-    public IfThenFeature(Codec<IfThenConfig> codec)
+    public IfThenFeature(IfThenConfig config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<IfThenConfig> context)
+    public boolean place(TFCFeaturePlaceContext<IfThenConfig> context)
     {
         return place(context, context.config().ifFeature()) && place(context, context.config().thenFeature());
     }

@@ -11,20 +11,20 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+
 
 import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.world.noise.Metaballs2D;
 
-public class SoilDiscFeature extends Feature<SoilDiscConfig>
+public class SoilDiscFeature extends TFCFeature<SoilDiscConfig>
 {
-    public SoilDiscFeature(Codec<SoilDiscConfig> codec)
+    public SoilDiscFeature(SoilDiscConfig config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<SoilDiscConfig> context)
+    public boolean place(TFCFeaturePlaceContext<SoilDiscConfig> context)
     {
         final WorldGenLevel level = context.level();
         final BlockPos pos = context.origin();

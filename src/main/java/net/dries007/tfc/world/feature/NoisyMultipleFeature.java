@@ -6,6 +6,8 @@
 
 package net.dries007.tfc.world.feature;
 
+import net.minecraft.world.level.levelgen.feature.SimpleRandomSelectorFeature;
+
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -13,21 +15,21 @@ import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.SimpleRandomFeatureConfiguration;
+
+
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 import net.dries007.tfc.world.chunkdata.ChunkData;
 
-public class NoisyMultipleFeature extends Feature<SimpleRandomFeatureConfiguration>
+public class NoisyMultipleFeature extends TFCFeature<SimpleRandomSelectorFeature>
 {
-    public NoisyMultipleFeature(Codec<SimpleRandomFeatureConfiguration> codec)
+    public NoisyMultipleFeature(SimpleRandomSelectorFeature config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<SimpleRandomFeatureConfiguration> context)
+    public boolean place(TFCFeaturePlaceContext<SimpleRandomSelectorFeature> context)
     {
         final BlockPos pos = context.origin();
         final ChunkData data = ChunkData.get(context.level(), pos);

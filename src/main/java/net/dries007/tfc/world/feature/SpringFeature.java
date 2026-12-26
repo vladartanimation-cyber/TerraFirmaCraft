@@ -14,8 +14,8 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.SpringConfiguration;
+
+
 
 import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.world.ChunkGeneratorExtension;
@@ -24,19 +24,19 @@ import net.dries007.tfc.world.settings.RockLayerSettings;
 /**
  * A cleaned up version of {@link net.minecraft.world.level.levelgen.feature.SpringFeature}
  */
-public class SpringFeature extends Feature<SpringConfiguration>
+public class SpringFeature extends TFCFeature<net.minecraft.world.level.levelgen.feature.SpringFeature>
 {
-    public SpringFeature(Codec<SpringConfiguration> codec)
+    public SpringFeature(net.minecraft.world.level.levelgen.feature.SpringFeature config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<SpringConfiguration> context)
+    public boolean place(TFCFeaturePlaceContext<net.minecraft.world.level.levelgen.feature.SpringFeature> context)
     {
         final WorldGenLevel level = context.level();
         final BlockPos pos = context.origin();
-        final SpringConfiguration config = context.config();
+        final net.minecraft.world.level.levelgen.feature.SpringFeature config = context.config();
 
         final BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos().set(pos).move(0, 1, 0);
         final BlockState stateAbove = level.getBlockState(mutablePos);

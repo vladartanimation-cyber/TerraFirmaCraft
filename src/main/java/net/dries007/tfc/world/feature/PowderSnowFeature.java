@@ -11,8 +11,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfiguration;
+
+
 
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.util.Helpers;
@@ -20,15 +20,15 @@ import net.dries007.tfc.world.noise.Metaballs3D;
 
 import static net.dries007.tfc.util.climate.OverworldClimateModel.*;
 
-public class PowderSnowFeature extends Feature<BlockStateConfiguration>
+public class PowderSnowFeature extends TFCFeature<TFCBlockStateConfig>
 {
-    public PowderSnowFeature(Codec<BlockStateConfiguration> codec)
+    public PowderSnowFeature(TFCBlockStateConfig config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<BlockStateConfiguration> context)
+    public boolean place(TFCFeaturePlaceContext<TFCBlockStateConfig> context)
     {
         final BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
         final BlockPos pos = context.origin();

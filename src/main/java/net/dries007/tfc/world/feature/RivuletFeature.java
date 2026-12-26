@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.material.FluidState;
 import org.jetbrains.annotations.NotNull;
@@ -27,15 +27,15 @@ import org.jetbrains.annotations.NotNull;
 import net.dries007.tfc.common.fluids.FluidHelpers;
 import net.dries007.tfc.util.Helpers;
 
-public class RivuletFeature extends Feature<BlockStateMapConfig>
+public class RivuletFeature extends TFCFeature<BlockStateMapConfig>
 {
-    public RivuletFeature(Codec<BlockStateMapConfig> codec)
+    public RivuletFeature(BlockStateMapConfig config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<BlockStateMapConfig> context)
+    public boolean place(TFCFeaturePlaceContext<BlockStateMapConfig> context)
     {
         final WorldGenLevel world = context.level();
         final BlockPos pos = context.origin();
