@@ -1,0 +1,10 @@
+{
+  "layers": {
+    "humanoid": [
+      { "texture": "tfc:red_steel" }
+    ],
+    "humanoid_leggings": [
+      { "texture": "tfc:red_steel" }
+    ]
+  }
+}
