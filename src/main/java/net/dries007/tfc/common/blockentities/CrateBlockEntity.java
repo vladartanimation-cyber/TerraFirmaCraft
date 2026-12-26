@@ -6,20 +6,22 @@
 
 package net.dries007.tfc.common.blockentities;
 
+import net.dries007.tfc.common.capabilities.InventoryItemHandler;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.ItemStackHandler;
+
 
 import net.dries007.tfc.common.capabilities.PartialItemHandler;
 import net.dries007.tfc.common.component.TFCComponents;
 import net.dries007.tfc.common.component.food.FoodCapability;
 import net.dries007.tfc.config.TFCConfig;
 
-public class CrateBlockEntity extends InventoryBlockEntity<ItemStackHandler>
+public class CrateBlockEntity extends InventoryBlockEntity<InventoryItemHandler>
 {
     public static final int SLOTS = 36;
 

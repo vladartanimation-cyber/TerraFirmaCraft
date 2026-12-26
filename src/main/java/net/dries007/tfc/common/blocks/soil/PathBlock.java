@@ -12,22 +12,22 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.DirtPathBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
 import net.dries007.tfc.util.registry.RegistrySoilVariant;
 
-public class PathBlock extends DirtPathBlock implements ISoilBlock
+public class PathBlock extends net.minecraft.world.level.block.PathBlock implements ISoilBlock
 {
     private final Supplier<? extends Block> dirt;
 
-    public PathBlock(Properties builder, Supplier<? extends Block> dirt)
+    public PathBlock(BlockBehaviour.Properties builder, Supplier<? extends Block> dirt)
     {
-        super(builder);
+        super(dirt.get(), builder);
         this.dirt = dirt;
     }
 
-    PathBlock(Properties properties, SoilBlockType soil, RegistrySoilVariant variant)
+    PathBlock(BlockBehaviour.Properties properties, SoilBlockType soil, RegistrySoilVariant variant)
     {
         this(properties, variant.getBlock(soil));
     }

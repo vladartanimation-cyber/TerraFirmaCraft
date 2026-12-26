@@ -6,10 +6,12 @@
 
 package net.dries007.tfc.common.blocks;
 
+import net.dries007.tfc.common.capabilities.TFCItemHandler;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -21,13 +23,13 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+
+
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.blockentities.rotation.TripHammerBlockEntity;
@@ -37,7 +39,7 @@ import net.dries007.tfc.util.Helpers;
 
 public class TripHammerBlock extends DeviceBlock
 {
-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
     private static final VoxelShape[] BASE_SHAPES = Helpers.computeHorizontalShapes(dir -> Shapes.or(
         Helpers.rotateShape(dir, 11, 0, 0, 13, 16, 10),
@@ -52,12 +54,12 @@ public class TripHammerBlock extends DeviceBlock
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
     {
         if (level.getBlockEntity(pos) instanceof TripHammerBlockEntity hammer)
         {
             final ItemStack held = player.getItemInHand(hand);
-            final IItemHandler inv = hammer.getInventory();
+            final TFCItemHandler inv = hammer.getInventory();
             if (inv.getStackInSlot(0).isEmpty() && inv.isItemValid(0, held))
             {
                 final ItemStack toInsert = held.copyWithCount(1);
@@ -65,12 +67,12 @@ public class TripHammerBlock extends DeviceBlock
                 {
                     held.shrink(1);
                 }
-                ItemHandlerHelper.giveItemToPlayer(player, inv.insertItem(0, toInsert, false));
+                Helpers.giveItemToPlayer(player, inv.insertItem(0, toInsert, false));
                 hammer.markForSync();
-                return ItemInteractionResult.sidedSuccess(level.isClientSide);
+                return (level.isClientSide ? (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER) : (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER)_SERVER);
             }
         }
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
     @Override

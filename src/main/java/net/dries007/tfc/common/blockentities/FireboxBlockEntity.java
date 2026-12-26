@@ -6,6 +6,10 @@
 
 package net.dries007.tfc.common.blockentities;
 
+import net.dries007.tfc.common.capabilities.TFCItemHandler;
+
+import net.dries007.tfc.common.capabilities.InventoryItemHandler;
+
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,8 +32,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
+
+
 
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.blocks.FireboxBlock;
@@ -44,7 +48,7 @@ import net.dries007.tfc.util.calendar.ICalendar;
 import net.dries007.tfc.util.calendar.ICalendarTickable;
 import net.dries007.tfc.util.data.Fuel;
 
-public class FireboxBlockEntity extends TickableInventoryBlockEntity<ItemStackHandler> implements ICalendarTickable, IHeatable, IRecipeTimer
+public class FireboxBlockEntity extends TickableInventoryBlockEntity<InventoryItemHandler> implements ICalendarTickable, IHeatable, IRecipeTimer
 {
     public static void serverTick(Level level, BlockPos pos, BlockState state, FireboxBlockEntity box)
     {
@@ -182,7 +186,7 @@ public class FireboxBlockEntity extends TickableInventoryBlockEntity<ItemStackHa
             {
                 if (level instanceof ServerLevel server && level.random.nextFloat() < 0.01f)
                     server.sendParticles(ParticleTypes.FLAME, testPos.getX() + 0.5, testPos.getY() + 0.5, testPos.getZ() + 0.5, 1, 0, 0, 0, 0.01);
-                final IItemHandler inv = placedItem.getInventory();
+                final TFCItemHandler inv = placedItem.getInventory();
                 for (int i = 0; i < inv.getSlots(); i++)
                 {
                     final ItemStack item = inv.getStackInSlot(i);
@@ -207,7 +211,7 @@ public class FireboxBlockEntity extends TickableInventoryBlockEntity<ItemStackHa
         {
             if (level.getBlockEntity(testPos) instanceof PlacedItemBlockEntity placedItem)
             {
-                final IItemHandler inv = placedItem.getInventory();
+                final TFCItemHandler inv = placedItem.getInventory();
                 for (int i = 0; i < inv.getSlots(); i++)
                 {
                     final ItemStack item = inv.getStackInSlot(i);
@@ -230,7 +234,7 @@ public class FireboxBlockEntity extends TickableInventoryBlockEntity<ItemStackHa
         }
     }
 
-    private static boolean tryApplyRecipe(IItemHandler inv, int slot, ItemStack item, IHeat heat)
+    private static boolean tryApplyRecipe(TFCItemHandler inv, int slot, ItemStack item, IHeat heat)
     {
         final HeatingRecipe recipe = HeatingRecipe.getRecipe(item);
         if (recipe != null && recipe.matches(item) && recipe.isValidTemperature(heat.getTemperature()))

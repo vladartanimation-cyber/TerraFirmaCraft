@@ -6,6 +6,8 @@
 
 package net.dries007.tfc.common.blocks;
 
+import net.dries007.tfc.common.capabilities.InventoryItemHandler;
+
 import net.dries007.tfc.config.TFCConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,7 +19,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.ParticleUtils;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -30,8 +32,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
-import net.neoforged.neoforge.items.ItemStackHandler;
+
+
 
 import net.dries007.tfc.common.blockentities.FireboxBlockEntity;
 import net.dries007.tfc.common.blocks.devices.DeviceBlock;
@@ -49,36 +51,36 @@ public class FireboxBlock extends DeviceBlock implements IBellowsConsumer
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
     {
         if (level.getBlockEntity(pos) instanceof FireboxBlockEntity firebox)
         {
-            final ItemStackHandler inv = firebox.getInventory();
+            final InventoryItemHandler inv = firebox.getInventory();
             if (firebox.isItemValid(0, stack))
             {
                 final ItemStack leftover = Helpers.insertAllSlots(inv, stack.split(1));
                 if (!leftover.isEmpty())
                 {
-                    ItemHandlerHelper.giveItemToPlayer(player, leftover);
-                    return ItemInteractionResult.FAIL;
+                    Helpers.giveItemToPlayer(player, leftover);
+                    return InteractionResult.FAIL;
                 }
                 else
                 {
-                    return ItemInteractionResult.SUCCESS;
+                    return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
             }
             else if (stack.isEmpty() && player.isShiftKeyDown() && !inv.getStackInSlot(0).isEmpty())
             {
-                ItemHandlerHelper.giveItemToPlayer(player, Helpers.removeStack(inv, 0));
-                return ItemInteractionResult.SUCCESS;
+                Helpers.giveItemToPlayer(player, Helpers.removeStack(inv, 0));
+                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
             else if (player instanceof ServerPlayer serverPlayer)
             {
                 serverPlayer.openMenu(firebox, pos);
             }
-            return ItemInteractionResult.SUCCESS;
+            return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
     @Override

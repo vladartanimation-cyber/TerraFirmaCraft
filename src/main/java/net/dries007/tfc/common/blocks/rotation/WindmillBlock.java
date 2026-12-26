@@ -6,6 +6,8 @@
 
 package net.dries007.tfc.common.blocks.rotation;
 
+import net.dries007.tfc.common.capabilities.TFCItemHandler;
+
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -13,7 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -30,8 +32,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+
+
 
 import net.dries007.tfc.common.blockentities.rotation.RotatingBlockEntity;
 import net.dries007.tfc.common.blockentities.rotation.WindmillBlockEntity;
@@ -75,39 +77,39 @@ public class WindmillBlock extends DeviceBlock implements EntityBlockExtension, 
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
     {
         final int count = state.getValue(COUNT);
         if (level.getBlockEntity(pos) instanceof WindmillBlockEntity windmill)
         {
-            final IItemHandler inv = windmill.getInventory();
+            final TFCItemHandler inv = windmill.getInventory();
             if (count < WindmillBlockEntity.SLOTS && !stack.isEmpty())
             {
                 if (!Helpers.insertSlotsFromHand(inv, player, stack, 1, 0, inv.getSlots()))
                 {
-                    return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                    return InteractionResult.TRY_WITH_EMPTY_HAND;
                 }
                 final int newCount = windmill.updateState();
                 if (newCount == WindmillBlockEntity.SLOTS && player instanceof ServerPlayer server)
                 {
                     TFCAdvancements.MAX_WINDMILL.trigger(server);
                 }
-                return ItemInteractionResult.sidedSuccess(level.isClientSide);
+                return (level.isClientSide ? (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER) : (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER)_SERVER);
             }
             if (count == WindmillBlockEntity.SLOTS || stack.isEmpty())
             {
                 if (!player.getAbilities().instabuild)
                 {
-                    ItemHandlerHelper.giveItemToPlayer(player, inv.extractItem(count - 1, 1, false));
+                    Helpers.giveItemToPlayer(player, inv.extractItem(count - 1, 1, false));
                 }
                 else
                 {
                     inv.extractItem(count - 1, 1, false);
                 }
-                return ItemInteractionResult.sidedSuccess(level.isClientSide);
+                return (level.isClientSide ? (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER) : (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER)_SERVER);
             }
         }
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
     @Override
