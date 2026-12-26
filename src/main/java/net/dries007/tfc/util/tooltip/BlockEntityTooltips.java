@@ -28,7 +28,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.dries007.tfc.common.capabilities.TFCItemHandler;
 import org.jetbrains.annotations.Nullable;
 
@@ -509,10 +508,10 @@ public final class BlockEntityTooltips
                 {
                     tooltip.accept(Component.translatable("tfc.jade.burn_rate", fuel.burnRate()));
 
-                    final IFluidHandler fluidHandler = Helpers.getCapability(Capabilities.FluidHandler.BLOCK, lamp);
+                    final ResourceHandler<FluidResource> fluidHandler = Helpers.getCapability(Capabilities.Fluid.BLOCK, lamp);
                     if (fluidHandler != null)
                     {
-                        final int fluid = fluidHandler.getFluidInTank(0).getAmount();
+                        final int fluid = fluidHandler.getAmountAsInt(0);
                         if (fluid > 0)
                         {
                             // ticks / mB * mB = ticks

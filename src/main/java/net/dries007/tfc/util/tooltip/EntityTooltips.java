@@ -15,7 +15,6 @@ import net.minecraft.world.entity.animal.fish.WaterAnimal;
 import net.minecraft.world.entity.animal.armadillo.Armadillo;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.entities.ai.predator.PackPredator;
@@ -160,10 +159,12 @@ public final class EntityTooltips
             if (entity instanceof TFCChestedHorse chested && !chested.getChestItem().isEmpty())
             {
                 final MutableComponent component = chested.getChestItem().getHoverName().copy();
-                final IFluidHandlerItem fluidHandler = chested.getChestItem().getCapability(Capabilities.FluidHandler.ITEM);
-                if (fluidHandler != null && !fluidHandler.getFluidInTank(0).isEmpty())
+                final ItemAccess chestItemAccess = ItemAccess.forStack(chested.getChestItem());
+                final @Nullable ResourceHandler<FluidResource> fluidHandler = chestItemAccess.getCapability(Capabilities.Fluid.ITEM);
+                if (fluidHandler != null && !fluidHandler.getResource(0).isEmpty())
                 {
-                    component.append(", ").append(Tooltips.fluidUnitsOf(fluidHandler.getFluidInTank(0)));
+                    final var storedFluid = fluidHandler.getResource(0).toStack(fluidHandler.getAmountAsInt(0));
+                    component.append(", ").append(Tooltips.fluidUnitsOf(storedFluid));
                 }
                 tooltip.accept(component);
             }

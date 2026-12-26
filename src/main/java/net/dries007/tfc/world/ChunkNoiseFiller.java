@@ -138,7 +138,7 @@ public class ChunkNoiseFiller extends ChunkHeightFiller
         this.chunkMinZ = chunk.getPos().getMinBlockZ();
         this.oceanFloor = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG);
         this.worldSurface = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE_WG);
-        this.airCarvingMask = airCarvingMask
+        this.airCarvingMask = airCarvingMask;
 
         this.beardifier = beardifier;
         this.mutableDensityFunctionContext = new MutableDensityFunctionContext(new BlockPos.MutableBlockPos());

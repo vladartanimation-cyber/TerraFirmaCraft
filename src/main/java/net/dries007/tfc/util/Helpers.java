@@ -105,8 +105,6 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.ItemCapability;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 import net.dries007.tfc.common.capabilities.TFCItemHandler;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.jetbrains.annotations.Nullable;
@@ -1207,10 +1205,19 @@ public final class Helpers
         if (!fluidStack.isEmpty())
         {
             final ItemStack mergeStack = inventory.getStackInSlot(slot);
-            final @Nullable IFluidHandlerItem fluidHandler = mergeStack.getCapability(Capabilities.FluidHandler.ITEM);
+            final ItemAccess itemAccess = ItemAccess.forStack(mergeStack);
+            final @Nullable ResourceHandler<FluidResource> fluidHandler = itemAccess.getCapability(Capabilities.Fluid.ITEM);
             if (fluidHandler != null)
             {
-                final int filled = fluidHandler.fill(fluidStack, IFluidHandler.FluidAction.EXECUTE);
+                final int filled;
+                try (Transaction transaction = Transaction.openRoot())
+                {
+                    filled = fluidHandler.insert(FluidResource.of(fluidStack), fluidStack.getAmount(), transaction);
+                    if (filled > 0)
+                    {
+                        transaction.commit();
+                    }
+                }
                 if (filled > 0)
                 {
                     final @Nullable IHeat mergeHeat = HeatCapability.get(mergeStack);
