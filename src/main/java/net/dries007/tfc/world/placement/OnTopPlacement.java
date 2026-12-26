@@ -13,10 +13,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
-import net.minecraft.world.level.levelgen.placement.PlacementModifier;
-import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
 
-public class OnTopPlacement extends PlacementModifier
+
+
+public class OnTopPlacement extends StreamPlacementModifier
 {
     public static final MapCodec<OnTopPlacement> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         BlockPredicate.CODEC.fieldOf("predicate").forGetter(c -> c.predicate)
@@ -36,8 +36,8 @@ public class OnTopPlacement extends PlacementModifier
     }
 
     @Override
-    public PlacementModifierType<?> type()
+    public MapCodec<OnTopPlacement> codec()
     {
-        return TFCPlacements.ON_TOP.get();
+        return CODEC;
     }
 }
