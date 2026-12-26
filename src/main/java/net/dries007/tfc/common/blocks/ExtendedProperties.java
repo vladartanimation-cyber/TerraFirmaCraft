@@ -20,7 +20,8 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FireBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -198,7 +199,7 @@ public class ExtendedProperties
     public ExtendedProperties friction(float friction) { properties.friction(friction); return this; }
     public ExtendedProperties speedFactor(float speedFactor) { properties.speedFactor(speedFactor); return this; }
     public ExtendedProperties jumpFactor(float jumpFactor) { properties.jumpFactor(jumpFactor); return this; }
-    public ExtendedProperties sound(SoundType sound) { properties.sound(sound); return this; }
+    public ExtendedProperties sound(ResourceKey<BlockSoundSet> sound) { properties.sound(sound); return this; }
     public ExtendedProperties lightLevel(ToIntFunction<BlockState> lightLevel) { properties.lightLevel(lightLevel); return this; }
     public ExtendedProperties strength(float destroyTime, float explosionResistance) { properties.strength(destroyTime, explosionResistance); return this; }
     public ExtendedProperties instabreak() { properties.instabreak(); return this; }

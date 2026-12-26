@@ -26,7 +26,6 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
@@ -167,10 +166,7 @@ public final class InteractionManager
                     SnowPileBlock.placeSnowPile(level, pos, stateAt, true);
 
                     final BlockState placedState = level.getBlockState(pos);
-                    final SoundType placementSound = placedState.getSoundType(level, pos, player);
-
                     Helpers.playPlaceSound(player, level, pos, placedState);
-                    level.playSound(player, pos, placedState.getSoundType(level, pos, player).getPlaceSound(), SoundSource.BLOCKS, (placementSound.getVolume() + 1.0F) / 2.0F, placementSound.getPitch() * 0.8F);
                     if (player == null || !player.getAbilities().instabuild)
                     {
                         stack.shrink(1);

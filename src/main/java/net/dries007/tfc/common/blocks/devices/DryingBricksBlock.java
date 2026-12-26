@@ -24,7 +24,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -132,8 +132,8 @@ public class DryingBricksBlock extends BottomSupportedDeviceBlock
 
     private void playSound(BlockState state, Level level, BlockPos pos, @Nullable Entity entity)
     {
-        final SoundType soundType = getSoundType(state, level, pos, entity);
-        level.playSound(null, pos, soundType.getPlaceSound(), SoundSource.BLOCKS, (soundType.getVolume() + 1f) / 2f, soundType.getPitch() * 0.8f);
+        final BlockSoundSet soundSet = state.getSounds(level, pos, entity);
+        soundSet.placeSound().ifPresent(sound -> level.playSound(null, pos, sound.value(), SoundSource.BLOCKS, (soundSet.volume() + 1f) / 2f, soundSet.pitch() * 0.8f));
     }
 
     @Override

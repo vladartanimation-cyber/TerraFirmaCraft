@@ -27,7 +27,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -111,10 +111,10 @@ public class PropickItem extends ToolItem
 
         if (player instanceof ServerPlayer serverPlayer)
         {
-            final SoundType sound = state.getSoundType(level, pos, player);
+            final BlockSoundSet sound = state.getSounds(level, pos, player);
             final Random random = new Random();
 
-            level.playSound(player, pos, sound.getHitSound(), SoundSource.PLAYERS, sound.getVolume(), sound.getPitch());
+            sound.hitSound().ifPresent(hit -> level.playSound(player, pos, hit.value(), SoundSource.PLAYERS, sound.volume(), sound.pitch()));
 
             Helpers.damageItem(context.getItemInHand(), player, context.getHand());
             player.getCooldowns().addCooldown(this, COOLDOWN);

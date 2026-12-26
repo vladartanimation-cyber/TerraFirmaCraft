@@ -47,7 +47,7 @@ public class ChiselItem extends ToolItem
             final BlockState state = level.getBlockState(pos);
             final Either<BlockState, InteractionResult> result = ChiselRecipe.computeResult(player, state, new BlockHitResult(context.getClickLocation(), context.getClickedFace(), pos, context.isInside()), true);
             return result.map(resultState -> {
-                player.playSound(resultState.getSoundType(level, pos, player).getHitSound(), 1f, 1f);
+                resultState.getSounds(level, pos, player).hitSound().ifPresent(sound -> player.playSound(sound.value(), 1f, 1f));
 
                 ItemStack held = player.getMainHandItem();
                 if (!level.isClientSide)

@@ -23,7 +23,6 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import org.jetbrains.annotations.Nullable;
@@ -152,9 +151,7 @@ public class BlockItemPlacement implements InteractionManager.OnItemUseAction
         final Player player = context.getPlayer();
         final ItemStack stack = context.getItemInHand();
         final BlockState placedState = level.getBlockState(pos);
-        final SoundType placementSound = placedState.getSoundType(level, pos, player);
-
-        level.playSound(player, pos, placedState.getSoundType(level, pos, player).getPlaceSound(), SoundSource.BLOCKS, (placementSound.getVolume() + 1.0F) / 2.0F, placementSound.getPitch() * 0.8F);
+        Helpers.playPlaceSound(player, level, pos, placedState);
 
         if (player == null || !player.getAbilities().instabuild)
         {

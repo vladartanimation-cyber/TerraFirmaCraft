@@ -37,6 +37,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -84,7 +85,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -1157,19 +1159,22 @@ public final class Helpers
      */
     public static void playPlaceSound(@Nullable Player player, LevelAccessor level, BlockPos pos, BlockState state)
     {
-        playPlaceSound(player, level, pos, state.getSoundType(level, pos, player));
+        playPlaceSound(player, level, pos, state.getSounds(level, pos, player));
     }
 
     /**
-     * Plays the standard sound that is used when a block of a given sound type is placed.
-     *
-     * @param player The player which is ignored on server, but plays for on client. This should either be invoked on server with {@code null}, or
-     *               invoked on both sides with the same {@code player}.
-     * @implNote The exact volume and pitch are copied from the sound in {@link BlockItem#place}.
+     * Plays the placement sound from a registered block sound set.
      */
-    public static void playPlaceSound(@Nullable Player player, LevelAccessor level, BlockPos pos, SoundType sound)
+    public static void playPlaceSound(@Nullable Player player, LevelAccessor level, BlockPos pos, ResourceKey<BlockSoundSet> soundKey)
     {
-        level.playSound(player, pos, sound.getPlaceSound(), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
+        final BlockSoundSet sound = level.registryAccess().lookupOrThrow(Registries.BLOCK_SOUND_SET).getOrThrow(soundKey).value();
+        playPlaceSound(player, level, pos, sound);
+    }
+
+    private static void playPlaceSound(@Nullable Player player, LevelAccessor level, BlockPos pos, BlockSoundSet sound)
+    {
+        sound.placeSound().ifPresent(holder ->
+            level.playSound(player, pos, holder.value(), SoundSource.BLOCKS, (sound.volume() + 1.0F) / 2.0F, sound.pitch() * 0.8F));
     }
 
     public static void playSound(Level level, BlockPos pos, SoundEvent sound)
