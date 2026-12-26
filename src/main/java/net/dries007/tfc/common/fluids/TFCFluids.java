@@ -7,165 +7,148 @@
 package net.dries007.tfc.common.fluids;
 
 import java.util.Map;
+import java.util.function.BiFunction;
 import java.util.function.Consumer;
-import java.util.function.Function;
+import java.util.function.Supplier;
+
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathType;
-import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.common.SoundActions;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import net.neoforged.neoforge.fluids.FluidInteractionRegistry;
 import net.neoforged.neoforge.fluids.FluidInteractionRegistry.InteractionInformation;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import net.dries007.tfc.common.blocks.TFCBlocks;
 import net.dries007.tfc.common.items.TFCItems;
 import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.util.Metal;
-import net.dries007.tfc.util.registry.RegistrationHelpers;
 
-import static net.dries007.tfc.TerraFirmaCraft.*;
+import static net.dries007.tfc.TerraFirmaCraft.MOD_ID;
 
 
 @SuppressWarnings("unused")
 public final class TFCFluids
 {
-    public static final DeferredRegister<FluidType> FLUID_TYPES = DeferredRegister.create(NeoForgeRegistries.FLUID_TYPES, MOD_ID);
     public static final DeferredRegister<Fluid> FLUIDS = DeferredRegister.create(Registries.FLUID, MOD_ID);
 
-    /**
-     * A mask for fluid color - most fluids should be using this
-     */
     public static final int ALPHA_MASK = 0xFF000000;
 
-    /**
-     * Fluid instances
-     */
-    public static final Map<Metal, FluidHolder<BaseFlowingFluid>> METALS = Helpers.mapOf(Metal.class, metal -> register(
+    public static final Map<Metal, FluidHolder<MoltenFluid>> METALS = Helpers.mapOf(Metal.class, metal -> register(
         "metal/" + metal.getSerializedName(),
-        properties -> properties
-            .block(TFCBlocks.METAL_FLUIDS.get(metal))
-            .bucket(TFCItems.FLUID_BUCKETS.get(FluidId.asType(metal)))
-            .explosionResistance(100),
-        lavaLike()
-            .descriptionId("fluid.tfc.metal." + metal.getSerializedName())
-            .rarity(metal.rarity()),
-        MoltenFluid.Source::new,
-        MoltenFluid.Flowing::new
+        TFCBlocks.METAL_FLUIDS.get(metal),
+        () -> TFCItems.FLUID_BUCKETS.get(FluidId.asType(metal)).holder().getKey(),
+        properties -> lavaLike(properties, "fluid.tfc.metal." + metal.getSerializedName(), metal.rarity()),
+        (properties, block) -> new MoltenFluid(properties, block)
     ));
 
-    public static final FluidHolder<BaseFlowingFluid> SALT_WATER = register(
+    public static final FluidHolder<MixingFluid> SALT_WATER = register(
         "salt_water",
-        properties -> properties
-            .block(TFCBlocks.SALT_WATER)
-            .bucket(TFCItems.FLUID_BUCKETS.get(FluidId.SALT_WATER)),
-        waterLike()
-            .descriptionId("fluid.tfc.salt_water"),
-        MixingFluid.Source::new,
-        MixingFluid.Flowing::new
+        TFCBlocks.SALT_WATER,
+        () -> TFCItems.FLUID_BUCKETS.get(FluidId.SALT_WATER).holder().getKey(),
+        properties -> waterLike(properties, "fluid.tfc.salt_water"),
+        (properties, block) -> new MixingFluid(properties, block, true)
     );
 
-    public static final FluidHolder<BaseFlowingFluid> SPRING_WATER = register(
+    public static final FluidHolder<MixingFluid> SPRING_WATER = register(
         "spring_water",
-        properties -> properties
-            .block(TFCBlocks.SPRING_WATER)
-            .bucket(TFCItems.FLUID_BUCKETS.get(FluidId.SPRING_WATER)),
-        waterLike()
-            .descriptionId("fluid.tfc.spring_water"),
-        MixingFluid.Source::new,
-        MixingFluid.Flowing::new
+        TFCBlocks.SPRING_WATER,
+        () -> TFCItems.FLUID_BUCKETS.get(FluidId.SPRING_WATER).holder().getKey(),
+        properties -> waterLike(properties, "fluid.tfc.spring_water"),
+        (properties, block) -> new MixingFluid(properties, block, true)
     );
 
-    public static final DeferredHolder<Fluid, RiverWaterFluid> RIVER_WATER = FLUIDS.register("river_water", RiverWaterFluid::new);
+    public static final DeferredHolder<Fluid, RiverWaterFluid> RIVER_WATER = FLUIDS.register("river_water", () ->
+        new RiverWaterFluid(Fluid.Properties.of()
+            .bucketItem(BuiltInRegistries.ITEM.getResourceKey(Items.WATER_BUCKET).orElseThrow())
+            .soundEvent(SoundEvents.BUCKET_FILL)
+            .applyExtendedWaterProperties()
+            .adjacentPathType(PathType.WATER)
+            .supportsBoating(true)
+            .descriptionId("fluid.tfc.river_water"))
+    );
 
-    public static final Map<SimpleFluid, FluidHolder<BaseFlowingFluid>> SIMPLE_FLUIDS = Helpers.mapOf(SimpleFluid.class, fluid -> register(
+    public static final Map<SimpleFluid, FluidHolder<MixingFluid>> SIMPLE_FLUIDS = Helpers.mapOf(SimpleFluid.class, fluid -> register(
         fluid.getId(),
-        properties -> properties
-            .block(TFCBlocks.SIMPLE_FLUIDS.get(fluid))
-            .bucket(TFCItems.FLUID_BUCKETS.get(FluidId.asType(fluid))),
-        waterLike()
-            .descriptionId("fluid.tfc." + fluid.getId())
-            .canConvertToSource(false),
-        MixingFluid.Source::new,
-        MixingFluid.Flowing::new
+        TFCBlocks.SIMPLE_FLUIDS.get(fluid),
+        () -> TFCItems.FLUID_BUCKETS.get(FluidId.asType(fluid)).holder().getKey(),
+        properties -> waterLike(properties, "fluid.tfc." + fluid.getId()),
+        (properties, block) -> new MixingFluid(properties, block, false)
     ));
 
-    public static final Map<DyeColor, FluidHolder<BaseFlowingFluid>> COLORED_FLUIDS = Helpers.mapOf(DyeColor.class, color -> register(
+    public static final Map<DyeColor, FluidHolder<MixingFluid>> COLORED_FLUIDS = Helpers.mapOf(DyeColor.class, color -> register(
         color.getName() + "_dye",
-        properties -> properties
-            .block(TFCBlocks.COLORED_FLUIDS.get(color))
-            .bucket(TFCItems.FLUID_BUCKETS.get(FluidId.asType(color))),
-        waterLike()
-            .descriptionId("fluid.tfc." + color.getName() + "_dye")
-            .canConvertToSource(false),
-        MixingFluid.Source::new,
-        MixingFluid.Flowing::new
+        TFCBlocks.COLORED_FLUIDS.get(color),
+        () -> TFCItems.FLUID_BUCKETS.get(FluidId.asType(color)).holder().getKey(),
+        properties -> waterLike(properties, "fluid.tfc." + color.getName() + "_dye"),
+        (properties, block) -> new MixingFluid(properties, block, false)
     ));
 
-    private static FluidType.Properties lavaLike()
+    private static void lavaLike(Fluid.Properties properties, String descriptionId, Rarity rarity)
     {
-        return FluidType.Properties.create()
-            .adjacentPathType(PathType.LAVA)
+        properties.applyExtendedLavaProperties()
+            .explosionResistance(100f)
             .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
             .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY_LAVA)
-            .lightLevel(15)
-            .density(3000)
-            .viscosity(6000)
-            .temperature(1300)
-            .canConvertToSource(false)
-            .canDrown(false)
-            .canExtinguish(false)
-            .canHydrate(false)
-            .canPushEntity(false)
-            .canSwim(false)
-            .supportsBoating(false)
-            .fallDistanceModifier(0);
+            .lightEmission(15)
+            .pathType(PathType.LAVA)
+            .adjacentPathType(PathType.LAVA)
+            .descriptionId(descriptionId)
+            .rarity(rarity)
+            .fallDistanceMultiplier(0f)
+            .randomTicking();
     }
 
-    private static FluidType.Properties waterLike()
+    private static void waterLike(Fluid.Properties properties, String descriptionId)
     {
-        return FluidType.Properties.create()
-            .adjacentPathType(PathType.WATER)
+        properties.applyExtendedWaterProperties()
+            .explosionResistance(100f)
             .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
             .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)
-            .canConvertToSource(true)
-            .canDrown(true)
-            .canExtinguish(true)
-            .canHydrate(true)
-            .canPushEntity(true)
-            .canSwim(true)
-            .supportsBoating(true)
-            .fallDistanceModifier(0);
+            .adjacentPathType(PathType.WATER)
+            .descriptionId(descriptionId)
+            .fallDistanceMultiplier(0f);
     }
 
-    private static <F extends FlowingFluid> FluidHolder<F> register(String name, Consumer<BaseFlowingFluid.Properties> builder, FluidType.Properties typeProperties, Function<BaseFlowingFluid.Properties, F> sourceFactory, Function<BaseFlowingFluid.Properties, F> flowingFactory)
+    private static <F extends FlowingFluid> FluidHolder<F> register(
+        String name,
+        Supplier<? extends LiquidBlock> block,
+        Supplier<ResourceKey<Item>> bucket,
+        Consumer<Fluid.Properties> configure,
+        BiFunction<Fluid.Properties, Supplier<? extends LiquidBlock>, F> factory
+    )
     {
-        // Names `metal/foo` to `metal/flowing_foo`
-        final int index = name.lastIndexOf('/');
-        final String flowingName = index == -1 ? "flowing_" + name : name.substring(0, index) + "/flowing_" + name.substring(index + 1);
-
-        return RegistrationHelpers.registerFluid(FLUID_TYPES, FLUIDS, name, name, flowingName, builder, () -> new FluidType(typeProperties), sourceFactory, flowingFactory);
+        final DeferredHolder<Fluid, F> fluid = FLUIDS.register(name, () -> {
+            final Fluid.Properties properties = Fluid.Properties.of()
+                .bucketItem(bucket.get())
+                .soundEvent(SoundEvents.BUCKET_FILL);
+            configure.accept(properties);
+            return factory.apply(properties, block);
+        });
+        return new FluidHolder<>(fluid);
     }
 
     public static void registerFluidInteractions()
     {
-        // Fluid interactions of TFC water types still produce vanilla cobblestone and stone,
-        // they will be replaced as the interaction happens in ForgeEventHandler#onFluidPlaceBlock
-
-        // Lava + Water = Obsidian (Source Lava) / Cobblestone (Flowing Lava)
-        FluidInteractionRegistry.addInteraction(NeoForgeMod.LAVA_TYPE.value(), new InteractionInformation(
-            TFCFluids.SALT_WATER.getType(),
-            fluidState -> fluidState.isSource() ? Blocks.OBSIDIAN.defaultBlockState() : Blocks.COBBLESTONE.defaultBlockState()));
-        FluidInteractionRegistry.addInteraction(NeoForgeMod.LAVA_TYPE.value(), new InteractionInformation(
-            TFCFluids.SPRING_WATER.getType(),
-            fluidState -> fluidState.isSource() ? Blocks.OBSIDIAN.defaultBlockState() : Blocks.COBBLESTONE.defaultBlockState()));
+        // TFC water types still produce vanilla blocks; ForgeEventHandler replaces them with TFC rock.
+        FluidInteractionRegistry.addInteraction(Fluids.LAVA, new InteractionInformation(
+            SALT_WATER.getSource(),
+            state -> state.isSource() ? Blocks.OBSIDIAN.defaultBlockState() : Blocks.COBBLESTONE.defaultBlockState()));
+        FluidInteractionRegistry.addInteraction(Fluids.LAVA, new InteractionInformation(
+            SPRING_WATER.getSource(),
+            state -> state.isSource() ? Blocks.OBSIDIAN.defaultBlockState() : Blocks.COBBLESTONE.defaultBlockState()));
     }
 }

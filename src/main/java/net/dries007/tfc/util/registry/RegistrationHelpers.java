@@ -7,11 +7,9 @@
 package net.dries007.tfc.util.registry;
 
 import java.util.Locale;
-import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import com.google.common.base.Suppliers;
 import net.minecraft.core.BlockPos;
 
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -23,23 +21,16 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.material.FlowingFluid;
-import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.fluids.BaseFlowingFluid;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.network.ExtendedMenuSupplier;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import org.apache.commons.lang3.mutable.Mutable;
-import org.apache.commons.lang3.mutable.MutableObject;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.blockentities.InventoryBlockEntity;
 import net.dries007.tfc.common.container.BlockEntityContainer;
 import net.dries007.tfc.common.container.ItemStackContainer;
 import net.dries007.tfc.common.container.ItemStackContainerProvider;
-import net.dries007.tfc.common.fluids.FluidHolder;
 import net.dries007.tfc.util.Metal;
 
 /**
@@ -70,41 +61,6 @@ public final class RegistrationHelpers
             items.register(actualName, () -> blockItemFactory.apply(block.get()));
         }
         return block;
-    }
-
-    // Fluids
-
-    /**
-     * Registers a {@link FlowingFluid} and {@link FluidType}, and returns the pair of both flowing and source fluids.
-     */
-    public static <F extends FlowingFluid> FluidHolder<F> registerFluid(
-        DeferredRegister<FluidType> fluidTypes,
-        DeferredRegister<Fluid> fluids,
-        String typeName,
-        String sourceName,
-        String flowingName,
-        Consumer<BaseFlowingFluid.Properties> builder,
-        Supplier<FluidType> typeFactory,
-        Function<BaseFlowingFluid.Properties, F> sourceFactory,
-        Function<BaseFlowingFluid.Properties, F> flowingFactory)
-    {
-        // The type need a reference to both source and flowing
-        // In addition, the properties' builder cannot be invoked statically, as it has hard references to registry objects, which may not be populated based on class load order - it must be invoked at registration time.
-        // So, first we prepare the source and flowing registry objects, referring to the properties box (which will be opened during registration, which is ok)
-        // Then, we populate the properties box lazily, (since it's a mutable lazy), so the properties inside are only constructed when the box is opened (again, during registration)
-        final Mutable<Supplier<BaseFlowingFluid.Properties>> typeBox = new MutableObject<>();
-        final DeferredHolder<Fluid, F> source = fluids.register(sourceName, () -> sourceFactory.apply(typeBox.getValue().get()));
-        final DeferredHolder<Fluid, F> flowing = fluids.register(flowingName, () -> flowingFactory.apply(typeBox.getValue().get()));
-
-        final DeferredHolder<FluidType, FluidType> fluidType = fluidTypes.register(typeName, typeFactory);
-
-        typeBox.setValue(Suppliers.memoize(() -> {
-            final BaseFlowingFluid.Properties lazyProperties = new BaseFlowingFluid.Properties(fluidType, source, flowing);
-            builder.accept(lazyProperties);
-            return lazyProperties;
-        }));
-
-        return new FluidHolder<>(fluidType, flowing, source);
     }
 
     // Block Entities

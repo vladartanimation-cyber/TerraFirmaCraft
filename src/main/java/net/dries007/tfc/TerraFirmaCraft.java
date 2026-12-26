@@ -180,7 +180,6 @@ public final class TerraFirmaCraft
         GlassOperation.OPERATIONS.register(bus);
 
         // Custom Registries (neoforge)
-        TFCFluids.FLUID_TYPES.register(bus);
         TFCIngredients.TYPES.register(bus);
         TFCAttachments.TYPES.register(bus);
 

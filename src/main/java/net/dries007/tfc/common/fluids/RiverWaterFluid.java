@@ -19,8 +19,6 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.WaterFluid;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.NeoForgeMod;
-import net.neoforged.neoforge.fluids.FluidType;
 
 import net.dries007.tfc.common.blocks.TFCBlockStateProperties;
 import net.dries007.tfc.common.blocks.TFCBlocks;
@@ -28,6 +26,11 @@ import net.dries007.tfc.world.river.Flow;
 
 public class RiverWaterFluid extends WaterFluid implements FlowingFluidExtension
 {
+    public RiverWaterFluid(Fluid.Properties properties)
+    {
+        super(properties);
+    }
+
     public static final EnumProperty<Flow> FLOW = TFCBlockStateProperties.FLOW;
 
     private static boolean isSameAbove(FluidState fluid, BlockGetter level, BlockPos pos)
@@ -44,15 +47,8 @@ public class RiverWaterFluid extends WaterFluid implements FlowingFluidExtension
     @Override
     public boolean isSame(Fluid fluid)
     {
-        return super.isSame(fluid) || fluid == TFCFluids.RIVER_WATER.get()
-            || fluid == TFCFluids.SALT_WATER.getSource() || fluid == TFCFluids.SALT_WATER.getFlowing()
-            || fluid == Fluids.WATER || fluid == Fluids.FLOWING_WATER;
-    }
-
-    @Override
-    public FluidType getFluidType()
-    {
-        return NeoForgeMod.WATER_TYPE.value();
+        return super.isSame(fluid) || fluid == TFCFluids.SALT_WATER.getSource()
+            || fluid == Fluids.WATER;
     }
 
     /**
@@ -83,7 +79,7 @@ public class RiverWaterFluid extends WaterFluid implements FlowingFluidExtension
         );
         if (flow == Flow.NONE)
         {
-            return getSource(falling);
+            return getSource().setValue(BlockStateProperties.FALLING, falling);
         }
         return TFCFluids.RIVER_WATER.get().defaultFluidState().setValue(BlockStateProperties.FALLING, falling).setValue(FLOW, flow);
     }
