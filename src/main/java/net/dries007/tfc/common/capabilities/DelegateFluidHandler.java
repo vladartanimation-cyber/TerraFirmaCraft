@@ -6,59 +6,60 @@
 
 package net.dries007.tfc.common.capabilities;
 
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import org.jetbrains.annotations.NotNull;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
-/**
- * A delegate interface for {@link IFluidHandler}
- */
-public interface DelegateFluidHandler extends IFluidHandler
+/** A delegate interface for TFC's transactional fluid handler. */
+public interface DelegateFluidHandler extends TFCFluidHandler
 {
-    IFluidHandler getFluidHandler();
+    TFCFluidHandler getFluidHandler();
 
     @Override
-    default int getTanks()
+    default ResourceHandler<FluidResource> getResourceHandler()
     {
-        return getFluidHandler().getTanks();
-    }
-
-    @NotNull
-    @Override
-    default FluidStack getFluidInTank(int tank)
-    {
-        return getFluidHandler().getFluidInTank(tank);
+        return getFluidHandler().getResourceHandler();
     }
 
     @Override
-    default int getTankCapacity(int tank)
+    default int size()
     {
-        return getFluidHandler().getTankCapacity(tank);
+        return getFluidHandler().size();
     }
 
     @Override
-    default boolean isFluidValid(int tank, FluidStack stack)
+    default FluidResource getResource(int index)
     {
-        return getFluidHandler().isFluidValid(tank, stack);
+        return getFluidHandler().getResource(index);
     }
 
     @Override
-    default int fill(FluidStack resource, FluidAction action)
+    default long getAmountAsLong(int index)
     {
-        return getFluidHandler().fill(resource, action);
+        return getFluidHandler().getAmountAsLong(index);
     }
 
-    @NotNull
     @Override
-    default FluidStack drain(FluidStack resource, FluidAction action)
+    default long getCapacityAsLong(int index, FluidResource resource)
     {
-        return getFluidHandler().drain(resource, action);
+        return getFluidHandler().getCapacityAsLong(index, resource);
     }
 
-    @NotNull
     @Override
-    default FluidStack drain(int maxDrain, FluidAction action)
+    default boolean isValid(int index, FluidResource resource)
     {
-        return getFluidHandler().drain(maxDrain, action);
+        return getFluidHandler().isValid(index, resource);
+    }
+
+    @Override
+    default int insert(int index, FluidResource resource, int amount, TransactionContext transaction)
+    {
+        return getFluidHandler().insert(index, resource, amount, transaction);
+    }
+
+    @Override
+    default int extract(int index, FluidResource resource, int amount, TransactionContext transaction)
+    {
+        return getFluidHandler().extract(index, resource, amount, transaction);
     }
 }

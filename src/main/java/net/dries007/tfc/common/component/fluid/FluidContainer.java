@@ -6,39 +6,25 @@
 
 package net.dries007.tfc.common.component.fluid;
 
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.dries007.tfc.common.capabilities.SimpleFluidHandler;
 
 /**
- * This interface simplifies {@link IFluidHandler} for basic fluid containers, with a single internal tank, and delegates implementation
- * details to a {@link FluidContainerInfo}, which provides a validity and capacity check for the container.
+ * A single-tank fluid container with a type predicate and capacity defined by its FluidContainerInfo.
  */
-public interface FluidContainer extends IFluidHandler
+public interface FluidContainer extends SimpleFluidHandler
 {
     FluidContainerInfo containerInfo();
 
     @Override
-    default int getTanks()
+    default long getCapacityAsLong(int index, FluidResource resource)
     {
-        return 1;
+        return resource.isEmpty() || isValid(index, resource) ? containerInfo().fluidCapacity() : 0;
     }
 
     @Override
-    default int getTankCapacity(int tank)
+    default boolean isValid(int index, FluidResource resource)
     {
-        return containerInfo().fluidCapacity();
-    }
-
-    @Override
-    default boolean isFluidValid(int tank, FluidStack stack)
-    {
-        return containerInfo().canContainFluid(stack);
-    }
-
-    @Override
-    default FluidStack drain(FluidStack resource, FluidAction action)
-    {
-        if (resource.isEmpty() || !FluidStack.isSameFluidSameComponents(resource, getFluidInTank(0))) return FluidStack.EMPTY;
-        return drain(resource.getAmount(), action);
+        return resource.isEmpty() || containerInfo().canContainFluid(resource.toStack(1));
     }
 }

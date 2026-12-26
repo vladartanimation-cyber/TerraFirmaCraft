@@ -6,59 +6,59 @@
 
 package net.dries007.tfc.common.capabilities;
 
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import org.jetbrains.annotations.NotNull;
+import net.neoforged.neoforge.transfer.DelegatingResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 /**
- * A partial implementation of an {@link IFluidHandler}, which either exposes insert or extract capabilities
+ * A partial implementation of a TFC fluid handler which exposes insertion, extraction, or both on selected operations.
  *
  * @see SidedHandler
  */
-public final class PartialFluidHandler implements DelegateFluidHandler
+public final class PartialFluidHandler extends DelegatingResourceHandler<FluidResource> implements DelegateFluidHandler
 {
-    public static IFluidHandler extractOnly(IFluidHandler handler)
+    public static PartialFluidHandler extractOnly(TFCFluidHandler handler)
     {
         return new PartialFluidHandler(handler, false);
     }
 
-    public static IFluidHandler insertOnly(IFluidHandler handler)
+    public static PartialFluidHandler insertOnly(TFCFluidHandler handler)
     {
         return new PartialFluidHandler(handler, true);
     }
 
-    private final IFluidHandler internal;
-    private final boolean insert;
+    private final TFCFluidHandler internal;
+    private final boolean allowInsert;
 
-    PartialFluidHandler(IFluidHandler internal, boolean insert)
+    private PartialFluidHandler(TFCFluidHandler internal, boolean allowInsert)
     {
+        super(internal.getResourceHandler());
         this.internal = internal;
-        this.insert = insert;
+        this.allowInsert = allowInsert;
     }
 
     @Override
-    public IFluidHandler getFluidHandler()
+    public TFCFluidHandler getFluidHandler()
     {
         return internal;
     }
 
     @Override
-    public int fill(FluidStack resource, FluidAction action)
+    public ResourceHandler<FluidResource> getResourceHandler()
     {
-        return insert ? internal.fill(resource, action) : 0;
+        return this;
     }
 
-    @NotNull
     @Override
-    public FluidStack drain(FluidStack resource, FluidAction action)
+    public int insert(int index, FluidResource resource, int amount, TransactionContext transaction)
     {
-        return !insert ? internal.drain(resource, action) : FluidStack.EMPTY;
+        return allowInsert ? super.insert(index, resource, amount, transaction) : 0;
     }
 
-    @NotNull
     @Override
-    public FluidStack drain(int maxDrain, FluidAction action)
+    public int extract(int index, FluidResource resource, int amount, TransactionContext transaction)
     {
-        return !insert ? internal.drain(maxDrain, action) : FluidStack.EMPTY;
+        return !allowInsert ? super.extract(index, resource, amount, transaction) : 0;
     }
 }
