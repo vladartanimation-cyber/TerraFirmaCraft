@@ -6,6 +6,8 @@
 
 package net.dries007.tfc.common.blocks.devices;
 
+import net.dries007.tfc.common.capabilities.TFCItemHandler;
+
 import java.util.Map;
 import java.util.stream.Collectors;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -17,7 +19,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -27,8 +29,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+
+
 
 import net.dries007.tfc.client.IHighlightHandler;
 import net.dries007.tfc.client.TFCSounds;
@@ -98,41 +100,41 @@ public class GrillBlock extends FirepitBlock implements IHighlightHandler
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
     {
         final GrillBlockEntity grill = level.getBlockEntity(pos, TFCBlockEntities.GRILL.get()).orElse(null);
         if (grill != null)
         {
-            final IItemHandlerModifiable inventory = grill.getInventory();
+            final TFCItemHandler inventory = grill.getInventory();
             final int slot = getSlotForSelection(hitResult);
             final ItemStack current = slot == -1 ? ItemStack.EMPTY : inventory.getStackInSlot(slot);
 
             if (!stack.isEmpty() && slot != -1 && current.isEmpty() && inventory.isItemValid(slot, stack))
             {
-                ItemHandlerHelper.giveItemToPlayer(player, inventory.insertItem(slot, stack.split(1), false));
-                return ItemInteractionResult.sidedSuccess(level.isClientSide);
+                Helpers.giveItemToPlayer(player, inventory.insertItem(slot, stack.split(1), false));
+                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
             if (stack.isEmpty() && slot != -1 && !current.isEmpty())
             {
                 // if we are shifting or if there's no possible recipe (eg, this heating has already been completed)
                 if (!inventory.isItemValid(slot, current) || player.isShiftKeyDown())
                 {
-                    ItemHandlerHelper.giveItemToPlayer(player, inventory.extractItem(slot, 64, false));
-                    return ItemInteractionResult.sidedSuccess(level.isClientSide);
+                    Helpers.giveItemToPlayer(player, inventory.extractItem(slot, 64, false));
+                    return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
             }
             if (stack.isEmpty() && player.isShiftKeyDown())
             {
                 if (!state.getValue(LIT) && grill.getAsh() > 0)
                 {
-                    ItemHandlerHelper.giveItemToPlayer(player, new ItemStack(TFCItems.POWDERS.get(Powder.WOOD_ASH).get(), grill.getAsh()));
+                    Helpers.giveItemToPlayer(player, new ItemStack(TFCItems.POWDERS.get(Powder.WOOD_ASH).get(), grill.getAsh()));
                     grill.setAsh(0);
                     Helpers.playSound(level, pos, SoundEvents.SAND_BREAK);
-                    return ItemInteractionResult.sidedSuccess(level.isClientSide);
+                    return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
                 else
                 {
-                    ItemHandlerHelper.giveItemToPlayer(player, new ItemStack(TFCItems.WROUGHT_IRON_GRILL.get()));
+                    Helpers.giveItemToPlayer(player, new ItemStack(TFCItems.WROUGHT_IRON_GRILL.get()));
                     AbstractFirepitBlockEntity.convertTo(level, pos, state, grill, TFCBlocks.FIREPIT.get());
                 }
                 if (state.getValue(LIT))
@@ -140,11 +142,11 @@ public class GrillBlock extends FirepitBlock implements IHighlightHandler
                     TFCDamageTypes.grill(player, 1f);
                     Helpers.playSound(level, pos, TFCSounds.ITEM_COOL.get());
                 }
-                return ItemInteractionResult.sidedSuccess(level.isClientSide);
+                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
             else if (tryInsertLog(player, stack, grill, hitResult.getLocation().y - pos.getY() < 0.6))
             {
-                return ItemInteractionResult.sidedSuccess(level.isClientSide);
+                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
             else
             {
@@ -152,10 +154,10 @@ public class GrillBlock extends FirepitBlock implements IHighlightHandler
                 {
                     serverPlayer.openMenu(grill, pos);
                 }
-                return ItemInteractionResult.sidedSuccess(level.isClientSide);
+                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
         }
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
     @Override

@@ -6,10 +6,12 @@
 
 package net.dries007.tfc.common.blocks.devices;
 
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -28,7 +30,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import net.dries007.tfc.common.blockentities.MoldTableBlockEntity;
 import net.dries007.tfc.common.blockentities.TFCBlockEntities;
-import net.dries007.tfc.common.blocks.DirectionPropertyBlock;
+import net.dries007.tfc.common.blocks.EnumProperty<Direction>Block;
 import net.dries007.tfc.common.blocks.EntityBlockExtension;
 import net.dries007.tfc.common.blocks.ExtendedBlock;
 import net.dries007.tfc.common.blocks.ExtendedProperties;
@@ -64,12 +66,12 @@ public class MoldTableBlock extends ExtendedBlock implements EntityBlockExtensio
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
     {
         return level.getBlockEntity(pos, TFCBlockEntities.MOLD_TABLE.get()).map(
             moldTable -> moldTable.onRightClick(player)
         ).orElse(
-            ItemInteractionResult.sidedSuccess(level.isClientSide)
+            (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER)
         );
     }
 
@@ -82,7 +84,7 @@ public class MoldTableBlock extends ExtendedBlock implements EntityBlockExtensio
             final BlockPos neighborPos = pos.relative(neighborDirection);
             final BlockState neighborState = level.getBlockState(neighborPos);
             final boolean neighborIsChannel = neighborState.getBlock() instanceof ChannelBlock;
-            state = state.setValue(DirectionPropertyBlock.getProperty(neighborDirection), neighborIsChannel);
+            state = state.setValue(EnumProperty<Direction>Block.getProperty(neighborDirection), neighborIsChannel);
         }
 
         return state;
