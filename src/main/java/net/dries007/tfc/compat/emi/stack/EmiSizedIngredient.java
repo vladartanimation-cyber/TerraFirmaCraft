@@ -11,7 +11,7 @@ import java.util.List;
 import com.google.common.collect.Lists;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractorExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 
@@ -80,7 +80,7 @@ public class EmiSizedIngredient implements EmiIngredient
     }
 
     @Override
-    public void render(GuiGraphics draw, int x, int y, float delta, int flags)
+    public void render(GuiGraphicsExtractor draw, int x, int y, float delta, int flags)
     {
         if (stacks.isEmpty())
         {
