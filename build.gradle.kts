@@ -67,10 +67,7 @@ repositories {
         forRepository { maven("https://maven.k-4u.nl/") }
         filter { includeGroup("mcjty.theoneprobe") }
     }
-    exclusiveContent {
-        forRepository { maven("https://maven.blamejared.com") }
-        filter { includeGroup("vazkii.patchouli") }
-    }
+    maven("https://maven.blamejared.com") // Also allow mavenLocal() to resolve the CI-published ported Patchouli artifacts.
     exclusiveContent {
         forRepository { maven("https://www.cursemaven.com") }
         filter { includeGroup("curse.maven") }
