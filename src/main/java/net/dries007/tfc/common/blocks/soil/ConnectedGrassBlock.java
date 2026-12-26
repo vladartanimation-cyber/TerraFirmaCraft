@@ -14,7 +14,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.item.HoeItem;
+
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
@@ -186,7 +186,7 @@ public class ConnectedGrassBlock extends Block implements IGrassBlock
             {
                 return path.get().defaultBlockState();
             }
-            if (action == ItemAbilities.HOE_TILL && farmland != null && TFCConfig.SERVER.enableFarmlandCreation.get() && HoeItem.onlyIfAirAbove(context))
+            if (action == ItemAbilities.HOE_TILL && farmland != null && TFCConfig.SERVER.enableFarmlandCreation.get() && context.getLevel().getBlockState(context.getClickedPos().above()).isAir())
             {
                 return farmland.get().defaultBlockState();
             }
