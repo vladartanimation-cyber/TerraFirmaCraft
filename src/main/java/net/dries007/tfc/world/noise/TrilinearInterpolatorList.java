@@ -8,7 +8,7 @@ package net.dries007.tfc.world.noise;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.world.level.levelgen.DensityFunction;
+import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
 
 public record TrilinearInterpolatorList(ChunkNoiseSamplingSettings settings, List<TrilinearInterpolator> interpolators)
 {

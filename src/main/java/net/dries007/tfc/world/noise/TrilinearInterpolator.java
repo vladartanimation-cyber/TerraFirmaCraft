@@ -8,7 +8,7 @@ package net.dries007.tfc.world.noise;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.levelgen.DensityFunction;
+import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
 import net.minecraft.world.level.levelgen.NoiseChunk;
 
 import net.dries007.tfc.world.MutableDensityFunctionContext;

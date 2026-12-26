@@ -7,7 +7,7 @@
 package net.dries007.tfc.world;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.levelgen.DensityFunction;
+import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
 
 public record MutableDensityFunctionContext(BlockPos.MutableBlockPos cursor) implements DensityFunction.FunctionContext
 {
