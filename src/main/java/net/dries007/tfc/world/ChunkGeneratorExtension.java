@@ -15,7 +15,6 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.Aquifer;
-import net.neoforged.neoforge.client.event.RegisterPresetEditorsEvent;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.world.biome.BiomeSourceExtension;
@@ -55,7 +54,7 @@ public interface ChunkGeneratorExtension
 
     /**
      * Used on client to set the settings via the preset configuration screen.
-     * This is technically compatible with any {@link ChunkGeneratorExtension} but will only exist if it is registered via {@link RegisterPresetEditorsEvent} for that screen.
+     * This is technically compatible with any {@link ChunkGeneratorExtension}, but is only used when wired into the world-preset editor.
      */
     void applySettings(UnaryOperator<Settings> settings);
 

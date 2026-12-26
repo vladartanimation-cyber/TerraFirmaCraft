@@ -19,7 +19,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.RegistryFileCodec;
+import net.minecraft.core.registries.codec.RegistryFixedCodec;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
@@ -199,7 +199,7 @@ public final class RockLayerSettings
     public record Data(Map<String, Holder<RockSettings>> rocks, List<String> bottom, List<LayerData> layers, List<String> oceanFloor, List<String> land, List<String> volcanic, List<String> uplift)
     {
         static final Codec<Data> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.unboundedMap(Codec.STRING, RegistryFileCodec.create(RockSettings.KEY, RockSettings.CODEC)).fieldOf("rocks").forGetter(c -> c.rocks),
+            Codec.unboundedMap(Codec.STRING, RegistryFixedCodec.create(RockSettings.KEY)).fieldOf("rocks").forGetter(c -> c.rocks),
             Codec.STRING.listOf().fieldOf("bottom").forGetter(c -> c.bottom),
             LayerData.CODEC.listOf().fieldOf("layers").forGetter(c -> c.layers),
             Codec.STRING.listOf().fieldOf("ocean_floor").forGetter(c -> c.oceanFloor),
