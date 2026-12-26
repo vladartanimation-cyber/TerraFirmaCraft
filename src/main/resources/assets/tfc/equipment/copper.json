@@ -1,0 +1,10 @@
+{
+  "layers": {
+    "humanoid": [
+      { "texture": "tfc:copper" }
+    ],
+    "humanoid_leggings": [
+      { "texture": "tfc:copper" }
+    ]
+  }
+}
