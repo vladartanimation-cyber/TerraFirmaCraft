@@ -14,7 +14,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.dries007.tfc.common.capabilities.InventoryItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.container.slot.CallbackSlot;
@@ -155,7 +155,7 @@ public class KnappingContainer extends ItemStackContainer implements ButtonHandl
     @Override
     protected void addContainerSlots()
     {
-        addSlot(new CallbackSlot(this, new ItemStackHandler(1), 0, 128, 46));
+        addSlot(new CallbackSlot(this, new InventoryItemHandler(this, 1), 0, 128, 46));
     }
 
     private void resetPattern()

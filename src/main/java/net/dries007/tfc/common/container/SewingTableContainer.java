@@ -19,8 +19,7 @@ import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.dries007.tfc.common.capabilities.TFCItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.TFCTags;
@@ -79,7 +78,7 @@ public class SewingTableContainer extends Container implements ISlotCallback, Bu
     public static final int MAX_STITCHES = 45;
     public static final int PLACED_SLOTS_OFFSET = 100;
 
-    private final ItemStackHandler inventory;
+    private final TFCItemHandler inventory;
     private final ContainerLevelAccess access;
     private final DataSlot activeMaterialData = DataSlot.standalone();
     private final SimpleContainerData placedMaterialData = new SimpleContainerData(MAX_SQUARES);
