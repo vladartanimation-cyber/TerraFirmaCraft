@@ -18,8 +18,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
-import net.minecraft.world.level.levelgen.placement.PlacementModifier;
-import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
+
+
 
 import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.world.Codecs;
@@ -31,7 +31,7 @@ import net.dries007.tfc.world.volcano.CenteredFeatureNoise;
 import net.dries007.tfc.world.volcano.CenteredFeatureNoiseSampler;
 import net.dries007.tfc.world.volcano.VolcanoVariant;
 
-public class StratovolcanoPlacement extends PlacementModifier
+public class StratovolcanoPlacement extends StreamPlacementModifier
 {
     public static MapCodec<StratovolcanoPlacement> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         Codec.BOOL.optionalFieldOf("center", false).forGetter(c -> c.center),
@@ -242,9 +242,9 @@ public class StratovolcanoPlacement extends PlacementModifier
     }
 
     @Override
-    public PlacementModifierType<?> type()
+    public MapCodec<StratovolcanoPlacement> codec()
     {
-        return TFCPlacements.STRATOVOLCANO.get();
+        return CODEC;
     }
 
     protected CenteredFeatureNoiseSampler createContext(Seed seed)
