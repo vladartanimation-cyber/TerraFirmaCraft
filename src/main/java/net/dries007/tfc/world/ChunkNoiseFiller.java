@@ -77,7 +77,7 @@ public class ChunkNoiseFiller extends ChunkHeightFiller
     private final ProtoChunk chunk;
     private final int chunkMinX, chunkMinZ; // Min block positions for the chunk
     private final Heightmap oceanFloor, worldSurface;
-    private final CarvingMask airCarvingMask; // Only air carving mask is marked
+    private final CarvingMask airCarvingMask; // Vanilla and TFC carver output
 
     // Rivers
     private final Beardifier beardifier;
@@ -127,7 +127,8 @@ public class ChunkNoiseFiller extends ChunkHeightFiller
         ChunkNoiseSamplingSettings settings,
         int seaLevel,
         Noise2D tideHeightNoise,
-        Beardifier beardifier
+        Beardifier beardifier,
+        CarvingMask airCarvingMask
     )
     {
         super(sampledBiomeWeights, biomeSource, biomeNoiseSamplers, riverNoiseSamplers, shoreSamplers, volcanoSamplers, seaLevel, tideHeightNoise);
@@ -137,7 +138,7 @@ public class ChunkNoiseFiller extends ChunkHeightFiller
         this.chunkMinZ = chunk.getPos().getMinBlockZ();
         this.oceanFloor = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG);
         this.worldSurface = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE_WG);
-        this.airCarvingMask = chunk.getOrCreateCarvingMask(GenerationStep.Carving.AIR);
+        this.airCarvingMask = airCarvingMask
 
         this.beardifier = beardifier;
         this.mutableDensityFunctionContext = new MutableDensityFunctionContext(new BlockPos.MutableBlockPos());
@@ -490,7 +491,7 @@ public class ChunkNoiseFiller extends ChunkHeightFiller
                     if (topSolidBlockPlaced)
                     {
                         // Air under solid blocks, so mark as carved, and replace with cave air
-                        airCarvingMask.set(blockX, y, blockZ);
+                        airCarvingMask.carve(blockX, y, blockZ);
                         if (debugFillColumn)
                         {
                             if (section.getBlockState(localX, localY, localZ).isAir())
@@ -515,7 +516,7 @@ public class ChunkNoiseFiller extends ChunkHeightFiller
                     if (topSolidBlockPlaced)
                     {
                         // Fluids under solid blocks, so mark as carved
-                        airCarvingMask.set(blockX, y, blockZ);
+                        airCarvingMask.carve(blockX, y, blockZ);
                     }
                 }
                 else // Solid rock
@@ -637,6 +638,11 @@ public class ChunkNoiseFiller extends ChunkHeightFiller
         terrainAndCaveNoise = Math.min(terrainAndCaveNoise, noiseCaves.sample());
         mutableDensityFunctionContext.cursor().set(blockX, y, blockZ);
         terrainAndCaveNoise += beardifier.compute(mutableDensityFunctionContext);
+
+        if (airCarvingMask.getColumn(blockX, blockZ).isCarved(y))
+        {
+            terrainAndCaveNoise = -1;
+        }
 
         final BlockState aquiferState = aquifer.sampleState(blockX, y, blockZ, terrainAndCaveNoise);
         if (aquiferState != null)

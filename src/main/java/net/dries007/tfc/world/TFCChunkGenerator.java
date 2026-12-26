@@ -45,12 +45,12 @@ import net.minecraft.world.level.levelgen.NoiseColumn;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.FeatureSorter;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.CarvingMask;
+import net.minecraft.world.level.levelgen.carver.WorldCarver;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
@@ -60,7 +60,6 @@ import net.minecraft.world.level.levelgen.Aquifer;
 import net.minecraft.world.level.levelgen.Beardifier;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.NoiseSettings;
 import net.minecraft.world.level.levelgen.PositionalRandomFactory;
@@ -69,8 +68,6 @@ import net.minecraft.world.level.levelgen.RandomSupport;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 import net.minecraft.world.level.levelgen.blending.Blender;
-import net.minecraft.world.level.levelgen.carver.CarvingContext;
-import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -127,7 +124,6 @@ public class TFCChunkGenerator extends ChunkGenerator implements ChunkGeneratorE
     private final Holder<NoiseGeneratorSettings> noiseSettings; // Supplier is resolved in constructor
     private Settings settings;
 
-    private final NoiseBasedChunkGenerator stupidMojangChunkGenerator; // Mojang fix your god awful deprecated carver nonsense
     private final FastConcurrentCache<TFCAquifer> aquiferCache;
 
     private Seed seed;
@@ -144,7 +140,6 @@ public class TFCChunkGenerator extends ChunkGenerator implements ChunkGeneratorE
         this.customBiomeSource = biomeSource;
         this.settings = settings;
 
-        this.stupidMojangChunkGenerator = new NoiseBasedChunkGenerator(biomeSource.self(), noiseSettings);
         this.aquiferCache = new FastConcurrentCache<>(256);
     }
 
@@ -245,48 +240,35 @@ public class TFCChunkGenerator extends ChunkGenerator implements ChunkGeneratorE
         }, Util.backgroundExecutor());
     }
 
-    @Override
-    public void applyCarvers(WorldGenRegion level, long seed, RandomState state, BiomeManager biomeManager, StructureManager structureFeatureManager, ChunkAccess chunk, GenerationStep.Carving step)
+    private void applyCarvers(@Nullable WorldGenRegion carverBiomeRegion, RandomState randomState, ChunkAccess chunk, CarvingMask carvingMask)
     {
-        // Skip water carving, only do air carving, since we use aquifers
-        if (step != GenerationStep.Carving.AIR)
+        if (carverBiomeRegion == null)
         {
             return;
         }
-
-        final BiomeManager customBiomeManager = biomeManager.withDifferentSource((x, y, z) -> customBiomeSource.getBiome(x, z));
-        final PositionalRandomFactory fork = new XoroshiroRandomSource(seed).forkPositional();
+        final PositionalRandomFactory fork = new XoroshiroRandomSource(randomState.seed()).forkPositional();
         final ChunkPos chunkPos = chunk.getPos();
-
-        final ChunkNoiseSamplingSettings settings = createNoiseSamplingSettingsForChunk(chunk);
-        final ChunkBaseBlockSource baseBlockSource = createBaseBlockSourceForChunk(chunk);
-        final TFCAquifer aquifer = getOrCreateAquifer(chunk, settings, baseBlockSource);
-
-        @SuppressWarnings("ConstantConditions") final CarvingContext context = new CarvingContext(stupidMojangChunkGenerator, null, chunk.getHeightAccessorForGeneration(), null, state, this.noiseSettings.value().surfaceRule());
-        final CarvingMask carvingMask = ((ProtoChunk) chunk).getOrCreateCarvingMask(step);
-
         for (int offsetX = -8; offsetX <= 8; ++offsetX)
         {
             for (int offsetZ = -8; offsetZ <= 8; ++offsetZ)
             {
-                final ChunkPos offsetChunkPos = new ChunkPos(chunkPos.x + offsetX, chunkPos.z + offsetZ);
-                final ChunkAccess offsetChunk = level.getChunk(offsetChunkPos.x, offsetChunkPos.z);
-
-                @SuppressWarnings("deprecation") final Iterable<Holder<ConfiguredWorldCarver<?>>> iterable = offsetChunk
-                    .carverBiome(() -> customBiomeSource.getBiome(QuartPos.fromBlock(offsetChunkPos.getMinBlockX()), QuartPos.fromBlock(offsetChunkPos.getMinBlockZ())).value().getGenerationSettings())
-                    .getCarvers(step);
-
-                int i = 1;
-                for (Holder<ConfiguredWorldCarver<?>> holder : iterable)
+                final ChunkPos sourceChunkPos = new ChunkPos(chunkPos.x + offsetX, chunkPos.z + offsetZ);
+                final ChunkAccess sourceChunk = carverBiomeRegion.getChunk(sourceChunkPos.x, sourceChunkPos.z);
+                final Iterable<Holder<WorldCarver>> carvers = sourceChunk
+                    .carverBiome(() -> customBiomeSource.getBiome(
+                        QuartPos.fromBlock(sourceChunkPos.getMinBlockX()),
+                        QuartPos.fromBlock(sourceChunkPos.getMinBlockZ())
+                    ).value().getGenerationSettings())
+                    .getCarvers();
+                int index = 1;
+                for (Holder<WorldCarver> holder : carvers)
                 {
-                    final RandomSource chunkRandom = fork.at(offsetChunkPos.x, i, offsetChunkPos.z);
-
-                    final ConfiguredWorldCarver<?> carver = holder.value();
-                    if (carver.isStartChunk(chunkRandom))
+                    final RandomSource carverRandom = fork.at(sourceChunkPos.x, index++, sourceChunkPos.z);
+                    final WorldCarver carver = holder.value();
+                    if (carver.isStartChunk(carverRandom))
                     {
-                        carver.carve(context, chunk, customBiomeManager::getBiome, chunkRandom, aquifer, offsetChunkPos, carvingMask);
+                        carver.carve(randomState.verticalAnchors(), carverRandom, chunkPos, sourceChunkPos, carvingMask);
                     }
-                    i++;
                 }
             }
         }
@@ -415,8 +397,12 @@ public class TFCChunkGenerator extends ChunkGenerator implements ChunkGeneratorE
     }
 
     @Override
-    public CompletableFuture<ChunkAccess> fillFromNoise(Blender blender, RandomState randomState, StructureManager structureManager, ChunkAccess chunk)
+    public CompletableFuture<ChunkAccess> buildTerrain(ChunkAccess chunk, Blender blender, RandomState randomState, StructureManager structureManager, @Nullable WorldGenRegion carverBiomeRegion, Set<Holder<Biome>> possibleBiomes)
     {
+        final LevelHeightAccessor heightAccessor = chunk.getHeightAccessorForGeneration();
+        final CarvingMask carvingMask = new CarvingMask(heightAccessor.getMinBuildHeight(), heightAccessor.getMaxBuildHeight());
+        applyCarvers(carverBiomeRegion, randomState, chunk, carvingMask);
+
         // Initialization
         final ChunkNoiseSamplingSettings settings = createNoiseSamplingSettingsForChunk(chunk);
         final LevelAccessor actualLevel = (LevelAccessor) ((ChunkAccessAccessor) chunk).accessor$getLevelHeightAccessor();
@@ -434,7 +420,7 @@ public class TFCChunkGenerator extends ChunkGenerator implements ChunkGeneratorE
 
         final Object2DoubleMap<BiomeExtension>[] biomeWeights = ChunkBiomeSampler.sampleBiomes(chunkPos, this::sampleBiomeNoRiver, BiomeExtension::biomeBlendType);
         final ChunkBaseBlockSource baseBlockSource = createBaseBlockSourceForChunk(chunk);
-        final ChunkNoiseFiller filler = new ChunkNoiseFiller((ProtoChunk) chunk, biomeWeights, customBiomeSource, createBiomeSamplersForChunk(chunk), createRiverSamplersForChunk(), createShoreSamplersForChunk(), createVolcanoSamplersForChunk(), noiseSampler, baseBlockSource, settings, getSeaLevel(), tideHeightNoise, Beardifier.forStructuresInChunk(structureManager, chunkPos));
+        final ChunkNoiseFiller filler = new ChunkNoiseFiller((ProtoChunk) chunk, biomeWeights, customBiomeSource, createBiomeSamplersForChunk(chunk), createRiverSamplersForChunk(), createShoreSamplersForChunk(), createVolcanoSamplersForChunk(), noiseSampler, baseBlockSource, settings, getSeaLevel(), tideHeightNoise, Beardifier.forStructuresInChunk(structureManager, chunkPos), carvingMask);
 
         final BiomeExtension cinderConeBiome = CenteredFeatureNoise.cinder(seed).getCenterBiome(chunkPos.getBlockX(8), chunkPos.getBlockZ(8), customBiomeSource);
         final BiomeExtension tuffRingBiome = CenteredFeatureNoise.tuffRing(seed).getCenterBiome(chunkPos.getBlockX(8), chunkPos.getBlockZ(8), customBiomeSource);
