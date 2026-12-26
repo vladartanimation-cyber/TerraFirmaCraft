@@ -8,7 +8,7 @@ package net.dries007.tfc.common.entities.livestock;
 
 import java.util.Locale;
 import javax.annotation.Nonnull;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -28,7 +28,7 @@ import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -36,7 +36,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.component.TFCComponents;
@@ -176,11 +175,11 @@ public interface TFCAnimalProperties extends GenderedRenderAnimal, BrainAnimalBe
                 final @Nullable ItemComponent bowl = stack.get(TFCComponents.BOWL);
                 if (bowl != null)
                 {
-                    ItemHandlerHelper.giveItemToPlayer(player, bowl.stack().copy());
+                    giveItemToPlayer(player, bowl.stack().copy());
                 }
                 if (stack.hasCraftingRemainingItem())
                 {
-                    ItemHandlerHelper.giveItemToPlayer(player, stack.getCraftingRemainingItem());
+                    giveItemToPlayer(player, stack.getCraftingRemainingItem());
                 }
                 stack.shrink(1);
             }
@@ -200,6 +199,14 @@ public interface TFCAnimalProperties extends GenderedRenderAnimal, BrainAnimalBe
             entity.playSound(eatingSound(stack), 1f, 1f);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    private static void giveItemToPlayer(Player player, ItemStack stack)
+    {
+        if (!player.addItem(stack))
+        {
+            player.drop(stack, false);
+        }
     }
 
     default SoundEvent eatingSound(ItemStack food)
@@ -237,7 +244,7 @@ public interface TFCAnimalProperties extends GenderedRenderAnimal, BrainAnimalBe
         getEntityData().set(animalData().lastMateTick(), nbt.getLong("lastMateTick"));
     }
 
-    default void initCommonAnimalData(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason)
+    default void initCommonAnimalData(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason)
     {
         final var random = getEntity().getRandom();
 
