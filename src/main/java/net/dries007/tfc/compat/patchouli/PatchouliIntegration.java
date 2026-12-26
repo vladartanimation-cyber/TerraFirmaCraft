@@ -11,7 +11,7 @@ import java.util.function.Function;
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -19,12 +19,12 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.PipeBlock;
-import net.minecraft.world.level.block.RedStoneWireBlock;
+import net.minecraft.world.level.block.RedstoneWireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.RedstoneSide;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.items.ItemStackHandler;
+
 
 import org.slf4j.Logger;
 import vazkii.patchouli.api.IMultiblock;
@@ -54,8 +54,8 @@ import net.dries007.tfc.util.Metal;
 
 public final class PatchouliIntegration
 {
-    public static final ResourceLocation BOOK_ID = Helpers.identifier("field_guide");
-    public static final ResourceLocation TEXTURE = Helpers.identifier("textures/gui/book/icons.png");
+    public static final Identifier BOOK_ID = Helpers.identifier("field_guide");
+    public static final Identifier TEXTURE = Helpers.identifier("textures/gui/book/icons.png");
 
     private static final Logger LOGGER = LogUtils.getLogger();
 
@@ -80,7 +80,7 @@ public final class PatchouliIntegration
         PatchouliAPI.get().openBookGUI(player, BOOK_ID);
     }
 
-    public static void openGui(ServerPlayer player, ResourceLocation entry, int page)
+    public static void openGui(ServerPlayer player, Identifier entry, int page)
     {
         PatchouliAPI.get().openBookEntry(player, BOOK_ID, entry, page);
     }
@@ -261,7 +261,7 @@ public final class PatchouliIntegration
             .flatMap(access -> access.getBlockEntity(new BlockPos(0, 6, 6), TFCBlockEntities.WINDMILL.get()))
             .ifPresent(entity -> {
                 entity.getRotationNode().setRotationFromOutsideWorld();
-                final ItemStackHandler inventory = entity.getInventory();
+                final var inventory = entity.getInventory();
                 for (int i = 0; i < inventory.getSlots(); i++)
                 {
                     inventory.setStackInSlot(i, new ItemStack(TFCItems.WINDMILL_BLADES.get(DyeColor.WHITE)));
@@ -299,8 +299,8 @@ public final class PatchouliIntegration
                 {"  RL ", "  0  ", "AACAA"}
             },
             'L', api.stateMatcher(Blocks.LEVER.defaultBlockState().setValue(LeverBlock.FACING, Direction.NORTH).setValue(LeverBlock.FACE, AttachFace.FLOOR).setValue(LeverBlock.POWERED, powered)),
-            'R', api.stateMatcher(Blocks.REDSTONE_WIRE.defaultBlockState().setValue(RedStoneWireBlock.EAST, RedstoneSide.SIDE).setValue(RedStoneWireBlock.NORTH, RedstoneSide.NONE).setValue(RedStoneWireBlock.SOUTH, RedstoneSide.SIDE).setValue(RedStoneWireBlock.WEST, RedstoneSide.NONE).setValue(RedStoneWireBlock.POWER, powered ? 15 : 0)),
-            '0', api.stateMatcher(Blocks.REDSTONE_WIRE.defaultBlockState().setValue(RedStoneWireBlock.EAST, RedstoneSide.SIDE).setValue(RedStoneWireBlock.NORTH, RedstoneSide.NONE).setValue(RedStoneWireBlock.SOUTH, RedstoneSide.NONE).setValue(RedStoneWireBlock.WEST, RedstoneSide.SIDE).setValue(RedStoneWireBlock.POWER, powered ? 14 : 0)),
+            'R', api.stateMatcher(Blocks.REDSTONE_WIRE.defaultBlockState().setValue(RedstoneWireBlock.EAST, RedstoneSide.SIDE).setValue(RedstoneWireBlock.NORTH, RedstoneSide.NONE).setValue(RedstoneWireBlock.SOUTH, RedstoneSide.SIDE).setValue(RedstoneWireBlock.WEST, RedstoneSide.NONE).setValue(RedstoneWireBlock.POWER, powered ? 15 : 0)),
+            '0', api.stateMatcher(Blocks.REDSTONE_WIRE.defaultBlockState().setValue(RedstoneWireBlock.EAST, RedstoneSide.SIDE).setValue(RedstoneWireBlock.NORTH, RedstoneSide.NONE).setValue(RedstoneWireBlock.SOUTH, RedstoneSide.NONE).setValue(RedstoneWireBlock.WEST, RedstoneSide.SIDE).setValue(RedstoneWireBlock.POWER, powered ? 14 : 0)),
             'C', api.stateMatcher(TFCBlocks.WOODS.get(Wood.OAK).get(Wood.BlockType.CLUTCH).get().defaultBlockState().setValue(ClutchBlock.AXIS, Direction.Axis.Z).setValue(ClutchBlock.POWERED, powered)),
             'A', api.stateMatcher(TFCBlocks.WOODS.get(Wood.OAK).get(Wood.BlockType.AXLE).get().defaultBlockState().setValue(AxleBlock.AXIS, Direction.Axis.Z)),
             ' ', api.airMatcher()

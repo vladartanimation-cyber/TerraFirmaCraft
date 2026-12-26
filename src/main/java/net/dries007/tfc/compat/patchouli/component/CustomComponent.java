@@ -16,15 +16,14 @@ import java.util.function.UnaryOperator;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonSyntaxException;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
-import net.minecraft.ResourceLocationException;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -82,22 +81,18 @@ public abstract class CustomComponent implements ICustomComponent
     }
 
     @Override
-    public abstract void render(GuiGraphics graphics, IComponentRenderContext context, float partialTicks, int mouseX, int mouseY);
+    public abstract void extractRenderState(GuiGraphicsExtractor graphics, IComponentRenderContext context, float partialTicks, int mouseX, int mouseY);
 
-    protected void renderSetup(GuiGraphics graphics)
+    protected void renderSetup(GuiGraphicsExtractor graphics)
     {
-        graphics.pose().pushPose();
-        graphics.pose().translate(x, y, 0);
-
-        RenderSystem.enableBlend();
-        RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
-        RenderSystem.setShaderTexture(0, PatchouliIntegration.TEXTURE);
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(x, y);
     }
 
     /**
      * Same code flow as {@link IComponentRenderContext#renderIngredient(GuiGraphics, int, int, int, int, Ingredient)} but with a {@code List<ItemStack>} instead.
      */
-    protected void renderItemStacks(IComponentRenderContext context, GuiGraphics graphics, int x, int y, int mouseX, int mouseY, List<ItemStack> stacks)
+    protected void renderItemStacks(IComponentRenderContext context, GuiGraphicsExtractor graphics, int x, int y, int mouseX, int mouseY, List<ItemStack> stacks)
     {
         if (!stacks.isEmpty())
         {
@@ -105,7 +100,7 @@ public abstract class CustomComponent implements ICustomComponent
         }
     }
 
-    protected void renderFluidStacks(IComponentRenderContext context, GuiGraphics graphics, int x, int y, int mouseX, int mouseY, List<FluidStack> fluids)
+    protected void renderFluidStacks(IComponentRenderContext context, GuiGraphicsExtractor graphics, int x, int y, int mouseX, int mouseY, List<FluidStack> fluids)
     {
         if (!fluids.isEmpty())
         {
@@ -113,12 +108,12 @@ public abstract class CustomComponent implements ICustomComponent
         }
     }
 
-    protected void renderFluidStack(IComponentRenderContext context, GuiGraphics graphics, int x, int y, int mouseX, int mouseY, FluidStack fluid)
+    protected void renderFluidStack(IComponentRenderContext context, GuiGraphicsExtractor graphics, int x, int y, int mouseX, int mouseY, FluidStack fluid)
     {
         if (!fluid.isEmpty())
         {
             final TextureAtlasSprite sprite = RenderHelpers.getAndBindFluidSprite(fluid);
-            graphics.blit(x, y, 0, 16, 16, sprite);
+            graphics.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, 16, 16, RenderHelpers.getFluidColor(fluid));
 
             if (context.isAreaHovered(mouseX, mouseY, x, y, 16, 16))
             {
@@ -194,17 +189,15 @@ public abstract class CustomComponent implements ICustomComponent
                 }));
     }
 
-    protected Optional<ResourceLocation> asResourceLocation(String variable)
+    protected Optional<Identifier> asResourceLocation(String variable)
     {
-        try
+        final Identifier identifier = Identifier.tryParse(variable);
+        if (identifier == null)
         {
-            return Optional.of(Helpers.resourceLocation(variable));
-        }
-        catch (ResourceLocationException e)
-        {
-            LOGGER.error(e.getMessage());
+            LOGGER.error("Invalid identifier: {}", variable);
             return Optional.empty();
         }
+        return Optional.of(identifier);
     }
 
     protected Optional<Supplier<IMultiblock>> asMultiblock(IVariable variable)
@@ -252,14 +245,14 @@ public abstract class CustomComponent implements ICustomComponent
 
     public static class MultiblockRenderer extends PageMultiblock
     {
-        public void render(IComponentRenderContext context, GuiGraphics poseStack, int mouseX, int mouseY, float partialTicks)
+        public void render(IComponentRenderContext context, GuiGraphicsExtractor poseStack, int mouseX, int mouseY, float partialTicks)
         {
             if (context instanceof GuiBookEntry entryContext)
             {
                 mc = context.getGui().getMinecraft();
                 parent = entryContext;
                 book = entryContext.book;
-                render(poseStack, mouseX, mouseY, partialTicks);
+                extractRenderState(poseStack, mouseX, mouseY, partialTicks);
             }
         }
 
