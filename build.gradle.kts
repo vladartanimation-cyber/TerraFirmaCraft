@@ -2,25 +2,23 @@ import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 
 plugins {
-    id("net.neoforged.moddev") version "2.0.107"
+    id("net.neoforged.moddev") version "2.0.151"
     id("net.neoforged.licenser") version "0.7.2"
 }
 
 
 // Toolchain versions
-val minecraftVersion: String = "1.21.1"
-val neoForgeVersion: String = "21.1.234"
-val parchmentVersion: String = "2024.11.17"
-val parchmentMinecraftVersion: String = "1.21.1"
+val minecraftVersion: String = "26.4.1"
+val neoForgeVersion: String = "26.4.1.5-beta"
 
 // Dependency versions
-val emiVersion: String = "1.1.22+1.21.1"
-val jeiVersion: String = "19.25.0.321"
-val patchouliVersion: String = "1.21.1-92-NEOFORGE"
+val emiFileId: String = "10597720"
+val jeiVersion: String = "32.5.0.18"
+val patchouliVersion: String = "26.4.1-95-port1-SNAPSHOT"
 
 val modId: String = "tfc"
 val modVersion: String = System.getenv("VERSION") ?: "0.0.0-indev"
-val modJavaVersion: String = "21"
+val modJavaVersion: String = "25"
 val modIsInCI: Boolean = !modVersion.contains("-indev")
 val modDataOutput: String = "src/generated/resources"
 
@@ -93,11 +91,6 @@ neoForge {
     addModdingDependenciesTo(sourceSets["data"])
     validateAccessTransformers = true
 
-    parchment {
-        minecraftVersion.set(parchmentMinecraftVersion)
-        mappingsVersion.set(parchmentVersion)
-    }
-
     runs {
         configureEach {
             // Only JBR allows enhanced class redefinition, so ignore the option for any other JDKs
@@ -137,7 +130,7 @@ neoForge {
 
 dependencies {
     // EMI
-    compileOnly("dev.emi:emi-neoforge:${emiVersion}:api")
+    compileOnly(group = "curse.maven", name = "pf-emi-1654612", version = emiFileId)
     //runtimeOnly("dev.emi:emi-neoforge:${emiVersion}")
 
     // JEI
@@ -147,15 +140,14 @@ dependencies {
 
     // Patchouli
     // We need to compile against the full JAR, not just the API, because we do some egregious hacks.
-    implementation("vazkii.patchouli:Patchouli:$patchouliVersion")
+    implementation("vazkii.patchouli:patchouli-neoforge:$patchouliVersion")
     "dataImplementation"("vazkii.patchouli:Patchouli:$patchouliVersion")
 
     // Jade / The One Probe
-    implementation(group = "curse.maven", name = "jade-324717", version = "6853386")
-    compileOnly(group = "mcjty.theoneprobe", name = "theoneprobe", version = "1.21_neo-12.0.4-6")
+    implementation(group = "curse.maven", name = "jade-324717", version = "10398159")
+    compileOnly(group = "curse.maven", name = "the-one-probe-245211", version = "10496144")
 
-    // ModernFix - useful at runtime for significant memory savings in TFC in dev (see i.e. wall block shape caches)
-    runtimeOnly(group = "curse.maven", name = "modernfix-790626", version = "6766126")
+    // ModernFix is intentionally omitted: the available dev dependency is for older Minecraft versions.
 
     // Sodium - useful for testing graphics behavior
 //    runtimeOnly(group = "curse.maven", name = "sodium-394468", version = "6382651")
