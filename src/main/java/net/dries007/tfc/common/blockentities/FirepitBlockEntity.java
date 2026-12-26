@@ -16,7 +16,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.dries007.tfc.common.capabilities.InventoryItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.capabilities.PartialItemHandler;
@@ -27,7 +27,7 @@ import net.dries007.tfc.common.recipes.HeatingRecipe;
 import net.dries007.tfc.config.TFCConfig;
 import net.dries007.tfc.util.Helpers;
 
-public class FirepitBlockEntity extends AbstractFirepitBlockEntity<ItemStackHandler>
+public class FirepitBlockEntity extends AbstractFirepitBlockEntity<InventoryItemHandler>
 {
     public static final int SLOT_ITEM_INPUT = 4; // item to be cooked
     public static final int SLOT_OUTPUT_1 = 5; // generic output slot
