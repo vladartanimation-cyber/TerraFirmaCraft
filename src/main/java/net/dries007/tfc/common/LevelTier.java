@@ -6,9 +6,31 @@
 
 package net.dries007.tfc.common;
 
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 
-public interface LevelTier extends Tier
+public interface LevelTier
 {
+    ToolMaterial material();
+
     int level();
+
+    default int getUses()
+    {
+        return material().durability();
+    }
+
+    default float getSpeed()
+    {
+        return material().speed();
+    }
+
+    default float getAttackDamageBonus()
+    {
+        return material().attackDamageBonus();
+    }
+
+    default int getEnchantmentValue()
+    {
+        return material().enchantmentValue();
+    }
 }

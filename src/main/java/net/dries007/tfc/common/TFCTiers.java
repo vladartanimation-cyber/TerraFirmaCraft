@@ -6,14 +6,19 @@
 
 package net.dries007.tfc.common;
 
+import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.common.SimpleTier;
+
+import net.dries007.tfc.util.Helpers;
 
 public final class TFCTiers
 {
+    private static final TagKey<Item> NO_REPAIR_ITEMS = TagKey.create(Registries.ITEM, Helpers.identifier("no_tool_repair"));
+
     // Stone ~ Vanilla Wood
     public static final LevelTier IGNEOUS_INTRUSIVE = create("igneous_intrusive", BlockTags.INCORRECT_FOR_WOODEN_TOOL, 0, 60, 4.7f, 2.0f, 5);
     public static final LevelTier IGNEOUS_EXTRUSIVE = create("igneous_extrusive", BlockTags.INCORRECT_FOR_WOODEN_TOOL, 0, 70, 4.7f, 2.0f, 5);
@@ -38,19 +43,26 @@ public final class TFCTiers
 
     private static LevelTier create(String name, TagKey<Block> tag, int level, int uses, float speed, float damage, int enchantmentValue)
     {
-        return new LeveledTier(tag, level, uses, speed, damage, enchantmentValue, name);
+        return new LeveledTier(new ToolMaterial(tag, uses, speed, damage, enchantmentValue, NO_REPAIR_ITEMS), level, name);
     }
 
-    static class LeveledTier extends SimpleTier implements LevelTier
+    static class LeveledTier implements LevelTier
     {
+        private final ToolMaterial material;
         private final String name;
         private final int level;
 
-        public LeveledTier(TagKey<Block> tag, int level, int uses, float speed, float damage, int enchantmentValue, String name)
+        public LeveledTier(ToolMaterial material, int level, String name)
         {
-            super(tag, uses, speed, damage, enchantmentValue, () -> Ingredient.EMPTY);
+            this.material = material;
             this.name = name;
             this.level = level;
+        }
+
+        @Override
+        public ToolMaterial material()
+        {
+            return material;
         }
 
         @Override
