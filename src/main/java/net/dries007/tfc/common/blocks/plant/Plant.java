@@ -16,7 +16,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.PlaceOnWaterBlockItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.MapColor;
@@ -477,10 +477,10 @@ public enum Plant implements RegistryPlant
         SHORT_SHRUB((plant, type) -> PlantBlock.createShortShrub(plant, fire(nonSolid(plant)))),
         SHRUB((plant, type) -> PlantBlock.createShrub(plant, fire(nonSolid(plant)))),
         FLOWERBED((plant, type) -> PlantBlock.createFlowerbed(plant, fire(nonSolid(plant)))),
-        CACTUSBED((plant, type) -> TFCCactusBedBlock.createCactusBed(plant, fire(solid().strength(0.25F).sound(SoundType.WOOL).dynamicShape()))),
-        CACTUS_FLOWER((plant, type) -> PlantBlock.createCactusFlower(plant, fire(nonSolid(plant)).sound(SoundType.CROP))),
-        CACTUS((plant, type) -> TFCCactusBlock.create(plant, fire(solid().strength(0.25F).sound(SoundType.WOOL)).pathType(PathType.DAMAGE_OTHER))),
-        PASSABLE_CACTUS((plant, type) -> TFCPassableCactusBlock.create(plant, fire(nonSolid(plant).strength(0.25F).sound(SoundType.WOOL)).pathType(PathType.DAMAGE_OTHER))),
+        CACTUSBED((plant, type) -> TFCCactusBedBlock.createCactusBed(plant, fire(solid().strength(0.25F).sound(BlockSoundSets.WOOL).dynamicShape()))),
+        CACTUS_FLOWER((plant, type) -> PlantBlock.createCactusFlower(plant, fire(nonSolid(plant)).sound(BlockSoundSets.CROP))),
+        CACTUS((plant, type) -> TFCCactusBlock.create(plant, fire(solid().strength(0.25F).sound(BlockSoundSets.WOOL)).pathType(PathType.DAMAGE_OTHER))),
+        PASSABLE_CACTUS((plant, type) -> TFCPassableCactusBlock.create(plant, fire(nonSolid(plant).strength(0.25F).sound(BlockSoundSets.WOOL)).pathType(PathType.DAMAGE_OTHER))),
         DRY((plant, type) -> PlantBlock.createDry(plant, fire(nonSolid(plant).offsetType(BlockBehaviour.OffsetType.XZ)))),
         DEAD_BUSH((plant, type) -> PlantBlock.createDeadBush(plant, fire(nonSolid(plant).offsetType(BlockBehaviour.OffsetType.XZ)))),
         CREEPING((plant, type) -> CreepingPlantBlock.create(plant, fire(nonSolid(plant).hasPostProcess(TFCBlocks::always)))), // Post process ensures shape is updated after world gen
@@ -499,12 +499,12 @@ public enum Plant implements RegistryPlant
         TWISTING_TOP_SHORT((plant, type) -> new TopPlantBlock(fire(nonSolidTallPlant(plant)), plant.transform(), Direction.UP, BodyPlantBlock.TWISTING_SHAPE, 2, 4, plant)),
         TWISTING_SOLID((plant, type) -> new BodyPlantBlock(fire(solidTallPlant()), plant.transform(), BodyPlantBlock.BODY_SHAPE, Direction.UP, plant)),
         TWISTING_SOLID_TOP((plant, type) -> new TopPlantBlock(fire(solidTallPlant()), plant.transform(), Direction.UP, BodyPlantBlock.TWISTING_SHAPE, 2, 5, plant)),
-        BRANCHING_CACTUS((plant, type) -> BranchingCactusBlock.createBody(fire(solid()).strength(0.25f).sound(SoundType.WOOL).pathType(PathType.DAMAGE_OTHER))),
-        BRANCHING_CACTUS_TOP((plant, type) -> GrowingBranchingCactusBlock.createGrowing(fire(solid()).randomTicks().strength(0.25f).sound(SoundType.WOOL).pathType(PathType.DAMAGE_OTHER), plant.transform(), plant.secondTransform())),
+        BRANCHING_CACTUS((plant, type) -> BranchingCactusBlock.createBody(fire(solid()).strength(0.25f).sound(BlockSoundSets.WOOL).pathType(PathType.DAMAGE_OTHER))),
+        BRANCHING_CACTUS_TOP((plant, type) -> GrowingBranchingCactusBlock.createGrowing(fire(solid()).randomTicks().strength(0.25f).sound(BlockSoundSets.WOOL).pathType(PathType.DAMAGE_OTHER), plant.transform(), plant.secondTransform())),
         // Water
-        OCEAN_ROCK_CREEPING((plant, type) -> CreepingWaterPlantBlock.createRock(plant, TFCBlockStateProperties.SALT_WATER, ExtendedProperties.of(nonSolid(plant).sound(SoundType.BASALT)))),
-        OCEAN_CREEPING((plant, type) -> CreepingWaterPlantBlock.create(plant, TFCBlockStateProperties.SALT_WATER, ExtendedProperties.of(nonSolid(plant).sound(SoundType.BASALT)))),
-        OCEAN_ROTATABLE((plant, type) -> RotatableWaterPlantBlock.create(plant, TFCBlockStateProperties.SALT_WATER, ExtendedProperties.of(nonSolid(plant).sound(SoundType.SLIME_BLOCK)))),
+        OCEAN_ROCK_CREEPING((plant, type) -> CreepingWaterPlantBlock.createRock(plant, TFCBlockStateProperties.SALT_WATER, ExtendedProperties.of(nonSolid(plant).sound(BlockSoundSets.BASALT)))),
+        OCEAN_CREEPING((plant, type) -> CreepingWaterPlantBlock.create(plant, TFCBlockStateProperties.SALT_WATER, ExtendedProperties.of(nonSolid(plant).sound(BlockSoundSets.BASALT)))),
+        OCEAN_ROTATABLE((plant, type) -> RotatableWaterPlantBlock.create(plant, TFCBlockStateProperties.SALT_WATER, ExtendedProperties.of(nonSolid(plant).sound(BlockSoundSets.SLIME_BLOCK)))),
         KELP((plant, type) -> TFCKelpBlock.create(nonSolidTallPlant(plant).lootFrom(plant.transform()), plant.transform(), Direction.UP, BodyPlantBlock.THIN_BODY_SHAPE, TFCBlockStateProperties.SALT_WATER, plant)),
         KELP_TOP(((plant, type) -> TFCKelpTopBlock.create(nonSolidTallPlant(plant), plant.transform(), Direction.UP, BodyPlantBlock.TWISTING_THIN_SHAPE, TFCBlockStateProperties.SALT_WATER, plant))),
         KELP_TREE((plant, type) -> KelpTreeBlock.create(plant, ExtendedProperties.of(kelp(plant)), TFCBlockStateProperties.SALT_WATER)),
@@ -528,7 +528,7 @@ public enum Plant implements RegistryPlant
          */
         private static BlockBehaviour.Properties solid()
         {
-            return Block.Properties.of().instabreak().noOcclusion().sound(SoundType.GRASS).randomTicks().pushReaction(PushReaction.DESTROY);
+            return Block.Properties.of().instabreak().noOcclusion().sound(BlockSoundSets.GRASS).randomTicks().pushReaction(PushReaction.DESTROY);
         }
 
         private static BlockBehaviour.Properties nonSolid(Plant plant)
@@ -538,7 +538,7 @@ public enum Plant implements RegistryPlant
 
         private static BlockBehaviour.Properties solidTallPlant()
         {
-            return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).instabreak().noOcclusion().randomTicks().sound(SoundType.WEEPING_VINES).pushReaction(PushReaction.DESTROY);
+            return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).instabreak().noOcclusion().randomTicks().sound(BlockSoundSets.WEEPING_VINES).pushReaction(PushReaction.DESTROY);
         }
 
         private static BlockBehaviour.Properties nonSolidTallPlant(Plant plant)
@@ -548,7 +548,7 @@ public enum Plant implements RegistryPlant
 
         private static BlockBehaviour.Properties kelp(Plant plant)
         {
-            return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().randomTicks().strength(1.0f).sound(SoundType.WET_GRASS).pushReaction(PushReaction.DESTROY);
+            return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().randomTicks().strength(1.0f).sound(BlockSoundSets.WET_GRASS).pushReaction(PushReaction.DESTROY);
         }
 
         private static ExtendedProperties fire(BlockBehaviour.Properties properties)
