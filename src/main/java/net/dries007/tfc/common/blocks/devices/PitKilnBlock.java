@@ -23,7 +23,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
@@ -123,14 +123,14 @@ public class PitKilnBlock extends DeviceBlock
                 {
                     level.setBlock(pos, state.setValue(STAGE, stage + strawValue), 10);
                     kiln.addStraw(held.split(1), stage + strawValue);
-                    Helpers.playPlaceSound(null, level, pos, SoundType.GRASS);
+                    Helpers.playPlaceSound(null, level, pos, BlockSoundSets.GRASS);
                     return ItemInteractionResult.sidedSuccess(level.isClientSide);
                 }
                 else if (stage >= STRAW_END && stage < LIT - 1 && Helpers.isItem(item, TFCTags.Items.PIT_KILN_LOGS))
                 {
                     level.setBlock(pos, state.setValue(STAGE, stage + 1), 10);
                     kiln.addLog(held.split(1), stage - LOG_START + 1);
-                    Helpers.playPlaceSound(null, level, pos, SoundType.WOOD);
+                    Helpers.playPlaceSound(null, level, pos, BlockSoundSets.WOOD);
                     return ItemInteractionResult.sidedSuccess(level.isClientSide);
                 }
                 else if (held.isEmpty())

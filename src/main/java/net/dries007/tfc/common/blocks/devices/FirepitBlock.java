@@ -25,7 +25,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -65,7 +65,7 @@ public class FirepitBlock extends BottomSupportedDeviceBlock implements IGhostBl
             {
                 if (inventory.getStackInSlot(i).isEmpty() && inventory.isItemValid(AbstractFirepitBlockEntity.SLOT_FUEL_INPUT, held))
                 {
-                    Helpers.playPlaceSound(player, player.level(), player.blockPosition(), SoundType.WOOD);
+                    Helpers.playPlaceSound(player, player.level(), player.blockPosition(), BlockSoundSets.WOOD);
                     inventory.setStackInSlot(i, player.isCreative() ? held.copy().split(1) : held.split(1));
                     firepit.markForSync();
                     return true;

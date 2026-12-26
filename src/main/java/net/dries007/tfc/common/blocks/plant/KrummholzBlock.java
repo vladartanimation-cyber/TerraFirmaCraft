@@ -21,7 +21,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -80,7 +80,7 @@ public class KrummholzBlock extends ExtendedBlock
         {
             level.setBlockAndUpdate(pos, state.cycle(SNOWY));
             stack.shrink(1);
-            Helpers.playPlaceSound(player, level, pos, SoundType.SNOW);
+            Helpers.playPlaceSound(player, level, pos, BlockSoundSets.SNOW);
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;

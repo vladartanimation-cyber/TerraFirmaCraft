@@ -23,7 +23,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
@@ -214,7 +214,7 @@ public class LogPileBlock extends DeviceBlock implements IForgeBlockExtension, E
             insertStack = Helpers.insertAllSlots(logPile.getInventory(), insertStack);
             if (insertStack.getCount() < stack.getCount()) // Some logs were inserted
             {
-                Helpers.playPlaceSound(null, level, pos, SoundType.WOOD);
+                Helpers.playPlaceSound(null, level, pos, BlockSoundSets.WOOD);
                 stack.setCount(insertStack.getCount()); // modify original stack
                 logPile.setAndUpdateSlots(-1);
                 return true;
