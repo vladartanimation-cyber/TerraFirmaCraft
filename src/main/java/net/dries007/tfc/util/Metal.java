@@ -13,18 +13,13 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.core.Holder;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.item.AnimalArmorItem;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
-import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.ShearsItem;
-import net.minecraft.world.item.ShovelItem;
-import net.minecraft.world.item.SwordItem;
-import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.SlabBlock;
@@ -183,7 +178,7 @@ public enum Metal implements StringRepresentable, RegistryMetal
     }
 
     @Override
-    public int armorDurability(ArmorItem.Type type)
+    public int armorDurability(ArmorType type)
     {
         Objects.requireNonNull(armorMaterial);
         return switch (type)
@@ -335,50 +330,50 @@ public enum Metal implements StringRepresentable, RegistryMetal
         SHEET(PartType.DEFAULT, false),
         DOUBLE_SHEET(PartType.DEFAULT, false),
         ROD(PartType.DEFAULT, false),
-        TUYERE(PartType.ALL, metal -> new TieredItem(metal.toolTier(), base(metal))),
+        TUYERE(PartType.ALL, metal -> new Item(base(metal).durability(metal.toolTier().getUses()))),
         FISH_HOOK(PartType.ALL, false),
         FISHING_ROD(PartType.ALL, metal -> new TFCFishingRodItem(base(metal).durability(metal.toolTier().getUses()), metal.toolTier())),
         UNFINISHED_LAMP(PartType.ALL, metal -> new Item(base(metal))),
 
         // Tools and Tool Heads
-        PICKAXE(PartType.ALL, metal -> new PickaxeItem(metal.toolTier(), tool(metal, 0.75f, -2.8f))),
+        PICKAXE(PartType.ALL, metal -> new Item(metal.toolTier().material().applyToolProperties(base(metal), BlockTags.MINEABLE_WITH_PICKAXE, 0.75f, -2.8f, 0f))),
         PICKAXE_HEAD(PartType.ALL, true),
-        PROPICK(PartType.ALL, metal -> new PropickItem(metal.toolTier(), tool(metal, 0.5f, -2.8f))),
+        PROPICK(PartType.ALL, metal -> new PropickItem(metal.toolTier(), base(metal))),
         PROPICK_HEAD(PartType.ALL, true),
-        AXE(PartType.ALL, metal -> new AxeItem(metal.toolTier(), tool(metal, 1.5f, -3.1f))),
+        AXE(PartType.ALL, metal -> new Item(metal.toolTier().material().applyToolProperties(base(metal), BlockTags.MINEABLE_WITH_AXE, 1.5f, -3.1f, 0f))),
         AXE_HEAD(PartType.ALL, true),
-        SHOVEL(PartType.ALL, metal -> new ShovelItem(metal.toolTier(), tool(metal, 0.875f, -3.0f))),
+        SHOVEL(PartType.ALL, metal -> new Item(metal.toolTier().material().applyToolProperties(base(metal), BlockTags.MINEABLE_WITH_SHOVEL, 0.875f, -3.0f, 0f))),
         SHOVEL_HEAD(PartType.ALL, true),
-        HOE(PartType.ALL, metal -> new TFCHoeItem(metal.toolTier(), tool(metal, 0.5f, -2.0f))),
+        HOE(PartType.ALL, metal -> new TFCHoeItem(metal.toolTier(), base(metal))),
         HOE_HEAD(PartType.ALL, true),
-        CHISEL(PartType.ALL, metal -> new ChiselItem(metal.toolTier(), tool(metal, 0.27f, 1.5f))),
+        CHISEL(PartType.ALL, metal -> new ChiselItem(metal.toolTier(), base(metal))),
         CHISEL_HEAD(PartType.ALL, true),
-        HAMMER(PartType.ALL, metal -> new HammerItem(metal.toolTier(), tool(metal, 1f, -3f))),
+        HAMMER(PartType.ALL, metal -> new HammerItem(metal.toolTier(), base(metal))),
         HAMMER_HEAD(PartType.ALL, true),
-        SAW(PartType.ALL, metal -> new AxeItem(metal.toolTier(), tool(metal, 0.5f, -3f))),
+        SAW(PartType.ALL, metal -> new Item(metal.toolTier().material().applyToolProperties(base(metal), BlockTags.MINEABLE_WITH_AXE, 0.5f, -3f, 0f))),
         SAW_BLADE(PartType.ALL, true),
-        JAVELIN(PartType.ALL, metal -> new JavelinItem(metal.toolTier(), tool(metal, 0.7f, -2.6f))),
+        JAVELIN(PartType.ALL, metal -> new JavelinItem(metal.toolTier(), base(metal))),
         JAVELIN_HEAD(PartType.ALL, true),
-        SWORD(PartType.ALL, metal -> new SwordItem(metal.toolTier(), tool(metal, 1f, -2.4f))),
+        SWORD(PartType.ALL, metal -> new Item(base(metal).sword(metal.toolTier().material(), 1f, -2.4f))),
         SWORD_BLADE(PartType.ALL, true),
-        MACE(PartType.ALL, metal -> new TFCMaceItem(tool(metal, 1.3f, -3.4f).durability(metal.toolTier().getUses()))),
+        MACE(PartType.ALL, metal -> new TFCMaceItem(base(metal).sword(metal.toolTier().material(), 1.3f, -3.4f).durability(metal.toolTier().getUses()))),
         MACE_HEAD(PartType.ALL, true),
-        KNIFE(PartType.ALL, metal -> new ToolItem(metal.toolTier(), TFCTags.Blocks.MINEABLE_WITH_KNIFE, tool(metal, 0.6f, -2.0f))),
+        KNIFE(PartType.ALL, metal -> new ToolItem(metal.toolTier(), TFCTags.Blocks.MINEABLE_WITH_KNIFE, 0.6f, -2.0f, base(metal))),
         KNIFE_BLADE(PartType.ALL, true),
-        SCYTHE(PartType.ALL, metal -> new ScytheItem(metal.toolTier(), tool(metal, 0.7f, -3.2f))),
+        SCYTHE(PartType.ALL, metal -> new ScytheItem(metal.toolTier(), base(metal)))
         SCYTHE_BLADE(PartType.ALL, true),
         SHEARS(PartType.ALL, metal -> new ShearsItem(base(metal).durability(metal.toolTier().getUses()))),
 
         // Armor
         UNFINISHED_HELMET(PartType.ALL, false),
-        HELMET(PartType.ALL, armor(ArmorItem.Type.HELMET)),
+        HELMET(PartType.ALL, armor(ArmorType.HELMET)),
         UNFINISHED_CHESTPLATE(PartType.ALL, false),
-        CHESTPLATE(PartType.ALL, armor(ArmorItem.Type.CHESTPLATE)),
+        CHESTPLATE(PartType.ALL, armor(ArmorType.CHESTPLATE)),
         UNFINISHED_GREAVES(PartType.ALL, false),
-        GREAVES(PartType.ALL, armor(ArmorItem.Type.LEGGINGS)),
+        GREAVES(PartType.ALL, armor(ArmorType.LEGGINGS)),
         UNFINISHED_BOOTS(PartType.ALL, false),
-        BOOTS(PartType.ALL, armor(ArmorItem.Type.BOOTS)),
-        HORSE_ARMOR(PartType.ALL, metal -> new AnimalArmorItem(metal.armorMaterial(), AnimalArmorItem.BodyType.EQUESTRIAN, false, base(metal).durability(metal.armorDurability(ArmorItem.Type.BODY)))),
+        BOOTS(PartType.ALL, armor(ArmorType.BOOTS)),
+        HORSE_ARMOR(PartType.ALL, metal -> new Item(base(metal).horseArmor(metal.armorMaterial()))),
 
         SHIELD(PartType.ALL, metal -> new TFCShieldItem(metal.toolTier(), base(metal)));
 
@@ -387,14 +382,9 @@ public enum Metal implements StringRepresentable, RegistryMetal
             return new Item.Properties().rarity(metal.rarity());
         }
 
-        private static Item.Properties tool(RegistryMetal metal, float attackDamageFactor, float attackSpeed)
+        private static Function<RegistryMetal, Item> armor(ArmorType type)
         {
-            return base(metal).attributes(ToolItem.productAttributes(metal.toolTier(), attackDamageFactor, attackSpeed));
-        }
-
-        private static Function<RegistryMetal, Item> armor(ArmorItem.Type type)
-        {
-            return metal -> new ArmorItem(metal.armorMaterial(), type, base(metal).durability(metal.armorDurability(type)));
+            return metal -> new Item(base(metal).humanoidArmor(metal.armorMaterial(), type));
         }
 
         private final Function<RegistryMetal, Item> itemFactory;
