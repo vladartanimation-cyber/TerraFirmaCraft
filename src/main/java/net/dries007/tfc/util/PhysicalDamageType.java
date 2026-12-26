@@ -16,7 +16,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
@@ -195,7 +194,7 @@ public enum PhysicalDamageType implements StringRepresentable
 
     /**
      * A set of defensive multipliers for damage type specific resistances.
-     * This is applied when on the {@link net.minecraft.world.item.ArmorMaterial} used by a {@link ArmorItem}, and when defined via a {@link EntityDamageResistance}.
+     * This is applied through armor item properties and when defined via an {@link EntityDamageResistance}.
      */
     public interface Multiplier
     {
