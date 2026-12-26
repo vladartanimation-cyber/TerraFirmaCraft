@@ -8,14 +8,14 @@ package net.dries007.tfc.util.advancements;
 
 import java.util.Optional;
 import com.mojang.serialization.Codec;
-import net.minecraft.advancements.critereon.ContextAwarePredicate;
-import net.minecraft.advancements.critereon.EntityPredicate;
-import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
+import net.minecraft.advancements.triggers.SimpleCriterionTrigger;
+import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class GenericTrigger extends SimpleCriterionTrigger<GenericTrigger.TriggerInstance>
 {
-    public static final Codec<GenericTrigger.TriggerInstance> CODEC = EntityPredicate.ADVANCEMENT_CODEC
+    public static final Codec<GenericTrigger.TriggerInstance> CODEC = LootItemCondition.CODEC
         .optionalFieldOf("player")
         .xmap(TriggerInstance::new, TriggerInstance::player)
         .codec();
@@ -31,5 +31,5 @@ public class GenericTrigger extends SimpleCriterionTrigger<GenericTrigger.Trigge
         trigger(player, instance -> true);
     }
 
-    record TriggerInstance(Optional<ContextAwarePredicate> player) implements SimpleInstance {}
+    record TriggerInstance(Optional<Holder<LootItemCondition>> player) implements SimpleInstance {}
 }
