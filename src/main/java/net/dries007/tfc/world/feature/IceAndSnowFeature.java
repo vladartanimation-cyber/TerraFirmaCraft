@@ -6,20 +6,22 @@
 
 package net.dries007.tfc.world.feature;
 
+import net.dries007.tfc.world.feature.TFCFeature;
+
 import com.mojang.serialization.Codec;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
-public class IceAndSnowFeature extends Feature<NoneFeatureConfiguration>
+
+
+public class IceAndSnowFeature extends TFCFeature<TFCEmptyFeatureConfig>
 {
-    public IceAndSnowFeature(Codec<NoneFeatureConfiguration> codec)
+    public IceAndSnowFeature(TFCEmptyFeatureConfig config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context)
+    public boolean place(TFCFeaturePlaceContext<TFCEmptyFeatureConfig> context)
     {
         // todo: do something properly here
         return true;

@@ -13,13 +13,13 @@ import java.util.Set;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
+
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
 import net.dries007.tfc.world.Codecs;
 
-public class FloodFillLakeConfig implements FeatureConfiguration
+public class FloodFillLakeConfig
 {
     public static final Codec<FloodFillLakeConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
         Codecs.BLOCK_STATE.fieldOf("state").forGetter(FloodFillLakeConfig::getState),

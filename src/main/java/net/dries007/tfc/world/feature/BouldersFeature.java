@@ -6,6 +6,8 @@
 
 package net.dries007.tfc.world.feature;
 
+import net.dries007.tfc.world.feature.TFCFeature;
+
 import java.util.List;
 import java.util.function.Supplier;
 import com.mojang.serialization.Codec;
@@ -14,22 +16,22 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+
 
 import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.world.chunkdata.ChunkData;
 import net.dries007.tfc.world.noise.Metaballs3D;
 import net.dries007.tfc.world.settings.RockSettings;
 
-public class BouldersFeature extends Feature<BoulderConfig>
+public class BouldersFeature extends TFCFeature<BoulderConfig>
 {
-    public BouldersFeature(Codec<BoulderConfig> codec)
+    public BouldersFeature(BoulderConfig config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<BoulderConfig> context)
+    public boolean place(TFCFeaturePlaceContext<BoulderConfig> context)
     {
         final WorldGenLevel level = context.level();
         final BlockPos pos = context.origin();

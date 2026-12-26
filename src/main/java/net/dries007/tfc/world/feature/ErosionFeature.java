@@ -6,6 +6,8 @@
 
 package net.dries007.tfc.world.feature;
 
+import net.dries007.tfc.world.feature.TFCFeature;
+
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
@@ -16,8 +18,8 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Aquifer;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+
+
 
 import net.dries007.tfc.common.entities.misc.TFCFallingBlockEntity;
 import net.dries007.tfc.common.recipes.LandslideRecipe;
@@ -28,15 +30,15 @@ import net.dries007.tfc.world.chunkdata.ChunkData;
 import net.dries007.tfc.world.chunkdata.RockData;
 import net.dries007.tfc.world.settings.RockLayerSettings;
 
-public class ErosionFeature extends Feature<NoneFeatureConfiguration>
+public class ErosionFeature extends TFCFeature<TFCEmptyFeatureConfig>
 {
-    public ErosionFeature(Codec<NoneFeatureConfiguration> codec)
+    public ErosionFeature(TFCEmptyFeatureConfig config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context)
+    public boolean place(TFCFeaturePlaceContext<TFCEmptyFeatureConfig> context)
     {
         final WorldGenLevel level = context.level();
         final BlockPos pos = context.origin();

@@ -12,12 +12,12 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
+
 
 import net.dries007.tfc.util.collections.IWeighted;
 import net.dries007.tfc.world.Codecs;
 
-public record HotSpringConfig(Optional<BlockState> wallState, BlockState fluidState, int radius, Optional<FissureConfig.Decoration> decoration, boolean allowUnderwater, Optional<Map<Block, IWeighted<BlockState>>> replacesOnFluidContact) implements FeatureConfiguration
+public record HotSpringConfig(Optional<BlockState> wallState, BlockState fluidState, int radius, Optional<FissureConfig.Decoration> decoration, boolean allowUnderwater, Optional<Map<Block, IWeighted<BlockState>>> replacesOnFluidContact)
 {
     public static final Codec<HotSpringConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
         Codecs.BLOCK_STATE.optionalFieldOf("wall_state").forGetter(c -> c.wallState),

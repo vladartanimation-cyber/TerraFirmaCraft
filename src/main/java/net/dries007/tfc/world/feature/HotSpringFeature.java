@@ -6,6 +6,8 @@
 
 package net.dries007.tfc.world.feature;
 
+import net.dries007.tfc.world.feature.TFCFeature;
+
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -23,7 +25,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
@@ -36,16 +38,16 @@ import net.dries007.tfc.world.chunkdata.ChunkData;
 import net.dries007.tfc.world.noise.Metaballs2D;
 import net.dries007.tfc.world.settings.RockSettings;
 
-public class HotSpringFeature extends Feature<HotSpringConfig>
+public class HotSpringFeature extends TFCFeature<HotSpringConfig>
 {
-    public HotSpringFeature(Codec<HotSpringConfig> codec)
+    public HotSpringFeature(HotSpringConfig config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    public boolean place(FeaturePlaceContext<HotSpringConfig> context)
+    public boolean place(TFCFeaturePlaceContext<HotSpringConfig> context)
     {
         final WorldGenLevel level = context.level();
         final BlockPos pos = context.origin();

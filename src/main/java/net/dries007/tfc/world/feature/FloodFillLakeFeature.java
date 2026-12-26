@@ -6,6 +6,8 @@
 
 package net.dries007.tfc.world.feature;
 
+import net.dries007.tfc.world.feature.TFCFeature;
+
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.Set;
@@ -16,7 +18,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.material.Fluid;
 
@@ -30,15 +32,15 @@ import net.dries007.tfc.util.Helpers;
  * It only operates within the allowed range of 3x3 chunks per the feature requirements.
  * If a potential location is unbounded within that area, the flood fill is aborted.
  */
-public class FloodFillLakeFeature extends Feature<FloodFillLakeConfig>
+public class FloodFillLakeFeature extends TFCFeature<FloodFillLakeConfig>
 {
-    public FloodFillLakeFeature(Codec<FloodFillLakeConfig> codec)
+    public FloodFillLakeFeature(FloodFillLakeConfig config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<FloodFillLakeConfig> context)
+    public boolean place(TFCFeaturePlaceContext<FloodFillLakeConfig> context)
     {
         final WorldGenLevel worldIn = context.level();
         BlockPos pos = context.origin();

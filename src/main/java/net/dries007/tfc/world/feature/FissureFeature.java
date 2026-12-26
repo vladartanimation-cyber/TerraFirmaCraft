@@ -6,6 +6,8 @@
 
 package net.dries007.tfc.world.feature;
 
+import net.dries007.tfc.world.feature.TFCFeature;
+
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -15,13 +17,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldGenerationContext;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.world.chunkdata.ChunkData;
 import net.dries007.tfc.world.settings.RockSettings;
 
-public class FissureFeature extends Feature<FissureConfig>
+public class FissureFeature extends TFCFeature<FissureConfig>
 {
     public static void placeFissure(WorldGenLevel level, BlockPos startPos, BlockPos centerPos, BlockPos.MutableBlockPos mutablePos, RandomSource random, BlockState insideState, BlockState wallState, int minPieces, int maxPieces, int maxPieceLength, int minDepth, int radius, @Nullable FissureConfig.Decoration decoration)
     {
@@ -126,13 +128,13 @@ public class FissureFeature extends Feature<FissureConfig>
         }
     }
 
-    public FissureFeature(Codec<FissureConfig> codec)
+    public FissureFeature(FissureConfig config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<FissureConfig> context)
+    public boolean place(TFCFeaturePlaceContext<FissureConfig> context)
     {
         final WorldGenLevel level = context.level();
         final BlockPos pos = context.origin();

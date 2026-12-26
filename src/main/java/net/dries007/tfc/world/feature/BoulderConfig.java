@@ -12,12 +12,12 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
+
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.world.Codecs;
 
-public record BoulderConfig(Map<Block, List<BlockState>> states) implements FeatureConfiguration
+public record BoulderConfig(Map<Block, List<BlockState>> states)
 {
     public static final Codec<BoulderConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
         Codecs.mapListCodec(Codecs.recordPairCodec(

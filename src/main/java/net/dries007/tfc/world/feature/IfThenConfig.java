@@ -12,10 +12,10 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
+
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
-public record IfThenConfig(Holder<PlacedFeature> ifFeature, Holder<PlacedFeature> thenFeature) implements FeatureConfiguration
+public record IfThenConfig(Holder<PlacedFeature> ifFeature, Holder<PlacedFeature> thenFeature)
 {
     public static final Codec<IfThenConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
         PlacedFeature.CODEC.fieldOf("if").forGetter(IfThenConfig::ifFeature),

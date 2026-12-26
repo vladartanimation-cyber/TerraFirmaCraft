@@ -6,30 +6,32 @@
 
 package net.dries007.tfc.world.feature;
 
+import net.dries007.tfc.world.feature.TFCFeature;
+
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration;
+
+
 
 import net.dries007.tfc.world.TFCChunkGenerator;
 import net.dries007.tfc.world.chunkdata.ChunkData;
 import net.dries007.tfc.world.chunkdata.ForestType;
 
-public class DynamicDensityRandomPatchFeature extends Feature<RandomPatchConfiguration>
+public class DynamicDensityRandomPatchFeature extends TFCFeature<TFCRandomPatchConfig>
 {
-    public DynamicDensityRandomPatchFeature(Codec<RandomPatchConfiguration> codec)
+    public DynamicDensityRandomPatchFeature(TFCRandomPatchConfig config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<RandomPatchConfiguration> context)
+    public boolean place(TFCFeaturePlaceContext<TFCRandomPatchConfig> context)
     {
-        final RandomPatchConfiguration config = context.config();
+        final TFCRandomPatchConfig config = context.config();
         final RandomSource random = context.random();
         final BlockPos pos = context.origin();
         final WorldGenLevel level = context.level();
@@ -51,7 +53,7 @@ public class DynamicDensityRandomPatchFeature extends Feature<RandomPatchConfigu
         return placed > 0;
     }
 
-    private int getTries(FeaturePlaceContext<RandomPatchConfiguration> context, WorldGenLevel level, BlockPos pos, int tries)
+    private int getTries(TFCFeaturePlaceContext<TFCRandomPatchConfig> context, WorldGenLevel level, BlockPos pos, int tries)
     {
         final ChunkData data = ChunkData.get(level, pos);
         final ForestType forestType = data.getForestType();
