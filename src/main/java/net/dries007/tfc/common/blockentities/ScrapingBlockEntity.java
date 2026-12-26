@@ -6,16 +6,18 @@
 
 package net.dries007.tfc.common.blockentities;
 
+import net.dries007.tfc.common.capabilities.InventoryItemHandler;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.ItemStackHandler;
+
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.recipes.ScrapingRecipe;
@@ -23,15 +25,15 @@ import net.dries007.tfc.util.Helpers;
 
 import static net.dries007.tfc.TerraFirmaCraft.*;
 
-public class ScrapingBlockEntity extends InventoryBlockEntity<ItemStackHandler>
+public class ScrapingBlockEntity extends InventoryBlockEntity<InventoryItemHandler>
 {
     public static boolean checkPosition(short data, int x, int z, int value)
     {
         return ((data >> (x + 4 * z)) & 1) == value;
     }
 
-    @Nullable private ResourceLocation inputTexture = null;
-    @Nullable private ResourceLocation outputTexture = null;
+    @Nullable private Identifier inputTexture = null;
+    @Nullable private Identifier outputTexture = null;
     private short positions = 0; // essentially a boolean[16]
     @Nullable private DyeColor color1 = null;
     @Nullable private DyeColor color2 = null;
@@ -139,13 +141,13 @@ public class ScrapingBlockEntity extends InventoryBlockEntity<ItemStackHandler>
     }
 
     @Nullable
-    public ResourceLocation getInputTexture()
+    public Identifier getInputTexture()
     {
         return inputTexture;
     }
 
     @Nullable
-    public ResourceLocation getOutputTexture()
+    public Identifier getOutputTexture()
     {
         return outputTexture;
     }
