@@ -6,8 +6,6 @@
 
 package net.dries007.tfc.common.blocks.devices;
 
-import net.minecraft.world.level.block.state.properties.EnumProperty;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -30,7 +28,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import net.dries007.tfc.common.blockentities.MoldTableBlockEntity;
 import net.dries007.tfc.common.blockentities.TFCBlockEntities;
-import net.dries007.tfc.common.blocks.EnumProperty<Direction>Block;
+import net.dries007.tfc.common.blocks.DirectionPropertyBlock;
 import net.dries007.tfc.common.blocks.EntityBlockExtension;
 import net.dries007.tfc.common.blocks.ExtendedBlock;
 import net.dries007.tfc.common.blocks.ExtendedProperties;
@@ -84,7 +82,7 @@ public class MoldTableBlock extends ExtendedBlock implements EntityBlockExtensio
             final BlockPos neighborPos = pos.relative(neighborDirection);
             final BlockState neighborState = level.getBlockState(neighborPos);
             final boolean neighborIsChannel = neighborState.getBlock() instanceof ChannelBlock;
-            state = state.setValue(EnumProperty<Direction>Block.getProperty(neighborDirection), neighborIsChannel);
+            state = state.setValue(DirectionPropertyBlock.getProperty(neighborDirection), neighborIsChannel);
         }
 
         return state;
