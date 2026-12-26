@@ -16,15 +16,15 @@ import net.minecraft.world.level.chunk.CarvingMask;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
-import net.minecraft.world.level.levelgen.placement.PlacementModifier;
-import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
+
+
 
 import net.dries007.tfc.util.Helpers;
 
 /**
  * Extension of the vanilla carving mask decorator which allows min and max y bounds.
  */
-public class BoundedCarvingMaskPlacement extends PlacementModifier
+public class BoundedCarvingMaskPlacement extends StreamPlacementModifier
 {
     public static final MapCodec<BoundedCarvingMaskPlacement> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         VerticalAnchor.CODEC.optionalFieldOf("min_y", VerticalAnchor.bottom()).forGetter(c -> c.minY),
@@ -44,9 +44,9 @@ public class BoundedCarvingMaskPlacement extends PlacementModifier
     }
 
     @Override
-    public PlacementModifierType<?> type()
+    public MapCodec<BoundedCarvingMaskPlacement> codec()
     {
-        return TFCPlacements.CARVING_MASK.get();
+        return CODEC;
     }
 
     @Override
