@@ -29,7 +29,7 @@ public final class NoiseSampler
     public final NormalNoise barrierNoise;
     public final PositionalRandomFactory positionalRandomFactory;
 
-    public NoiseSampler(long seed, HolderGetter<NormalNoise.NoiseParameters> parameters, HolderGetter<DensityFunction> functions)
+    public NoiseSampler(long seed, HolderGetter<NormalNoise.Parameters> parameters, HolderGetter<DensityFunction> functions)
     {
         this.positionalRandomFactory = new XoroshiroRandomSource(seed).forkPositional();
 
