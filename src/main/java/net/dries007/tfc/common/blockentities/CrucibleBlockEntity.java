@@ -25,11 +25,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.dries007.tfc.common.capabilities.TFCFluidHandler;
 import net.dries007.tfc.common.capabilities.TFCItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.capabilities.DelegateItemHandler;
+import net.dries007.tfc.common.capabilities.DelegateFluidHandler;
+import net.dries007.tfc.common.capabilities.FluidAlloyResourceHandler;
 import net.dries007.tfc.common.capabilities.InventoryItemHandler;
 import net.dries007.tfc.common.capabilities.PartialFluidHandler;
 import net.dries007.tfc.common.capabilities.PartialItemHandler;
@@ -114,7 +116,7 @@ public class CrucibleBlockEntity extends TickableInventoryBlockEntity<CrucibleBl
 
                         // Add output to crucible
                         crucible.inventory.setStackInSlot(slot, outputItem);
-                        crucible.inventory.fill(outputFluid, IFluidHandler.FluidAction.EXECUTE);
+                        crucible.inventory.fill(outputFluid, TFCFluidHandler.FluidAction.EXECUTE);
                         crucible.markForSync();
                     }
                 }
@@ -165,7 +167,7 @@ public class CrucibleBlockEntity extends TickableInventoryBlockEntity<CrucibleBl
         }
     }
 
-    private final SidedHandler<IFluidHandler> sidedFluidInventory;
+    private final SidedHandler<TFCFluidHandler> sidedFluidInventory;
     private final SyncableContainerData syncableData;
 
     private final HeatingRecipe[] cachedRecipes;
@@ -214,7 +216,7 @@ public class CrucibleBlockEntity extends TickableInventoryBlockEntity<CrucibleBl
 
 
     @Nullable
-    public IFluidHandler getSidedFluidInventory(@Nullable Direction context)
+    public TFCFluidHandler getSidedFluidInventory(@Nullable Direction context)
     {
         return sidedFluidInventory.get(context);
     }
@@ -360,7 +362,7 @@ public class CrucibleBlockEntity extends TickableInventoryBlockEntity<CrucibleBl
         }
     }
 
-    public static class CrucibleInventory implements DelegateItemHandler, FluidContainer, IHeatConsumer
+    public static class CrucibleInventory implements DelegateItemHandler, DelegateFluidHandler, FluidContainer, IHeatConsumer
     {
         private static final FluidContainerInfo INFO = new FluidContainerInfo() {
             @Override
@@ -379,12 +381,14 @@ public class CrucibleBlockEntity extends TickableInventoryBlockEntity<CrucibleBl
         private final CrucibleBlockEntity crucible;
         private final InventoryItemHandler inventory;
         private final FluidAlloy alloy;
+        private final FluidAlloyResourceHandler fluidHandler;
 
         CrucibleInventory(InventoryBlockEntity<?> entity)
         {
             this.crucible = (CrucibleBlockEntity) entity;
             this.inventory = new InventoryItemHandler(entity, SLOTS);
             this.alloy = FluidAlloy.empty();
+            this.fluidHandler = new FluidAlloyResourceHandler(() -> alloy, alloy::copyFrom, INFO, crucible::getLevel, this::isMolten, crucible::markForSync);
         }
 
         @Override
@@ -421,49 +425,9 @@ public class CrucibleBlockEntity extends TickableInventoryBlockEntity<CrucibleBl
         }
 
         @Override
-        public FluidStack getFluidInTank(int tank)
+        public TFCFluidHandler getFluidHandler()
         {
-            assert crucible.level != null;
-            return alloy.getResult(crucible.level);
-        }
-
-        @Override
-        public int getTankCapacity(int tank)
-        {
-            return INFO.fluidCapacity();
-        }
-
-        @Override
-        public boolean isFluidValid(int tank, FluidStack stack)
-        {
-            return FluidHeat.get(stack.getFluid()) != null;
-        }
-
-        @Override
-        public int fill(FluidStack resource, IFluidHandler.FluidAction action)
-        {
-            final int filled = alloy.fill(resource, action, INFO);
-            if (filled > 0 && action.execute())
-            {
-                crucible.markForSync();
-            }
-            return filled;
-        }
-
-        @Override
-        public FluidStack drain(int maxDrain, IFluidHandler.FluidAction action)
-        {
-            if (isMolten())
-            {
-                assert crucible.level != null;
-                final FluidStack result = alloy.drain(crucible.level, maxDrain, action);
-                if (action.execute())
-                {
-                    crucible.markForSync();
-                }
-                return result;
-            }
-            return FluidStack.EMPTY;
+            return fluidHandler;
         }
 
         @Override
