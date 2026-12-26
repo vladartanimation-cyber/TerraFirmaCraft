@@ -15,6 +15,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import com.mojang.serialization.Codec;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -32,10 +35,9 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.common.util.INBTSerializable;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.dries007.tfc.common.capabilities.TFCItemHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -311,22 +313,22 @@ public class BarrelBlockEntity extends TickableInventoryBlockEntity<BarrelBlockE
     }
 
     @Override
-    public void saveAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        nbt.putLong("lastUpdateTick", lastUpdateTick);
-        nbt.putLong("sealedTick", sealedTick);
-        nbt.putLong("recipeTick", recipeTick);
-        super.saveAdditional(nbt, provider);
+        output.store("lastUpdateTick", Codec.LONG, lastUpdateTick);
+        output.store("sealedTick", Codec.LONG, sealedTick);
+        output.store("recipeTick", Codec.LONG, recipeTick);
+        super.saveAdditional(output);
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        lastUpdateTick = nbt.getLong("lastUpdateTick");
-        sealedTick = nbt.getLong("sealedTick");
-        recipeTick = nbt.getLong("recipeTick");
+        lastUpdateTick = input.read("lastUpdateTick", Codec.LONG).orElse(0L);
+        sealedTick = input.read("sealedTick", Codec.LONG).orElse(0L);
+        recipeTick = input.read("recipeTick", Codec.LONG).orElse(0L);
         recipe.unload();
-        super.loadAdditional(nbt, provider);
+        super.loadAdditional(input);
     }
 
     @Override
@@ -602,7 +604,7 @@ public class BarrelBlockEntity extends TickableInventoryBlockEntity<BarrelBlockE
             : 0;
     }
 
-    public static class BarrelInventory implements DelegateItemHandler, DelegateFluidHandler, NonEmptyInput, FluidTankCallback, net.dries007.tfc.common.recipes.input.BarrelInventory, INBTSerializable<CompoundTag>
+    public static class BarrelInventory implements DelegateItemHandler, DelegateFluidHandler, NonEmptyInput, FluidTankCallback, net.dries007.tfc.common.recipes.input.BarrelInventory, TFCItemHandler
     {
         public static final FluidContainerInfo INFO = new FluidContainerInfo()
         {
@@ -663,7 +665,7 @@ public class BarrelBlockEntity extends TickableInventoryBlockEntity<BarrelBlockE
         }
 
         @Override
-        public IItemHandlerModifiable getItemHandler()
+        public TFCItemHandler getItemHandler()
         {
             return inventory;
         }
@@ -715,21 +717,22 @@ public class BarrelBlockEntity extends TickableInventoryBlockEntity<BarrelBlockE
         }
 
         @Override
-        public CompoundTag serializeNBT(HolderLookup.Provider provider)
+        public void serialize(ValueOutput output)
         {
-            final CompoundTag nbt = new CompoundTag();
-            nbt.put("inventory", inventory.serializeNBT(provider));
-            nbt.put("tank", tank.writeToNBT(provider, new CompoundTag()));
-            nbt.put("excess", Helpers.writeItemStacksToNbt(provider, excess));
-            return nbt;
+            inventory.serialize(output.child("inventory"));
+            output.store("tank", CompoundTag.CODEC, tank.writeToNBT(output.lookup(), new CompoundTag()));
+            output.store("excess", ItemStack.OPTIONAL_CODEC.listOf(), excess);
         }
 
         @Override
-        public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt)
+        public void deserialize(ValueInput input)
         {
-            inventory.deserializeNBT(provider, nbt.getCompound("inventory"));
-            tank.readFromNBT(provider, nbt.getCompound("tank"));
-            Helpers.readItemStacksFromNbt(provider, excess, nbt.getList("excess", Tag.TAG_COMPOUND));
+            inventory.deserialize(input.child("inventory"));
+            input.read("tank", CompoundTag.CODEC).ifPresent(tag -> tank.readFromNBT(input.lookup(), tag));
+            input.read("excess", ItemStack.OPTIONAL_CODEC.listOf()).ifPresent(contents -> {
+                excess.clear();
+                excess.addAll(contents);
+            });
         }
 
         @Override

@@ -5,29 +5,15 @@
 
 package net.dries007.tfc.common.capabilities;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 
 /** A delegate interface for TFC's internal slot-oriented item inventory API. */
 public interface DelegateItemHandler extends TFCItemHandler
 {
     TFCItemHandler getItemHandler();
-
-    @Override
-    default void serialize(ValueOutput output)
-    {
-        getItemHandler().serialize(output);
-    }
-
-    @Override
-    default void deserialize(ValueInput input)
-    {
-        getItemHandler().deserialize(input);
-    }
 
     @Override
     default void serialize(ValueOutput output)

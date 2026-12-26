@@ -102,15 +102,15 @@ public class PotBlockEntity extends AbstractFirepitBlockEntity<PotBlockEntity.Po
     }
 
     @Override
-    protected void saveAdditional(ValueOutput output)
+    protected void saveAdditional(ValueOutput valueOutput)
     {
         if (output != null)
         {
-            output.store("output", CompoundTag.CODEC, PotOutput.write(output.lookup(), output));
+            valueOutput.store("output", CompoundTag.CODEC, PotOutput.write(valueOutput.lookup(), output));
         }
-        output.store("boilingTicks", Codec.INT, boilingTicks);
-        output.store("preBoilingTicks", Codec.INT, preBoilingTicks);
-        super.saveAdditional(output);
+        valueOutput.store("boilingTicks", Codec.INT, boilingTicks);
+        valueOutput.store("preBoilingTicks", Codec.INT, preBoilingTicks);
+        super.saveAdditional(valueOutput);
     }
 
     @Override

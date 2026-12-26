@@ -12,8 +12,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import com.mojang.serialization.Codec;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -24,11 +26,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
-import net.neoforged.neoforge.common.util.INBTSerializable;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.dries007.tfc.common.capabilities.TFCItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import org.apache.commons.lang3.tuple.Pair;
 
@@ -374,16 +375,16 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        if (nbt.contains("sourcePosition"))
+        if (input.read("sourcePosition", Codec.LONG).isPresent())
         {
-            sourcePosition = Optional.of(BlockPos.of(nbt.getLong("sourcePosition")));
+            sourcePosition = input.read("sourcePosition", Codec.LONG).map(BlockPos::of);
             flowSource = Optional.of(
                 Pair.of(
-                    Helpers.DIRECTIONS[nbt.getByte("flowSource")],
-                    nbt.contains("flowSourceDistance") ? nbt.getByte("flowSourceDistance") : 1));
-            fluid = Optional.of(BuiltInRegistries.FLUID.get(ResourceLocation.parse(nbt.getString("fluid"))));
+                    Helpers.DIRECTIONS[input.read("flowSource", Codec.BYTE).orElse((byte) 0)],
+                    input.read("flowSourceDistance", Codec.BYTE).orElse((byte) 1)));
+            fluid = input.read("fluid", Identifier.CODEC).map(BuiltInRegistries.FLUID::get);
         }
         else
         {
@@ -391,20 +392,20 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
             flowSource = Optional.empty();
             fluid = Optional.empty();
         }
-        super.loadAdditional(nbt, provider);
+        super.loadAdditional(input);
     }
 
     @Override
-    public void saveAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
         if (hasSource())
         {
-            nbt.putLong("sourcePosition", sourcePosition.orElseThrow().asLong());
-            nbt.putByte("flowSource", (byte) flowSource.orElseThrow().getLeft().ordinal());
-            nbt.putByte("flowSourceDistance", flowSource.get().getRight());
-            nbt.putString("fluid", BuiltInRegistries.FLUID.getKey(fluid.orElseThrow()).toString());
+            output.store("sourcePosition", Codec.LONG, sourcePosition.orElseThrow().asLong());
+            output.store("flowSource", Codec.BYTE, (byte) flowSource.orElseThrow().getLeft().ordinal());
+            output.store("flowSourceDistance", Codec.BYTE, flowSource.get().getRight());
+            output.store("fluid", Identifier.CODEC, BuiltInRegistries.FLUID.getKey(fluid.orElseThrow()));
         }
-        super.saveAdditional(nbt, provider);
+        super.saveAdditional(output);
     }
 
     public void intakeAir(int amount)
@@ -435,7 +436,7 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
      * If it does not have them, it implements some default behaviour for every method.
      * Moreover, it adds some custom behaviour for fill
      */
-    public static class MoldBlockInventory implements IFluidHandler, IHeatConsumer, DelegateItemHandler, INBTSerializable<CompoundTag>
+    public static class MoldBlockInventory implements IFluidHandler, IHeatConsumer, DelegateItemHandler, TFCItemHandler
     {
         private final MoldTableBlockEntity moldTable;
         private final InventoryItemHandler inventory;
@@ -447,23 +448,21 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
         }
 
         @Override
-        public IItemHandlerModifiable getItemHandler()
+        public TFCItemHandler getItemHandler()
         {
             return inventory;
         }
 
         @Override
-        public CompoundTag serializeNBT(HolderLookup.Provider provider)
+        public void serialize(ValueOutput output)
         {
-            final CompoundTag nbt = new CompoundTag();
-            nbt.put("inventory", inventory.serializeNBT(provider));
-            return nbt;
+            inventory.serialize(output.child("inventory"));
         }
 
         @Override
-        public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt)
+        public void deserialize(ValueInput input)
         {
-            inventory.deserializeNBT(provider, nbt.getCompound("inventory"));
+            inventory.deserialize(input.child("inventory"));
         }
 
         private Optional<IFluidHandler> getMoldFluidHandler()
