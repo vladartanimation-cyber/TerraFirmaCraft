@@ -9,6 +9,8 @@ package net.dries007.tfc.common.blockentities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -48,7 +50,7 @@ public abstract class TFCBlockEntity extends BlockEntity
      * Returns the tag containing information needed to send to the client, either on block update or on bulk chunk update.
      * This tag is either returned with the packet in {@link #getUpdatePacket()} or {@link #handleUpdateTag(CompoundTag, HolderLookup.Provider)} based on where it was called from.
      * <p>
-     * Delegates to {@link #saveCustomOnly(HolderLookup.Provider)} which calls {@link #saveAdditional(CompoundTag, HolderLookup.Provider)}
+     * Delegates to {@link #saveCustomOnly(HolderLookup.Provider)} which calls {@link #saveAdditional(ValueOutput)}
      */
     @Override
     public final CompoundTag getUpdateTag(HolderLookup.Provider provider)
@@ -59,7 +61,7 @@ public abstract class TFCBlockEntity extends BlockEntity
     /**
      * Handles an update tag sent from the server.
      * <p>
-     * Delegates to {@link #loadWithComponents(CompoundTag, HolderLookup.Provider)} which calls {@link #loadAdditional(CompoundTag, HolderLookup.Provider)}
+     * Delegates to {@link #loadWithComponents(CompoundTag, HolderLookup.Provider)} which calls {@link #loadAdditional(ValueInput)}
      */
     @Override
     public final void handleUpdateTag(CompoundTag tag, HolderLookup.Provider provider)
@@ -104,18 +106,18 @@ public abstract class TFCBlockEntity extends BlockEntity
      * Override to save block entity specific data.
      */
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        super.saveAdditional(tag, provider);
+        super.saveAdditional(output);
     }
 
     /**
      * Override to load block entity specific data.
      */
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        super.loadAdditional(tag, provider);
+        super.loadAdditional(input);
     }
 
     /**

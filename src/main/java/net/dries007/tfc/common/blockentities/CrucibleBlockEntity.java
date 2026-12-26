@@ -12,6 +12,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import com.mojang.serialization.Codec;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -21,10 +24,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.common.util.INBTSerializable;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.dries007.tfc.common.capabilities.TFCItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.capabilities.DelegateItemHandler;
@@ -314,24 +316,24 @@ public class CrucibleBlockEntity extends TickableInventoryBlockEntity<CrucibleBl
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        temperature = nbt.getFloat("temperature");
-        targetTemperature = nbt.getFloat("targetTemperature");
-        targetTemperatureStabilityTicks = nbt.getInt("targetTemperatureStabilityTicks");
-        lastUpdateTick = nbt.getLong("lastUpdateTick");
+        temperature = input.read("temperature", Codec.FLOAT).orElse(0f);
+        targetTemperature = input.read("targetTemperature", Codec.FLOAT).orElse(0f);
+        targetTemperatureStabilityTicks = input.read("targetTemperatureStabilityTicks", Codec.INT).orElse(0);
+        lastUpdateTick = input.read("lastUpdateTick", Codec.LONG).orElse(0L);
         needsRecipeUpdate = true;
-        super.loadAdditional(nbt, provider);
+        super.loadAdditional(input);
     }
 
     @Override
-    public void saveAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        nbt.putFloat("temperature", temperature);
-        nbt.putFloat("targetTemperature", targetTemperature);
-        nbt.putInt("targetTemperatureStabilityTicks", targetTemperatureStabilityTicks);
-        nbt.putLong("lastUpdateTick", lastUpdateTick);
-        super.saveAdditional(nbt, provider);
+        output.store("temperature", Codec.FLOAT, temperature);
+        output.store("targetTemperature", Codec.FLOAT, targetTemperature);
+        output.store("targetTemperatureStabilityTicks", Codec.INT, targetTemperatureStabilityTicks);
+        output.store("lastUpdateTick", Codec.LONG, lastUpdateTick);
+        super.saveAdditional(output);
     }
 
     @Override
@@ -358,7 +360,7 @@ public class CrucibleBlockEntity extends TickableInventoryBlockEntity<CrucibleBl
         }
     }
 
-    public static class CrucibleInventory implements DelegateItemHandler, FluidContainer, IHeatConsumer, INBTSerializable<CompoundTag>
+    public static class CrucibleInventory implements DelegateItemHandler, FluidContainer, IHeatConsumer
     {
         private static final FluidContainerInfo INFO = new FluidContainerInfo() {
             @Override
@@ -399,25 +401,23 @@ public class CrucibleBlockEntity extends TickableInventoryBlockEntity<CrucibleBl
         }
 
         @Override
-        public IItemHandlerModifiable getItemHandler()
+        public TFCItemHandler getItemHandler()
         {
             return inventory;
         }
 
         @Override
-        public CompoundTag serializeNBT(HolderLookup.Provider provider)
+        public void serialize(ValueOutput output)
         {
-            final CompoundTag nbt = new CompoundTag();
-            nbt.put("inventory", inventory.serializeNBT(provider));
-            nbt.put("alloy", alloy.serializeNBT());
-            return nbt;
+            inventory.serialize(output.child("inventory"));
+            output.store("alloy", CompoundTag.CODEC, alloy.serializeNBT());
         }
 
         @Override
-        public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt)
+        public void deserialize(ValueInput input)
         {
-            inventory.deserializeNBT(provider, nbt.getCompound("inventory"));
-            alloy.deserializeNBT(nbt.getCompound("alloy"));
+            inventory.deserialize(input.child("inventory"));
+            alloy.deserializeNBT(input.read("alloy", CompoundTag.CODEC).orElseGet(CompoundTag::new));
         }
 
         @Override

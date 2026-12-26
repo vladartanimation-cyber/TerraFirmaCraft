@@ -11,6 +11,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import com.mojang.serialization.Codec;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -18,10 +21,9 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.common.util.INBTSerializable;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.dries007.tfc.common.capabilities.TFCItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -91,27 +93,24 @@ public class PotBlockEntity extends AbstractFirepitBlockEntity<PotBlockEntity.Po
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        if (nbt.contains("output"))
-        {
-            output = PotOutput.read(provider, nbt.getCompound("output"));
-        }
-        boilingTicks = nbt.getInt("boilingTicks");
-        preBoilingTicks = nbt.getInt("preBoilingTicks");
-        super.loadAdditional(nbt, provider);
+        input.read("output", CompoundTag.CODEC).ifPresent(tag -> output = PotOutput.read(input.lookup(), tag));
+        boilingTicks = input.read("boilingTicks", Codec.INT).orElse(0);
+        preBoilingTicks = input.read("preBoilingTicks", Codec.INT).orElse(0);
+        super.loadAdditional(input);
     }
 
     @Override
-    public void saveAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
         if (output != null)
         {
-            nbt.put("output", PotOutput.write(provider, output));
+            output.store("output", CompoundTag.CODEC, PotOutput.write(output.lookup(), output));
         }
-        nbt.putInt("boilingTicks", boilingTicks);
-        nbt.putInt("preBoilingTicks", preBoilingTicks);
-        super.saveAdditional(nbt, provider);
+        output.store("boilingTicks", Codec.INT, boilingTicks);
+        output.store("preBoilingTicks", Codec.INT, preBoilingTicks);
+        super.saveAdditional(output);
     }
 
     @Override
@@ -301,7 +300,7 @@ public class PotBlockEntity extends AbstractFirepitBlockEntity<PotBlockEntity.Po
         return PotContainer.create(this, playerInv, windowID);
     }
 
-    public static class PotInventory implements IPotInventory, FluidTankCallback, INBTSerializable<CompoundTag>
+    public static class PotInventory implements IPotInventory, FluidTankCallback
     {
         private final PotBlockEntity pot;
         private final ItemStackHandler inventory;
@@ -361,25 +360,23 @@ public class PotBlockEntity extends AbstractFirepitBlockEntity<PotBlockEntity.Po
         }
 
         @Override
-        public IItemHandlerModifiable getItemHandler()
+        public TFCItemHandler getItemHandler()
         {
             return inventory;
         }
 
         @Override
-        public CompoundTag serializeNBT(HolderLookup.Provider provider)
+        public void serialize(ValueOutput output)
         {
-            final CompoundTag nbt = new CompoundTag();
-            nbt.put("inventory", inventory.serializeNBT(provider));
-            nbt.put("tank", tank.writeToNBT(provider, new CompoundTag()));
-            return nbt;
+            inventory.serialize(output.child("inventory"));
+            output.store("tank", CompoundTag.CODEC, tank.writeToNBT(output.lookup(), new CompoundTag()));
         }
 
         @Override
-        public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt)
+        public void deserialize(ValueInput input)
         {
-            inventory.deserializeNBT(provider, nbt.getCompound("inventory"));
-            tank.readFromNBT(provider, nbt.getCompound("tank"));
+            inventory.deserialize(input.child("inventory"));
+            input.read("tank", CompoundTag.CODEC).ifPresent(tag -> tank.readFromNBT(input.lookup(), tag));
         }
 
         @Override
