@@ -37,17 +37,19 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.common.SoundActions;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.TFCTags;
+import net.dries007.tfc.common.capabilities.TFCFluidHandler;
+import net.dries007.tfc.common.capabilities.TFCFluidHandlerItem;
 import net.dries007.tfc.common.blocks.TFCBlocks;
 import net.dries007.tfc.common.blocks.rock.AqueductBlock;
 import net.dries007.tfc.common.component.size.ItemSizeManager;
@@ -58,9 +60,24 @@ public final class FluidHelpers
 {
     public static final int BUCKET_VOLUME = 1000;
 
+    private static @Nullable TFCFluidHandlerItem itemFluidHandler(ItemStack stack)
+    {
+        if (stack.isEmpty())
+        {
+            return null;
+        }
+        final ResourceHandler<FluidResource> handler = ItemAccess.forStack(stack).getCapability(Capabilities.Fluid.ITEM);
+        return handler != null ? TFCFluidHandlerItem.wrap(handler, stack) : null;
+    }
+
+    private static @Nullable TFCFluidHandler wrapBlockFluidHandler(@Nullable ResourceHandler<FluidResource> handler)
+    {
+        return handler != null ? TFCFluidHandler.wrap(handler) : null;
+    }
+
     public static boolean canFluidExtinguishFire(Fluid fluid)
     {
-        return fluid != Fluids.EMPTY && fluid.getFluidType().getTemperature() < 400; // 400 K ~ 127 C, reasonable heuristic
+        return fluid != Fluids.EMPTY && fluid.getExtendedProperties().canExtinguish(); // 400 K ~ 127 C, reasonable heuristic
     }
 
     /**
@@ -113,13 +130,13 @@ public final class FluidHelpers
     {
         final BlockState state = level.getBlockState(pos);
         final ItemStack stack = originalStack.copyWithCount(1);
-        final IFluidHandlerItem handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
+        final TFCFluidHandlerItem handler = itemFluidHandler(stack);
         if (handler == null)
         {
             return false;
         }
 
-        final FluidStack aggressiveDrained = handler.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.SIMULATE);
+        final FluidStack aggressiveDrained = handler.drain(Integer.MAX_VALUE, TFCFluidHandler.FluidAction.SIMULATE);
         if (aggressiveDrained.isEmpty())
         {
             // Transfer block -> item
@@ -166,24 +183,24 @@ public final class FluidHelpers
      */
     public static boolean transferBetweenBlockEntityAndItem(ItemStack originalStack, BlockEntity entity, Level level, BlockPos pos, AfterTransfer after)
     {
-        return transferBetweenBlockHandlerAndItem(originalStack, Helpers.getCapability(Capabilities.FluidHandler.BLOCK, entity), level, pos, after);
+        return transferBetweenBlockHandlerAndItem(originalStack, wrapBlockFluidHandler(Helpers.getCapability(Capabilities.Fluid.BLOCK, entity)), level, pos, after);
     }
 
     /**
      * A variant of {@link #transferBetweenBlockEntityAndItem(ItemStack, BlockEntity, Level, BlockPos, AfterTransfer)} that doesn't require a block entity - the block handler can be from an explicit block based handler, for example.
      */
-    public static boolean transferBetweenBlockHandlerAndItem(ItemStack originalStack, @Nullable IFluidHandler blockHandler, Level level, BlockPos pos, AfterTransfer after)
+    public static boolean transferBetweenBlockHandlerAndItem(ItemStack originalStack, @Nullable TFCFluidHandler blockHandler, Level level, BlockPos pos, AfterTransfer after)
     {
         final ItemStack stack = originalStack.copyWithCount(1);
-        final IFluidHandlerItem itemHandler = stack.getCapability(Capabilities.FluidHandler.ITEM);
+        final TFCFluidHandlerItem itemHandler = itemFluidHandler(stack);
 
         if (itemHandler == null || blockHandler == null)
         {
             return false;
         }
 
-        final FluidStack aggressiveDrained = itemHandler.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.SIMULATE);
-        if (aggressiveDrained.isEmpty() || blockHandler.fill(aggressiveDrained, IFluidHandler.FluidAction.SIMULATE) <= 0)
+        final FluidStack aggressiveDrained = itemHandler.drain(Integer.MAX_VALUE, TFCFluidHandler.FluidAction.SIMULATE);
+        if (aggressiveDrained.isEmpty() || blockHandler.fill(aggressiveDrained, TFCFluidHandler.FluidAction.SIMULATE) <= 0)
         {
             // Transfer block -> item.
             return transferBetweenItemAndOther(originalStack, itemHandler, blockHandler, itemHandler, Transfer.FILL, level, pos, after);
@@ -195,7 +212,7 @@ public final class FluidHelpers
         }
     }
 
-    public static boolean transferBetweenItemAndOther(ItemStack originalStack, IFluidHandlerItem itemHandler, IFluidHandler from, IFluidHandler to, Transfer type, Level level, BlockPos pos, AfterTransfer after)
+    public static boolean transferBetweenItemAndOther(ItemStack originalStack, TFCFluidHandlerItem itemHandler, TFCFluidHandler from, TFCFluidHandler to, Transfer type, Level level, BlockPos pos, AfterTransfer after)
     {
         return transferBetweenItemAndOther(originalStack, itemHandler, from, to, fluid -> playTransferSound(level, pos, fluid, type), after);
     }
@@ -206,26 +223,26 @@ public final class FluidHelpers
      *
      * @return {@code true} if a transfer occurred.
      */
-    public static boolean transferBetweenItemAndOther(ItemStack originalStack, IFluidHandlerItem itemHandler, IFluidHandler from, IFluidHandler to, Consumer<FluidStack> sound, AfterTransfer after)
+    public static boolean transferBetweenItemAndOther(ItemStack originalStack, TFCFluidHandlerItem itemHandler, TFCFluidHandler from, TFCFluidHandler to, Consumer<FluidStack> sound, AfterTransfer after)
     {
-        final FluidStack aggressiveDrained = from.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.SIMULATE);
+        final FluidStack aggressiveDrained = from.drain(Integer.MAX_VALUE, TFCFluidHandler.FluidAction.SIMULATE);
 
-        final int maximumFilled = to.fill(aggressiveDrained, IFluidHandler.FluidAction.SIMULATE);
+        final int maximumFilled = to.fill(aggressiveDrained, TFCFluidHandler.FluidAction.SIMULATE);
         if (maximumFilled <= 0)
         {
             return false;  // We were unable to transfer the maximum possible amount, so no transfer must be possible.
         }
 
         // Attempt 1: we know the block handler can accept *up to* maximumFilled, so we see if the item handler will let us extract that amount
-        final FluidStack optimisticDrained = from.drain(maximumFilled, IFluidHandler.FluidAction.SIMULATE);
+        final FluidStack optimisticDrained = from.drain(maximumFilled, TFCFluidHandler.FluidAction.SIMULATE);
         if (optimisticDrained.getAmount() > 0)
         {
             // We managed to get an optimistic amount of fluid out! Now we try and transfer exactly this amount between the two handlers
-            final int optimisticFilled = to.fill(optimisticDrained, IFluidHandler.FluidAction.SIMULATE);
+            final int optimisticFilled = to.fill(optimisticDrained, TFCFluidHandler.FluidAction.SIMULATE);
             if (optimisticFilled > 0)
             {
                 // Transaction complete
-                to.fill(from.drain(optimisticDrained, IFluidHandler.FluidAction.EXECUTE), IFluidHandler.FluidAction.EXECUTE);
+                to.fill(from.drain(optimisticDrained, TFCFluidHandler.FluidAction.EXECUTE), TFCFluidHandler.FluidAction.EXECUTE);
                 updateContainerItem(originalStack, itemHandler, after);
                 sound.accept(optimisticDrained);
                 return true;
@@ -237,7 +254,7 @@ public final class FluidHelpers
         // Attempt 2: try and drain the *entire* item, and waste the rest.
         // This is for i.e. transferring out of a container that has a discrete size, i.e. buckets, when we want to transfer less than that amount.
         // We have already simulated both transactions here, so we just proceed to execution
-        to.fill(from.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE), IFluidHandler.FluidAction.EXECUTE);
+        to.fill(from.drain(Integer.MAX_VALUE, TFCFluidHandler.FluidAction.EXECUTE), TFCFluidHandler.FluidAction.EXECUTE);
         updateContainerItem(originalStack, itemHandler, after);
         sound.accept(aggressiveDrained);
         return true;
@@ -250,7 +267,7 @@ public final class FluidHelpers
      * @param originalStack The item stack <strong>before</strong> any modifications were made to the fluid handler.
      * @param itemHandler   The fluid handler <strong>after</strong> modifications were made. This fluid handler was obtained from a copy of {@code originalStack} with stack size = 1.
      */
-    public static void updateContainerItem(ItemStack originalStack, IFluidHandlerItem itemHandler, AfterTransfer after)
+    public static void updateContainerItem(ItemStack originalStack, TFCFluidHandlerItem itemHandler, AfterTransfer after)
     {
         if (originalStack.isEmpty())
         {
@@ -275,23 +292,23 @@ public final class FluidHelpers
      * Transfer exactly {@code amount} between two fluid handlers.
      * @return {@code true} if the action succeeded
      */
-    public static boolean transferExact(IFluidHandler from, IFluidHandler to, int amount)
+    public static boolean transferExact(TFCFluidHandler from, TFCFluidHandler to, int amount)
     {
-        final FluidStack drained = from.drain(amount, IFluidHandler.FluidAction.SIMULATE);
+        final FluidStack drained = from.drain(amount, TFCFluidHandler.FluidAction.SIMULATE);
         if (drained.getAmount() == amount)
         {
-            if (to.fill(drained, IFluidHandler.FluidAction.SIMULATE) == amount)
+            if (to.fill(drained, TFCFluidHandler.FluidAction.SIMULATE) == amount)
             {
-                to.fill(from.drain(amount, IFluidHandler.FluidAction.EXECUTE), IFluidHandler.FluidAction.EXECUTE);
+                to.fill(from.drain(amount, TFCFluidHandler.FluidAction.EXECUTE), TFCFluidHandler.FluidAction.EXECUTE);
                 return true;
             }
         }
         return false;
     }
 
-    public static boolean pickupFluidInto(Level level, BlockPos pos, final BlockState state, IFluidHandler to, boolean allowInfiniteSourceFilling)
+    public static boolean pickupFluidInto(Level level, BlockPos pos, final BlockState state, TFCFluidHandler to, boolean allowInfiniteSourceFilling)
     {
-        final FluidStack fluid = pickupFluid(level, pos, state, IFluidHandler.FluidAction.SIMULATE);
+        final FluidStack fluid = pickupFluid(level, pos, state, TFCFluidHandler.FluidAction.SIMULATE);
         if (fluid != null && !fluid.isEmpty())
         {
             if (allowInfiniteSourceFilling && fluid.getFluid() instanceof FlowingFluid)
@@ -309,11 +326,11 @@ public final class FluidHelpers
                     fluid.setAmount(Integer.MAX_VALUE);
                 }
             }
-            final int filled = to.fill(fluid, IFluidHandler.FluidAction.EXECUTE);
+            final int filled = to.fill(fluid, TFCFluidHandler.FluidAction.EXECUTE);
             if (filled > 0)
             {
                 // Some fluid was filled, so we need to be aggressive about picking up the original fluid
-                pickupFluid(level, pos, state, IFluidHandler.FluidAction.EXECUTE);
+                pickupFluid(level, pos, state, TFCFluidHandler.FluidAction.EXECUTE);
                 return true;
             }
         }
@@ -324,7 +341,7 @@ public final class FluidHelpers
      * Pickup a fluid from a block in the world, leaving the block empty.
      */
     @Nullable
-    public static FluidStack pickupFluid(Level level, BlockPos pos, BlockState state, IFluidHandler.FluidAction action)
+    public static FluidStack pickupFluid(Level level, BlockPos pos, BlockState state, TFCFluidHandler.FluidAction action)
     {
         return pickupFluid(level, pos, state, action, fluid -> playTransferSound(level, pos, fluid, Transfer.FILL));
     }
@@ -333,7 +350,7 @@ public final class FluidHelpers
      * Pickup a fluid from a block in the world, leaving the block empty.
      */
     @Nullable
-    public static FluidStack pickupFluid(Level level, BlockPos pos, BlockState state, IFluidHandler.FluidAction action, Consumer<FluidStack> sound)
+    public static FluidStack pickupFluid(Level level, BlockPos pos, BlockState state, TFCFluidHandler.FluidAction action, Consumer<FluidStack> sound)
     {
         final Block block = state.getBlock();
         if (block instanceof BucketPickupExtension pickup)
@@ -348,8 +365,7 @@ public final class FluidHelpers
             {
                 // Directly execute, assuming that we can pickup into a bucket, then empty the bucket to obtain the contents
                 final ItemStack stack = pickup.pickupBlock(null, level, pos, state);
-                final @Nullable IFluidHandler fluidHandler = stack.getCapability(Capabilities.FluidHandler.ITEM);
-                final FluidStack fluid = fluidHandler != null ? fluidHandler.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE) : FluidStack.EMPTY;
+                final FluidStack fluid = !stack.isEmpty() ? FluidUtil.getFirstStackContained(stack) : FluidStack.EMPTY;
                 sound.accept(fluid);
                 return fluid;
             }
@@ -366,10 +382,10 @@ public final class FluidHelpers
      * This is based on {@link BucketItem#emptyContents}
      */
     @SuppressWarnings("deprecation")
-    public static boolean emptyFluidFrom(IFluidHandler handler, Level level, BlockPos pos, BlockState state, @Nullable BlockHitResult hit, boolean allowPlacingSourceBlocks)
+    public static boolean emptyFluidFrom(TFCFluidHandler handler, Level level, BlockPos pos, BlockState state, @Nullable BlockHitResult hit, boolean allowPlacingSourceBlocks)
     {
         final Block block = state.getBlock();
-        final FluidStack simulatedDrained = handler.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.SIMULATE);
+        final FluidStack simulatedDrained = handler.drain(Integer.MAX_VALUE, TFCFluidHandler.FluidAction.SIMULATE);
         final Fluid fluid = simulatedDrained.getFluid();
 
         final boolean willReplace = state.isAir() || state.canBeReplaced(fluid) || (block instanceof LiquidBlockContainer container && container.canPlaceLiquid(null, level, pos, state, fluid) && allowPlacingSourceBlocks);
@@ -382,10 +398,10 @@ public final class FluidHelpers
             final BlockPos relativePos = hit.getBlockPos().relative(hit.getDirection());
             return emptyFluidFrom(handler, level, relativePos, level.getBlockState(relativePos), null, allowPlacingSourceBlocks);
         }
-        else if (fluid.getFluidType().isVaporizedOnPlacement(level, pos, simulatedDrained))
+        else if (fluid.isVaporizedOnPlacement(level, pos, simulatedDrained))
         {
             // Don't allow placing water type fluids in ultrawarm dimensions
-            handler.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE);
+            handler.drain(Integer.MAX_VALUE, TFCFluidHandler.FluidAction.EXECUTE);
             level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5f, 2.6f + (level.random.nextFloat() - level.random.nextFloat()) * 0.8f);
             for (int i = 0; i < 8; ++i)
             {
@@ -399,7 +415,7 @@ public final class FluidHelpers
             {
                 // Delegate to the container to place the block
                 container.placeLiquid(level, pos, state, fluid.defaultFluidState());
-                handler.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE);
+                handler.drain(Integer.MAX_VALUE, TFCFluidHandler.FluidAction.EXECUTE);
                 playTransferSound(level, pos, simulatedDrained, Transfer.DRAIN);
                 return true;
             }
@@ -447,7 +463,7 @@ public final class FluidHelpers
                 level.setBlock(pos, toPlace, 3);
             }
 
-            handler.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE);
+            handler.drain(Integer.MAX_VALUE, TFCFluidHandler.FluidAction.EXECUTE);
             playTransferSound(level, pos, simulatedDrained, Transfer.DRAIN);
             return true;
         }
@@ -460,8 +476,9 @@ public final class FluidHelpers
         {
             stack = new FluidStack(Fluids.WATER, stack.getAmount());
         }
-        final FluidType fluidType = stack.getFluid().getFluidType();
-        final SoundEvent sound = fluidType.getSound(stack, type == Transfer.FILL ? SoundActions.BUCKET_FILL : SoundActions.BUCKET_EMPTY);
+        final SoundEvent sound = type == Transfer.FILL
+            ? stack.getFluid().getPickupSound().orElse(null)
+            : stack.getFluid().getSound(SoundActions.BUCKET_EMPTY);
         if (sound != null)
         {
             level.playSound(null, pos.getX(), pos.getY() + 0.5, pos.getZ(), sound, SoundSource.BLOCKS, 1f, 1f);
@@ -568,8 +585,8 @@ public final class FluidHelpers
      */
     public static FluidStack getContainedFluid(ItemStack stack)
     {
-        final @Nullable IFluidHandlerItem handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
-        return handler != null ? handler.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.SIMULATE) : FluidStack.EMPTY;
+        final @Nullable TFCFluidHandlerItem handler = itemFluidHandler(stack);
+        return handler != null ? handler.drain(Integer.MAX_VALUE, TFCFluidHandler.FluidAction.SIMULATE) : FluidStack.EMPTY;
     }
 
     /**
@@ -578,7 +595,7 @@ public final class FluidHelpers
      */
     public static FluidStack getContainedFluidInTank(ItemStack stack)
     {
-        final @Nullable IFluidHandlerItem handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
+        final @Nullable TFCFluidHandlerItem handler = itemFluidHandler(stack);
         return handler != null ? handler.getFluidInTank(0) : FluidStack.EMPTY;
     }
 
@@ -773,7 +790,10 @@ public final class FluidHelpers
                 // size or weight, eg. sealed barrels
                 ItemSizeManager.get(newContainerStack).modifyWeight(newContainerStack);
                 // Always ensure that we've only created one new container stack.
-                ItemHandlerHelper.giveItemToPlayer(player, newContainerStack.copyWithCount(1));
+                if (!player.addItem(newContainerStack.copyWithCount(1)))
+                {
+                    player.drop(newContainerStack.copyWithCount(1), false);
+                }
             }
         };
     }
