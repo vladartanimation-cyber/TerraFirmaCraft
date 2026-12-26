@@ -8,6 +8,11 @@ package net.dries007.tfc.common.blockentities;
 
 import java.util.Objects;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
@@ -160,45 +165,40 @@ public abstract class InventoryBlockEntity<C extends TFCItemHandler> extends TFC
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        if (nbt.contains("CustomName"))
+        super.loadAdditional(input);
+        input.read("CustomName", Codec.STRING).ifPresent(json -> customName = parseCustomNameSafe(json, input.lookup()));
+        lootTable = input.read(RandomizableContainer.LOOT_TABLE_TAG, Identifier.CODEC)
+            .map(id -> ResourceKey.create(Registries.LOOT_TABLE, id))
+            .orElse(null);
+        lootTableSeed = input.read(RandomizableContainer.LOOT_TABLE_SEED_TAG, Codec.LONG).orElse(0L);
+        if (lootTable == null)
         {
-            customName = parseCustomNameSafe(nbt.getString("CustomName"), provider);
+            inventory.deserialize(input.child("inventory"));
         }
-        if (nbt.contains(RandomizableContainer.LOOT_TABLE_TAG, Tag.TAG_STRING))
-        {
-            lootTable = ResourceKey.create(Registries.LOOT_TABLE, Identifier.parse(nbt.getString(RandomizableContainer.LOOT_TABLE_TAG)));
-            lootTableSeed = nbt.getLong(RandomizableContainer.LOOT_TABLE_SEED_TAG);
-        }
-        else
-        {
-            lootTable = null;
-            inventory.deserializeNBT(provider, nbt.getCompound("inventory"));
-        }
-        super.loadAdditional(nbt, provider);
     }
 
     @Override
-    public void saveAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
+        super.saveAdditional(output);
         if (customName != null)
         {
-            nbt.putString("CustomName", Component.Serializer.toJson(customName, provider));
+            output.store("CustomName", Codec.STRING, Component.Serializer.toJson(customName, output.lookup()));
         }
         if (lootTable != null)
         {
-            nbt.putString(RandomizableContainer.LOOT_TABLE_TAG, lootTable.identifier().toString());
+            output.store(RandomizableContainer.LOOT_TABLE_TAG, Identifier.CODEC, lootTable.identifier());
             if (lootTableSeed != 0L)
             {
-                nbt.putLong(RandomizableContainer.LOOT_TABLE_SEED_TAG, lootTableSeed);
+                output.store(RandomizableContainer.LOOT_TABLE_SEED_TAG, Codec.LONG, lootTableSeed);
             }
         }
         else
         {
-            nbt.put("inventory", inventory.serializeNBT(provider));
+            inventory.serialize(output.child("inventory"));
         }
-        super.saveAdditional(nbt, provider);
     }
 
     @Override
