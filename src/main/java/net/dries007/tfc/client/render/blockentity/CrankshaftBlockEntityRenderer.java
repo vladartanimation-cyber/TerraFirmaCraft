@@ -7,26 +7,31 @@
 package net.dries007.tfc.client.render.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import org.joml.Matrix4f;
+import org.jetbrains.annotations.Nullable;
+
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.block.ModelBlockRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.BlockModelRenderState;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.Identifier;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.model.data.ModelData;
+import net.minecraft.world.phys.Vec3;
+
+import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
+import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 
 import net.dries007.tfc.client.RenderHelpers;
 import net.dries007.tfc.common.blockentities.rotation.CrankshaftBlockEntity;
@@ -36,114 +41,156 @@ import net.dries007.tfc.common.blocks.rotation.CrankshaftBlock;
 import net.dries007.tfc.common.blocks.rotation.FluidPumpBlock;
 import net.dries007.tfc.util.Helpers;
 
-
-public class CrankshaftBlockEntityRenderer implements BlockEntityRenderer<CrankshaftBlockEntity>
+public class CrankshaftBlockEntityRenderer implements BlockEntityRenderer<CrankshaftBlockEntity, CrankshaftBlockEntityRenderer.RenderState>
 {
     public static final Identifier WHEEL_MODEL = RenderHelpers.modelId("block/crankshaft_wheel");
     public static final Identifier ROD_TEXTURE = Helpers.identifier("block/metal/block/steel");
     public static final Identifier PUMP_TEXTURE = Helpers.identifier("block/metal/smooth/brass");
 
-    @Override
-    public void render(CrankshaftBlockEntity crankshaft, float partialTick, PoseStack stack, MultiBufferSource bufferSource, int packedLight, int packedOverlay)
-    {
-        final Level level = crankshaft.getLevel();
-        final BlockPos pos = crankshaft.getBlockPos();
-        final BlockState state = crankshaft.getBlockState();
+    private static final StandaloneModelKey<BlockStateModelPart> WHEEL_MODEL_KEY = new StandaloneModelKey<>(WHEEL_MODEL::toString);
 
-        if (!(state.getBlock() instanceof CrankshaftBlock) || level == null)
+    public static void registerStandaloneModels(ModelEvent.RegisterStandalone event)
+    {
+        event.register(WHEEL_MODEL_KEY, SimpleUnbakedStandaloneModel.simpleModelWrapper(WHEEL_MODEL));
+    }
+
+    @Override
+    public RenderState createRenderState()
+    {
+        return new RenderState();
+    }
+
+    @Override
+    public void extractRenderState(CrankshaftBlockEntity crankshaft, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
+    {
+        super.extractRenderState(crankshaft, state, partialTick, cameraPosition, breakProgress);
+
+        state.part = crankshaft.getBlockState().getValue(CrankshaftBlock.PART);
+        state.face = crankshaft.getBlockState().getValue(CrankshaftBlock.FACING);
+        state.rotationAngle = 0f;
+        state.connectedAxleTexture = null;
+        state.hasPump = false;
+        state.wheelModel.clear();
+
+        if (crankshaft.getLevel() == null || !(crankshaft.getBlockState().getBlock() instanceof CrankshaftBlock))
         {
             return;
         }
 
-        final Direction face = state.getValue(CrankshaftBlock.FACING);
-        final CrankshaftBlock.Part part = state.getValue(CrankshaftBlock.PART);
-
-        // Normally, rotation is never set on the shaft part, as that node never connects itself to the network
-        // However when we render via Patchouli's multiblock system, we can't query the world for adjacent blocks,
-        // So we have to rely on the rotation set via hacks directly onto the shaft.
-        if (part == CrankshaftBlock.Part.SHAFT && crankshaft.getRotationNode().rotation() == null)
+        CrankshaftBlockEntity rotationSource = crankshaft;
+        if (state.part == CrankshaftBlock.Part.SHAFT && crankshaft.getRotationNode().rotation() == null)
         {
-            final BlockEntity mainPart = level.getBlockEntity(pos.relative(face, -1));
-            if ((!(mainPart instanceof CrankshaftBlockEntity mainEntity)))
+            final BlockEntity mainPart = crankshaft.getLevel().getBlockEntity(crankshaft.getBlockPos().relative(state.face, -1));
+            if (mainPart instanceof CrankshaftBlockEntity mainEntity)
+            {
+                rotationSource = mainEntity;
+            }
+            else
             {
                 return;
             }
-            crankshaft = mainEntity;
         }
 
+        state.rotationAngle = CrankshaftBlockEntity.calculateRealRotationAngle(rotationSource, state.face, partialTick);
 
-        final VertexConsumer buffer = bufferSource.getBuffer(RenderType.cutout());
-        final float rotationAngle = CrankshaftBlockEntity.calculateRealRotationAngle(crankshaft, face, partialTick);
-        final RandomSource random = RandomSource.create();
+        if (state.part == CrankshaftBlock.Part.BASE)
+        {
+            final BlockStateModelPart wheelPart = Minecraft.getInstance().getModelManager().getStandaloneModel(WHEEL_MODEL_KEY);
+            if (wheelPart != null)
+            {
+                state.wheelModel.setupModel(new Matrix4f(), false).add(wheelPart);
+            }
+
+            final var adjacentAxleState = crankshaft.getLevel().getBlockState(crankshaft.getBlockPos().relative(state.face.getCounterClockWise()));
+            if (adjacentAxleState.getBlock() instanceof ConnectedAxleBlock axleBlock && crankshaft.getRotationNode().isConnectedToNetwork())
+            {
+                state.connectedAxleTexture = axleBlock.getAxleTextureLocation();
+            }
+        }
+        else
+        {
+            final BlockPos pumpPos = crankshaft.getBlockPos().relative(state.face);
+            final var pumpState = crankshaft.getLevel().getBlockState(pumpPos);
+            state.hasPump = pumpState.getBlock() == TFCBlocks.STEEL_PUMP.get()
+                && state.face == pumpState.getValue(FluidPumpBlock.FACING);
+
+            final CrankshaftBlockEntity.ShaftMovement movement = CrankshaftBlockEntity.calculateShaftMovement(state.rotationAngle);
+            state.pistonLength = CrankshaftBlockEntity.PISTON_LENGTH + 1f / 32f;
+            state.armLength = CrankshaftBlockEntity.ARM_LENGTH;
+            state.lengthEH = movement.lengthEH();
+            state.raiseAngle = movement.raiseAngle();
+        }
+    }
+
+    @Override
+    public void submit(RenderState state, PoseStack stack, SubmitNodeCollector collector, CameraRenderState camera)
+    {
+        if (state.breakProgress != null && state.wheelModel.isEmpty() && state.part == CrankshaftBlock.Part.BASE)
+        {
+            return;
+        }
 
         stack.pushPose();
         stack.translate(0.5f, 0.5f, 0.5f);
-        stack.mulPose(Axis.YP.rotationDegrees(180f - 90f * face.get2DDataValue()));
+        stack.mulPose(Axis.YP.rotationDegrees(180f - 90f * state.face.get2DDataValue()));
 
-        if (part == CrankshaftBlock.Part.BASE)
+        if (state.part == CrankshaftBlock.Part.BASE)
         {
-            stack.mulPose(Axis.XP.rotation(rotationAngle + Mth.PI));
+            stack.mulPose(Axis.XP.rotation(state.rotationAngle + (float) Math.PI));
             stack.translate(-0.5f, -0.5f, -0.5f);
 
-            // Render the attached wheel, rotating with the axle
-            final ModelBlockRenderer modelRenderer = Minecraft.getInstance().getBlockRenderer().getModelRenderer();
-            final BakedModel baked = Minecraft.getInstance().getModelManager().getModel(WHEEL_MODEL);
-
-            modelRenderer.tesselateWithAO(level, baked, crankshaft.getBlockState(), crankshaft.getBlockPos(), stack, buffer, true, random, packedLight, packedOverlay, ModelData.EMPTY, RenderType.cutout());
-
-            // Render an extension of the axle
-            final BlockState adjacentAxleState = level.getBlockState(crankshaft.getBlockPos().relative(face.getCounterClockWise()));
-            if (adjacentAxleState.getBlock() instanceof ConnectedAxleBlock axleBlock && crankshaft.getRotationNode().isConnectedToNetwork())
+            if (!state.wheelModel.isEmpty())
             {
-                final Identifier axleTexture = axleBlock.getAxleTextureLocation();
-                final TextureAtlasSprite axleSprite = RenderHelpers.blockTexture(axleTexture);
+                state.wheelModel.submitMultiLayer(stack, collector, state.lightCoords, 0, 0);
+            }
 
-                RenderHelpers.renderTexturedCuboid(stack, buffer, axleSprite, packedLight, packedOverlay, 0, 6 / 16f, 6 / 16f, 6 / 16f, 10 / 16f, 10 / 16f, false);
+            if (state.connectedAxleTexture != null)
+            {
+                final var axleSprite = RenderHelpers.blockTexture(state.connectedAxleTexture);
+                collector.submitCustomGeometry(stack, RenderType.cutout(), (pose, buffer) ->
+                    RenderHelpers.renderTexturedCuboid(pose, buffer, axleSprite, state.lightCoords, 0,
+                        0, 6f / 16f, 6f / 16f, 6f / 16f, 10f / 16f, 10f / 16f, false));
             }
         }
         else
         {
             stack.translate(-0.5f, -0.5f, -0.5f);
+            final var rodSprite = RenderHelpers.blockTexture(ROD_TEXTURE);
+            final var pumpSprite = RenderHelpers.blockTexture(PUMP_TEXTURE);
 
-            final TextureAtlasSprite rodSprite = RenderHelpers.blockTexture(ROD_TEXTURE);
+            final float armRadius = 1f / 16f;
+            final float boxRadius = 2f / 16f;
+            stack.translate(8f / 16f + armRadius, 8f / 16f, state.lengthEH);
 
-            final var movement = CrankshaftBlockEntity.calculateShaftMovement(rotationAngle);
+            collector.submitCustomGeometry(stack, RenderType.cutout(), (pose, buffer) -> {
+                // Connecting box
+                RenderHelpers.renderTexturedCuboid(pose, buffer, rodSprite, state.lightCoords, 0,
+                    -boxRadius, -boxRadius, -boxRadius, boxRadius, boxRadius, boxRadius);
 
-            final float pistonLength = CrankshaftBlockEntity.PISTON_LENGTH + 1 / 32f; // + 1 / 32f for not being _exactly_ on the border, to stop z-fighting
-            final float armLength = CrankshaftBlockEntity.ARM_LENGTH;
-            final float armRadius = 1 / 16f; // Half of the thickness of the arm
-            final float boxRadius = 2 / 16f; // The connecting box
+                // Piston
+                RenderHelpers.renderTexturedCuboid(pose, buffer, rodSprite, state.lightCoords, 0,
+                    -armRadius, -armRadius, -state.pistonLength, armRadius, armRadius, armRadius);
 
-            // Draw the two flat cuboids, based on `totalOffset`
+                // Pump connector
+                if (state.hasPump)
+                {
+                    RenderHelpers.renderTexturedCuboid(pose, buffer, pumpSprite, state.lightCoords, 0,
+                        -2f / 16f, -2f / 16f, -state.pistonLength - 3f / 32f,
+                        2f / 16f, 2f / 16f, -state.pistonLength + 5f / 32f);
+                }
+            });
 
-            // Translate to the (center of the) horizontal connecting point, so we can rotate from here
-            stack.translate(8 / 16f + armRadius, 8 / 16f, movement.lengthEH());
-
-            // Draw the connecting (flat) cuboid
-            RenderHelpers.renderTexturedCuboid(stack, buffer, rodSprite, packedLight, packedOverlay, -boxRadius, -boxRadius, -boxRadius, boxRadius, boxRadius, boxRadius);
-
-            // Draw the piston (flat) cuboid
-            RenderHelpers.renderTexturedCuboid(stack, buffer, rodSprite, packedLight, packedOverlay, -armRadius, -armRadius, -pistonLength, armRadius, armRadius, armRadius);
-
-            // Render a small attachment if the shaft is connected to a pump
-            final BlockPos pumpPos = pos.relative(face);
-            final BlockState pumpState = level.getBlockState(pumpPos);
-            if (pumpState.getBlock() == TFCBlocks.STEEL_PUMP.get() && face == pumpState.getValue(FluidPumpBlock.FACING))
-            {
-                RenderHelpers.renderTexturedCuboid(stack, buffer, RenderHelpers.blockTexture(PUMP_TEXTURE), packedLight, packedOverlay, -2 / 16f, -2 / 16f, -pistonLength - 3 / 32f, 2 / 16f, 2 / 16f, -pistonLength + 5 / 32f);
-            }
-
-            // Raise the connecting cuboid to the right angle and render
-            // +1 / -1's all around due to the radius of the arm around the line segment
-            stack.mulPose(Axis.XP.rotation(movement.raiseAngle()));
-            RenderHelpers.renderTexturedCuboid(stack, buffer, rodSprite, packedLight, packedOverlay, -armRadius, -armRadius, -armRadius, armRadius, armRadius, armLength + armRadius);
+            stack.mulPose(Axis.XP.rotation(state.raiseAngle));
+            collector.submitCustomGeometry(stack, RenderType.cutout(), (pose, buffer) ->
+                RenderHelpers.renderTexturedCuboid(pose, buffer, rodSprite, state.lightCoords, 0,
+                    -armRadius, -armRadius, -armRadius, armRadius, armRadius, state.armLength + armRadius));
         }
 
         stack.popPose();
     }
 
     @Override
-    public boolean shouldRenderOffScreen(CrankshaftBlockEntity entity)
+    public boolean shouldRenderOffScreen()
     {
         return true;
     }
@@ -152,5 +199,19 @@ public class CrankshaftBlockEntityRenderer implements BlockEntityRenderer<Cranks
     public AABB getRenderBoundingBox(CrankshaftBlockEntity blockEntity)
     {
         return AABB.INFINITE;
+    }
+
+    public static class RenderState extends BlockEntityRenderState
+    {
+        public final BlockModelRenderState wheelModel = new BlockModelRenderState();
+        public CrankshaftBlock.Part part = CrankshaftBlock.Part.BASE;
+        public Direction face = Direction.NORTH;
+        @Nullable public Identifier connectedAxleTexture;
+        public float rotationAngle;
+        public float pistonLength;
+        public float armLength;
+        public float lengthEH;
+        public float raiseAngle;
+        public boolean hasPump;
     }
 }
