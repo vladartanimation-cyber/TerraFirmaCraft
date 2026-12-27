@@ -10,11 +10,12 @@ import com.mojang.blaze3d.platform.InputConstants;
 import it.unimi.dsi.fastutil.objects.Object2DoubleMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -33,7 +34,7 @@ import net.dries007.tfc.util.tooltip.Tooltips;
 
 public class CrucibleScreen extends BlockEntityScreen<CrucibleBlockEntity, CrucibleContainer>
 {
-    private static final ResourceLocation BACKGROUND = Helpers.identifier("textures/gui/crucible.png");
+    private static final Identifier BACKGROUND = Helpers.identifier("textures/gui/crucible.png");
     private static final int MAX_ELEMENTS = 3;
 
     private int scrollPos;
@@ -74,9 +75,9 @@ public class CrucibleScreen extends BlockEntityScreen<CrucibleBlockEntity, Cruci
     }
 
     @Override
-    protected void renderLabels(GuiGraphics stack, int mouseX, int mouseY)
+    protected void extractLabels(GuiGraphicsExtractor stack)
     {
-        // No-op - this screen basically doesn't have room for the inventory labels... how sad
+        // This screen has no room for the default inventory labels.
     }
 
     @Override
@@ -110,19 +111,19 @@ public class CrucibleScreen extends BlockEntityScreen<CrucibleBlockEntity, Cruci
     }
 
     @Override
-    protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY)
+    public void extractBackground(GuiGraphicsExtractor graphics)
     {
-        super.renderBg(graphics, partialTicks, mouseX, mouseY);
+        super.extractBackground(graphics);
 
         // Draw the temperature indicator
         int temperature = Heat.scaleTemperatureForGui(blockEntity.getTemperature());
         if (temperature > 0)
         {
-            graphics.blit(texture, leftPos + 7, topPos + 131 - Math.min(temperature, 51), 176, 0, 15, 5);
+            graphics.blit(GuiPipeline.TEXTURED, texture, leftPos + 7, topPos + 131 - Math.min(temperature, 51), 176, 0, 15, 5, 256, 256);
         }
 
         // Draw the scroll bar
-        graphics.blit(texture, leftPos + 154, topPos + 11 + scrollPos, 176, 7, 12, 15);
+        graphics.blit(GuiPipeline.TEXTURED, texture, leftPos + 154, topPos + 11 + scrollPos, 176, 7, 12, 15, 256, 256);
 
         // Draw the fluid + detailed content
         final FluidAlloy alloy = blockEntity.getAlloy();
@@ -132,13 +133,12 @@ public class CrucibleScreen extends BlockEntityScreen<CrucibleBlockEntity, Cruci
             final TextureAtlasSprite sprite = RenderHelpers.getAndBindFluidSprite(alloyResult);
             final int fillHeight = (int) Math.ceil((float) 31 * alloy.getAmount() / blockEntity.containerInfo().fluidCapacity());
 
-            RenderHelpers.fillAreaWithSprite(graphics, sprite, leftPos + 97, topPos + 124 - fillHeight, 36, fillHeight, 16, 16);
+            RenderHelpers.fillAreaWithSprite(graphics, sprite, leftPos + 97, topPos + 124 - fillHeight, 36, fillHeight, 16, 16, RenderHelpers.getFluidColor(alloyResult));
 
-            resetToBackgroundSprite();
 
             // Draw Title:
             final Component resultText = alloyResult.getFluidType().getDescription().copy().withStyle(ChatFormatting.UNDERLINE);
-            graphics.drawString(font, resultText, leftPos + 10, topPos + 11, 0x000000, false);
+            graphics.text(font, resultText, leftPos + 10, topPos + 11, 0xFF000000, false);
 
             int startElement = Math.max(0, (int) Math.floor(((alloy.getContent().size() - MAX_ELEMENTS) / 49D) * (scrollPos + 1)));
 
@@ -167,23 +167,25 @@ public class CrucibleScreen extends BlockEntityScreen<CrucibleBlockEntity, Cruci
                 // %s units (%s %)
                 final MutableComponent content = Component.translatable("tfc.tooltip.crucible_content_line", Tooltips.fluidUnits(entry.getDoubleValue()), String.format("%2.1f", Math.round(1000 * entry.getDoubleValue() / alloy.getAmount()) / 10f));
 
-                graphics.drawString(font, metalName, leftPos + 10, yPos, 0x404040, false);
-                graphics.drawString(font, content, leftPos + 10, yPos + 9, 0x404040, false);
+                graphics.text(font, metalName, leftPos + 10, yPos, 0xFF404040, false);
+                graphics.text(font, content, leftPos + 10, yPos + 9, 0xFF404040, false);
                 yPos += 18;
             }
         }
     }
 
     @Override
-    protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY)
+    public void extractRenderState(GuiGraphicsExtractor graphics)
     {
-        super.renderTooltip(graphics, mouseX, mouseY);
+        super.extractRenderState(graphics);
+        final int mouseX = graphics.mouseX();
+        final int mouseY = graphics.mouseY();
         if (RenderHelpers.isInside(mouseX, mouseY, leftPos + 7, topPos + 131 - 51, 15, 51))
         {
             final var text = TFCConfig.CLIENT.heatTooltipStyle.get().formatColored(blockEntity.getTemperature());
             if (text != null)
             {
-                graphics.renderTooltip(font, text, mouseX, mouseY);
+                graphics.setTooltipForNextFrame(font, text, mouseX, mouseY);
             }
         }
     }

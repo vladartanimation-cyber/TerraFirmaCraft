@@ -7,13 +7,14 @@
 package net.dries007.tfc.client.screen;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -31,7 +32,7 @@ import static net.dries007.tfc.client.screen.TFCContainerScreen.TextAlignment.*;
 
 public class CalendarScreen extends TFCContainerScreen<Container>
 {
-    public static final ResourceLocation BACKGROUND = Helpers.identifier("textures/gui/player_calendar.png");
+    public static final Identifier BACKGROUND = Helpers.identifier("textures/gui/player_calendar.png");
 
     public CalendarScreen(Container container, Inventory playerInv, Component name)
     {
@@ -62,9 +63,9 @@ public class CalendarScreen extends TFCContainerScreen<Container>
     }
 
     @Override
-    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY)
+    protected void extractLabels(GuiGraphicsExtractor graphics)
     {
-        super.renderLabels(graphics, mouseX, mouseY);
+        super.extractLabels(graphics);
 
         String date =
             Calendars.CLIENT.getCalendarDayOfYear().getString() + ", " +
@@ -107,7 +108,7 @@ public class CalendarScreen extends TFCContainerScreen<Container>
 
         if (Calendars.CLIENT.getHourOfDay() >= 20 || Calendars.CLIENT.getHourOfDay() < 5)
         {
-            graphics.blit(texture, 154, 3, 176, 0, 16, 16);
+            graphics.blit(GuiPipeline.TEXTURED, texture, 154, 3, 176, 0, 16, 16, 256, 256);
         }
     }
 }

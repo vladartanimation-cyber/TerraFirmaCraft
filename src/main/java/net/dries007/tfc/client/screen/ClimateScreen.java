@@ -7,7 +7,7 @@
 package net.dries007.tfc.client.screen;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
@@ -63,9 +63,9 @@ public class ClimateScreen extends TFCContainerScreen<Container>
     }
 
     @Override
-    protected void renderLabels(GuiGraphics stack, int mouseX, int mouseY)
+    protected void extractLabels(GuiGraphicsExtractor stack)
     {
-        super.renderLabels(stack, mouseX, mouseY);
+        super.extractLabels(stack);
 
         // Climate at the current player
         final float averageTemp = ClimateRenderCache.INSTANCE.getAverageTemperature();
