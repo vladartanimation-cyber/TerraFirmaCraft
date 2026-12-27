@@ -30,6 +30,8 @@ import net.dries007.tfc.common.blocks.plant.TFCBushBlock;
 import net.dries007.tfc.common.blocks.soil.FarmlandBlock;
 import net.dries007.tfc.common.blocks.soil.HoeOverlayBlock;
 import net.dries007.tfc.util.Helpers;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.util.RandomSource;
 import net.dries007.tfc.util.climate.ClimateRange;
 
 public class DeadCropBlock extends TFCBushBlock implements HoeOverlayBlock
@@ -78,7 +80,7 @@ public class DeadCropBlock extends TFCBushBlock implements HoeOverlayBlock
     }
 
     @Override
-    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos)
+    public BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random)
     {
         return !state.canSurvive(level, currentPos) ? Blocks.AIR.defaultBlockState() : state;
     }

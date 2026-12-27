@@ -23,6 +23,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.blockentities.TFCBlockEntities;
 import net.dries007.tfc.util.EnvironmentHelpers;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.dries007.tfc.util.Helpers;
 
 public class IcePileBlock extends IceBlock implements IForgeBlockExtension, EntityBlockExtension
@@ -71,9 +72,9 @@ public class IcePileBlock extends IceBlock implements IForgeBlockExtension, Enti
     @SuppressWarnings("deprecation")
     public static void removeIcePileOrIce(LevelAccessor level, BlockPos pos, BlockState state)
     {
-        final boolean ultrawarm = level.dimensionType().ultraWarm();
+        final boolean ultrawarm = level.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, pos);
         final BlockState belowState = level.getBlockState(pos.below());
-        if (!ultrawarm && (belowState.blocksMotion() || belowState.liquid()))
+        if (!ultrawarm && (belowState.isSolid() || !belowState.getFluidState().isEmpty()))
         {
             if (state.getBlock() == Blocks.ICE)
             {

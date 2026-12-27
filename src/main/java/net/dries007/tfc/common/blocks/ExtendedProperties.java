@@ -214,7 +214,7 @@ public class ExtendedProperties
     public ExtendedProperties dynamicShape() { properties.dynamicShape(); return this; }
     public ExtendedProperties noLootTable() { properties.noLootTable(); return this; }
     public ExtendedProperties dropsLike(Block block) { properties.overrideLootTable(Optional.of(ResourceKey.create(Registries.LOOT_TABLE, BuiltInRegistries.BLOCK.getKey(block).withPrefix("blocks/")))); return this; }
-    public ExtendedProperties dropsLike(Supplier<Block> block) { return dropsLike(block.get()); }
+    public ExtendedProperties dropsLike(Supplier<? extends Block> block) { return dropsLike(block.get()); }
     public ExtendedProperties air() { properties.air(); return this; }
     public ExtendedProperties isValidSpawn(BlockBehaviour.StateArgumentPredicate<EntityType<?>> isValidSpawn) { properties.isValidSpawn(isValidSpawn); return this; }
     public ExtendedProperties isRedstoneConductor(BlockBehaviour.StatePredicate isRedstoneConductor) { properties.isRedstoneConductor(isRedstoneConductor); return this; }
