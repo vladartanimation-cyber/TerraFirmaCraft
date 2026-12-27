@@ -6,7 +6,8 @@
 
 package net.dries007.tfc.client.screen;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -40,21 +41,15 @@ public class TFCContainerScreen<C extends AbstractContainerMenu> extends Abstrac
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick)
+    public void extractBackground(GuiGraphicsExtractor graphics)
     {
-        super.render(graphics, mouseX, mouseY, partialTick);
-        renderTooltip(graphics, mouseX, mouseY);
+        super.extractBackground(graphics);
+        drawDefaultBackground(graphics);
     }
 
-    @Override
-    protected void renderBg(GuiGraphics poseStack, float partialTicks, int mouseX, int mouseY)
+    protected void drawDefaultBackground(GuiGraphicsExtractor graphics)
     {
-        drawDefaultBackground(poseStack);
-    }
-
-    protected void drawDefaultBackground(GuiGraphics graphics)
-    {
-        graphics.blit(texture, leftPos, topPos, 0, 0, 0, imageWidth, imageHeight, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, texture, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
     }
 
 
@@ -62,7 +57,7 @@ public class TFCContainerScreen<C extends AbstractContainerMenu> extends Abstrac
      * Use to draw a line with a particular text alignment and a y offset
      */
 
-    protected void drawLine(GuiGraphics graphics, Component text, TextAlignment alignment, int y)
+    protected void drawLine(GuiGraphicsExtractor graphics, Component text, TextAlignment alignment, int y)
     {
         drawLine(graphics, text, alignment, 0x404040, y);
     }
@@ -70,7 +65,7 @@ public class TFCContainerScreen<C extends AbstractContainerMenu> extends Abstrac
     /**
      * Use to draw a line with a particular text alignment with a color and y offset
      */
-    protected void drawLine(GuiGraphics graphics, Component text, TextAlignment alignment, int color, int y)
+    protected void drawLine(GuiGraphicsExtractor graphics, Component text, TextAlignment alignment, int color, int y)
     {
         drawLine(graphics, text, alignment, color, 0, y);
     }
@@ -80,7 +75,7 @@ public class TFCContainerScreen<C extends AbstractContainerMenu> extends Abstrac
      * x is counted from the right with right alignment
      * color will be ignored if -1
      */
-    protected void drawLine(GuiGraphics graphics, Component text, TextAlignment alignment, int color, int x, int y)
+    protected void drawLine(GuiGraphicsExtractor graphics, Component text, TextAlignment alignment, int color, int x, int y)
     {
         if (alignment == RIGHT)
         {
@@ -96,7 +91,7 @@ public class TFCContainerScreen<C extends AbstractContainerMenu> extends Abstrac
             case CENTER -> x += (imageWidth - font.width(text)) / 2;
             default -> x += imageWidth - font.width(text) - 8;
         }
-        graphics.drawString(font, text, x, y, color, false);
+        graphics.text(font, text, x, y, 0xFF000000 | color, false);
     }
 
     public Inventory getPlayerInventory()
