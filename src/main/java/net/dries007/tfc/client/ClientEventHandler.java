@@ -47,7 +47,6 @@ import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.OcelotRenderer;
 import net.minecraft.client.renderer.entity.PandaRenderer;
 import net.minecraft.client.renderer.entity.RabbitRenderer;
-import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.resources.model.ModelIdentifier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
@@ -55,8 +54,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.util.Mth;
-import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
@@ -279,14 +276,11 @@ import net.dries007.tfc.common.blocks.soil.ConnectedGrassBlock;
 import net.dries007.tfc.common.blocks.soil.SoilBlockType;
 import net.dries007.tfc.common.blocks.wood.Wood;
 import net.dries007.tfc.common.component.TFCComponents;
-import net.dries007.tfc.common.component.heat.Heat;
-import net.dries007.tfc.common.component.heat.HeatCapability;
 import net.dries007.tfc.common.container.TFCContainerTypes;
 import net.dries007.tfc.common.entities.TFCEntities;
 import net.dries007.tfc.common.entities.aquatic.Fish;
 import net.dries007.tfc.common.entities.aquatic.Manatee;
 import net.dries007.tfc.common.fluids.TFCFluids;
-import net.dries007.tfc.common.items.TFCFishingRodItem;
 import net.dries007.tfc.common.items.TFCItems;
 import net.dries007.tfc.config.TFCConfig;
 import net.dries007.tfc.mixin.client.accessor.BiomeColorsAccessor;
@@ -320,6 +314,7 @@ public final class ClientEventHandler
     public static void init(ModContainer mod, IEventBus bus)
     {
         bus.addListener(ClientEventHandler::clientSetup);
+        bus.addListener(TFCItemModelProperties::registerRangeProperties);
         bus.addListener(ClientEventHandler::registerModelLoaders);
         bus.addListener(ClientEventHandler::registerSpecialModels);
         bus.addListener(MoldTableBlockModel::registerStandaloneModels);
@@ -351,73 +346,11 @@ public final class ClientEventHandler
     public static void clientSetup(FMLClientSetupEvent event)
     {
         event.enqueueWork(() -> {
-
-            for (Metal metal : Metal.values())
-            {
-                if (metal.allParts())
-                {
-                    Item rod = TFCItems.METAL_ITEMS.get(metal).get(Metal.ItemType.FISHING_ROD).get();
-                    ItemProperties.register(rod, Helpers.identifier("cast"), (stack, level, entity, unused) -> {
-                        if (entity == null)
-                        {
-                            return 0.0F;
-                        }
-                        else
-                        {
-                            return entity instanceof Player player && TFCFishingRodItem.isThisTheHeldRod(player, stack) && player.fishing != null ? 1.0F : 0.0F;
-                        }
-                    });
-
-                    Item shield = TFCItems.METAL_ITEMS.get(metal).get(Metal.ItemType.SHIELD).get();
-                    ItemProperties.register(shield, Helpers.identifierMC("blocking"), (stack, level, entity, unused) -> {
-                        if (entity == null)
-                        {
-                            return 0.0F;
-                        }
-                        else
-                        {
-                            return entity instanceof Player && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0f : 0.0f;
-                        }
-                    });
-
-                    Item javelin = TFCItems.METAL_ITEMS.get(metal).get(Metal.ItemType.JAVELIN).get();
-                    ItemProperties.register(javelin, Helpers.identifier("throwing"), (stack, level, entity, unused) ->
-                        entity != null && ((entity.isUsingItem() && entity.getUseItem() == stack) || (entity instanceof Monster monster && monster.isAggressive())) ? 1.0F : 0.0F
-                    );
-                }
-            }
-
-            TFCItems.ROCK_TOOLS.values().forEach(tool -> {
-                Item javelin = tool.get(RockCategory.ItemType.JAVELIN).get();
-                ItemProperties.register(javelin, Helpers.identifier("throwing"), (stack, level, entity, unused) ->
-                    entity != null && ((entity.isUsingItem() && entity.getUseItem() == stack) || (entity instanceof Monster monster && monster.isAggressive())) ? 1.0F : 0.0F
-                );
-            });
-
-            ItemProperties.register(TFCItems.HANDSTONE.get(), Helpers.identifier("damaged"), (stack, level, entity, unused) -> stack.getDamageValue() > stack.getMaxDamage() - 10 ? 1F : 0F);
-
-            registerSealedProperty(TFCBlocks.POWDERKEG, TFCComponents.CONTENTS);
-            registerSealedProperty(TFCBlocks.LARGE_VESSEL, TFCComponents.CONTENTS);
-            TFCBlocks.GLAZED_LARGE_VESSELS.values().forEach(item -> registerSealedProperty(item, TFCComponents.CONTENTS));
-            TFCBlocks.WOODS.values().forEach(map -> registerSealedProperty(map.get(BARREL), TFCComponents.BARREL, barrel -> !barrel.isEmpty()));
-
-            /*ItemProperties.register(TFCBlocks.LIGHT.get().asItem(), Helpers.identifierMC("level"), (stack, level, entity, unused) -> {
-                CompoundTag stackTag = stack.getTag();
-                if (stackTag != null && stackTag.contains("level", Tag.TAG_INT))
-                {
-                    return stackTag.getInt("level") / 16F;
-                }
-                return 1.0F;
-            });
-*/
-            ItemProperties.register(TFCItems.BLOWPIPE_WITH_GLASS.get(), Helpers.identifier("heat"), (stack, level, entity, unused) -> Mth.clamp(HeatCapability.getTemperature(stack) / Heat.maxVisibleTemperature(), 0, 1));
-            ItemProperties.register(TFCItems.CERAMIC_BLOWPIPE_WITH_GLASS.get(), Helpers.identifier("heat"), (stack, level, entity, unused) -> Mth.clamp(HeatCapability.getTemperature(stack) / Heat.maxVisibleTemperature(), 0, 1));
-
-            TFCBlocks.WOODS.forEach((wood, map) -> {
-                HorseChestLayer.registerChest(map.get(CHEST).get().asItem(), Helpers.identifier("textures/entity/chest/horse/" + wood.getSerializedName() + ".png"));
-                HorseChestLayer.registerChest(map.get(TRAPPED_CHEST).get().asItem(), Helpers.identifier("textures/entity/chest/horse/" + wood.getSerializedName() + ".png"));
-                HorseChestLayer.registerChest(map.get(BARREL).get().asItem(), Helpers.identifier("textures/entity/chest/horse/" + wood.getSerializedName() + "_barrel.png"));
-            });
+    TFCBlocks.WOODS.forEach((wood, map) -> {
+        HorseChestLayer.registerChest(map.get(CHEST).get().asItem(), Helpers.identifier("textures/entity/chest/horse/" + wood.getSerializedName() + ".png"));
+        HorseChestLayer.registerChest(map.get(TRAPPED_CHEST).get().asItem(), Helpers.identifier("textures/entity/chest/horse/" + wood.getSerializedName() + ".png"));
+        HorseChestLayer.registerChest(map.get(BARREL).get().asItem(), Helpers.identifier("textures/entity/chest/horse/" + wood.getSerializedName() + "_barrel.png"));
+    });
         });
 
         // Minecraft 26.1+ derives render layers from baked quad texture transparency.
@@ -431,20 +364,6 @@ public final class ClientEventHandler
         {
             Sheets.addWoodType(wood.getVanillaWoodType());
         }
-    }
-
-    private static final Identifier SEALED = Helpers.identifier("sealed");
-    private static final Identifier MANATEE = RenderHelpers.animalTexture("manatee");
-    private static final Identifier MANATEE_ALGAE = RenderHelpers.animalTexture("manatee_algae");
-
-    private static <T> void registerSealedProperty(ItemLike item, Supplier<? extends DataComponentType<T>> type)
-    {
-        registerSealedProperty(item, type, t -> true);
-    }
-
-    private static <T> void registerSealedProperty(ItemLike item, Supplier<? extends DataComponentType<T>> type, Predicate<T> predicate)
-    {
-        ItemProperties.register(item.asItem(), SEALED, (stack, level, entity, unused) -> stack.has(type) && predicate.test(stack.get(type)) ? 1.0f : 0f);
     }
 
     private static void registerMenuScreens()
