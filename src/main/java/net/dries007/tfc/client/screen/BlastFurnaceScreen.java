@@ -66,7 +66,7 @@ public class BlastFurnaceScreen extends BlockEntityScreen<BlastFurnaceBlockEntit
             final TextureAtlasSprite sprite = RenderHelpers.getAndBindFluidSprite(fluid);
             final int fillHeight = (int) Math.ceil((float) 31 * fluid.getAmount() / TFCConfig.SERVER.blastFurnaceFluidCapacity.get());
 
-            RenderHelpers.fillAreaWithSprite(graphics, sprite, leftPos + 70, topPos + 84 - fillHeight, 36, fillHeight, 16, 16);
+            RenderHelpers.fillAreaWithSprite(graphics, sprite, leftPos + 70, topPos + 84 - fillHeight, 36, fillHeight, 16, 16, RenderHelpers.getFluidColor(fluid));
         }
 
     }
