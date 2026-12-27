@@ -7,53 +7,71 @@
 package net.dries007.tfc.client.render.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.client.RenderHelpers;
 import net.dries007.tfc.common.blockentities.rotation.BladedAxleBlockEntity;
 import net.dries007.tfc.common.blocks.rotation.BladedAxleBlock;
 import net.dries007.tfc.util.Helpers;
 
-public class BladedAxleBlockEntityRenderer implements BlockEntityRenderer<BladedAxleBlockEntity>
+public class BladedAxleBlockEntityRenderer implements BlockEntityRenderer<BladedAxleBlockEntity, BladedAxleBlockEntityRenderer.RenderState>
 {
-    private static final ResourceLocation BLADE_TEXTURE = Helpers.identifier("block/metal/block/steel");
+    private static final Identifier BLADE_TEXTURE = Helpers.identifier("block/metal/block/steel");
 
-    public static void renderBlade(PoseStack stack, MultiBufferSource bufferSource, Direction.Axis axis, int packedLight, int packedOverlay, float rotationAngle)
+    @Override
+    public RenderState createRenderState()
     {
-        final TextureAtlasSprite sprite = RenderHelpers.blockTexture(BLADE_TEXTURE);
-        final VertexConsumer buffer = bufferSource.getBuffer(RenderType.cutout());
-
-        stack.pushPose();
-
-        AxleBlockEntityRenderer.applyRotation(stack, axis, rotationAngle);
-
-        RenderHelpers.renderTexturedCuboid(stack, buffer, sprite, packedLight, packedOverlay, 7f / 16f, 10f / 16f, 6f / 16f, 9f / 16f, 17.5f / 16f, 10f / 16f, false);
-
-        stack.popPose();
+        return new RenderState();
     }
 
     @Override
-    public void render(BladedAxleBlockEntity axle, float partialTick, PoseStack stack, MultiBufferSource bufferSource, int packedLight, int packedOverlay)
+    public void extractRenderState(BladedAxleBlockEntity axle, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        final BlockState state = axle.getBlockState();
-        final Level level = axle.getLevel();
+        super.extractRenderState(axle, state, partialTick, cameraPosition, breakProgress);
+        state.axleTexture = null;
+        if (axle.getLevel() != null && axle.getBlockState().getBlock() instanceof BladedAxleBlock block)
+        {
+            state.axleTexture = block.getAxleTextureLocation();
+            state.axis = axle.getBlockState().getValue(BladedAxleBlock.AXIS);
+            state.rotationAngle = -axle.getRotationAngle(partialTick);
+        }
+    }
 
-        if (!(state.getBlock() instanceof BladedAxleBlock axleBlock) || level == null)
+    @Override
+    public void submit(RenderState state, PoseStack stack, SubmitNodeCollector collector, CameraRenderState camera)
+    {
+        if (state.axleTexture == null)
         {
             return;
         }
 
-        final Direction.Axis axis = state.getValue(BladedAxleBlock.AXIS);
+        final var axleSprite = RenderHelpers.blockTexture(state.axleTexture);
+        final var bladeSprite = RenderHelpers.blockTexture(BLADE_TEXTURE);
+        stack.pushPose();
+        AxleBlockEntityRenderer.applyRotation(stack, state.axis, state.rotationAngle);
+        collector.submitCustomGeometry(stack, RenderType.cutout(), (pose, buffer) -> {
+            RenderHelpers.renderTexturedCuboid(pose, buffer, axleSprite, state.lightCoords, 0,
+                6F / 16F, 6F / 16F, 0F, 10F / 16F, 10F / 16F, 1F, false);
+            RenderHelpers.renderTexturedCuboid(pose, buffer, bladeSprite, state.lightCoords, 0,
+                7F / 16F, 10F / 16F, 6F / 16F, 9F / 16F, 17.5F / 16F, 10F / 16F, false);
+        });
+        stack.popPose();
+    }
 
-        AxleBlockEntityRenderer.renderAxle(stack, bufferSource, axleBlock, axis, packedLight, packedOverlay, -axle.getRotationAngle(partialTick));
-        renderBlade(stack, bufferSource, axis, packedLight, packedOverlay, -axle.getRotationAngle(partialTick));
+    public static class RenderState extends BlockEntityRenderState
+    {
+        @Nullable public Identifier axleTexture;
+        public Direction.Axis axis = Direction.Axis.Y;
+        public float rotationAngle;
     }
 }
