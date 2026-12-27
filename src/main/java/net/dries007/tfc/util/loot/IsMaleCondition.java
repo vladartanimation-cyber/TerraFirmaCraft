@@ -30,7 +30,13 @@ public enum IsMaleCondition implements LootItemCondition
     @Override
     public boolean test(LootContext context)
     {
-        return context.hasParam(LootContextParams.THIS_ENTITY) && context.getParam(LootContextParams.THIS_ENTITY) instanceof TFCAnimalProperties properties && properties.isMale();
+        return context.getOptional(LootContextParams.THIS_ENTITY) instanceof TFCAnimalProperties properties && properties.isMale();
+    }
+
+    @Override
+    public @org.jetbrains.annotations.Nullable Boolean constantValue(LootItemCondition.ConstantConditionEvaluationContext context)
+    {
+        return null;
     }
 
     @Contract(pure = true)
