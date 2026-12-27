@@ -244,7 +244,7 @@ public class TFCChunkGenerator extends ChunkGenerator implements ChunkGeneratorE
     {
         return CompletableFuture.supplyAsync(() -> {
             chunkDataGenerator.generate(chunk);
-            chunk.fillBiomesFromNoise((quartX, quartY, quartZ, sampler) -> customBiomeSource.getBiome(quartX, quartZ), NoopClimateSampler.INSTANCE);
+            chunk.fillBiomes((quartX, quartY, quartZ) -> customBiomeSource.getBiome(quartX, quartZ));
             return chunk;
         }, Util.backgroundExecutor());
     }
