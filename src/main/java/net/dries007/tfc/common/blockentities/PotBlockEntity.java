@@ -160,7 +160,7 @@ public class PotBlockEntity extends AbstractFirepitBlockEntity<PotBlockEntity.Po
                 for (int slot = inventory.inputStart(); slot <= inventory.inputEnd(); slot++)
                 {
                     // Consume items, but set container items if they exist
-                    inventory.setStackInSlot(slot, inventory.getStackInSlot(slot).getCraftingRemainingItem());
+                    inventory.setStackInSlot(slot, inventory.getStackInSlot(slot).getCraftingRemainder());
                 }
 
                 output.onFinish(inventory); // Let the output handle filling into the empty pot

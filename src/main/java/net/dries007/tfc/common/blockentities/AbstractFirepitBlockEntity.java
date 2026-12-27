@@ -180,7 +180,7 @@ public abstract class AbstractFirepitBlockEntity<C extends net.dries007.tfc.comm
         burnTicks = input.read("burnTicks", Codec.INT).orElse(0);
         airTicks = input.read("airTicks", Codec.INT).orElse(0);
         burnTemperature = input.read("burnTemperature", Codec.FLOAT).orElse(0f);
-        lastPlayerTick = input.read("lastPlayerTick", Codec.LONG).orElse(Integer.MIN_VALUE);
+        lastPlayerTick = input.read("lastPlayerTick", Codec.LONG).orElse(Long.MIN_VALUE);
         dirtiness = input.read("dirtiness", Codec.FLOAT).orElse(0f);
         lastMaxBurnTicks = input.read("lastMaxBurnTicks", Codec.INT).orElse(Integer.MAX_VALUE);
         ash = input.read("ash", Codec.INT).orElse(0);
@@ -254,7 +254,7 @@ public abstract class AbstractFirepitBlockEntity<C extends net.dries007.tfc.comm
     public void updateSmokeLevel(BlockState state)
     {
         assert level != null;
-        dirtiness = Mth.clamp(0.99f * dirtiness, 0f, 1f);
+        dirtiness = Math.max(0f, Math.min(1f, 0.99f * dirtiness));
         final int wantedSmokeLevel = Mth.ceil(Mth.map(dirtiness, 0f, 1f, 0f, 4f));
         if (state.hasProperty(FirepitBlock.SMOKE_LEVEL) && state.getValue(FirepitBlock.SMOKE_LEVEL) != wantedSmokeLevel)
         {
@@ -383,7 +383,7 @@ public abstract class AbstractFirepitBlockEntity<C extends net.dries007.tfc.comm
                 burnTemperature = fuel.temperature();
                 dirtiness += 1f - fuel.purity();
             }
-            if (level.random.nextFloat() < 0.5f)
+            if (level.getRandom().nextFloat() < 0.5f)
             {
                 addAsh(1);
             }

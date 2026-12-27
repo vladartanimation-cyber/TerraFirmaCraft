@@ -52,7 +52,7 @@ public class AnvilContainer extends BlockEntityContainer<AnvilBlockEntity> imple
                 if (AnvilRecipe.hasAny(level, stack, blockEntity.getTier()) && player instanceof ServerPlayer serverPlayer)
                 {
                     MenuProvider provider = blockEntity.planProvider();
-                    serverPlayer.openMenu(provider, blockEntity.getBlockPos());
+                    serverPlayer.openMenu(provider);
                 }
             }
         }

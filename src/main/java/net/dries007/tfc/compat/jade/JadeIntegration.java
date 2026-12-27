@@ -120,13 +120,13 @@ public class JadeIntegration implements IWailaPlugin
         {
             float[] temperatures = null;
             final CompoundTag data = access.getServerData();
-            if (data.contains(TEMPERATURES, Tag.TAG_LIST))
+            if (data.contains(TEMPERATURES))
             {
-                final ListTag list = data.getList(TEMPERATURES, Tag.TAG_FLOAT);
+                final ListTag list = data.getList(TEMPERATURES);
                 temperatures = new float[list.size()];
                 for (int i = 0; i < temperatures.length; i++)
                 {
-                    temperatures[i] = list.getFloat(i);
+                    temperatures[i] = list.getFloat(i).orElse(0f);
                 }
             }
             BlockEntityTooltips.placedItem(access.getBlockEntity(), tooltip::add, temperatures);
