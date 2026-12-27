@@ -10,6 +10,8 @@ import net.minecraft.world.attribute.EnvironmentAttribute;
 import net.minecraft.world.attribute.EnvironmentAttributeProbe;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.MoonPhase;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
@@ -22,6 +24,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.client.TFCColors;
+import net.dries007.tfc.client.overworld.ClientSolarCalculatorBridge;
+import net.dries007.tfc.client.overworld.SkyPos;
 
 @Mixin(EnvironmentAttributeProbe.class)
 public abstract class EnvironmentAttributeProbeMixin
@@ -48,6 +52,40 @@ public abstract class EnvironmentAttributeProbeMixin
             return;
         }
 
+        final BlockPos pos = BlockPos.containing(position);
+        if (attribute.equals(EnvironmentAttributes.SUN_ANGLE))
+        {
+            final SkyPos sun = ClientSolarCalculatorBridge.getSunPosition(level, pos);
+            cir.setReturnValue((Value) Float.valueOf(sun.zenith() * Mth.RAD_TO_DEG));
+            return;
+        }
+        if (attribute.equals(EnvironmentAttributes.MOON_ANGLE))
+        {
+            final SkyPos moon = ClientSolarCalculatorBridge.getMoonPosition(level, pos);
+            cir.setReturnValue((Value) Float.valueOf(moon.zenith() * Mth.RAD_TO_DEG));
+            return;
+        }
+        if (attribute.equals(EnvironmentAttributes.STAR_ANGLE))
+        {
+            final SkyPos stars = ClientSolarCalculatorBridge.getStarPosition(level, pos);
+            cir.setReturnValue((Value) Float.valueOf(stars.azimuth() * Mth.RAD_TO_DEG));
+            return;
+        }
+        if (attribute.equals(EnvironmentAttributes.MOON_PHASE))
+        {
+            final MoonPhase[] phases = MoonPhase.values();
+            final int phase = Mth.positiveModulo(ClientSolarCalculatorBridge.getMoonPhase(), phases.length);
+            cir.setReturnValue((Value) phases[phase]);
+            return;
+        }
+        if (attribute.equals(EnvironmentAttributes.STAR_BRIGHTNESS))
+        {
+            final float solarZenith = ClientSolarCalculatorBridge.getSunPosition(level, pos).zenith();
+            final float brightness = Mth.clamp((solarZenith - Mth.HALF_PI) / Mth.HALF_PI, 0.0F, 1.0F);
+            cir.setReturnValue((Value) Float.valueOf(brightness));
+            return;
+        }
+
         if (!attribute.equals(EnvironmentAttributes.SKY_COLOR)
             && !attribute.equals(EnvironmentAttributes.FOG_COLOR)
             && !attribute.equals(EnvironmentAttributes.WATER_FOG_COLOR))
@@ -55,7 +93,6 @@ public abstract class EnvironmentAttributeProbeMixin
             return;
         }
 
-        final BlockPos pos = BlockPos.containing(position);
         final Biome biome = level.getBiome(pos).value();
         final int color;
         if (attribute.equals(EnvironmentAttributes.SKY_COLOR))
