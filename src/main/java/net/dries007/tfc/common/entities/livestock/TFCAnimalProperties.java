@@ -10,6 +10,7 @@ import java.util.Locale;
 import javax.annotation.Nonnull;
 import net.minecraft.util.Util;
 import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.util.Prediction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -33,6 +34,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -118,7 +120,7 @@ public interface TFCAnimalProperties extends GenderedRenderAnimal, BrainAnimalBe
             getEntity().refreshDimensions();
         }
         // because this is a random value it's not deterministic, we will allow the entity to sync it on its own
-        if (!level().isClientSide && age == Age.ADULT && getUses() > getUsesToElderly() && getOldTick() == -1L)
+        if (!level().isClientSide() && age == Age.ADULT && getUses() > getUsesToElderly() && getOldTick() == -1L)
         {
             setOldTick(calendar().getTicks() + (1L + getEntity().getRandom().nextInt(5)) * ICalendar.TICKS_IN_DAY);
         }
@@ -163,11 +165,11 @@ public interface TFCAnimalProperties extends GenderedRenderAnimal, BrainAnimalBe
 
         for (int i = 0; i < 5; i++)
         {
-            level.addParticle(new ItemParticleOption(ParticleTypes.ITEM, stack), entity.getX() + 0.5, entity.getEyeY(), entity.getZ(), Helpers.triangle(random, 0.1f), Helpers.triangle(random, 0.1f), Helpers.triangle(random, 0.1f));
+            level.addParticle(new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromStack(stack)), entity.getX() + 0.5, entity.getEyeY(), entity.getZ(), Helpers.triangle(random, 0.1f), Helpers.triangle(random, 0.1f), Helpers.triangle(random, 0.1f));
         }
 
         entity.heal(1f);
-        if (!level.isClientSide)
+        if (!level.isClientSide())
         {
             setLastFedNow();
             if (!player.isCreative())
@@ -177,9 +179,10 @@ public interface TFCAnimalProperties extends GenderedRenderAnimal, BrainAnimalBe
                 {
                     giveItemToPlayer(player, bowl.stack().copy());
                 }
-                if (stack.hasCraftingRemainingItem())
+                final @Nullable ItemStackTemplate craftingRemainder = stack.getCraftingRemainder();
+                if (craftingRemainder != null)
                 {
-                    giveItemToPlayer(player, stack.getCraftingRemainingItem());
+                    giveItemToPlayer(player, craftingRemainder.create());
                 }
                 stack.shrink(1);
             }
@@ -198,14 +201,14 @@ public interface TFCAnimalProperties extends GenderedRenderAnimal, BrainAnimalBe
             }
             entity.playSound(eatingSound(stack), 1f, 1f);
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
     private static void giveItemToPlayer(Player player, ItemStack stack)
     {
         if (!player.addItem(stack))
         {
-            player.drop(stack, false);
+            player.drop(stack, false, Prediction.SERVER_ONLY);
         }
     }
 
@@ -231,17 +234,17 @@ public interface TFCAnimalProperties extends GenderedRenderAnimal, BrainAnimalBe
 
     default void readCommonAnimalData(CompoundTag nbt)
     {
-        setGender(nbt.getBoolean("gender") ? Gender.MALE : Gender.FEMALE);
-        setLastAge(Age.valueOf(nbt.getInt("lastAge")));
+        setGender(nbt.getBooleanOr("gender", false) ? Gender.MALE : Gender.FEMALE);
+        setLastAge(Age.valueOf(nbt.getIntOr("lastAge", Age.CHILD.ordinal())));
         setGeneticSize(EntityHelpers.getIntOrDefault(nbt, "geneticSize", 16));
-        setUses(nbt.getInt("uses"));
-        setFertilized(nbt.getBoolean("fertilized"));
-        getEntityData().set(animalData().familiarity(), nbt.getFloat("familiarity")); // Don't use the behavior method, it updates familiarity
-        getEntityData().set(animalData().lastFamiliarityTick(), nbt.getLong("lastFamiliarityTick"));
-        setBirthTick(nbt.getLong("birthTick"));
-        setOldTick(nbt.getLong("oldTick"));
-        getEntityData().set(animalData().lastFedTick(), nbt.getLong("lastFedTick")); // Don't use the behavior method, it updates familiarity
-        getEntityData().set(animalData().lastMateTick(), nbt.getLong("lastMateTick"));
+        setUses(nbt.getIntOr("uses", 0));
+        setFertilized(nbt.getBooleanOr("fertilized", false));
+        getEntityData().set(animalData().familiarity(), nbt.getFloatOr("familiarity", 0f)); // Don't use the behavior method, it updates familiarity
+        getEntityData().set(animalData().lastFamiliarityTick(), nbt.getLongOr("lastFamiliarityTick", -1L));
+        setBirthTick(nbt.getLongOr("birthTick", -1L));
+        setOldTick(nbt.getLongOr("oldTick", -1L));
+        getEntityData().set(animalData().lastFedTick(), nbt.getLongOr("lastFedTick", -1L)); // Don't use the behavior method, it updates familiarity
+        getEntityData().set(animalData().lastMateTick(), nbt.getLongOr("lastMateTick", -1L));
     }
 
     default void initCommonAnimalData(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason)
@@ -329,7 +332,7 @@ public interface TFCAnimalProperties extends GenderedRenderAnimal, BrainAnimalBe
             }
             else if (other == this)
             {
-                final Entity baby = getEntityTypeForBaby().create(level);
+                final Entity baby = getEntityTypeForBaby().create(level, EntitySpawnReason.BREEDING);
                 if (baby instanceof TFCAnimalProperties properties && baby instanceof AgeableMob ageable)
                 {
                     setBabyTraits(properties);
