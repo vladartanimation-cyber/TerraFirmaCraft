@@ -165,7 +165,7 @@ public interface DataGenerationHelpers
 
         public Builder input(TagKey<Item> item) {return input(item, 1);}
 
-        public Builder input(TagKey<Item> item, int count) {return input(Ingredient.of(BuiltInRegistries.ITEM.getTag(item).orElseThrow()), count);}
+        public Builder input(TagKey<Item> item, int count) {return input(Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(item)), count);}
 
         public Builder input(Ingredient item) {return input(item, 1);}
 
@@ -177,7 +177,7 @@ public interface DataGenerationHelpers
 
         public Builder inputIsPrimary(ItemLike item) {return inputIsPrimary(Ingredient.of(item));}
 
-        public Builder inputIsPrimary(TagKey<Item> item) {return inputIsPrimary(Ingredient.of(BuiltInRegistries.ITEM.getTag(item).orElseThrow()));}
+        public Builder inputIsPrimary(TagKey<Item> item) {return inputIsPrimary(Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(item)));}
 
         public Builder inputIsPrimary(Ingredient item)
         {
@@ -186,7 +186,7 @@ public interface DataGenerationHelpers
             return input(item);
         }
 
-        public Builder input(char key, TagKey<Item> input) {return input(key, Ingredient.of(BuiltInRegistries.ITEM.getTag(input).orElseThrow()));}
+        public Builder input(char key, TagKey<Item> input) {return input(key, Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(input)));}
 
         public Builder input(char key, ItemLike input) {return input(key, Ingredient.of(input));}
 
