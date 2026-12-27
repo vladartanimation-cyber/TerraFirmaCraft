@@ -124,6 +124,10 @@ public class SimpleMobRenderer<T extends Mob, M extends EntityModel<? super TFCA
         if (entity instanceof Dog dog)
         {
             state.headRollAngle = dog.getHeadRollAngle(partialTick);
+            state.isSleeping = dog.isSleeping();
+            state.isSitting = dog.isSitting();
+            state.hasDogOwner = dog.getOwnerUUID() != null;
+            state.dogCollarColor = dog.getCollarColor().getTextureDiffuseColor();
         }
     }
 

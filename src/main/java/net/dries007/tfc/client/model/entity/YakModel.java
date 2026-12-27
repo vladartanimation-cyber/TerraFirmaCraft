@@ -100,6 +100,7 @@ public class YakModel extends EntityModel<TFCAnimalRenderState>
     @Override
     public void setupAnim(TFCAnimalRenderState state)
     {
+        resetPose();
         final float limbSwing = state.walkAnimationPos, limbSwingAmount = state.walkAnimationSpeed;
         hornL1.visible = hornR1.visible = !state.isBaby;
         udder.visible = state.displayFemaleCharacteristics;

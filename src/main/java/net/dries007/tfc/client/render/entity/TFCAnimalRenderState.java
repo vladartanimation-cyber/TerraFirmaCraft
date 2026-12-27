@@ -37,6 +37,8 @@ public class TFCAnimalRenderState extends LivingEntityRenderState
     public boolean hasProduct;
     public boolean displayMaleCharacteristics;
     public boolean displayFemaleCharacteristics;
+    public boolean hasDogOwner;
+    public int dogCollarColor;
 
     public final AnimationState sleepingAnimation = new AnimationState();
     public final AnimationState attackingAnimation = new AnimationState();

@@ -83,6 +83,7 @@ public class TFCChickenModel extends EntityModel<TFCAnimalRenderState>
     @Override
     public void setupAnim(TFCAnimalRenderState state)
     {
+        resetPose();
         final float limbSwing = state.walkAnimationPos, limbSwingAmount = state.walkAnimationSpeed;
         final float xPose = state.displayMaleCharacteristics ? -0.71F : 0F;
         head.xRot = state.xRot * ((float) Math.PI / 180F);

@@ -85,6 +85,7 @@ public class TFCCowModel extends EntityModel<TFCAnimalRenderState>
     @Override
     public void setupAnim(TFCAnimalRenderState state)
     {
+        resetPose();
         final float limbSwing = state.walkAnimationPos, limbSwingAmount = state.walkAnimationSpeed;
         hornR2.visible = hornL2.visible = state.displayMaleCharacteristics;
         udder.visible = state.displayFemaleCharacteristics;

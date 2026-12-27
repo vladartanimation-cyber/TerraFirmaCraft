@@ -7,10 +7,12 @@
 package net.dries007.tfc.client.model.entity;
 
 import com.mojang.math.Constants;
-import net.minecraft.client.model.WolfModel;
+import net.minecraft.client.model.animal.wolf.AdultWolfModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
+
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
 import net.minecraft.util.Mth;
 
 import net.dries007.tfc.common.entities.livestock.pet.Dog;
@@ -20,7 +22,7 @@ public class DogModel extends HierarchicalAnimatedModel<Dog>
     public static LayerDefinition createBodyLayer()
     {
         // todo 1.21, someone who knows wtf we did here verify
-        return LayerDefinition.create(WolfModel.createMeshDefinition(CubeDeformation.NONE), 64, 32);
+        return LayerDefinition.create(AdultWolfModel.createBodyLayer(CubeDeformation.NONE), 64, 32);
     }
 
     private final ModelPart head;
@@ -48,29 +50,31 @@ public class DogModel extends HierarchicalAnimatedModel<Dog>
     }
 
     @Override
-    public void prepareMobModel(Dog entity, float limbSwing, float limbSwingAmount, float partialTick)
+    public void setupAnim(TFCAnimalRenderState state)
     {
+        super.setupAnim(state);
+
+        final float limbSwing = state.walkAnimationPos;
+        final float limbSwingAmount = state.walkAnimationSpeed;
         tail.yRot = Mth.cos(limbSwing * 0.6662F) * 1.4F * limbSwingAmount;
 
-        if (entity.isSitting() || entity.isSleeping())
+        if (state.isSitting || state.isSleeping)
         {
             upperBody.setPos(-1.0F, 16.0F, -3.0F);
             upperBody.xRot = 1.2566371F;
             upperBody.yRot = 0.0F;
             body.setPos(0.0F, 18.0F, 0.0F);
-            body.xRot = (Mth.PI / 4F);
+            body.xRot = Mth.PI / 4F;
             tail.setPos(-1.0F, 21.0F, 6.0F);
             rightHindLeg.setPos(-2.5F, 22.7F, 2.0F);
-            rightHindLeg.xRot = (Mth.PI * 1.5F);
+            rightHindLeg.xRot = Mth.PI * 1.5F;
             leftHindLeg.setPos(0.5F, 22.7F, 2.0F);
-            leftHindLeg.xRot = (Mth.PI * 1.5F);
+            leftHindLeg.xRot = Mth.PI * 1.5F;
             rightFrontLeg.xRot = 5.811947F;
             rightFrontLeg.setPos(-2.49F, 17.0F, -4.0F);
             leftFrontLeg.xRot = 5.811947F;
             leftFrontLeg.setPos(0.51F, 17.0F, -4.0F);
-
-            // tfc
-            tail.xRot = entity.isSleeping() ? 0 : Mth.PI / 5f;
+            tail.xRot = state.isSleeping ? 0F : Mth.PI / 5F;
         }
         else
         {
@@ -89,13 +93,8 @@ public class DogModel extends HierarchicalAnimatedModel<Dog>
             leftFrontLeg.xRot = Mth.cos(limbSwing * 0.6662F) * 1.4F * limbSwingAmount;
         }
 
-        realHead.zRot = entity.getHeadRollAngle(partialTick);
-    }
-
-    @Override
-    public void setupAnim(Dog entity, float limbSwing, float limbSwingAmount, float ageInTicks, float yaw, float pitch)
-    {
-        this.head.xRot = pitch * Constants.DEG_TO_RAD;
-        this.head.yRot = yaw * Constants.DEG_TO_RAD;
+        realHead.zRot = state.headRollAngle;
+        head.xRot = state.xRot * Constants.DEG_TO_RAD;
+        head.yRot = state.yRot * Constants.DEG_TO_RAD;
     }
 }

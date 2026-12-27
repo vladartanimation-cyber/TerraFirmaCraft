@@ -90,6 +90,7 @@ public class QuailModel extends EntityModel<TFCAnimalRenderState>
     @Override
     public void setupAnim(TFCAnimalRenderState state)
     {
+        resetPose();
         final float limbSwing = state.walkAnimationPos, limbSwingAmount = state.walkAnimationSpeed;
         head.xRot = state.xRot * ((float) Math.PI / 240F);
         neck.xRot = state.xRot * ((float) Math.PI / 720F);

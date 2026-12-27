@@ -84,6 +84,7 @@ public class AlpacaModel extends EntityModel<TFCAnimalRenderState>
     @Override
     public void setupAnim(TFCAnimalRenderState state)
     {
+        resetPose();
         final float limbSwing = state.walkAnimationPos, limbSwingAmount = state.walkAnimationSpeed;
         wool_body_f.visible = state.hasProduct;
         head.xRot = state.xRot * ((float) Math.PI / 240F);

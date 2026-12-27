@@ -102,6 +102,7 @@ public class MuskOxModel extends EntityModel<TFCAnimalRenderState>
     @Override
     public void setupAnim(TFCAnimalRenderState state)
     {
+        resetPose();
         final float limbSwing = state.walkAnimationPos, limbSwingAmount = state.walkAnimationSpeed;
         hornL1.visible = hornR1.visible = state.displayMaleCharacteristics;
         quiviut.visible = state.hasProduct;
