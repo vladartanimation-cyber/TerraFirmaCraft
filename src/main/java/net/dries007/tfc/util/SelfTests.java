@@ -479,12 +479,6 @@ public final class SelfTests
                         if (!mold.isFluidValid(0, new FluidStack(fluid.value(), holder.getFluidIngredient().amount())))
                             return "Mold " + stack + " cannot contain " + new FluidStack(fluid.value(), holder.getFluidIngredient().amount());
                 }
-                /*old_loop_removed*/ for (ItemStack stack : holder.getIngredient().getItems())
-                {
-                    final IMold mold = IMold.get(stack);
-                    if (mold == null) return "Item is not a mold: " + stack;
-                    
-                }
                 return null;
             })
             .filter(Objects::nonNull)
