@@ -21,7 +21,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SupportType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
@@ -126,7 +126,7 @@ public class RopeItem extends Item
         final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos().set(origin);
         final int count = stack.getCount();
         final Direction dir = player.getDirection();
-        final DirectionProperty facing = AbstractRopeBlock.FACING;
+        final EnumProperty facing = AbstractRopeBlock.FACING;
         final BlockState hangingRope = TFCBlocks.HANGING_ROPE.get().defaultBlockState().setValue(facing, dir.getOpposite());
         final BlockState horizontalRope = TFCBlocks.ROPE.get().defaultBlockState().setValue(facing, dir.getOpposite()).setValue(GroundedRopeBlock.ASCENDING, false);
         final BlockState slopeRope = horizontalRope.setValue(GroundedRopeBlock.ASCENDING, true);
