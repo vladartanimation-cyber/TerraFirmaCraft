@@ -12,7 +12,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -25,7 +25,7 @@ import net.dries007.tfc.util.tooltip.Tooltips;
 
 public class AnvilRecipeCategory extends BaseRecipeCategory<AnvilRecipe>
 {
-    public AnvilRecipeCategory(RecipeType<RecipeHolder<AnvilRecipe>> type, IGuiHelper helper)
+    public AnvilRecipeCategory(IRecipeType<RecipeHolder<AnvilRecipe>> type, IGuiHelper helper)
     {
         super(type, helper, 98, 26, new ItemStack(TFCBlocks.METALS.get(Metal.BRONZE).get(Metal.BlockType.ANVIL).get()));
     }

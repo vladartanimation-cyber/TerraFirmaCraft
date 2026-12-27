@@ -11,7 +11,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -25,7 +25,7 @@ import net.dries007.tfc.compat.jei.JEIIntegration;
  */
 public class BloomeryRecipeCategory extends BaseRecipeCategory<BloomeryRecipe>
 {
-    public BloomeryRecipeCategory(RecipeType<RecipeHolder<BloomeryRecipe>> type, IGuiHelper helper)
+    public BloomeryRecipeCategory(IRecipeType<RecipeHolder<BloomeryRecipe>> type, IGuiHelper helper)
     {
         super(type, helper, 98, 26, new ItemStack(TFCBlocks.BLOOMERY.get()));
     }

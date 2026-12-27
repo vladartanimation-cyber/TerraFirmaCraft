@@ -14,7 +14,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -37,7 +37,7 @@ public class CastingRecipeCategory extends BaseRecipeCategory<CastingRecipe>
 {
     private static final String INPUT_SLOT = "input";
 
-    public CastingRecipeCategory(RecipeType<RecipeHolder<CastingRecipe>> type, IGuiHelper helper)
+    public CastingRecipeCategory(IRecipeType<RecipeHolder<CastingRecipe>> type, IGuiHelper helper)
     {
         super(type, helper, 98, 26, new ItemStack(TFCItems.MOLDS.get(Metal.ItemType.INGOT).get()));
     }

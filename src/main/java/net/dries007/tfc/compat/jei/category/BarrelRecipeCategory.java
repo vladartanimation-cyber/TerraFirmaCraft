@@ -13,7 +13,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -32,12 +32,12 @@ public class BarrelRecipeCategory<T extends BarrelRecipe> extends BaseRecipeCate
     protected @Nullable IRecipeSlotBuilder outputFluidSlot;
     protected @Nullable IRecipeSlotBuilder outputItemSlot;
 
-    public BarrelRecipeCategory(RecipeType<RecipeHolder<T>> type, IGuiHelper helper, int width, int height, Wood iconType)
+    public BarrelRecipeCategory(IRecipeType<RecipeHolder<T>> type, IGuiHelper helper, int width, int height, Wood iconType)
     {
         this(type, helper, width, height, new ItemStack(TFCBlocks.WOODS.get(iconType).get(Wood.BlockType.BARREL).get()));
     }
 
-    public BarrelRecipeCategory(RecipeType<RecipeHolder<T>> type, IGuiHelper helper, int width, int height, ItemStack iconType)
+    public BarrelRecipeCategory(IRecipeType<RecipeHolder<T>> type, IGuiHelper helper, int width, int height, ItemStack iconType)
     {
         super(type, helper, width, height, iconType);
     }

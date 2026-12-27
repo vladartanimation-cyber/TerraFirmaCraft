@@ -12,7 +12,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -36,7 +36,7 @@ public class AlloyRecipeCategory extends BaseRecipeCategory<AlloyRecipe>
     private static final int FIRST_COLUMN_X = 4;
     private static final int SECOND_COLUMN_X = 70;
 
-    public AlloyRecipeCategory(RecipeType<RecipeHolder<AlloyRecipe>> type, IGuiHelper helper)
+    public AlloyRecipeCategory(IRecipeType<RecipeHolder<AlloyRecipe>> type, IGuiHelper helper)
     {
         super(type, helper, 170, MAX_HEIGHT, new ItemStack(TFCBlocks.CRUCIBLE.get()));
     }
