@@ -36,6 +36,7 @@ import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.dries007.tfc.common.capabilities.TFCFluidHandler;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
+import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.blockentities.BarrelBlockEntity;
@@ -238,7 +239,7 @@ public class BarrelRecipe implements INoopInputRecipe, IRecipePredicate<BarrelIn
 
         public Builder input(ItemLike item) {return input(SizedIngredient.of(item, 1));}
 
-        public Builder input(TagKey<Item> item) {return input(SizedIngredient.of(item, 1));}
+        public Builder input(TagKey<Item> item) {return input(new SizedIngredient(Ingredient.of(BuiltInRegistries.ITEM.getTagOrEmpty(item)), 1));}
 
         public Builder input(Ingredient item) {return input(new SizedIngredient(item, 1));}
 
@@ -248,7 +249,7 @@ public class BarrelRecipe implements INoopInputRecipe, IRecipePredicate<BarrelIn
             return this;
         }
 
-        public Builder input(TagKey<Fluid> fluid, int amount) {return input(SizedFluidIngredient.of(fluid, amount));}
+        public Builder input(TagKey<Fluid> fluid, int amount) {return input(new SizedFluidIngredient(FluidIngredient.of(BuiltInRegistries.FLUID.getTagOrEmpty(fluid)), amount));}
 
         public Builder input(Fluid fluid, int amount) {return input(SizedFluidIngredient.of(fluid, amount));}
 
