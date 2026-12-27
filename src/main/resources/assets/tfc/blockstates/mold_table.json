@@ -3,6 +3,7 @@
   "multipart": [
     {
       "apply": {
+        "type": "tfc:mold_table",
         "model": "tfc:block/mold_table_base"
       }
     },
