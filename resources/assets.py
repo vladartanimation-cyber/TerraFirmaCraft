@@ -1274,7 +1274,15 @@ def generate(rm: ResourceManager):
                'conditions': [loot_tables.random_chance(0.0533)],  # 1% chance
             }), path='deposit', loot_type='minecraft:empty')
 
-    rm.item_model(('pan', 'filled'), {'particle': 'tfc:item/pan/interior'}, parent='tfc:item/entity_with_transforms').with_lang(lang('Filled Pan'))
+    res = utils.resource_location(rm.domain, ('pan', 'filled'))
+    rm.write(('assets', res.domain, 'items', res.path), {
+        'model': {
+            'type': 'minecraft:special',
+            'base': 'tfc:item/entity_with_transforms',
+            'model': {'type': 'tfc:pan'}
+        }
+    })
+    rm.item(('pan', 'filled')).with_lang(lang('Filled Pan'))
 
     rm.item_model('handstone', parent='tfc:item/handstone_healthy', no_textures=True, overrides=[override('tfc:item/handstone_damaged', 'tfc:damaged')]).with_lang(lang('handstone'))
     rm.item_model('handstone_damaged', {'handstone': 'tfc:block/devices/quern/handstone_top_damaged', 'particle': 'tfc:block/devices/quern/handstone_top_damaged', 'side': 'tfc:block/devices/quern/handstone_side_damaged'}, parent='tfc:item/handstone_healthy')
@@ -2283,7 +2291,18 @@ def generate(rm: ResourceManager):
         for chest in ('chest', 'trapped_chest'):
             rm.blockstate(('wood', chest, wood), model='tfc:block/wood/%s/%s' % (chest, wood)).with_lang(lang('%s %s', wood, chest))
             rm.block_model(('wood', chest, wood), textures={'particle': 'tfc:block/wood/planks/%s' % wood}, parent=None)
-            rm.item_model(('wood', chest, wood), {'particle': 'tfc:block/wood/planks/%s' % wood}, parent='minecraft:item/chest')
+            res = utils.resource_location(rm.domain, ('wood', chest, wood))
+            chest_texture = 'trapped' if chest == 'trapped_chest' else 'normal'
+            rm.write(('assets', res.domain, 'items', res.path), {
+                'model': {
+                    'type': 'minecraft:special',
+                    'base': 'minecraft:item/chest',
+                    'model': {
+                        'type': 'minecraft:chest',
+                        'texture': 'tfc:entity/chest/%s/%s' % (chest_texture, wood)
+                    }
+                }
+            })
             rm.block_loot(('wood', chest, wood), {'name': 'tfc:wood/%s/%s' % (chest, wood)})
 
         rm.block_model('wood/sluice/%s_upper' % wood, textures={'texture': 'tfc:block/wood/sheet/%s' % wood}, parent='tfc:block/sluice_upper')
@@ -2813,26 +2832,40 @@ def make_javelin(rm: ResourceManager, name_parts: str, texture: str) -> 'ItemCon
     rm.item_model(name_parts + '_throwing_base', {'particle': texture}, parent='minecraft:item/trident_throwing')
     rm.item_model(name_parts + '_in_hand', {'particle': texture}, parent='minecraft:item/trident_in_hand')
     rm.item_model(name_parts + '_gui', texture)
-    model = rm.domain + ':item/' + name_parts
-    correct_perspectives = {
-        'none': {'parent': model + '_gui'},
-        'fixed': {'parent': model + '_gui'},
-        'ground': {'parent': model + '_gui'},
-        'gui': {'parent': model + '_gui'}
-    }
-    rm.custom_item_model(name_parts + '_throwing', 'neoforge:separate_transforms', {
-        'gui_light': 'front',
-        'base': {'parent': model + '_throwing_base'},
-        'perspectives': correct_perspectives
-    })
 
-    return rm.custom_item_model(name_parts, 'neoforge:separate_transforms', {
-        'textures': {'particle': texture},
-        'gui_light': 'front',
-        'overrides': [{'predicate': {'tfc:throwing': 1}, 'model': model + '_throwing'}],
-        'base': {'parent': model + '_in_hand'},
-        'perspectives': correct_perspectives
+    model = rm.domain + ':item/' + name_parts
+    special_in_hand = {
+        'type': 'minecraft:special',
+        'base': model + '_in_hand',
+        'model': {'type': 'tfc:javelin'}
+    }
+    special_throwing = {
+        'type': 'minecraft:special',
+        'base': model + '_throwing_base',
+        'model': {'type': 'tfc:javelin'}
+    }
+    gui_model = {'type': 'minecraft:model', 'model': model + '_gui'}
+
+    res = utils.resource_location(rm.domain, name_parts)
+    rm.write(('assets', res.domain, 'items', res.path), {
+        'model': {
+            'type': 'minecraft:select',
+            'property': 'minecraft:display_context',
+            'fallback': {
+                'type': 'minecraft:range_dispatch',
+                'property': 'tfc:throwing',
+                'scale': 1.0,
+                'fallback': special_in_hand,
+                'entries': [{'threshold': 0.5, 'model': special_throwing}]
+            },
+            'cases': [
+                {'when': 'gui', 'model': gui_model},
+                {'when': 'ground', 'model': gui_model},
+                {'when': 'fixed', 'model': gui_model}
+            ]
+        }
     })
+    return rm.item(name_parts)
 
 
 def contained_fluid(rm: ResourceManager, name_parts: utils.ResourceIdentifier, base: str, overlay: str) -> 'ItemContext':

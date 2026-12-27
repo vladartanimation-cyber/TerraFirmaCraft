@@ -9,9 +9,7 @@ package net.dries007.tfc.client;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.function.Function;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -58,7 +56,6 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.bus.api.IEventBus;
@@ -75,6 +72,7 @@ import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.BlockTintSources;
 import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 
 
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
@@ -85,7 +83,6 @@ import org.jetbrains.annotations.Nullable;
 import net.dries007.tfc.TerraFirmaCraft;
 import net.dries007.tfc.client.extensions.BlowpipeExtension;
 import net.dries007.tfc.client.extensions.FluidRendererExtension;
-import net.dries007.tfc.client.extensions.ItemRendererExtension;
 import net.dries007.tfc.client.model.ContainedFluidModel;
 import net.dries007.tfc.client.model.DoubleIngotPileBlockModel;
 import net.dries007.tfc.client.model.DynamicBlockEntityModel;
@@ -192,19 +189,18 @@ import net.dries007.tfc.client.render.blockentity.BuoyBlockEntityRenderer;
 import net.dries007.tfc.client.render.blockentity.CalendarClockBlockEntityRenderer;
 import net.dries007.tfc.client.render.blockentity.ChannelBlockEntityRenderer;
 import net.dries007.tfc.client.render.blockentity.CharcoalForgeBlockEntityRenderer;
-import net.dries007.tfc.client.render.blockentity.ChestItemRenderer;
 import net.dries007.tfc.client.render.blockentity.CrankshaftBlockEntityRenderer;
 import net.dries007.tfc.client.render.blockentity.CrucibleBlockEntityRenderer;
 import net.dries007.tfc.client.render.blockentity.FirepitBlockEntityRenderer;
 import net.dries007.tfc.client.render.blockentity.GlassBasinBlockEntityRenderer;
 import net.dries007.tfc.client.render.blockentity.GrillBlockEntityRenderer;
 import net.dries007.tfc.client.render.blockentity.HotPouredGlassBlockEntityRenderer;
-import net.dries007.tfc.client.render.blockentity.JavelinItemRenderer;
 import net.dries007.tfc.client.render.blockentity.LobsterTrapBlockEntityRenderer;
 import net.dries007.tfc.client.render.blockentity.LoomBlockEntityRenderer;
 import net.dries007.tfc.client.render.blockentity.MoldBlockEntityRenderer;
 import net.dries007.tfc.client.render.blockentity.NestBoxBlockEntityRenderer;
-import net.dries007.tfc.client.render.blockentity.PanItemRenderer;
+import net.dries007.tfc.client.render.item.JavelinSpecialRenderer;
+import net.dries007.tfc.client.render.item.PanSpecialRenderer;
 import net.dries007.tfc.client.render.blockentity.PitKilnBlockEntityRenderer;
 import net.dries007.tfc.client.render.blockentity.PlacedItemBlockEntityRenderer;
 import net.dries007.tfc.client.render.blockentity.PotBlockEntityRenderer;
@@ -337,6 +333,7 @@ public final class ClientEventHandler
         PARTICLE_PROVIDERS.register(bus);
 
         bus.addListener(ClientEventHandler::registerExtensions);
+        bus.addListener(ClientEventHandler::registerSpecialItemRenderers);
         bus.addListener(ClientEventHandler::registerFluidModels);
         bus.addListener(IngameOverlays::registerOverlays);
 
@@ -660,12 +657,12 @@ public final class ClientEventHandler
     {
         for (String metal : new String[] {"native_copper", "native_silver", "native_gold", "cassiterite"})
         {
-            register(event, Helpers.identifier("item/pan/" + metal + "/result"));
+            PanSpecialRenderer.registerModel(event, Helpers.identifier("item/pan/" + metal + "/result"));
 
             for (Rock rock : Rock.values())
             {
-                register(event, Helpers.identifier("item/pan/" + metal + "/" + rock.getSerializedName() + "_half"));
-                register(event, Helpers.identifier("item/pan/" + metal + "/" + rock.getSerializedName() + "_full"));
+                PanSpecialRenderer.registerModel(event, Helpers.identifier("item/pan/" + metal + "/" + rock.getSerializedName() + "_half"));
+                PanSpecialRenderer.registerModel(event, Helpers.identifier("item/pan/" + metal + "/" + rock.getSerializedName() + "_full"));
             }
         }
 
@@ -910,14 +907,7 @@ public final class ClientEventHandler
 
     public static void registerExtensions(RegisterClientExtensionsEvent event)
     {
-        // Items
-        TFCItems.ROCK_TOOLS.values().forEach(map -> registerCustomItemRenderer(event, map.get(RockCategory.ItemType.JAVELIN), JavelinItemRenderer::new));
-        TFCItems.METAL_ITEMS.values().forEach(map -> registerCustomItemRenderer(event, map.get(Metal.ItemType.JAVELIN), JavelinItemRenderer::new));
-        registerCustomItemRenderer(event, TFCItems.OBSIDIAN_JAVELIN, JavelinItemRenderer::new);
-        TFCBlocks.WOODS.values().forEach(map -> registerCustomItemRenderer(event, map.get(CHEST), ChestItemRenderer::new));
-        TFCBlocks.WOODS.values().forEach(map -> registerCustomItemRenderer(event, map.get(TRAPPED_CHEST), ChestItemRenderer::new));
-
-        event.registerItem(ItemRendererExtension.cached(PanItemRenderer::new), TFCItems.FILLED_PAN.get());
+        // Blowpipe uses the new IClientItemExtensions hand-transform hook.
         event.registerItem(BlowpipeExtension.INSTANCE,
             TFCItems.BLOWPIPE.get(),
             TFCItems.BLOWPIPE_WITH_GLASS.get(),
@@ -951,10 +941,10 @@ public final class ClientEventHandler
         FluidRendererExtension.registerFluidModels(event);
     }
 
-    @SuppressWarnings("unchecked")
-    private static <T> void registerCustomItemRenderer(RegisterClientExtensionsEvent event, @Nullable Supplier<? extends ItemLike> item, Function<T, BlockEntityWithoutLevelRenderer> renderer)
+    public static void registerSpecialItemRenderers(RegisterSpecialModelRendererEvent event)
     {
-        if (item != null) event.registerItem(ItemRendererExtension.cached(() -> renderer.apply((T) item.get().asItem())), item.get().asItem());
+        event.register(Helpers.identifier("javelin"), JavelinSpecialRenderer.Unbaked.MAP_CODEC);
+        event.register(Helpers.identifier("pan"), PanSpecialRenderer.Unbaked.MAP_CODEC);
     }
 
 }
