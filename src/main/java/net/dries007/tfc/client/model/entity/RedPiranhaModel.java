@@ -6,6 +6,8 @@
 
 package net.dries007.tfc.client.model.entity;
 
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
+
 // Made with Blockbench 5.1.4
 
 
@@ -13,7 +15,6 @@ import net.minecraft.client.animation.AnimationChannel;
 import net.minecraft.client.animation.AnimationDefinition;
 import net.minecraft.client.animation.Keyframe;
 import net.minecraft.client.animation.KeyframeAnimations;
-import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
@@ -26,7 +27,6 @@ import net.dries007.tfc.common.entities.aquatic.FreshwaterFish;
 
 public class RedPiranhaModel extends HierarchicalAnimatedModel<FreshwaterFish>
 {
-    private final ModelPart root;
     private final ModelPart body;
     private final ModelPart head;
     private final ModelPart jaw;
@@ -37,7 +37,6 @@ public class RedPiranhaModel extends HierarchicalAnimatedModel<FreshwaterFish>
     public RedPiranhaModel(ModelPart root)
     {
         super(root);
-        this.root = root;
         this.body = root.getChild("body");
         this.head = this.body.getChild("head");
         this.jaw = this.head.getChild("jaw");
@@ -77,19 +76,13 @@ public class RedPiranhaModel extends HierarchicalAnimatedModel<FreshwaterFish>
     }
 
     @Override
-    public void setupAnim(FreshwaterFish entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch)
+    public void setupAnim(TFCAnimalRenderState state)
     {
-        super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-        this.animateWalk(SWIM, limbSwing, limbSwingAmount, 1f, 2.5f);
+        super.setupAnim(state);
+        animateWalk(SWIM, state.walkAnimationPos, state.walkAnimationSpeed, 1f, 2.5f);
     }
 
-    @Override
-    public ModelPart root()
-    {
-        return this.root;
-    }
-
-    public static final AnimationDefinition SWIM = AnimationDefinition.Builder.withLength(0.7864F).looping()
+public static final AnimationDefinition SWIM = AnimationDefinition.Builder.withLength(0.7864F).looping()
         .addAnimation("body", new AnimationChannel(AnimationChannel.Targets.ROTATION,
             new Keyframe(0.0F, KeyframeAnimations.degreeVec(0.0F, -17.5F, 0.0F), AnimationChannel.Interpolations.LINEAR),
             new Keyframe(0.0414F, KeyframeAnimations.degreeVec(0.0F, -19.5F, 0.0F), AnimationChannel.Interpolations.LINEAR),

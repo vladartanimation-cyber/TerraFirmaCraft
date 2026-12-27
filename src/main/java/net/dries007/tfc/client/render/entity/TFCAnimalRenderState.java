@@ -1,0 +1,46 @@
+/*
+ * Licensed under the EUPL, Version 1.2.
+ * You may obtain a copy of the Licence at:
+ * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ */
+
+package net.dries007.tfc.client.render.entity;
+
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.AnimationState;
+
+/**
+ * Immutable per-frame snapshot shared by TFC's custom mob renderers and models.
+ * Animation states are copied from entities during extraction, keeping model
+ * setup independent from live world entities.
+ */
+public class TFCAnimalRenderState extends LivingEntityRenderState
+{
+    public Identifier texture;
+
+    public boolean isOnGround;
+    public boolean isInWaterOrBubble;
+    public boolean isAggressive;
+    public boolean isMovingOnLand;
+    public boolean isSleeping;
+    public boolean isSitting;
+    public boolean hurtByEntity;
+    public boolean bearCrawlsOn;
+
+    public float landSpeed;
+    public float headRollAngle;
+
+    public final AnimationState sleepingAnimation = new AnimationState();
+    public final AnimationState attackingAnimation = new AnimationState();
+    public final AnimationState hurtAnimation = new AnimationState();
+    public final AnimationState idleAnimation = new AnimationState();
+    public final AnimationState swimmingAnimation = new AnimationState();
+    public final AnimationState walkingAnimation = new AnimationState();
+    public final AnimationState eatingAnimation = new AnimationState();
+    public final AnimationState searchingAnimation = new AnimationState();
+    public final AnimationState sniffingAnimation = new AnimationState();
+    public final AnimationState draggingAnimation = new AnimationState();
+    public final AnimationState thrownAnimation = new AnimationState();
+    public final AnimationState hidingAnimation = new AnimationState();
+}

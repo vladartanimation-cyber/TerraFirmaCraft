@@ -6,23 +6,49 @@
 
 package net.dries007.tfc.client.model.entity;
 
+import java.util.HashMap;
+import java.util.Map;
 
-import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.animation.AnimationDefinition;
+import net.minecraft.client.animation.KeyframeAnimation;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Entity;
 
-public abstract class HierarchicalAnimatedModel<E extends Entity> extends HierarchicalModel<E>
-{
-    private final ModelPart root;
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
 
-    public HierarchicalAnimatedModel(ModelPart root)
+/**
+ * Shared model base for TFC's animated creatures. Animation definitions are baked
+ * once per model instance and reused for all render-state snapshots.
+ */
+public abstract class HierarchicalAnimatedModel<E extends Entity> extends EntityModel<TFCAnimalRenderState>
+{
+    private final Map<AnimationDefinition, KeyframeAnimation> animations = new HashMap<>();
+
+    protected HierarchicalAnimatedModel(ModelPart root)
     {
-        this.root = root;
+        super(root);
+    }
+
+    @Override
+    public void setupAnim(TFCAnimalRenderState state)
+    {
+        resetPose();
+    }
+
+    /**
+     * Legacy entity-based overload retained temporarily for models that are being
+     * migrated in groups. The renderer calls the render-state overload above.
+     */
+    public void setupAnim(E entity, float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw, float headPitch)
+    {
+        resetPose();
     }
 
     public float getAdjustedLandSpeed(E entity)
     {
-        return getAdjustedLandSpeed(entity, 80f, 8);
+        return getAdjustedLandSpeed(entity, 80f, 8f);
     }
 
     public float getAdjustedLandSpeed(E entity, float scale, float max)
@@ -30,16 +56,23 @@ public abstract class HierarchicalAnimatedModel<E extends Entity> extends Hierar
         return Math.min((float) entity.getDeltaMovement().lengthSqr() * scale, max);
     }
 
-    @Override
-    public void setupAnim(E entity, float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw, float headPitch)
+    protected final KeyframeAnimation animation(AnimationDefinition definition)
     {
-        this.root().getAllParts().forEach(ModelPart::resetPose);
+        return animations.computeIfAbsent(definition, key -> key.bake(root()));
     }
 
-    @Override
-    public ModelPart root()
+    protected final void animate(AnimationState state, AnimationDefinition definition, float ageInTicks)
     {
-        return root;
+        animation(definition).apply(state, ageInTicks);
     }
 
+    protected final void animate(AnimationState state, AnimationDefinition definition, float ageInTicks, float speedFactor)
+    {
+        animation(definition).apply(state, ageInTicks, speedFactor);
+    }
+
+    protected final void animateWalk(AnimationDefinition definition, float limbSwing, float limbSwingAmount, float speedFactor, float scaleFactor)
+    {
+        animation(definition).applyWalk(limbSwing, limbSwingAmount, speedFactor, scaleFactor);
+    }
 }
