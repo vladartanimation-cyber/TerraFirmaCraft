@@ -8,7 +8,7 @@ package net.dries007.tfc.world.blockpredicate;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicateType;
 import net.minecraft.world.level.material.Fluids;
@@ -28,8 +28,8 @@ public enum DryReplaceablePredicate implements BlockPredicate
     }
 
     @Override
-    public boolean test(WorldGenLevel level, BlockPos pos)
+    public boolean test(LevelAccessor level, BlockPos pos)
     {
-        return EnvironmentHelpers.isWorldgenReplaceable(level, pos) && level.getFluidState(pos).getType().isSame(Fluids.EMPTY);
+        return EnvironmentHelpers.isWorldgenReplaceable(level.getBlockState(pos)) && level.getFluidState(pos).getType().isSame(Fluids.EMPTY);
     }
 }

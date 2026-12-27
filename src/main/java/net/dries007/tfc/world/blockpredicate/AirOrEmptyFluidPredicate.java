@@ -8,7 +8,7 @@ package net.dries007.tfc.world.blockpredicate;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicateType;
 
@@ -21,7 +21,7 @@ public enum AirOrEmptyFluidPredicate implements BlockPredicate
     public static final MapCodec<AirOrEmptyFluidPredicate> CODEC = MapCodec.unit(INSTANCE);
 
     @Override
-    public boolean test(WorldGenLevel level, BlockPos pos)
+    public boolean test(LevelAccessor level, BlockPos pos)
     {
         return FluidHelpers.isAirOrEmptyFluid(level.getBlockState(pos));
     }

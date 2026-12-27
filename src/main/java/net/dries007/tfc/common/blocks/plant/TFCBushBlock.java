@@ -11,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 import net.dries007.tfc.common.TFCTags;
@@ -50,6 +51,6 @@ public class TFCBushBlock extends BushBlock implements IForgeBlockExtension
     @Override
     protected MapCodec<? extends BushBlock> codec()
     {
-        return fakeBlockCodec();
+        return Block.simpleCodec(blockProperties -> new TFCBushBlock(ExtendedProperties.of(blockProperties)));
     }
 }

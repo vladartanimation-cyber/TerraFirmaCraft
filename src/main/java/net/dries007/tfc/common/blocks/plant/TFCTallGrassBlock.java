@@ -34,6 +34,7 @@ import org.jetbrains.annotations.Nullable;
 import net.dries007.tfc.common.blocks.ExtendedProperties;
 import net.dries007.tfc.common.blocks.TFCBlockStateProperties;
 import net.dries007.tfc.util.Helpers;
+import net.minecraft.server.level.ServerPlayer;
 import net.dries007.tfc.util.registry.RegistryPlant;
 
 public abstract class TFCTallGrassBlock extends ShortGrassBlock implements ITallPlant
@@ -111,7 +112,7 @@ public abstract class TFCTallGrassBlock extends ShortGrassBlock implements ITall
     public BlockState getStateForPlacement(BlockPlaceContext context)
     {
         BlockPos pos = context.getClickedPos();
-        return pos.getY() < context.getLevel().getMaxBuildHeight() - 1 && context.getLevel().getBlockState(pos.above()).canBeReplaced(context) ? super.getStateForPlacement(context) : null;
+        return pos.getY() < context.getLevel().getMaxY() - 1 && context.getLevel().getBlockState(pos.above()).canBeReplaced(context) ? super.getStateForPlacement(context) : null;
     }
 
     @Override
@@ -129,7 +130,7 @@ public abstract class TFCTallGrassBlock extends ShortGrassBlock implements ITall
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player)
     {
-        if (!level.isClientSide)
+        if (!level.isClientSide())
         {
             if (state.getValue(PART) == Part.UPPER)
             {
@@ -162,7 +163,7 @@ public abstract class TFCTallGrassBlock extends ShortGrassBlock implements ITall
      * See {@link net.minecraft.world.level.block.DoublePlantBlock}. We handle drops in playerWillDestroy so we must not drop things here.
      */
     @Override
-    public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity tile, ItemStack stack)
+    public void playerDestroy(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state, @Nullable BlockEntity tile, ItemStack stack)
     {
         super.playerDestroy(level, player, pos, Blocks.AIR.defaultBlockState(), tile, stack);
     }

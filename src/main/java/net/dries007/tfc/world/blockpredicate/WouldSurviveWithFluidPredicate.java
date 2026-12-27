@@ -11,7 +11,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
-import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicateType;
@@ -29,7 +29,7 @@ public record WouldSurviveWithFluidPredicate(Vec3i offset, BlockState state) imp
     });
 
     @Override
-    public boolean test(WorldGenLevel level, BlockPos pos)
+    public boolean test(LevelAccessor level, BlockPos pos)
     {
         final BlockState stateWithFluid = FluidHelpers.fillWithFluid(state, level.getFluidState(pos).getType());
         return stateWithFluid != null && stateWithFluid.canSurvive(level, pos.offset(offset));
