@@ -186,7 +186,7 @@ public final class TerraFirmaCraft
         CalendarEventHandler.init();
         ForgeEventHandler.init();
 
-        if (FMLLoader.getDist() == Dist.CLIENT)
+        if (FMLLoader.getCurrent().getDist() == Dist.CLIENT)
         {
             ClientEventHandler.init(mod, bus);
             ClientForgeEventHandler.init();
