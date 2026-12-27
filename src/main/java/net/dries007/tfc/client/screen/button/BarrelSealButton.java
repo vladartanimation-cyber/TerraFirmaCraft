@@ -7,7 +7,8 @@
 package net.dries007.tfc.client.screen.button;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
@@ -39,9 +40,9 @@ public class BarrelSealButton extends Button
     }
 
     @Override
-    public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks)
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics)
     {
         final int v = barrel.getBlockState().getValue(BarrelBlock.SEALED) ? 0 : 20;
-        graphics.blit(BarrelScreen.BACKGROUND, getX(), getY(), 236, v, 20, 20, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, BarrelScreen.BACKGROUND, getX(), getY(), 236, v, 20, 20, 256, 256);
     }
 }
