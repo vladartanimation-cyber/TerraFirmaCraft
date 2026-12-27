@@ -71,7 +71,7 @@ public class SimplePotRecipeCategory extends PotRecipeCategory<PotRecipe>
             // Pot recipes can operate either with providers that depend on inputs, which must be 1-1 with ingredients
             // Otherwise, we default to assuming they operate on empty stacks. See TerraFirmaCraft#2712
             final List<ItemStack> stacks = provider.dependsOnInput()
-                ? collapse(List.of(ingredients.get(j).getItems()), provider)
+                ? collapse(itemStacks(ingredients.get(j)), provider)
                 : collapse(provider);
 
             if (!stacks.isEmpty())

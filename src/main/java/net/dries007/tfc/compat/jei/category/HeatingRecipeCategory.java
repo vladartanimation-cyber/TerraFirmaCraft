@@ -6,7 +6,6 @@
 
 package net.dries007.tfc.compat.jei.category;
 
-import java.util.Arrays;
 import java.util.List;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
@@ -46,7 +45,7 @@ public class HeatingRecipeCategory extends BaseRecipeCategory<HeatingRecipe>
         inputSlot.addIngredients(recipe.getIngredient());
         inputSlot.setBackground(slot, -1, -1);
 
-        final List<ItemStack> outputItems = Arrays.stream(recipe.getIngredient().getItems())
+        final List<ItemStack> outputItems = itemStacks(recipe.getIngredient()).stream()
             .map(stack -> recipe.assembleStacked(stack, Integer.MAX_VALUE, true))
             .toList();
         final FluidStack resultFluid = recipe.getDisplayOutputFluid();

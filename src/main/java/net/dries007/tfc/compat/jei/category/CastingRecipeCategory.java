@@ -46,9 +46,9 @@ public class CastingRecipeCategory extends BaseRecipeCategory<CastingRecipe>
     public void setRecipe(IRecipeLayoutBuilder builder, CastingRecipe recipe, IFocusGroup focuses)
     {
         final List<ItemStack> inputs = new ArrayList<>();
-        for (ItemStack input : recipe.getIngredient().getItems())
+        for (ItemStack input : itemStacks(recipe.getIngredient()))
         {
-            for (FluidStack fluid : recipe.getFluidIngredient().getFluids())
+            for (FluidStack fluid : collapse(recipe.getFluidIngredient()))
             {
                 final ItemStack filled = input.copy();
                 final @Nullable ResourceHandler<FluidResource> fluidHandler = ItemAccess.forStack(filled).getCapability(Capabilities.Fluid.ITEM);
