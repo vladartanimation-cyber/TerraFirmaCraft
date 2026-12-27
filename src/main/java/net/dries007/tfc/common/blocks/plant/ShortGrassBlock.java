@@ -55,7 +55,7 @@ public abstract class ShortGrassBlock extends PlantBlock implements ISpecialPile
             @Override
             protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos)
             {
-                return Helpers.isBlock(state.getBlock(), BlockTags.SAND) || Helpers.isBlock(state.getBlock(), Tags.Blocks.SANDS);
+                return Helpers.isBlock(state.getBlock(), BlockTags.SAND) || Helpers.isBlock(state.getBlock(), Tags.BlockItems.SANDS.block());
             }
         };
 

@@ -52,7 +52,7 @@ public class TFCBambooStalkBlock extends BambooStalkBlock
             final TriState soilDecision = state.canSustainPlant(context.getLevel(), context.getClickedPos().below(), Direction.UP, this.defaultBlockState());
             if (soilDecision.isDefault())
             {
-                if (!Helpers.isBlock(state, BlockTags.BAMBOO_PLANTABLE_ON))
+                if (!Helpers.isBlock(state, BlockTags.SUPPORTS_BAMBOO))
                 {
                     return null;
                 }

@@ -681,7 +681,8 @@ public final class ForgeEventHandler
         else if (CampfireBlock.isLitCampfire(state))
         {
             level.levelEvent(player, 1009, pos, 0);
-                        level.setBlockAndUpdate(pos, state.setValue(CampfireBlock.LIT, false));
+            CampfireBlock.douse(player, level, pos, state);
+            level.setBlockAndUpdate(pos, state.setValue(CampfireBlock.LIT, false));
             event.setCanceled(true);
         }
         else if (block == TFCBlocks.WALL_TORCH.get())
