@@ -16,6 +16,7 @@ import java.util.stream.Stream;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
@@ -899,6 +900,8 @@ public final class ClientEventHandler
         // 26.4 moved model loader registration from ModelEvent to the client loader registry.
         event.register(NeoForgeClientRegistries.Keys.UNBAKED_MODEL_LOADER, helper ->
             helper.register(Helpers.identifier("mold"), new MoldsModelLoader()));
+        event.register(ClientRegistries.ITEM_MODEL_TYPE, helper ->
+            helper.register(Helpers.identifier("fluid_container"), ContainedFluidModel.Unbaked.MAP_CODEC));
         event.register(NeoForgeClientRegistries.Keys.BLOCK_STATE_MODEL_TYPE, helper -> {
             helper.register(Helpers.identifier("mold_table"), MoldTableBlockModel.Unbaked.CODEC);
             helper.register(Helpers.identifier("plant"), PlantBlockModel.Unbaked.CODEC);

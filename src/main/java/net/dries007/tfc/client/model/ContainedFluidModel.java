@@ -1,62 +1,101 @@
 /*
- * Licensed under the EUPL, Version 1.2.
- * You may obtain a copy of the Licence at:
- * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * Copyright (c) NeoForged and contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
  */
 
 package net.dries007.tfc.client.model;
 
-import java.util.Map;
-import java.util.function.Function;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
 import com.mojang.math.Transformation;
-import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
-import net.minecraft.client.color.item.ItemColor;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.block.model.ItemOverrides;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.BlockModelRotation;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.block.FluidModel;
+import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.item.CompositeModel;
+import net.minecraft.client.renderer.item.CuboidItemModelWrapper;
+import net.minecraft.client.renderer.item.ItemModel;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.item.ModelRenderProperties;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.ModelState;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.client.resources.model.ModelDebugName;
+import net.minecraft.client.resources.model.cuboid.ItemModelGenerator;
+import net.minecraft.client.resources.model.cuboid.ItemTransforms;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.resources.model.geometry.QuadCollection;
+import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.client.resources.model.sprite.MaterialBaker;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.ItemOwner;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.neoforged.neoforge.client.model.CompositeModel;
-import net.neoforged.neoforge.client.model.DynamicFluidContainerModel;
-import net.neoforged.neoforge.client.model.QuadTransformers;
-import net.neoforged.neoforge.client.model.SimpleModelState;
-import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
-import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
-import net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
-import net.neoforged.neoforge.client.model.geometry.StandaloneGeometryBakingContext;
-import net.neoforged.neoforge.client.model.geometry.UnbakedGeometryHelper;
+import net.neoforged.neoforge.client.NeoForgeRenderTypes;
+import net.neoforged.neoforge.client.model.ComposedModelState;
+import net.neoforged.neoforge.client.model.ExtraFaceData;
+import net.neoforged.neoforge.client.model.UnbakedElementsHelper;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.client.fluid.FluidTintSource;
 import net.neoforged.neoforge.fluids.FluidStack;
-import org.jetbrains.annotations.Nullable;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.minecraft.client.color.item.ItemColor;
+import net.minecraft.client.color.item.ItemTintSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.dries007.tfc.common.fluids.FluidHelpers;
+import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-
-import net.dries007.tfc.client.RenderHelpers;
-import net.dries007.tfc.common.fluids.FluidHelpers;
-import net.dries007.tfc.util.Helpers;
+import org.jspecify.annotations.Nullable;
 
 /**
- * Copy pasta of {@link DynamicFluidContainerModel} that's had excess / unused parts removed, and one key modification: we need to implement the
- * fluid query in a way that avoids trying to simulate drain a container, because of containers like molds, which contain a fluid but don't
- * allow it to be drained when solid.
+ * A dynamic fluid container model, capable of re-texturing itself at runtime to match the contained fluid.
+ * <p>
+ * Composed of a base layer, a fluid layer (applied with a mask) and a cover layer (optionally applied with a mask).
+ * The entire model may optionally be flipped if the fluid is gaseous, and the fluid layer may glow if light-emitting.
  */
-public record ContainedFluidModel(Fluid fluid) implements IUnbakedGeometry<ContainedFluidModel>
-{
+@SuppressWarnings("deprecation")
+public class ContainedFluidModel implements ItemModel {
     // Depth offsets to prevent Z-fighting
-    // Add a slight translation to the fluid transform to fix z fighting with transparent fluids
-    // Make public since we use them elsewhere
     public static final Transformation FLUID_TRANSFORM = new Transformation(new Vector3f(0.001f, 0.001f, 0f), new Quaternionf(), new Vector3f(1, 1, 1.002f), new Quaternionf());
     public static final Transformation COVER_TRANSFORM = new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(1, 1, 1.004f), new Quaternionf());
+    private static final ModelDebugName DEBUG_NAME = () -> "ContainedFluidModel";
+    private static final ItemRenderTypes RENDER_TYPES_CUTOUT_BLOCK = new ItemRenderTypes(Sheets.cutoutBlockItemSheet(), Sheets.cutoutBlockItemGlintSheet(), Sheets.cutoutBlockItemGlintSpecialSheet());
+    private static final ItemRenderTypes RENDER_TYPES_CUTOUT_ITEM = new ItemRenderTypes(Sheets.cutoutItemSheet(), Sheets.cutoutItemGlintSheet(), Sheets.cutoutItemGlintSpecialSheet());
+    private static final ItemRenderTypes RENDER_TYPES_TRANSLUCENT_BLOCK = new ItemRenderTypes(Sheets.translucentBlockItemSheet(), Sheets.translucentBlockItemGlintSheet(), Sheets.translucentBlockItemGlintSpecialSheet());
+    private static final ItemRenderTypes RENDER_TYPES_TRANSLUCENT_ITEM = new ItemRenderTypes(Sheets.translucentItemSheet(), Sheets.translucentItemGlintSheet(), Sheets.translucentItemGlintSpecialSheet());
+    private static final ItemRenderTypes RENDER_TYPES_CUTOUT_UNLIT_BLOCK = new ItemRenderTypes(
+            NeoForgeRenderTypes.getItemCutoutUnlit(TextureAtlas.LOCATION_BLOCKS),
+            NeoForgeRenderTypes.getItemGlintCutoutUnlit(TextureAtlas.LOCATION_BLOCKS),
+            NeoForgeRenderTypes.getItemGlintSpecialCutoutUnlit(TextureAtlas.LOCATION_BLOCKS));
+    private static final ItemRenderTypes RENDER_TYPES_CUTOUT_UNLIT_ITEM = new ItemRenderTypes(
+            NeoForgeRenderTypes.getItemCutoutUnlit(TextureAtlas.LOCATION_ITEMS),
+            NeoForgeRenderTypes.getItemGlintCutoutUnlit(TextureAtlas.LOCATION_ITEMS),
+            NeoForgeRenderTypes.getItemGlintSpecialCutoutUnlit(TextureAtlas.LOCATION_ITEMS));
+    private static final ItemRenderTypes RENDER_TYPES_TRANSLUCENT_UNLIT_BLOCK = new ItemRenderTypes(
+            NeoForgeRenderTypes.getItemTranslucentUnlit(TextureAtlas.LOCATION_BLOCKS),
+            NeoForgeRenderTypes.getItemGlintTranslucentUnlit(TextureAtlas.LOCATION_BLOCKS),
+            NeoForgeRenderTypes.getItemGlintSpecialTranslucentUnlit(TextureAtlas.LOCATION_BLOCKS));
+    private static final ItemRenderTypes RENDER_TYPES_TRANSLUCENT_UNLIT_ITEM = new ItemRenderTypes(
+            NeoForgeRenderTypes.getItemTranslucentUnlit(TextureAtlas.LOCATION_ITEMS),
+            NeoForgeRenderTypes.getItemGlintTranslucentUnlit(TextureAtlas.LOCATION_ITEMS),
+            NeoForgeRenderTypes.getItemGlintSpecialTranslucentUnlit(TextureAtlas.LOCATION_ITEMS));
 
     public static final ItemColor COLOR = (stack, tintIndex) -> {
         if (tintIndex != 1) return 0xFFFFFFFF;
@@ -65,121 +104,194 @@ public record ContainedFluidModel(Fluid fluid) implements IUnbakedGeometry<Conta
         return IClientFluidTypeExtensions.of(fluid.getFluid()).getTintColor(fluid);
     };
 
-    public ContainedFluidModel withFluid(Fluid newFluid)
-    {
-        return new ContainedFluidModel(newFluid);
+    private final Unbaked unbakedModel;
+    private final BakingContext bakingContext;
+    private final Matrix4fc transformation;
+    private final ItemTransforms itemTransforms;
+    private final Map<Fluid, ItemModel> cache = new IdentityHashMap<>(); // contains all the baked models since they'll never change
+
+    private ContainedFluidModel(Unbaked unbakedModel, BakingContext bakingContext, Matrix4fc transformation) {
+        this.unbakedModel = unbakedModel;
+        this.bakingContext = bakingContext;
+        this.transformation = transformation;
+        // Source ItemTransforms from the base item model
+        var baseItemModel = bakingContext.blockModelBaker().getModel(Identifier.withDefaultNamespace("item/generated"));
+        this.itemTransforms = baseItemModel.getTopTransforms();
+    }
+
+    private ItemModel bakeModelForFluid(Fluid fluid) {
+        ModelBaker baker = bakingContext.blockModelBaker();
+        MaterialBaker materials = baker.materials();
+        FluidModel fluidModel = Minecraft.getInstance()
+                .getModelManager()
+                .getFluidStateModelSet()
+                .get(fluid.defaultFluidState());
+
+        Material particleLocation = unbakedModel.textures.particle.orElse(null);
+        Material baseLocation = unbakedModel.textures.base.orElse(null);
+        Material fluidMaskLocation = unbakedModel.textures.fluid.orElse(null);
+        Material coverLocation = unbakedModel.textures.cover.orElse(null);
+
+        Material.Baked baseSprite = baseLocation != null ? materials.get(baseLocation, DEBUG_NAME) : null;
+        Material.Baked fluidSprite = fluid != Fluids.EMPTY ? fluidModel.stillMaterial() : null;
+        Material.Baked coverSprite = (coverLocation != null && (!unbakedModel.coverIsMask || baseLocation != null)) ? materials.get(coverLocation, DEBUG_NAME) : null;
+
+        Material.Baked particleSprite = particleLocation != null ? materials.get(particleLocation, DEBUG_NAME) : null;
+
+        if (particleSprite == null) particleSprite = fluidSprite;
+        if (particleSprite == null) particleSprite = baseSprite;
+        if (particleSprite == null && !unbakedModel.coverIsMask) particleSprite = coverSprite;
+
+        // If the fluid is lighter than air, rotate 180deg to turn it upside down
+        ModelState state = BlockModelRotation.IDENTITY;
+        if (unbakedModel.flipGas && fluid != Fluids.EMPTY && fluid.builtInRegistryHolder().is(Tags.Fluids.LIGHTER_THAN_AIR)) {
+            state = new ComposedModelState(state, new Transformation(null, new Quaternionf(0, 0, 1, 0), null, null));
+        }
+
+        List<ItemModel> subModels = new ArrayList<>();
+        ModelRenderProperties renderProperties = new ModelRenderProperties(false, particleSprite, itemTransforms);
+
+        if (baseLocation != null) {
+            // Base texture
+            QuadCollection quads = baker.compute(new ItemModelGenerator.ItemLayerKey(baseSprite, state, 0));
+            subModels.add(new CuboidItemModelWrapper(List.of(), quads, renderProperties, transformation));
+        }
+
+        if (fluidMaskLocation != null && fluidSprite != null) {
+            Material.Baked templateSprite = materials.get(fluidMaskLocation, DEBUG_NAME);
+            // Fluid layer
+            ModelState transformedState = new ComposedModelState(state, FLUID_TRANSFORM);
+            boolean opaque = unbakedModel.forceOpaqueFluid;
+            boolean emissive = unbakedModel.applyFluidLuminosity && fluid.getLightEmission() > 0;
+            ModelBaker.Interner interner = baker.interner();
+            ItemRenderTypes renderTypes = computeFluidItemRenderType(fluidSprite, opaque, emissive);
+            Direction shadeDir = emissive ? Direction.UP : null;
+            BakedQuad.MaterialInfo fluidInfo = interner.materialInfo(new BakedQuad.MaterialInfo(
+                    fluidSprite.sprite(), ChunkSectionLayer.SOLID, renderTypes.item, renderTypes.itemGlint, renderTypes.itemGlintSpecial, 0, shadeDir, emissive ? Level.MAX_BRIGHTNESS : 0, !emissive));
+            QuadCollection quads = UnbakedElementsHelper.bakeItemMaskQuads(baker, templateSprite, fluidInfo, transformedState, ExtraFaceData.DEFAULT); // Use template as mask
+
+            subModels.add(new CuboidItemModelWrapper(List.of(ContainedFluidTint.INSTANCE), quads, renderProperties, transformation));
+        }
+
+        if (coverSprite != null) {
+            Material.Baked sprite = unbakedModel.coverIsMask ? baseSprite : coverSprite;
+            // Cover/overlay
+            ModelState transformedState = new ComposedModelState(state, COVER_TRANSFORM);
+            QuadCollection quads = UnbakedElementsHelper.bakeItemMaskQuads(baker, 0, coverSprite, sprite, transformedState); // Use cover as mask
+            subModels.add(new CuboidItemModelWrapper(List.of(), quads, renderProperties, transformation));
+        }
+
+        return new CompositeModel(subModels);
+    }
+
+    // Force all fluids into cutout to avoid blending issues with block atlas sprites being rendered in front of item atlas sprites (unless the model opts out of it)
+    private static ItemRenderTypes computeFluidItemRenderType(Material.Baked material, boolean forceOpaque, boolean emissive) {
+        boolean translucent = !forceOpaque && (material.forceTranslucent() || material.sprite().transparency().hasTranslucent());
+        if (material.sprite().atlasLocation().equals(TextureAtlas.LOCATION_BLOCKS)) {
+            if (translucent) {
+                return emissive ? RENDER_TYPES_TRANSLUCENT_UNLIT_BLOCK : RENDER_TYPES_TRANSLUCENT_BLOCK;
+            } else {
+                return emissive ? RENDER_TYPES_CUTOUT_UNLIT_BLOCK : RENDER_TYPES_CUTOUT_BLOCK;
+            }
+        } else {
+            if (translucent) {
+                return emissive ? RENDER_TYPES_TRANSLUCENT_UNLIT_ITEM : RENDER_TYPES_TRANSLUCENT_ITEM;
+            } else {
+                return emissive ? RENDER_TYPES_CUTOUT_UNLIT_ITEM : RENDER_TYPES_CUTOUT_ITEM;
+            }
+        }
     }
 
     @Override
-    public BakedModel bake(IGeometryBakingContext context, ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelState, ItemOverrides overrides)
-    {
-        Material particleLocation = context.hasMaterial("particle") ? context.getMaterial("particle") : null;
-        Material baseLocation = context.hasMaterial("base") ? context.getMaterial("base") : null;
-        Material fluidMaskLocation = context.hasMaterial("fluid") ? context.getMaterial("fluid") : null;
-        Material coverLocation = context.hasMaterial("cover") ? context.getMaterial("cover") : null;
+    public void update(ItemStackRenderState renderState, ItemStack stack, ItemModelResolver modelResolver, ItemDisplayContext displayContext, @Nullable ClientLevel level, @Nullable ItemOwner owner, int seed) {
+        var fluidStack = FluidHelpers.getContainedFluidInTank(stack);
+        var fluid = fluidStack.isEmpty() ? unbakedModel.fluid : fluidStack.getFluid();
 
-        TextureAtlasSprite baseSprite = baseLocation != null ? spriteGetter.apply(baseLocation) : null;
-        TextureAtlasSprite fluidSprite = fluid != Fluids.EMPTY ? spriteGetter.apply(new Material(RenderHelpers.BLOCKS_ATLAS, IClientFluidTypeExtensions.of(fluid).getStillTexture())) : null;
-        TextureAtlasSprite coverSprite = coverLocation != null && baseLocation != null ? spriteGetter.apply(coverLocation) : null;
-
-        TextureAtlasSprite particleSprite = particleLocation != null ? spriteGetter.apply(particleLocation) : null;
-        if (particleSprite == null)
-        {
-            particleSprite = fluidSprite == null ? spriteGetter.apply(new Material(RenderHelpers.BLOCKS_ATLAS, Helpers.identifier("block/empty"))) : fluidSprite;
-        }
-
-        // We need to disable GUI 3D and block lighting for this to render properly
-        var itemContext = StandaloneGeometryBakingContext.builder(context)
-            .withGui3d(false)
-            .withUseBlockLight(false)
-            .build(Helpers.resourceLocation("neoforge", "dynamic_fluid_container"));
-        var modelBuilder = CompositeModel.Baked.builder(itemContext, particleSprite, new ContainedFluidOverrideHandler(overrides, baker, itemContext, this), context.getTransforms());
-        var normalRenderTypes = DynamicFluidContainerModel.getLayerRenderTypes(false);
-
-        if (baseLocation != null)
-        {
-            // Base texture
-            var unbaked = UnbakedGeometryHelper.createUnbakedItemElements(0, baseSprite);
-            var quads = UnbakedGeometryHelper.bakeElements(unbaked, $ -> baseSprite, modelState);
-            modelBuilder.addQuads(normalRenderTypes, quads);
-        }
-
-        if (fluidMaskLocation != null && fluidSprite != null)
-        {
-            TextureAtlasSprite templateSprite = spriteGetter.apply(fluidMaskLocation);
-            if (templateSprite != null)
-            {
-                // Fluid layer
-                var transformedState = new SimpleModelState(modelState.getRotation().compose(FLUID_TRANSFORM), modelState.isUvLocked());
-                var unbaked = UnbakedGeometryHelper.createUnbakedItemMaskElements(1, templateSprite); // Use template as mask
-                var quads = UnbakedGeometryHelper.bakeElements(unbaked, $ -> fluidSprite, transformedState); // Bake with fluid texture
-
-                var emissive = fluid.getFluidType().getLightLevel() > 0;
-                var renderTypes = DynamicFluidContainerModel.getLayerRenderTypes(emissive);
-                if (emissive) QuadTransformers.settingMaxEmissivity().processInPlace(quads);
-
-                modelBuilder.addQuads(renderTypes, quads);
-            }
-        }
-
-        if (coverSprite != null)
-        {
-            // Cover/overlay
-            var transformedState = new SimpleModelState(modelState.getRotation().compose(COVER_TRANSFORM), modelState.isUvLocked());
-            var unbaked = UnbakedGeometryHelper.createUnbakedItemMaskElements(2, coverSprite); // Use cover as mask
-            var quads = UnbakedGeometryHelper.bakeElements(unbaked, $ -> baseSprite, transformedState); // Bake with selected texture
-            modelBuilder.addQuads(normalRenderTypes, quads);
-        }
-
-        modelBuilder.setParticle(particleSprite);
-
-        return modelBuilder.build();
+        cache.computeIfAbsent(fluid, this::bakeModelForFluid)
+                .update(renderState, stack, modelResolver, displayContext, level, owner, seed);
     }
 
-    public static class Loader implements IGeometryLoader<ContainedFluidModel>
-    {
-        @Override
-        public ContainedFluidModel read(JsonObject jsonObject, JsonDeserializationContext deserializationContext) throws JsonParseException
-        {
-            return new ContainedFluidModel(Fluids.EMPTY);
-        }
+    private record ItemRenderTypes(RenderType item, RenderType itemGlint, RenderType itemGlintSpecial) {}
+
+    public record Textures(
+            Optional<Material> particle,
+            Optional<Material> base,
+            Optional<Material> fluid,
+            Optional<Material> cover) {
+        public static final Codec<Textures> CODEC = RecordCodecBuilder.<Textures>create(
+                instance -> instance
+                        .group(
+                                Material.CODEC.optionalFieldOf("particle").forGetter(Textures::particle),
+                                Material.CODEC.optionalFieldOf("base").forGetter(Textures::base),
+                                Material.CODEC.optionalFieldOf("fluid").forGetter(Textures::fluid),
+                                Material.CODEC.optionalFieldOf("cover").forGetter(Textures::cover))
+                        .apply(instance, Textures::new))
+                .validate(textures -> {
+                    if (textures.particle.isPresent() || textures.base.isPresent() || textures.fluid.isPresent() || textures.cover.isPresent()) {
+                        return DataResult.success(textures);
+                    }
+                    return DataResult.error(() -> "Dynamic fluid container model requires at least one particle, base, fluid or cover texture.");
+                });
     }
 
-    private static final class ContainedFluidOverrideHandler extends ItemOverrides
-    {
-        private final Map<Fluid, BakedModel> cache = new Reference2ObjectOpenHashMap<>(); // contains all the baked models since they'll never change
-        private final ItemOverrides nested;
-        private final ModelBaker baker;
-        private final IGeometryBakingContext owner;
-        private final ContainedFluidModel parent;
+    /// @param forceOpaqueFluid Whether the fluid should always be rendered opaque regardless of its actual translucency. Disabling this may cause issues with translucent fluids
+    ///                         on top of a base texture stitched to the item atlas
+    public record Unbaked(Textures textures, Fluid fluid, boolean flipGas, boolean coverIsMask, boolean applyFluidLuminosity, boolean forceOpaqueFluid) implements ItemModel.Unbaked {
+        public static final MapCodec<Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(
+                instance -> instance
+                        .group(
+                                Textures.CODEC.fieldOf("textures").forGetter(Unbaked::textures),
+                                BuiltInRegistries.FLUID.byNameCodec().fieldOf("fluid").forGetter(Unbaked::fluid),
+                                Codec.BOOL.optionalFieldOf("flip_gas", false).forGetter(Unbaked::flipGas),
+                                Codec.BOOL.optionalFieldOf("cover_is_mask", true).forGetter(Unbaked::coverIsMask),
+                                Codec.BOOL.optionalFieldOf("apply_fluid_luminosity", true).forGetter(Unbaked::applyFluidLuminosity),
+                                Codec.BOOL.optionalFieldOf("force_opaque_fluid", true).forGetter(Unbaked::forceOpaqueFluid))
+                        .apply(instance, Unbaked::new));
 
-        private ContainedFluidOverrideHandler(ItemOverrides nested, ModelBaker baker, IGeometryBakingContext owner, ContainedFluidModel parent)
-        {
-            this.nested = nested;
-            this.baker = baker;
-            this.owner = owner;
-            this.parent = parent;
+        public Unbaked(Textures textures, Fluid fluid, boolean flipGas, boolean coverIsMask, boolean applyFluidLuminosity) {
+            this(textures, fluid, flipGas, coverIsMask, applyFluidLuminosity, true);
         }
 
         @Override
-        public BakedModel resolve(BakedModel originalModel, ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity, int seed)
-        {
-            BakedModel overridden = nested.resolve(originalModel, stack, level, entity, seed);
-            if (overridden != originalModel) return overridden;
-            final FluidStack fluidStack = FluidHelpers.getContainedFluidInTank(stack);
-            if (fluidStack.isEmpty()) return originalModel;
+        public MapCodec<? extends ItemModel.Unbaked> type() {
+            return MAP_CODEC;
+        }
 
-            Fluid fluid = fluidStack.getFluid();
+        @Override
+        public ItemModel bake(BakingContext bakingContext, Matrix4fc transformation) {
+            return new ContainedFluidModel(this, bakingContext, transformation);
+        }
 
-            if (!cache.containsKey(fluid))
-            {
-                ContainedFluidModel unbaked = this.parent.withFluid(fluid);
-                BakedModel bakedModel = unbaked.bake(owner, baker, Material::sprite, BlockModelRotation.X0_Y0, this);
-                cache.put(fluid, bakedModel);
-                return bakedModel;
-            }
-
-            return cache.get(fluid);
+        @Override
+        public void resolveDependencies(Resolver resolver) {
+            //No dependencies
         }
     }
+    /**
+     * Uses TFC's non-draining tank query. Some solid molds retain molten metal for rendering
+     * even though their gameplay handler intentionally refuses to drain it.
+     */
+    private static final class ContainedFluidTint implements ItemTintSource {
+        private static final ContainedFluidTint INSTANCE = new ContainedFluidTint();
+        private static final MapCodec<ContainedFluidTint> MAP_CODEC = MapCodec.unit(INSTANCE);
+
+        @Override
+        public int calculate(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity) {
+            var fluid = FluidHelpers.getContainedFluidInTank(stack);
+            if (fluid.isEmpty()) return -1;
+
+            FluidTintSource tintSource = Minecraft.getInstance()
+                    .getModelManager()
+                    .getFluidStateModelSet()
+                    .get(fluid.getFluid().defaultFluidState())
+                    .fluidTintSource();
+            return tintSource != null ? tintSource.colorAsStack(fluid) : -1;
+        }
+
+        @Override
+        public MapCodec<? extends ItemTintSource> type() {
+            return MAP_CODEC;
+        }
+    }
+
 }

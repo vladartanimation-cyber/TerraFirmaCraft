@@ -1,0 +1,10 @@
+{
+  "model": {
+    "type": "tfc:fluid_container",
+    "fluid": "minecraft:empty",
+    "textures": {
+      "base": "tfc:item/ceramic/jug_empty",
+      "fluid": "tfc:item/ceramic/jug_overlay"
+    }
+  }
+}
