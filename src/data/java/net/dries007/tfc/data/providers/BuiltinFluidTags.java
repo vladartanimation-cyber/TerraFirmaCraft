@@ -15,6 +15,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagBuilder;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.DyeColor;
@@ -173,6 +174,25 @@ public class BuiltinFluidTags extends TagsProvider<Fluid> implements Accessors
         );
 
         //=====TFC Tags=====//
+
+        // Minecraft water behavior and the 26.4 swimming tag.
+        // TFC has a single registry entry per fluid in 26.4, so source and flowing
+        // states are represented by the same Fluid instance.
+        tag(FluidTags.WATER).add(
+            TFCFluids.SALT_WATER.getSource(),
+            TFCFluids.SPRING_WATER.getSource(),
+            TFCFluids.RIVER_WATER.get()
+        );
+        tag(FluidTags.SWIMMABLE).add(
+            TFCFluids.SALT_WATER.getSource(),
+            TFCFluids.SPRING_WATER.getSource(),
+            TFCFluids.RIVER_WATER.get()
+        );
+        tag(Tags.Fluids.WATER).add(
+            TFCFluids.SALT_WATER.getSource(),
+            TFCFluids.SPRING_WATER.getSource(),
+            TFCFluids.RIVER_WATER.get()
+        );
 
         // Any = including flowing
         // Fresh = Only fresh water
