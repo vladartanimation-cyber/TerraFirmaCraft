@@ -10,6 +10,8 @@ import java.util.stream.Stream;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.Holder;
+import java.util.stream.StreamSupport;
 import net.neoforged.neoforge.common.crafting.ICustomIngredient;
 
 /**
@@ -21,14 +23,12 @@ import net.neoforged.neoforge.common.crafting.ICustomIngredient;
 public interface PreciseIngredient extends ICustomIngredient
 {
     @Override
-    default Stream<ItemStack> getItems()
+    default Stream<Holder<Item>> items()
     {
-        // By default, we accept every item, once modified through this ingredient.
-        // This should only be used rarely, when we have a top-level precise ingredient which actually accepts all items
-        return BuiltInRegistries.ITEM.stream()
-            .map(Item::getDefaultInstance)
-            .filter(e -> !e.isEmpty())
-            .map(this::modifyStackForDisplay);
+        // Precise ingredients are modifier predicates used alongside another ingredient.
+        // They may accept any item, while test() applies the additional component/trait check.
+        return StreamSupport.stream(BuiltInRegistries.ITEM.holders().spliterator(), false)
+            .<Holder<Item>>map(holder -> holder);
     }
 
     @Override

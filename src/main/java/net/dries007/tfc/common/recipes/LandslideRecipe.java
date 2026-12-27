@@ -28,6 +28,8 @@ import net.dries007.tfc.common.recipes.ingredients.BlockIngredient;
 import net.dries007.tfc.config.TFCConfig;
 import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.util.collections.IndirectHashCollection;
+import net.minecraft.world.item.crafting.Recipe;
+import net.dries007.tfc.common.recipes.input.NoopInput;
 import net.dries007.tfc.util.data.Support;
 
 /**
@@ -181,13 +183,13 @@ public class LandslideRecipe extends BlockRecipe
 
 
     @Override
-    public RecipeSerializer<?> getSerializer()
+    public RecipeSerializer<? extends Recipe<NoopInput>> getSerializer()
     {
         return TFCRecipeSerializers.LANDSLIDE.get();
     }
 
     @Override
-    public RecipeType<?> getType()
+    public RecipeType<? extends Recipe<NoopInput>> getType()
     {
         return TFCRecipeTypes.LANDSLIDE.get();
     }

@@ -29,7 +29,7 @@ public abstract class BlockRecipe implements INoopInputRecipe, IRecipePredicate<
 {
     public static <R extends BlockRecipe> RecipeSerializer<R> serializer(BiFunction<BlockIngredient, Optional<BlockState>, R> factory)
     {
-        return new RecipeSerializerImpl<>(codec(factory), streamCodec(factory));
+        return RecipeSerializerImpl.create(codec(factory), streamCodec(factory));
     }
 
     public static <R extends BlockRecipe> MapCodec<R> codec(BiFunction<BlockIngredient, Optional<BlockState>, R> factory)
@@ -64,7 +64,6 @@ public abstract class BlockRecipe implements INoopInputRecipe, IRecipePredicate<
         return ingredient.test(state);
     }
 
-    @Override
     public ItemStack getResultItem(HolderLookup.Provider registries)
     {
         return output.map(BlockState::getBlock)

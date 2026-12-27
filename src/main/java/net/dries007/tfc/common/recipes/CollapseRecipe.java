@@ -35,6 +35,8 @@ import net.dries007.tfc.util.collections.IndirectHashCollection;
 import net.dries007.tfc.util.data.Support;
 import net.dries007.tfc.util.events.CollapseEvent;
 import net.dries007.tfc.util.tracker.Collapse;
+import net.minecraft.world.item.crafting.Recipe;
+import net.dries007.tfc.common.recipes.input.NoopInput;
 import net.dries007.tfc.util.tracker.WorldTracker;
 
 /**
@@ -257,13 +259,13 @@ public class CollapseRecipe extends BlockRecipe
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer()
+    public RecipeSerializer<? extends Recipe<NoopInput>> getSerializer()
     {
         return TFCRecipeSerializers.COLLAPSE.get();
     }
 
     @Override
-    public RecipeType<?> getType()
+    public RecipeType<? extends Recipe<NoopInput>> getType()
     {
         return TFCRecipeTypes.COLLAPSE.get();
     }

@@ -17,6 +17,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.common.crafting.ICustomIngredient;
 import net.neoforged.neoforge.common.crafting.IngredientType;
+import net.minecraft.core.Holder;
+import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.common.crafting.IntersectionIngredient;
 
 /**
@@ -50,19 +52,10 @@ public record AndIngredient(List<Ingredient> children) implements ICustomIngredi
     }
 
     @Override
-    public Stream<ItemStack> getItems()
+    public Stream<Holder<Item>> items()
     {
-        return Arrays.stream(children.getFirst().getItems())
-            .map(stack -> {
-                for (Ingredient other : children)
-                {
-                    if (other.getCustomIngredient() instanceof PreciseIngredient precise)
-                    {
-                        stack = precise.modifyStackForDisplay(stack);
-                    }
-                }
-                return stack;
-            });
+        return children.getFirst().items()
+            .filter(item -> children.stream().skip(1).allMatch(child -> child.items().anyMatch(item::equals)));
     }
 
     @Override
