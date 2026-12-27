@@ -47,9 +47,9 @@ public class KrummholzFeature extends TFCFeature<KrummholzConfig>
         // todo: this should not exist, this should use a tag specified by the config, not three separate checks
         boolean validBlock = Helpers.isBlock(below, TFCTags.Blocks.TREE_GROWS_ON);
         if (config.spawnsOnStone())
-            validBlock |= Helpers.isBlock(below, Tags.Blocks.STONES);
+            validBlock |= Helpers.isBlock(below, Tags.BlockItems.STONES.block());
         if (config.spawnsOnGravel())
-            validBlock |= Helpers.isBlock(below, Tags.Blocks.GRAVELS);
+            validBlock |= Helpers.isBlock(below, Tags.BlockItems.GRAVELS.block());
         if (!validBlock)
             return false;
 

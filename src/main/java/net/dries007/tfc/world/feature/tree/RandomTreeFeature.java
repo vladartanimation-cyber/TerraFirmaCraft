@@ -45,7 +45,7 @@ public class RandomTreeFeature extends TFCFeature<RandomTreeConfig>
         final StructureTemplateManager manager = TreeHelpers.getStructureManager(level);
         final StructurePlaceSettings settings = TreeHelpers.getPlacementSettings(level, chunkPos, random);
         final Identifier structureId = config.structureNames().get(random.nextInt(config.structureNames().size()));
-        final StructureTemplate structure = manager.getOrCreate(structureId);
+        final StructureTemplate structure = manager.getOrEmpty(structureId);
         if (((StructureTemplateAccessor) structure).accessor$getPalettes().isEmpty())
         {
             throw new IllegalStateException("Empty structure: " + structureId);

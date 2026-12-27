@@ -42,8 +42,8 @@ public class OverlayTreeFeature extends TFCFeature<OverlayTreeConfig>
         final BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos().set(pos);
         final StructureTemplateManager manager = TreeHelpers.getStructureManager(level);
         final StructurePlaceSettings settings = TreeHelpers.getPlacementSettings(level, chunkPos, random);
-        final StructureTemplate structureBase = manager.getOrCreate(config.base());
-        final StructureTemplate structureOverlay = manager.getOrCreate(config.overlay());
+        final StructureTemplate structureBase = manager.getOrEmpty(config.base());
+        final StructureTemplate structureOverlay = manager.getOrEmpty(config.overlay());
 
         if (TreeHelpers.isValidLocation(level, pos, settings, config.placement()))
         {

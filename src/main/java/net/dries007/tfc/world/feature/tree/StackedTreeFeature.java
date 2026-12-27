@@ -60,7 +60,7 @@ public class StackedTreeFeature extends TFCFeature<StackedTreeConfig>
                     for (int i = 0; i < layerCount; i++)
                     {
                         final Identifier structureId = layer.templates().get(random.nextInt(layer.templates().size()));
-                        final StructureTemplate structure = manager.getOrCreate(structureId);
+                        final StructureTemplate structure = manager.getOrEmpty(structureId);
                         // todo: randomize the settings rotation + mirror before each layer.
                         // last time I tried this it broke something with 2x2 structures - they were offset by 1 and I hate fixing those issues
                         TreeHelpers.placeTemplate(structure, settings, level, mutablePos.subtract(TreeHelpers.transformCenter(structure.getSize(), settings)));
