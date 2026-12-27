@@ -456,7 +456,7 @@ public final class SelfTests
         final List<Item> errors = manager.getRecipes().stream()
             .filter(recipe -> recipe.value().getType() == TFCRecipeTypes.LOOM.get())
             .map(recipe -> (LoomRecipe) recipe.value())
-            .flatMap(recipe -> Arrays.stream(recipe.getItemStackIngredient().ingredient().getItems()))
+            .flatMap(recipe -> recipe.getItemStackIngredient().ingredient().items().map(Holder::value))
             .map(ItemStack::getItem)
             .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
             .entrySet().stream().filter(m -> m.getValue() > 1)
@@ -470,13 +470,20 @@ public final class SelfTests
             .filter(recipe -> recipe.value().getType() == TFCRecipeTypes.CASTING.get())
             .map(recipe -> (CastingRecipe) recipe.value())
             .map(holder -> {
-                for (ItemStack stack : holder.getIngredient().getItems())
+                for (Holder<Item> item : holder.getIngredient().items())
+                {
+                    ItemStack stack = new ItemStack(item.value());
+                    final IMold mold = IMold.get(stack);
+                    if (mold == null) return "Item is not a mold: " + stack;
+                    for (Holder<Fluid> fluid : holder.getFluidIngredient().ingredient().fluids())
+                        if (!mold.isFluidValid(0, new FluidStack(fluid.value(), holder.getFluidIngredient().amount())))
+                            return "Mold " + stack + " cannot contain " + new FluidStack(fluid.value(), holder.getFluidIngredient().amount());
+                }
+                /*old_loop_removed*/ for (ItemStack stack : holder.getIngredient().getItems())
                 {
                     final IMold mold = IMold.get(stack);
                     if (mold == null) return "Item is not a mold: " + stack;
-                    for (FluidStack fluid : holder.getFluidIngredient().getFluids())
-                        if (!mold.isFluidValid(0, fluid))
-                            return "Mold " + stack + " cannot contain " + fluid;
+                    
                 }
                 return null;
             })
@@ -491,7 +498,7 @@ public final class SelfTests
         final List<ItemStack> errors = manager.getRecipes().stream()
             .filter(recipe -> recipe.value().getType() == TFCRecipeTypes.HEATING.get())
             .map(recipe -> (HeatingRecipe) recipe.value())
-            .flatMap(recipe -> Arrays.stream(recipe.getIngredient().getItems()))
+            .flatMap(recipe -> recipe.getIngredient().items().map(Holder::value).map(ItemStack::new))
             .filter(stack -> HeatCapability.getDefinition(stack) == null)
             .toList();
         return logErrors("{} items found as ingredients to heating recipes without a heat definition!", errors, LOGGER);
