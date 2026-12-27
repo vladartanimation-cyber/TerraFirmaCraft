@@ -23,6 +23,7 @@ import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
@@ -36,7 +37,6 @@ import net.dries007.tfc.common.capabilities.TFCItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.recipes.outputs.ItemStackProvider;
-import net.dries007.tfc.mixin.accessor.RecipeManagerAccessor;
 import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.util.collections.IndirectHashCollection;
 
@@ -212,12 +212,21 @@ public final class RecipeHelpers
 
     public static <R extends Recipe<?>> Collection<RecipeHolder<R>> getRecipes(Level level, Supplier<RecipeType<R>> type)
     {
-        return getRecipes(level.getRecipeManager(), type);
+        final var server = level.getServer();
+        return server != null
+            ? getRecipes(server.getRecipeManager().recipeMap(), type)
+            : getRecipes(Helpers.getUnsafeRecipeMap(), type);
     }
 
     public static <R extends Recipe<?>> Collection<RecipeHolder<R>> getRecipes(RecipeManager recipeManager, Supplier<RecipeType<R>> type)
     {
-        return ((RecipeManagerAccessor) recipeManager).invoke$byType(type.get());
+        return getRecipes(recipeManager.recipeMap(), type);
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static <R extends Recipe<?>> Collection<RecipeHolder<R>> getRecipes(RecipeMap recipes, Supplier<RecipeType<R>> type)
+    {
+        return (Collection) recipes.byType((RecipeType) type.get());
     }
 
     public static int dissolveRowColumn(int row, int column, int width)
