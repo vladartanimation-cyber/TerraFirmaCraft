@@ -139,7 +139,7 @@ public class ThatchBedBlock extends BedBlock implements EntityBlockExtension, IF
             serverPlayer.startSleepInBed(this, state, getBedRule(level, pos), pos).ifLeft(problem -> {
                 if (problem.message() != null)
                 {
-                    player.sendOverlayMessage(problem.getMessage());
+                    player.sendOverlayMessage(problem.message());
                 }
             }).ifRight(unit -> {
                 // In this case vanilla sets the spawn point in startSleepInBed.
