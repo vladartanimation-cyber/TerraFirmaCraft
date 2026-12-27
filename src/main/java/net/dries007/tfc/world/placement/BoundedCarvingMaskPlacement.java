@@ -13,34 +13,31 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.CarvingMask;
-import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
 
-
-
+import net.dries007.tfc.common.TFCAttachments;
 import net.dries007.tfc.util.Helpers;
 
 /**
- * Extension of the vanilla carving mask decorator which allows min and max y bounds.
+ * Places features only at positions recorded in the chunk's world-generation carving mask,
+ * with optional vertical bounds.
  */
 public class BoundedCarvingMaskPlacement extends StreamPlacementModifier
 {
     public static final MapCodec<BoundedCarvingMaskPlacement> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         VerticalAnchor.CODEC.optionalFieldOf("min_y", VerticalAnchor.bottom()).forGetter(c -> c.minY),
-        VerticalAnchor.CODEC.optionalFieldOf("max_y", VerticalAnchor.top()).forGetter(c -> c.maxY),
-        GenerationStep.Carving.CODEC.fieldOf("step").forGetter(c -> c.step)
+        VerticalAnchor.CODEC.optionalFieldOf("max_y", VerticalAnchor.top()).forGetter(c -> c.maxY)
     ).apply(instance, BoundedCarvingMaskPlacement::new));
 
     private final VerticalAnchor minY;
     private final VerticalAnchor maxY;
-    private final GenerationStep.Carving step;
 
-    public BoundedCarvingMaskPlacement(VerticalAnchor minY, VerticalAnchor maxY, GenerationStep.Carving step)
+    public BoundedCarvingMaskPlacement(VerticalAnchor minY, VerticalAnchor maxY)
     {
         this.minY = minY;
         this.maxY = maxY;
-        this.step = step;
     }
 
     @Override
@@ -53,10 +50,37 @@ public class BoundedCarvingMaskPlacement extends StreamPlacementModifier
     public Stream<BlockPos> getPositions(PlacementContext context, RandomSource random, BlockPos pos)
     {
         final ChunkPos chunkPos = Helpers.chunkPos(pos);
-        final CarvingMask carvingMask = context.getCarvingMask(chunkPos, step);
-        final int minY = this.minY.resolveY(context);
-        final int maxY = this.maxY.resolveY(context);
+        final ChunkAccess chunk = context.level().getChunk(chunkPos.x, chunkPos.z);
+        final CarvingMask carvingMask = chunk.getExistingDataOrNull(TFCAttachments.CARVING_MASK.get());
+        if (carvingMask == null)
+        {
+            return Stream.empty();
+        }
 
-        return carvingMask.stream(chunkPos).filter(p -> p.getY() >= minY && p.getY() <= maxY);
+        final int minY = Math.max(this.minY.resolveY(context.verticalAnchorContext()), carvingMask.minY());
+        final int maxY = Math.min(this.maxY.resolveY(context.verticalAnchorContext()), carvingMask.maxY() - 1);
+        if (minY > maxY)
+        {
+            return Stream.empty();
+        }
+
+        final int minX = chunkPos.getMinBlockX();
+        final int minZ = chunkPos.getMinBlockZ();
+        final Stream.Builder<BlockPos> positions = Stream.builder();
+        for (int x = 0; x < 16; x++)
+        {
+            for (int z = 0; z < 16; z++)
+            {
+                final CarvingMask.Column column = carvingMask.getColumn(minX + x, minZ + z);
+                for (int y = minY; y <= maxY; y++)
+                {
+                    if (column.isCarved(y))
+                    {
+                        positions.add(new BlockPos(minX + x, y, minZ + z));
+                    }
+                }
+            }
+        }
+        return positions.build();
     }
 }
