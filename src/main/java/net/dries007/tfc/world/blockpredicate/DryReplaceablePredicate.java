@@ -30,6 +30,6 @@ public enum DryReplaceablePredicate implements BlockPredicate
     @Override
     public boolean test(LevelAccessor level, BlockPos pos)
     {
-        return EnvironmentHelpers.isWorldgenReplaceable(level.getBlockState(pos)) && level.getFluidState(pos).getType().isSame(Fluids.EMPTY);
+        return EnvironmentHelpers.isWorldgenReplaceable(level.getBlockState(pos)) && level.getFluidState(pos).getType() == Fluids.EMPTY;
     }
 }

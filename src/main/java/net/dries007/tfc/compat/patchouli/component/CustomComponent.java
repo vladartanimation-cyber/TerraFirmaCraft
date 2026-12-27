@@ -159,7 +159,6 @@ public abstract class CustomComponent implements ICustomComponent
 
     protected Optional<Component> asTextComponent(JsonElement json)
     {
-        final Component text;
         try
         {
             return ComponentSerialization.CODEC.parse(provider.createSerializationContext(JsonOps.INSTANCE), json)
@@ -170,12 +169,6 @@ public abstract class CustomComponent implements ICustomComponent
             LOGGER.error("Cannot load text component from json {}: {}", json, e);
             return Optional.empty();
         }
-        if (text == null)
-        {
-            LOGGER.error("Cannot load text component from json {}", json);
-            return Optional.empty();
-        }
-        return Optional.of(text);
     }
 
     @SuppressWarnings("unchecked")

@@ -43,6 +43,7 @@ import net.dries007.tfc.world.surface.builder.ShoreAndOceanSurfaceBuilder;
 import net.dries007.tfc.world.surface.builder.SimpleSurfaceBuilder;
 import net.dries007.tfc.world.surface.builder.StoneCirclesSurfaceBuilder;
 
+import net.minecraft.core.Holder;
 import static net.dries007.tfc.world.biome.BiomeBuilder.*;
 
 public final class TFCBiomes
@@ -276,6 +277,7 @@ public final class TFCBiomes
             .lookupOrThrow(Registries.BIOME)
             .getResourceKey(biome)
             .flatMap(key -> REGISTRY.get(ResourceKey.create(KEY, key.identifier())))
+            .map(Holder::value)
             .orElse(null);
     }
 

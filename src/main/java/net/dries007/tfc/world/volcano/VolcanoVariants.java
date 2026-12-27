@@ -116,7 +116,7 @@ public class VolcanoVariants
                 }
                 else
                 {
-                    buildNormalSurfaceWithStrata(context, unerodedHeight, preVolcanicHeight, oceanFloorHeight, 0, noise, seed, SurfaceStates.VOLCANIC_TOP_GRASS_TO_TUFF_GRAVEL, SurfaceStates.VOLCANIC_MID_DIRT_TO_TUFF_GRAVEL, Fluids.LAVA.getSource().createLegacyBlock());
+                    buildNormalSurfaceWithStrata(context, unerodedHeight, preVolcanicHeight, oceanFloorHeight, 0, noise, seed, SurfaceStates.VOLCANIC_TOP_GRASS_TO_TUFF_GRAVEL, SurfaceStates.VOLCANIC_MID_DIRT_TO_TUFF_GRAVEL, Fluids.LAVA.getSource().defaultFluidState().createLegacyBlock());
                 }
                 return true;
             }
@@ -313,7 +313,7 @@ public class VolcanoVariants
                     // We swap out the fluid for a variant inspired by Kawah Ijen
                     // Need to use the same hash as the feature placement to make sure things line up
                     final double featurePlacementHash = Helpers.hashDouble(cell.noise(), 3199);
-                    final BlockState fluid = featurePlacementHash < 0.83 ? Fluids.WATER.getSource().createLegacyBlock() : TFCFluids.SPRING_WATER.getSource().createLegacyBlock();
+                    final BlockState fluid = featurePlacementHash < 0.83 ? Fluids.WATER.getSource().defaultFluidState().createLegacyBlock() : TFCFluids.SPRING_WATER.getSource().defaultFluidState().createLegacyBlock();
                     buildNormalSurfaceWithStrata(context, unerodedHeight, preVolcanicHeight, Math.max(landHeight, Math.min(oceanFloorHeight, context.getSeaLevel())), waterHeight, noise, seed, SurfaceStates.VOLCANIC_TOP_GRASS_TO_TUFF_GRAVEL, SurfaceStates.VOLCANIC_MID_DIRT_TO_TUFF_GRAVEL, fluid);
                 }
                 return true;
@@ -441,7 +441,7 @@ public class VolcanoVariants
                 }
                 else
                 {
-                    buildNormalSurfaceWithStrata(context, unerodedHeight, preVolcanicHeight, oceanFloorHeight, 0, noise, seed, SurfaceStates.VOLCANIC_TOP_GRASS_TO_TUFF_GRAVEL, SurfaceStates.VOLCANIC_MID_DIRT_TO_TUFF_GRAVEL, Fluids.LAVA.getSource().createLegacyBlock());
+                    buildNormalSurfaceWithStrata(context, unerodedHeight, preVolcanicHeight, oceanFloorHeight, 0, noise, seed, SurfaceStates.VOLCANIC_TOP_GRASS_TO_TUFF_GRAVEL, SurfaceStates.VOLCANIC_MID_DIRT_TO_TUFF_GRAVEL, Fluids.LAVA.getSource().defaultFluidState().createLegacyBlock());
                 }
                 return true;
             }
@@ -795,7 +795,7 @@ public class VolcanoVariants
                 }
                 else
                 {
-                    buildNormalSurfaceWithStrata(context, unerodedHeight, preVolcanicHeight, oceanFloorHeight, 0, noise, seed, SurfaceStates.VOLCANIC_TOP_GRASS_TO_TUFF_GRAVEL, SurfaceStates.VOLCANIC_MID_DIRT_TO_TUFF_GRAVEL, Fluids.WATER.getSource().createLegacyBlock());
+                    buildNormalSurfaceWithStrata(context, unerodedHeight, preVolcanicHeight, oceanFloorHeight, 0, noise, seed, SurfaceStates.VOLCANIC_TOP_GRASS_TO_TUFF_GRAVEL, SurfaceStates.VOLCANIC_MID_DIRT_TO_TUFF_GRAVEL, Fluids.WATER.getSource().defaultFluidState().createLegacyBlock());
                 }
                 return true;
             }

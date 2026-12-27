@@ -156,7 +156,7 @@ public final class RegionChunkDataGenerator implements ChunkDataGenerator
 
         // Update the groundwater layer with the new influenced values, and then clamp to within the target range
         final LerpFloatLayer baseGroundwaterLayer = new LerpFloatLayer(groundwater00, groundwater01, groundwater10, groundwater11)
-            .apply(value -> Mth.clamp(value, 0, 500));
+            .apply(value -> Math.clamp(value, 0f, 500f));
 
         // This layer is sampled per-chunk, to avoid the waste of two additional zoom layers
         final ForestType forestType = forestTypeLayer.get(blockX >> 4, blockZ >> 4);

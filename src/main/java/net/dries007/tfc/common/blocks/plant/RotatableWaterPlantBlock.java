@@ -41,6 +41,8 @@ import net.dries007.tfc.common.fluids.TFCFluids;
 import net.dries007.tfc.util.Helpers;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.redstone.Orientation;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.world.phys.Vec3;
 import net.dries007.tfc.util.registry.RegistryPlant;
 
 public abstract class RotatableWaterPlantBlock extends WaterPlantBlock
@@ -156,7 +158,7 @@ public abstract class RotatableWaterPlantBlock extends WaterPlantBlock
     {
         if (!level.isClientSide() && level.getFluidState(pos).getType() == TFCFluids.SALT_WATER.getSource())
         {
-            if (level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(pos.getCenter(), 1, 1, 1)).isEmpty())
+            if (level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(Vec3.atCenterOf(pos), 1, 1, 1)).isEmpty())
             {
                 level.setBlock(pos, state.setValue(OPEN, true), Block.UPDATE_ALL);
             }
@@ -168,7 +170,7 @@ public abstract class RotatableWaterPlantBlock extends WaterPlantBlock
     }
 
     @Override
-    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity)
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise)
     {
         if (!level.isClientSide() && state.getValue(OPEN))
         {
