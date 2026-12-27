@@ -10,8 +10,6 @@ import net.dries007.tfc.common.capabilities.TFCItemHandler;
 
 import java.util.Map;
 import java.util.stream.Collectors;
-import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,7 +24,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -161,15 +158,10 @@ public class GrillBlock extends FirepitBlock implements IHighlightHandler
     }
 
     @Override
-    public boolean drawHighlight(Level level, BlockPos pos, Player player, BlockHitResult rayTrace, PoseStack stack, MultiBufferSource buffers, Vec3 rendererPosition)
+    public VoxelShape getHighlightShape(Level level, BlockPos pos, Player player, BlockHitResult rayTrace)
     {
         final int slot = getSlotForSelection(rayTrace);
-        if (slot != -1)
-        {
-            IHighlightHandler.drawBox(stack, SLOT_RENDER_SHAPES.get(slot), buffers, pos, rendererPosition, 1f, 0f, 0f, 1f);
-            return true;
-        }
-        return false;
+        return slot != -1 ? SLOT_RENDER_SHAPES.get(slot) : null;
     }
 
     @Override
