@@ -8,7 +8,7 @@ package net.dries007.tfc.world.feature.vein;
 
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
+
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.util.collections.IWeighted;
@@ -16,7 +16,7 @@ import net.dries007.tfc.util.collections.IWeighted;
 /**
  * An interface representing a configuration for a given individual vein type. It is implemented as an interface with an accessor for {@link #config()} to play better with composition of codecs.
  */
-public interface IVeinConfig extends FeatureConfiguration
+public interface IVeinConfig
 {
     /**
      * @return The core {@link VeinConfig} properties for this {@link IVeinConfig}.

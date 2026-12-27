@@ -17,9 +17,9 @@ import net.dries007.tfc.world.noise.Metaballs3D;
 
 public class ClusterVeinFeature extends VeinFeature<ClusterVeinConfig, ClusterVeinFeature.Vein>
 {
-    public ClusterVeinFeature(Codec<ClusterVeinConfig> codec)
+    public ClusterVeinFeature(ClusterVeinConfig config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override

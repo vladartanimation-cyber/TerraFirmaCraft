@@ -6,6 +6,10 @@
 
 package net.dries007.tfc.world.feature.vein;
 
+import net.dries007.tfc.world.feature.TFCFeaturePlaceContext;
+
+import net.dries007.tfc.world.feature.TFCFeature;
+
 import java.util.ArrayList;
 import java.util.List;
 import com.mojang.serialization.Codec;
@@ -19,7 +23,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldGenerationContext;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.material.Fluids;
 import org.jetbrains.annotations.Nullable;
@@ -28,17 +32,17 @@ import net.dries007.tfc.common.fluids.FluidHelpers;
 import net.dries007.tfc.util.EnvironmentHelpers;
 import net.dries007.tfc.util.Helpers;
 
-public abstract class VeinFeature<C extends IVeinConfig, V extends IVein> extends Feature<C>
+public abstract class VeinFeature<C extends IVeinConfig, V extends IVein> extends TFCFeature<C>
 {
     private static final int MAX_VEIN_Y_NO_ORE_PLACED = Integer.MIN_VALUE;
 
-    public VeinFeature(Codec<C> codec)
+    public VeinFeature(C config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<C> context)
+    public boolean place(TFCFeaturePlaceContext<C> context)
     {
         final WorldGenLevel level = context.level();
         final BlockPos pos = context.origin();

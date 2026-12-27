@@ -18,9 +18,9 @@ import net.dries007.tfc.util.Helpers;
 
 public class KaolinDiscVeinFeature extends DiscVeinFeature
 {
-    public KaolinDiscVeinFeature(Codec<DiscVeinConfig> codec)
+    public KaolinDiscVeinFeature(DiscVeinConfig config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override

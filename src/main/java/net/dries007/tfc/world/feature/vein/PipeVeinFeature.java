@@ -22,9 +22,9 @@ public class PipeVeinFeature extends VeinFeature<PipeVeinConfig, PipeVeinFeature
 {
     public static final Noise3D radiusEdgeNoise = new OpenSimplex3D(15189385L).octaves(2).scaled(0, -9);
 
-    public PipeVeinFeature(Codec<PipeVeinConfig> codec)
+    public PipeVeinFeature(PipeVeinConfig config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override

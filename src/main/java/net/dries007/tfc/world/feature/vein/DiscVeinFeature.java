@@ -17,9 +17,9 @@ import net.dries007.tfc.world.noise.Metaballs2D;
 
 public class DiscVeinFeature extends VeinFeature<DiscVeinConfig, DiscVeinFeature.Vein>
 {
-    public DiscVeinFeature(Codec<DiscVeinConfig> codec)
+    public DiscVeinFeature(DiscVeinConfig config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
