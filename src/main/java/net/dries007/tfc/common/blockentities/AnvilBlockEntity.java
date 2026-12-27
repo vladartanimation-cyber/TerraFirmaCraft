@@ -310,7 +310,7 @@ public class AnvilBlockEntity extends InventoryBlockEntity<AnvilBlockEntity.Anvi
             if (recipe.checkComplete(inventory))
             {
                 // Recipe completed, so consume inputs and add outputs
-                final ItemStack outputStack = recipe.assemble(inventory, level.registryAccess());
+                final ItemStack outputStack = recipe.assemble(inventory);
                 final @Nullable IHeat outputHeat = HeatCapability.get(outputStack);
 
                 // Always preserve heat of the input
@@ -403,7 +403,7 @@ public class AnvilBlockEntity extends InventoryBlockEntity<AnvilBlockEntity.Anvi
             if (recipe.checkComplete(inventory))
             {
                 // Recipe completed, so consume inputs and add outputs
-                final ItemStack outputStack = recipe.assemble(inventory, level.registryAccess());
+                final ItemStack outputStack = recipe.assemble(inventory);
                 final @Nullable IHeat outputHeat = HeatCapability.get(outputStack);
 
                 // Always preserve heat of the input
