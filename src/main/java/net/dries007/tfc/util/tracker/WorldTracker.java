@@ -243,7 +243,7 @@ public final class WorldTracker
                 landslideTicks.add(new TickEntry(landslideNbt.getCompoundOrEmpty(i)));
             }
 
-            long[] isolatedNbt = nbt.getLongArray("isolatedPositions").orElseGet(() -> new long[0]).orElseGet(() -> new long[0]);
+            long[] isolatedNbt = nbt.getLongArray("isolatedPositions").orElseGet(() -> new long[0]);
             Arrays.stream(isolatedNbt).mapToObj(BlockPos::of).forEach(isolatedPositions::add);
 
             ListTag collapseNbt = nbt.getListOrEmpty("collapsesInProgress");
