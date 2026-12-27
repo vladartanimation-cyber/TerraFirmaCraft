@@ -27,8 +27,10 @@ public class TFCAnimalRenderState extends LivingEntityRenderState
     public boolean isSitting;
     public boolean hurtByEntity;
     public boolean bearCrawlsOn;
+    public boolean isTelegraphingAttack;
 
     public float landSpeed;
+    public int telegraphAttackTick;
     public float headRollAngle;
     public float geneticScale = 1.0F;
     public float flap;

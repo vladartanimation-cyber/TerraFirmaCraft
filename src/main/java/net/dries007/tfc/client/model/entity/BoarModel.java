@@ -20,7 +20,8 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 
-import net.dries007.tfc.common.entities.EntityHelpers;
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
+
 import net.dries007.tfc.common.entities.prey.RammingPrey;
 
 public class BoarModel extends HierarchicalAnimatedModel<RammingPrey>
@@ -294,15 +295,17 @@ public class BoarModel extends HierarchicalAnimatedModel<RammingPrey>
     }
 
     @Override
-    public void setupAnim(RammingPrey entity, float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw, float headPitch)
+    public void setupAnim(TFCAnimalRenderState state)
     {
-        super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, headYaw, headPitch);
-        if (EntityHelpers.isMovingOnLand(entity))
+        super.setupAnim(state);
+        final float limbSwing = state.walkAnimationPos;
+        final float limbSwingAmount = state.walkAnimationSpeed;
+        if (state.isMovingOnLand)
         {
-            final float speed = getAdjustedLandSpeed(entity);
-            if (entity.getTelegraphAttackTick() > 0)
+            final float speed = Math.min(state.landSpeed, 8f);
+            if (state.telegraphAttackTick > 0)
             {
-                animateWalk(BOAR_RUN, limbSwing, limbSwingAmount, 1F, 3 * speed);
+                this.animateWalk(BOAR_RUN, limbSwing, limbSwingAmount, 1F, 3 * speed);
             }
             else
             {
@@ -313,17 +316,15 @@ public class BoarModel extends HierarchicalAnimatedModel<RammingPrey>
             }
         }
 
-        if (entity.isTelegraphingAttack())
+        if (state.isTelegraphingAttack)
         {
-            //Note for re-use: telegraph animations should be 1 second long, or the float here should be multiplied by their length
-            //animate(entity.telegraphAnimation, BOAR_PREPARE_CHARGE, entity.getTelegraphAnimationProgress());
-            this.head.xRot = entity.getTelegraphAttackTick() * 2 * Constants.DEG_TO_RAD;
+            this.head.xRot = state.telegraphAttackTick * 2 * Constants.DEG_TO_RAD;
         }
         else
         {
-            this.head.xRot = headPitch * Constants.DEG_TO_RAD;
-            this.head.yRot = headYaw * Constants.DEG_TO_RAD;
+            this.head.xRot = state.xRot * Constants.DEG_TO_RAD;
+            this.head.yRot = state.yRot * Constants.DEG_TO_RAD;
         }
-        this.animate(entity.attackingAnimation, BOAR_HEADBUTT, ageInTicks);
+        this.animate(state.attackingAnimation, BOAR_HEADBUTT, state.ageInTicks);
     }
 }

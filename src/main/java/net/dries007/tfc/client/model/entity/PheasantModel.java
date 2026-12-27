@@ -23,7 +23,8 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
-import net.dries007.tfc.common.entities.prey.WingedPrey;
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
+
 
 public class PheasantModel extends HierarchicalAnimatedModel<WingedPrey>
 {
@@ -167,17 +168,16 @@ public class PheasantModel extends HierarchicalAnimatedModel<WingedPrey>
     }
 
     @Override
-    public void setupAnim(WingedPrey entity, float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw, float headPitch)
+    public void setupAnim(TFCAnimalRenderState state)
     {
-        super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, headYaw, headPitch);
-        this.animateWalk(PHEASANT_WALK, limbSwing, limbSwingAmount, 1f, 2.5f);
-        if (!entity.onGround())
+        super.setupAnim(state);
+        this.animateWalk(PHEASANT_WALK, state.walkAnimationPos, state.walkAnimationSpeed, 1f, 2.5f);
+        if (!state.isOnGround)
         {
-            wingR.zRot = ageInTicks;
-            wingL.zRot = -ageInTicks;
+            wingR.zRot = state.ageInTicks;
+            wingL.zRot = -state.ageInTicks;
         }
-
-        this.neck.xRot = headPitch * Constants.DEG_TO_RAD;
-        this.neck.yRot = headYaw * Constants.DEG_TO_RAD;
+        this.neck.xRot = state.xRot * Constants.DEG_TO_RAD;
+        this.neck.yRot = state.yRot * Constants.DEG_TO_RAD;
     }
 }

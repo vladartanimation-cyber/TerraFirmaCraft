@@ -23,7 +23,8 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
-import net.dries007.tfc.common.entities.EntityHelpers;
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
+
 import net.dries007.tfc.common.entities.prey.RammingPrey;
 
 public class WildebeestModel extends HierarchicalAnimatedModel<RammingPrey>
@@ -95,35 +96,35 @@ public class WildebeestModel extends HierarchicalAnimatedModel<RammingPrey>
     }
 
     @Override
-    public void setupAnim(RammingPrey entity, float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw, float headPitch)
+    public void setupAnim(TFCAnimalRenderState state)
     {
-        super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, headYaw, headPitch);
-        if (EntityHelpers.isMovingOnLand(entity))
+        super.setupAnim(state);
+        final float limbSwing = state.walkAnimationPos;
+        final float limbSwingAmount = state.walkAnimationSpeed;
+        if (state.isMovingOnLand)
         {
-            final float speed = getAdjustedLandSpeed(entity);
-            if (entity.getTelegraphAttackTick() > 0)
+            final float speed = Math.min(state.landSpeed, 8f);
+            if (state.telegraphAttackTick > 0)
             {
-                animateWalk(WILDEBEEST_RUN, limbSwing, limbSwingAmount, 1F, 3 * speed);
+                this.animateWalk(WILDEBEEST_RUN, limbSwing, limbSwingAmount, 1F, 3 * speed);
             }
             else
             {
-                animateWalk(WILDEBEEST_WALK, limbSwing, limbSwingAmount, 3F, 4 * speed);
+                this.animateWalk(WILDEBEEST_WALK, limbSwing, limbSwingAmount, 3F, 4 * speed);
             }
         }
 
-        if (entity.isTelegraphingAttack())
+        if (state.isTelegraphingAttack)
         {
-            //Note for re-use: telegraph animations should be 1 second long, or the float here should be multiplied by their length
-            //animate(entity.telegraphAnimation, BOAR_PREPARE_CHARGE, entity.getTelegraphAnimationProgress());
-            this.head.xRot = (entity.getTelegraphAttackTick() + 50) * Constants.DEG_TO_RAD;
-            this.neck.xRot = entity.getTelegraphAttackTick() * Constants.DEG_TO_RAD;
+            this.head.xRot = (state.telegraphAttackTick + 50) * Constants.DEG_TO_RAD;
+            this.neck.xRot = state.telegraphAttackTick * Constants.DEG_TO_RAD;
         }
         else
         {
-            this.head.xRot = (headPitch + 50) * Constants.DEG_TO_RAD;
-            this.head.yRot = headYaw * Constants.DEG_TO_RAD;
+            this.head.xRot = (state.xRot + 50) * Constants.DEG_TO_RAD;
+            this.head.yRot = state.yRot * Constants.DEG_TO_RAD;
         }
-        this.animate(entity.attackingAnimation, WILDEBEEST_ATTACK, ageInTicks);
+        this.animate(state.attackingAnimation, WILDEBEEST_ATTACK, state.ageInTicks);
     }
 
     public static final AnimationDefinition WILDEBEEST_RUN = AnimationDefinition.Builder.withLength(0.5f).looping()

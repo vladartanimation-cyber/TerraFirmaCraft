@@ -18,6 +18,8 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
+
 import net.dries007.tfc.common.entities.prey.RammingPrey;
 
 public class BisonModel extends HierarchicalAnimatedModel<RammingPrey>
@@ -269,11 +271,13 @@ public class BisonModel extends HierarchicalAnimatedModel<RammingPrey>
 
 
     @Override
-    public void setupAnim(RammingPrey entity, float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw, float headPitch)
+    public void setupAnim(TFCAnimalRenderState state)
     {
-        super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, headYaw, headPitch);
+        super.setupAnim(state);
 
-        final float speed = getAdjustedLandSpeed(entity);
+        final float limbSwing = state.walkAnimationPos;
+        final float limbSwingAmount = state.walkAnimationSpeed;
+        final float speed = Math.min(state.landSpeed, 8f);
         if (speed > 1f)
         {
             this.animateWalk(BISON_RUN, limbSwing, limbSwingAmount, 1f, 2.5f);
@@ -283,16 +287,14 @@ public class BisonModel extends HierarchicalAnimatedModel<RammingPrey>
             this.animateWalk(BISON_WALK, limbSwing, limbSwingAmount, 1f, 5f);
         }
 
-        if (entity.isTelegraphingAttack())
+        if (state.isTelegraphingAttack)
         {
-            //Note for re-use: telegraph animations should be 1 second long, or the float here should be multiplied by their length
-            //animate(entity.telegraphAnimation, BOAR_PREPARE_CHARGE, entity.getTelegraphAnimationProgress());
-            this.head.xRot = entity.getTelegraphAttackTick() * Constants.DEG_TO_RAD * -1;
+            this.head.xRot = state.telegraphAttackTick * Constants.DEG_TO_RAD * -1;
         }
         else
         {
-            this.head.xRot = headPitch * Constants.DEG_TO_RAD;
-            this.head.yRot = headYaw * Constants.DEG_TO_RAD;
+            this.head.xRot = state.xRot * Constants.DEG_TO_RAD;
+            this.head.yRot = state.yRot * Constants.DEG_TO_RAD;
         }
     }
 

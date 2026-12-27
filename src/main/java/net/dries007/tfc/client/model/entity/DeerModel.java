@@ -20,7 +20,8 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
-import net.dries007.tfc.common.entities.prey.Prey;
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
+
 
 public class DeerModel extends HierarchicalAnimatedModel<Prey>
 {
@@ -112,23 +113,20 @@ public class DeerModel extends HierarchicalAnimatedModel<Prey>
     }
 
     @Override
-    public void setupAnim(Prey entity, float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw, float headPitch)
+    public void setupAnim(TFCAnimalRenderState state)
     {
-        super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, headYaw, headPitch);
-        final boolean antlers = entity.displayMaleCharacteristics();
-        Stream.concat(antler1.getAllParts(), antler2.getAllParts()).forEach(p -> p.visible = antlers);
-        final float speed = getAdjustedLandSpeed(entity);
+        super.setupAnim(state);
+        Stream.concat(antler1.getAllParts(), antler2.getAllParts()).forEach(p -> p.visible = state.displayMaleCharacteristics);
+        final float speed = Math.min(state.landSpeed, 8f);
         if (speed > 1.1f)
         {
-            this.animateWalk(DEER_RUN, limbSwing, limbSwingAmount, 1f, 2.5f);
+            this.animateWalk(DEER_RUN, state.walkAnimationPos, state.walkAnimationSpeed, 1f, 2.5f);
         }
         else
         {
-            this.animateWalk(DEER_WALK, limbSwing, limbSwingAmount, 2.5f, 2.5f);
+            this.animateWalk(DEER_WALK, state.walkAnimationPos, state.walkAnimationSpeed, 2.5f, 2.5f);
         }
-
-
-        this.head.xRot = headPitch * Constants.DEG_TO_RAD;
-        this.head.yRot = headYaw * Constants.DEG_TO_RAD;
+        this.head.xRot = state.xRot * Constants.DEG_TO_RAD;
+        this.head.yRot = state.yRot * Constants.DEG_TO_RAD;
     }
 }

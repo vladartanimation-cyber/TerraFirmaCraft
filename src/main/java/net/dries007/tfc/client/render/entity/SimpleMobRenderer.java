@@ -26,6 +26,7 @@ import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.client.RenderHelpers;
 import net.dries007.tfc.common.TFCTags;
+import net.dries007.tfc.common.entities.GenderedRenderAnimal;
 import net.dries007.tfc.common.entities.EntityHelpers;
 import net.dries007.tfc.common.entities.aquatic.AquaticCritter;
 import net.dries007.tfc.common.entities.aquatic.Jellyfish;
@@ -34,6 +35,7 @@ import net.dries007.tfc.common.entities.aquatic.Penguin;
 import net.dries007.tfc.common.entities.aquatic.TFCDolphin;
 import net.dries007.tfc.common.entities.aquatic.TFCTurtle;
 import net.dries007.tfc.common.entities.prey.Pest;
+import net.dries007.tfc.common.entities.prey.RammingPrey;
 import net.dries007.tfc.common.entities.prey.Prey;
 import net.dries007.tfc.common.entities.prey.WildAnimal;
 import net.dries007.tfc.common.entities.predator.Predator;
@@ -78,6 +80,11 @@ public class SimpleMobRenderer<T extends Mob, M extends EntityModel<? super TFCA
         state.isAggressive = entity.isAggressive();
         state.isMovingOnLand = EntityHelpers.isMovingOnLand(entity);
         state.isMale = entity instanceof WildAnimal wildAnimal && wildAnimal.isMale();
+        if (entity instanceof GenderedRenderAnimal gendered)
+        {
+            state.displayMaleCharacteristics = gendered.displayMaleCharacteristics();
+            state.displayFemaleCharacteristics = gendered.displayFemaleCharacteristics();
+        }
         if (entity instanceof Penguin penguin) state.isPlayingDead = penguin.isPlayingDead();
         state.isSitting = entity.getPose() == Pose.SITTING;
         state.landSpeed = (float) entity.getDeltaMovement().lengthSqr() * 80f;
@@ -94,6 +101,13 @@ public class SimpleMobRenderer<T extends Mob, M extends EntityModel<? super TFCA
         {
             state.idleAnimation.copyFrom(critter.idleAnimation);
             state.hurtAnimation.copyFrom(critter.hurtAnimation);
+        }
+        if (entity instanceof RammingPrey rammingPrey)
+        {
+            state.walkingAnimation.copyFrom(rammingPrey.walkingAnimation);
+            state.attackingAnimation.copyFrom(rammingPrey.attackingAnimation);
+            state.isTelegraphingAttack = rammingPrey.isTelegraphingAttack();
+            state.telegraphAttackTick = rammingPrey.getTelegraphAttackTick();
         }
         if (entity instanceof Prey prey)
         {

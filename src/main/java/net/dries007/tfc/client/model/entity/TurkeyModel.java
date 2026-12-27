@@ -23,8 +23,9 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
+
 import net.dries007.tfc.client.ClientHelpers;
-import net.dries007.tfc.common.entities.prey.WingedPrey;
 import net.dries007.tfc.util.calendar.Calendars;
 import net.dries007.tfc.util.calendar.Month;
 import net.dries007.tfc.util.calendar.Season;
@@ -391,19 +392,18 @@ public class TurkeyModel extends HierarchicalAnimatedModel<WingedPrey>
     }
 
     @Override
-    public void setupAnim(WingedPrey entity, float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw, float headPitch)
+    public void setupAnim(TFCAnimalRenderState state)
     {
-        super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, headYaw, headPitch);
+        super.setupAnim(state);
         Month currentMonth = Calendars.CLIENT.getHemispheralCalendarMonthOfYear(ClientHelpers.inNorthernHemisphere());
         Season season = currentMonth.getSeason();
-        animateWalk(season == Season.FALL ? TURKEY_STRUT : TURKEY_WALK, limbSwing, limbSwingAmount, 1f, 2.5f);
-        if (!entity.onGround())
+        animateWalk(season == Season.FALL ? TURKEY_STRUT : TURKEY_WALK, state.walkAnimationPos, state.walkAnimationSpeed, 1f, 2.5f);
+        if (!state.isOnGround)
         {
-            right_wing.zRot = ageInTicks;
-            left_wing.zRot = -ageInTicks;
+            right_wing.zRot = state.ageInTicks;
+            left_wing.zRot = -state.ageInTicks;
         }
-
-        this.neck.xRot = headPitch * Constants.DEG_TO_RAD;
-        this.neck.yRot = headYaw * Constants.DEG_TO_RAD;
+        this.neck.xRot = state.xRot * Constants.DEG_TO_RAD;
+        this.neck.yRot = state.yRot * Constants.DEG_TO_RAD;
     }
 }

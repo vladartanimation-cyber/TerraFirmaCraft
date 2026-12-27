@@ -19,6 +19,8 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
+
 import net.dries007.tfc.common.entities.prey.Prey;
 
 public class CaribouModel extends HierarchicalAnimatedModel<Prey>
@@ -144,21 +146,19 @@ public class CaribouModel extends HierarchicalAnimatedModel<Prey>
     }
 
     @Override
-    public void setupAnim(Prey entity, float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw, float headPitch)
+    public void setupAnim(TFCAnimalRenderState state)
     {
-        super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, headYaw, headPitch);
-        final float speed = getAdjustedLandSpeed(entity);
+        super.setupAnim(state);
+        final float speed = Math.min(state.landSpeed, 8f);
         if (speed > 1.1f)
         {
-            this.animateWalk(MooseModel.MOOSE_RUN, limbSwing, limbSwingAmount, 1f, 2.5f);
+            this.animateWalk(MooseModel.MOOSE_RUN, state.walkAnimationPos, state.walkAnimationSpeed, 1f, 2.5f);
         }
         else
         {
-            this.animateWalk(MooseModel.MOOSE_WALK, limbSwing, limbSwingAmount, 2.5f, 2.5f);
+            this.animateWalk(MooseModel.MOOSE_WALK, state.walkAnimationPos, state.walkAnimationSpeed, 2.5f, 2.5f);
         }
-
-
-        this.head.xRot = headPitch * Constants.DEG_TO_RAD;
-        this.head.yRot = headYaw * Constants.DEG_TO_RAD;
+        this.head.xRot = state.xRot * Constants.DEG_TO_RAD;
+        this.head.yRot = state.yRot * Constants.DEG_TO_RAD;
     }
 }
