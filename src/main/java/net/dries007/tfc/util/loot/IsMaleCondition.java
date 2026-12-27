@@ -7,6 +7,7 @@
 package net.dries007.tfc.util.loot;
 
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.util.context.ContextKey;
@@ -22,6 +23,9 @@ public enum IsMaleCondition implements LootItemCondition.ContextUser
     INSTANCE;
 
     public static final MapCodec<IsMaleCondition> CODEC = MapCodec.unit(INSTANCE);
+
+    @Override
+    public void validate(ValidationContext context) {}
 
     @Override
     public MapCodec<IsMaleCondition> codec()
