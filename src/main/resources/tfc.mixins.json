@@ -69,7 +69,6 @@
     "client.WaterDropParticleMixin",
     "client.accessor.BiomeColorsAccessor",
     "client.accessor.LocalPlayerAccessor",
-    "client.accessor.SignRendererAccessor",
     "client.compat.jade.NextEntityDropProviderMixin",
     "client.compat.patchouli.GuiBookMixin",
     "client.compat.sodium.DefaultFluidRendererMixin",
