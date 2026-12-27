@@ -77,7 +77,6 @@ import net.dries007.tfc.util.loot.TFCLoot;
 import net.dries007.tfc.world.TFCWorldGen;
 import net.dries007.tfc.world.biome.TFCBiomes;
 import net.dries007.tfc.world.blockpredicate.TFCBlockPredicates;
-import net.dries007.tfc.world.carver.TFCCarvers;
 import net.dries007.tfc.world.density.TFCDensityFunctions;
 import net.dries007.tfc.world.feature.TFCFeatures;
 import net.dries007.tfc.world.placement.TFCPlacements;
@@ -161,7 +160,6 @@ public final class TerraFirmaCraft
         TFCBlockPredicates.BLOCK_PREDICATES.register(bus);
         TFCPlacements.PLACEMENT_MODIFIERS.register(bus);
         TFCFeatures.FEATURE_TYPES.register(bus);
-        TFCCarvers.CARVERS.register(bus);
         TFCWorldGen.CHUNK_GENERATOR.register(bus);
         TFCWorldGen.BIOME_SOURCE.register(bus);
         TFCStateProviders.BLOCK_STATE_PROVIDERS.register(bus);
