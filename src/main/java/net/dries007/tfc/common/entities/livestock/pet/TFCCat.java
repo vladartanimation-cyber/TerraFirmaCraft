@@ -20,9 +20,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.CatVariantTags;
 import net.minecraft.tags.StructureTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -92,10 +90,11 @@ public class TFCCat extends TamableMammal
         super.initCommonAnimalData(level, difficulty, reason);
 
         final boolean fullMoon = level.getMoonBrightness() > 0.9F;
-        final TagKey<CatVariant> key = fullMoon ? CatVariantTags.FULL_MOON_SPAWNS : CatVariantTags.DEFAULT_SPAWNS;
+        final List<ResourceKey<CatVariant>> variants = fullMoon
+            ? LEGACY_CAT_VARIANTS
+            : LEGACY_CAT_VARIANTS.subList(0, LEGACY_CAT_VARIANTS.size() - 1);
 
-        BuiltInRegistries.CAT_VARIANT.getOrCreateTag(key)
-            .getRandomElement(random)
+        BuiltInRegistries.CAT_VARIANT.getHolder(variants.get(random.nextInt(variants.size())))
             .ifPresent(this::setVariant);
 
         final ServerLevel serverlevel = level.getLevel();
