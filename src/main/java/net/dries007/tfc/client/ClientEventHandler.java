@@ -22,7 +22,7 @@ import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 import net.minecraft.client.model.object.boat.BoatModel;
 import net.minecraft.client.model.animal.camel.AdultCamelModel;
-import net.minecraft.client.model.ChestedHorseModel;
+import net.minecraft.client.model.animal.equine.DonkeyModel;
 import net.minecraft.client.model.animal.fish.CodModel;
 import net.minecraft.client.model.animal.goat.GoatModel;
 import net.minecraft.client.model.object.cart.MinecartModel;
@@ -31,7 +31,6 @@ import net.minecraft.client.model.object.boat.RaftModel;
 import net.minecraft.client.model.animal.squid.SquidModel;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.blockentity.BellRenderer;
@@ -47,8 +46,10 @@ import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.OcelotRenderer;
 import net.minecraft.client.renderer.entity.PandaRenderer;
 import net.minecraft.client.renderer.entity.RabbitRenderer;
-import net.minecraft.client.resources.model.ModelIdentifier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.resources.model.standalone.SimpleUnbakedStandaloneModel;
+import net.minecraft.client.resources.model.standalone.StandaloneModelKey;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -640,7 +641,7 @@ public final class ClientEventHandler
         event.registerLayerDefinition(RenderHelpers.layerId("windmill_blade"), WindmillBladeModel::createBodyLayer);
         event.registerLayerDefinition(RenderHelpers.layerId("windmill_blade_lattice"), WindmillBladeLatticeModel::createBodyLayer);
         event.registerLayerDefinition(RenderHelpers.layerId("windmill_blade_rustic"), WindmillBladeRusticModel::createBodyLayer);
-        event.registerLayerDefinition(RenderHelpers.layerId("horse_chest"), ChestedHorseModel::createBodyLayer);
+        event.registerLayerDefinition(RenderHelpers.layerId("horse_chest"), () -> DonkeyModel.createBodyLayer(DonkeyModel.DONKEY_SCALE));
         event.registerLayerDefinition(RenderHelpers.layerId("mule"), ChestedHorseModel::createBodyLayer);
         event.registerLayerDefinition(RenderHelpers.layerId("donkey"), ChestedHorseModel::createBodyLayer);
         event.registerLayerDefinition(RenderHelpers.layerId("dromedary_camel"), AdultCamelModel::createBodyLayer);
@@ -652,7 +653,7 @@ public final class ClientEventHandler
     }
 
 
-    public static void registerSpecialModels(ModelEvent.RegisterAdditional event)
+    public static void registerSpecialModels(ModelEvent.RegisterStandalone event)
     {
         for (String metal : new String[] {"native_copper", "native_silver", "native_gold", "cassiterite"})
         {
@@ -665,10 +666,10 @@ public final class ClientEventHandler
             }
         }
 
-        PlacedItemBlockEntityRenderer.MODELS.forEach((item, model) -> event.register(model.model()));
-        FirepitBlockEntityRenderer.BURN_STAGE_MODELS.values().forEach(list -> list.forEach(event::register));
+        PlacedItemBlockEntityRenderer.MODELS.forEach((item, model) -> register(event, model.model()));
+        FirepitBlockEntityRenderer.BURN_STAGE_MODELS.values().forEach(list -> list.forEach(id -> register(event, id)));
 
-        event.register(CrankshaftBlockEntityRenderer.WHEEL_MODEL);
+        register(event, CrankshaftBlockEntityRenderer.WHEEL_MODEL);
 
         ResourceManager rm = Minecraft.getInstance().getResourceManager();
         Map<Identifier, Resource> resources = rm.listResources("models/block/mold", r -> r.getPath().endsWith(".json"));

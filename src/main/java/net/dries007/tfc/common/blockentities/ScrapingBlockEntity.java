@@ -17,6 +17,8 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.model.data.ModelData;
+import net.neoforged.neoforge.model.data.ModelProperty;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -27,6 +29,10 @@ import static net.dries007.tfc.TerraFirmaCraft.*;
 
 public class ScrapingBlockEntity extends InventoryBlockEntity<InventoryItemHandler>
 {
+    public record ModelRenderData(short positions, @Nullable Identifier inputTexture, @Nullable Identifier outputTexture, int color1, int color2) {}
+
+    public static final ModelProperty<ModelRenderData> MODEL_DATA = new ModelProperty<>();
+
     public static boolean checkPosition(short data, int x, int z, int value)
     {
         return ((data >> (x + 4 * z)) & 1) == value;
@@ -41,6 +47,12 @@ public class ScrapingBlockEntity extends InventoryBlockEntity<InventoryItemHandl
     public ScrapingBlockEntity(BlockPos pos, BlockState state)
     {
         super(TFCBlockEntities.SCRAPING.get(), pos, state, defaultInventory(1));
+    }
+
+    @Override
+    public ModelData getModelData()
+    {
+        return ModelData.of(MODEL_DATA, new ModelRenderData(positions, inputTexture, outputTexture, getColor1(), getColor2()));
     }
 
     public boolean isComplete()
@@ -61,6 +73,7 @@ public class ScrapingBlockEntity extends InventoryBlockEntity<InventoryItemHandl
             return false;
 
         positions |= 1 << (xPos + zPos * 4);
+        requestModelDataUpdate();
         requestModelDataUpdate();
 
         assert level != null;
