@@ -6,24 +6,28 @@
 
 package net.dries007.tfc.world.feature.plant;
 
+import net.dries007.tfc.world.feature.TFCFeaturePlaceContext;
+
+import net.dries007.tfc.world.feature.TFCFeature;
+
 import com.mojang.serialization.Codec;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+
 
 import net.dries007.tfc.common.blocks.crop.WildDoubleCropBlock;
 import net.dries007.tfc.world.feature.BlockConfig;
 
-public class TallWildCropFeature extends Feature<BlockConfig<WildDoubleCropBlock>>
+public class TallWildCropFeature extends TFCFeature<BlockConfig<WildDoubleCropBlock>>
 {
     public static final Codec<BlockConfig<WildDoubleCropBlock>> CODEC = BlockConfig.codec(b -> b instanceof WildDoubleCropBlock t ? t : null, "Must be a " + WildDoubleCropBlock.class.getSimpleName());
 
-    public TallWildCropFeature(Codec<BlockConfig<WildDoubleCropBlock>> codec)
+    public TallWildCropFeature(BlockConfig<WildDoubleCropBlock> config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<BlockConfig<WildDoubleCropBlock>> context)
+    public boolean place(TFCFeaturePlaceContext<BlockConfig<WildDoubleCropBlock>> context)
     {
         context.config().block().placeTwoHalves(context.level(), context.origin(), 2);
         return true;

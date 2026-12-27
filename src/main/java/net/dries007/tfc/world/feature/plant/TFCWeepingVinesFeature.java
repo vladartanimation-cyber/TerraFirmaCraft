@@ -6,6 +6,10 @@
 
 package net.dries007.tfc.world.feature.plant;
 
+import net.dries007.tfc.world.feature.TFCFeaturePlaceContext;
+
+import net.dries007.tfc.world.feature.TFCFeature;
+
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,11 +21,11 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.GrowingPlantHeadBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+
 
 import net.dries007.tfc.util.Helpers;
 
-public class TFCWeepingVinesFeature extends Feature<ColumnPlantConfig>
+public class TFCWeepingVinesFeature extends TFCFeature<ColumnPlantConfig>
 {
     // This code is copied from WeepingVineFeature
     private static void placeColumn(LevelAccessor level, RandomSource rand, BlockPos.MutableBlockPos mutablePos, int height, int minAge, int maxAge, BlockState bodyState, BlockState headState)
@@ -41,13 +45,13 @@ public class TFCWeepingVinesFeature extends Feature<ColumnPlantConfig>
         }
     }
 
-    public TFCWeepingVinesFeature(Codec<ColumnPlantConfig> codec)
+    public TFCWeepingVinesFeature(ColumnPlantConfig config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<ColumnPlantConfig> context)
+    public boolean place(TFCFeaturePlaceContext<ColumnPlantConfig> context)
     {
         final WorldGenLevel level = context.level();
         final BlockPos pos = context.origin();

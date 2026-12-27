@@ -6,6 +6,10 @@
 
 package net.dries007.tfc.world.feature.plant;
 
+import net.dries007.tfc.world.feature.TFCFeaturePlaceContext;
+
+import net.dries007.tfc.world.feature.TFCFeature;
+
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,16 +21,16 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BambooLeaves;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+
 
 import net.dries007.tfc.common.blocks.soil.DirtBlock;
 import net.dries007.tfc.common.blocks.soil.IGrassBlock;
 
-public class TFCBambooFeature extends Feature<TFCBambooConfig>
+public class TFCBambooFeature extends TFCFeature<TFCBambooConfig>
 {
-    public TFCBambooFeature(Codec<TFCBambooConfig> codec)
+    public TFCBambooFeature(TFCBambooConfig config)
     {
-        super(codec);
+        super(config);
     }
 
     private BlockState trunk(TFCBambooConfig config)
@@ -50,7 +54,7 @@ public class TFCBambooFeature extends Feature<TFCBambooConfig>
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<TFCBambooConfig> context)
+    public boolean place(TFCFeaturePlaceContext<TFCBambooConfig> context)
     {
         int placed = 0;
         final BlockPos blockpos = context.origin();

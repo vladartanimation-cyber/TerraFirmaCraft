@@ -6,24 +6,28 @@
 
 package net.dries007.tfc.world.feature.plant;
 
+import net.dries007.tfc.world.feature.TFCFeaturePlaceContext;
+
+import net.dries007.tfc.world.feature.TFCFeature;
+
 import com.mojang.serialization.Codec;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+
 
 import net.dries007.tfc.common.blocks.plant.TFCTallGrassBlock;
 import net.dries007.tfc.world.feature.BlockConfig;
 
-public class TallPlantFeature extends Feature<BlockConfig<TFCTallGrassBlock>>
+public class TallPlantFeature extends TFCFeature<BlockConfig<TFCTallGrassBlock>>
 {
     public static final Codec<BlockConfig<TFCTallGrassBlock>> CODEC = BlockConfig.codec(b -> b instanceof TFCTallGrassBlock t ? t : null, "Must be a " + TFCTallGrassBlock.class.getSimpleName());
 
-    public TallPlantFeature(Codec<BlockConfig<TFCTallGrassBlock>> codec)
+    public TallPlantFeature(BlockConfig<TFCTallGrassBlock> config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<BlockConfig<TFCTallGrassBlock>> context)
+    public boolean place(TFCFeaturePlaceContext<BlockConfig<TFCTallGrassBlock>> context)
     {
         context.config().block().placeTwoHalves(context.level(), context.origin(), 2, context.random());
         return true;

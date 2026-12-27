@@ -9,11 +9,11 @@ package net.dries007.tfc.world.feature.plant;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
+
 
 import net.dries007.tfc.world.Codecs;
 
-public record TFCBambooConfig(float probability, BlockState state) implements FeatureConfiguration
+public record TFCBambooConfig(float probability, BlockState state)
 {
     public static final Codec<TFCBambooConfig> CODEC = RecordCodecBuilder.create((instance) ->
         instance.group(

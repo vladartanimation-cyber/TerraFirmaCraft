@@ -6,6 +6,10 @@
 
 package net.dries007.tfc.world.feature.plant;
 
+import net.dries007.tfc.world.feature.TFCFeaturePlaceContext;
+
+import net.dries007.tfc.world.feature.TFCFeature;
+
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,20 +21,20 @@ import net.minecraft.world.level.block.GrowingPlantHeadBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+
 import net.minecraft.world.level.material.Fluid;
 
 import net.dries007.tfc.common.fluids.FluidHelpers;
 import net.dries007.tfc.util.Helpers;
 
-public class TFCKelpFeature extends Feature<ColumnPlantConfig>
+public class TFCKelpFeature extends TFCFeature<ColumnPlantConfig>
 {
-    public TFCKelpFeature(Codec<ColumnPlantConfig> codec)
+    public TFCKelpFeature(ColumnPlantConfig config)
     {
-        super(codec);
+        super(config);
     }
 
-    public boolean place(FeaturePlaceContext<ColumnPlantConfig> context)
+    public boolean place(TFCFeaturePlaceContext<ColumnPlantConfig> context)
     {
         final WorldGenLevel level = context.level();
         final BlockPos pos = context.origin();

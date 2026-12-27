@@ -6,28 +6,32 @@
 
 package net.dries007.tfc.world.feature.plant;
 
+import net.dries007.tfc.world.feature.TFCFeaturePlaceContext;
+
+import net.dries007.tfc.world.feature.TFCFeature;
+
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+
 import net.minecraft.world.level.material.Fluid;
 
 import net.dries007.tfc.common.blocks.plant.TallWaterPlantBlock;
 import net.dries007.tfc.util.EnvironmentHelpers;
 import net.dries007.tfc.world.feature.BlockConfig;
 
-public class SubmergedTallPlantFeature extends Feature<BlockConfig<TallWaterPlantBlock>>
+public class SubmergedTallPlantFeature extends TFCFeature<BlockConfig<TallWaterPlantBlock>>
 {
     public static final Codec<BlockConfig<TallWaterPlantBlock>> CODEC = BlockConfig.codec(b -> b instanceof TallWaterPlantBlock t ? t : null, "Must be a " + TallWaterPlantBlock.class.getSimpleName());
 
-    public SubmergedTallPlantFeature(Codec<BlockConfig<TallWaterPlantBlock>> codec)
+    public SubmergedTallPlantFeature(BlockConfig<TallWaterPlantBlock> config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<BlockConfig<TallWaterPlantBlock>> context)
+    public boolean place(TFCFeaturePlaceContext<BlockConfig<TallWaterPlantBlock>> context)
     {
         final WorldGenLevel level = context.level();
         final BlockPos pos = context.origin();

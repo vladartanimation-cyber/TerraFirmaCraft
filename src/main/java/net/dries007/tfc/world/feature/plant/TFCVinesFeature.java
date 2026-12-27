@@ -6,6 +6,10 @@
 
 package net.dries007.tfc.world.feature.plant;
 
+import net.dries007.tfc.world.feature.TFCFeaturePlaceContext;
+
+import net.dries007.tfc.world.feature.TFCFeature;
+
 
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
@@ -14,19 +18,19 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+
 import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfiguration;
 
 
-public class TFCVinesFeature extends Feature<BlockStateConfiguration>
+public class TFCVinesFeature extends TFCFeature<BlockStateConfiguration>
 {
-    public TFCVinesFeature(Codec<BlockStateConfiguration> codec)
+    public TFCVinesFeature(BlockStateConfiguration config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<BlockStateConfiguration> context)
+    public boolean place(TFCFeaturePlaceContext<BlockStateConfiguration> context)
     {
         final WorldGenLevel level = context.level();
         final BlockPos pos = context.origin();
