@@ -170,6 +170,8 @@ public class FirepitBlockEntityRenderer<T extends AbstractFirepitBlockEntity<?>>
         public final ItemStackRenderState[] additionalItems = createItemStates();
         public boolean rotateAxisZ;
         public boolean stoveOffset;
+        public boolean potOnStove;
+        public Direction potFacing = Direction.NORTH;
 
         // Shared optional fill state for the pot renderer.
         @Nullable public Identifier fillTexture;
