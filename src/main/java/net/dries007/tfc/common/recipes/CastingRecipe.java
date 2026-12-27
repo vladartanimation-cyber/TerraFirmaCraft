@@ -33,7 +33,7 @@ public class CastingRecipe implements INoopInputRecipe, IRecipePredicate<IMold>
 {
     public static final MapCodec<CastingRecipe> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
         Ingredient.CODEC.fieldOf("mold").forGetter(c -> c.ingredient),
-        SizedFluidIngredient.FLAT_CODEC.fieldOf("fluid").forGetter(c -> c.fluidIngredient),
+        SizedFluidIngredient.CODEC.fieldOf("fluid").forGetter(c -> c.fluidIngredient),
         ItemStackProvider.CODEC.fieldOf("result").forGetter(c -> c.result),
         Codec.FLOAT.optionalFieldOf("break_chance", 1f).forGetter(c -> c.breakChance)
     ).apply(i, CastingRecipe::new));
