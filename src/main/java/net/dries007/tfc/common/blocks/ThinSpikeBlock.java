@@ -17,6 +17,8 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -60,14 +62,14 @@ public class ThinSpikeBlock extends Block implements IFluidLoggable
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos)
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random)
     {
-        FluidHelpers.tickFluid(level, currentPos, state);
+        FluidHelpers.tickFluid(ticks, level, currentPos, state);
         if (facing == Direction.DOWN)
         {
             return state.setValue(TIP, !Helpers.isBlock(facingState, this));
         }
-        return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+        return super.updateShape(state, level, ticks, currentPos, facing, facingPos, facingState, random);
     }
 
     @Override
@@ -78,7 +80,7 @@ public class ThinSpikeBlock extends Block implements IFluidLoggable
     }
 
     @Override
-    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving)
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, @Nullable Orientation orientation, boolean movedByPiston)
     {
         if (!canSurvive(state, level, pos))
         {
@@ -87,18 +89,14 @@ public class ThinSpikeBlock extends Block implements IFluidLoggable
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving)
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston)
     {
-        if (newState.getBlock() != state.getBlock())
-        {
             BlockPos posDown = pos.below();
             BlockState otherState = level.getBlockState(posDown);
             if (otherState.getBlock() == this)
             {
                 level.scheduleTick(posDown, this, 0);
             }
-        }
-        super.onRemove(state, level, pos, newState, isMoving);
     }
 
     @Override
@@ -128,9 +126,9 @@ public class ThinSpikeBlock extends Block implements IFluidLoggable
     protected void onProjectileHit(Level level, BlockState state, BlockHitResult hit, Projectile projectile)
     {
         final BlockPos pos = hit.getBlockPos();
-        if (!level.isClientSide && projectile.mayInteract(level, pos) && Helpers.isEntity(projectile, EntityTypeTags.IMPACT_PROJECTILES))
+        if (!level.isClientSide() && level instanceof ServerLevel serverLevel && projectile.mayInteract(serverLevel, pos) && Helpers.isEntity(projectile, EntityTypeTags.IMPACT_PROJECTILES))
         {
-            level.destroyBlock(pos, true, projectile);
+            serverLevel.destroyBlock(pos, true, projectile);
         }
     }
 

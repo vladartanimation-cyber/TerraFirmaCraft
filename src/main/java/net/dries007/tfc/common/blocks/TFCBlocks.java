@@ -24,6 +24,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SeaPickleBlock;
 import net.minecraft.world.level.block.SignBlock;
@@ -304,7 +305,7 @@ public final class TFCBlocks
         return Helpers.mapOf(Wood.class, wood ->
             Helpers.mapOf(Metal.class, Metal::allParts, metal -> register(
                 "wood/" + variant + "/" + metal.getSerializedName() + "/" + wood.getSerializedName(),
-                () -> factory.apply(ExtendedProperties.of(wood.woodColor()).sound(BlockSoundSets.WOOD).noCollision().strength(1F).flammableLikePlanks().blockEntity(TFCBlockEntities.HANGING_SIGN).ticks(SignBlockEntity::tick), wood.getVanillaWoodType()),
+                () -> factory.apply(ExtendedProperties.of(wood.woodColor()).sound(BlockSoundSets.WOOD).noCollission().strength(1F).flammableLikePlanks().blockEntity(TFCBlockEntities.HANGING_SIGN).ticks(SignBlockEntity::tick), wood.getVanillaWoodType()),
                 (Function<B, BlockItem>) null)
             )
         );
@@ -455,7 +456,7 @@ public final class TFCBlocks
     public static final Id<Block> CHARCOAL_PILE = registerNoItem("charcoal_pile", () -> new CharcoalPileBlock(Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.2F).sound(TFCSounds.CHARCOAL).pushReaction(PushReaction.POPPED).isViewBlocking((state, level, pos, nearPlaneBox) -> state.getValue(CharcoalPileBlock.LAYERS) >= 8).isSuffocating((state, level, pos) -> state.getValue(CharcoalPileBlock.LAYERS) >= 8)));
     public static final Id<Block> CHARCOAL_FORGE = registerNoItem("charcoal_forge", () -> new CharcoalForgeBlock(ExtendedProperties.of(MapColor.COLOR_BLACK).pushReaction(PushReaction.POPPED).strength(0.2F).randomTicks().sound(TFCSounds.CHARCOAL).lightLevel(state -> state.getValue(CharcoalForgeBlock.HEAT) * 2).pathType(PathType.FIRE).blockEntity(TFCBlockEntities.CHARCOAL_FORGE).serverTicks(CharcoalForgeBlockEntity::serverTick)));
 
-    public static final Id<Block> TORCH = registerNoItem("torch", () -> new TFCTorchBlock(ExtendedProperties.of().noCollision().instabreak().randomTicks().lightLevel(state -> 14).sound(BlockSoundSets.WOOD).blockEntity(TFCBlockEntities.TICK_COUNTER).pushReaction(PushReaction.POPPED), ParticleTypes.FLAME));
+    public static final Id<Block> TORCH = registerNoItem("torch", () -> new TFCTorchBlock(ExtendedProperties.of().noCollission().instabreak().randomTicks().lightLevel(state -> 14).sound(BlockSoundSets.WOOD).blockEntity(TFCBlockEntities.TICK_COUNTER).pushReaction(PushReaction.POPPED), ParticleTypes.FLAME));
     public static final Id<Block> WALL_TORCH = registerNoItem("wall_torch", () -> new TFCWallTorchBlock(ExtendedProperties.of().noCollision().instabreak().randomTicks().lightLevel(state -> 14).sound(BlockSoundSets.WOOD).dropsLike(TORCH).blockEntity(TFCBlockEntities.TICK_COUNTER).pushReaction(PushReaction.POPPED), ParticleTypes.FLAME));
     public static final Id<Block> DEAD_TORCH = registerNoItem("dead_torch", () -> new DeadTorchBlock(ExtendedProperties.of().noCollision().instabreak().cloneItem(TFCBlocks.TORCH).sound(BlockSoundSets.WOOD).pushReaction(PushReaction.POPPED), ParticleTypes.FLAME));
     public static final Id<Block> DEAD_WALL_TORCH = registerNoItem("dead_wall_torch", () -> new DeadWallTorchBlock(ExtendedProperties.of().noCollision().instabreak().sound(BlockSoundSets.WOOD).cloneItem(TFCBlocks.TORCH).dropsLike(DEAD_TORCH).pushReaction(PushReaction.POPPED), ParticleTypes.FLAME));
@@ -548,25 +549,22 @@ public final class TFCBlocks
 
     public static void editBlockRequiredTools()
     {
-        for (Block block : new Block[] {
-            // All glass blocks are edited to require a tool (the gem saw), and loot tables that always drop themselves.
-            // We have to edit their 'required tool'-ness here
-            Blocks.GLASS,
-            Blocks.GLASS_PANE,
-            Blocks.TINTED_GLASS,
-            Blocks.WHITE_STAINED_GLASS, Blocks.ORANGE_STAINED_GLASS, Blocks.MAGENTA_STAINED_GLASS, Blocks.LIGHT_BLUE_STAINED_GLASS, Blocks.YELLOW_STAINED_GLASS, Blocks.LIME_STAINED_GLASS, Blocks.PINK_STAINED_GLASS, Blocks.GRAY_STAINED_GLASS, Blocks.LIGHT_GRAY_STAINED_GLASS, Blocks.CYAN_STAINED_GLASS, Blocks.PURPLE_STAINED_GLASS, Blocks.BLUE_STAINED_GLASS, Blocks.BROWN_STAINED_GLASS, Blocks.GREEN_STAINED_GLASS, Blocks.RED_STAINED_GLASS, Blocks.BLACK_STAINED_GLASS,
-            Blocks.WHITE_STAINED_GLASS_PANE, Blocks.ORANGE_STAINED_GLASS_PANE, Blocks.MAGENTA_STAINED_GLASS_PANE, Blocks.LIGHT_BLUE_STAINED_GLASS_PANE, Blocks.YELLOW_STAINED_GLASS_PANE, Blocks.LIME_STAINED_GLASS_PANE, Blocks.PINK_STAINED_GLASS_PANE, Blocks.GRAY_STAINED_GLASS_PANE, Blocks.LIGHT_GRAY_STAINED_GLASS_PANE, Blocks.CYAN_STAINED_GLASS_PANE, Blocks.PURPLE_STAINED_GLASS_PANE, Blocks.BLUE_STAINED_GLASS_PANE, Blocks.BROWN_STAINED_GLASS_PANE, Blocks.GREEN_STAINED_GLASS_PANE, Blocks.RED_STAINED_GLASS_PANE, Blocks.BLACK_STAINED_GLASS_PANE,
-        })
-        {
-            // Need to do both the block settings and the block state since the value is copied there for every state
-            ((BlockBehaviourAccessor) block).getProperties().requiresCorrectToolForDrops();
-            for (BlockState state : block.getStateDefinition().getPossibleStates())
-            {
-                ((BlockStateBaseAccessor) state).setRequiresCorrectToolForDrops(true);
-            }
-        }
+        editBlockRequiredTool(Blocks.GLASS);
+        editBlockRequiredTool(Blocks.GLASS_PANE);
+        editBlockRequiredTool(Blocks.TINTED_GLASS);
+        Blocks.STAINED_GLASS.forEach(TFCBlocks::editBlockRequiredTool);
+        Blocks.STAINED_GLASS_PANE.forEach(TFCBlocks::editBlockRequiredTool);
     }
 
+    private static void editBlockRequiredTool(Block block)
+    {
+        // Need to do both the block settings and the block state since the value is copied there for every state
+        ((BlockBehaviourAccessor) block).getProperties().requiresCorrectToolForDrops();
+        for (BlockState state : block.getStateDefinition().getPossibleStates())
+        {
+            ((BlockStateBaseAccessor) state).setRequiresCorrectToolForDrops(true);
+        }
+    }
     public static boolean always(BlockState state, BlockGetter level, BlockPos pos)
     {
         return true;

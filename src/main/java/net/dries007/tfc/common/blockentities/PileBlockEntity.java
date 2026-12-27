@@ -7,11 +7,8 @@
 package net.dries007.tfc.common.blockentities;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
-import net.minecraft.nbt.Tag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
@@ -72,21 +69,21 @@ public class PileBlockEntity extends TFCBlockEntity
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        internalState = NbtUtils.readBlockState(provider.lookupOrThrow(Registries.BLOCK), tag.getCompound("internalState"));
-        aboveState = tag.contains("aboveState", Tag.TAG_COMPOUND) ? NbtUtils.readBlockState(provider.lookupOrThrow(Registries.BLOCK), tag.getCompound("aboveState")) : null;
-        super.loadAdditional(tag, provider);
+        internalState = input.read("internalState", BlockState.CODEC).orElse(Blocks.AIR.defaultBlockState());
+        aboveState = input.read("aboveState", BlockState.CODEC).orElse(null);
+        super.loadAdditional(input);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        tag.put("internalState", NbtUtils.writeBlockState(internalState));
+        output.store("internalState", BlockState.CODEC, internalState);
         if (aboveState != null)
         {
-            tag.put("aboveState", NbtUtils.writeBlockState(aboveState));
+            output.store("aboveState", BlockState.CODEC, aboveState);
         }
-        super.saveAdditional(tag, provider);
+        super.saveAdditional(output);
     }
 }

@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
@@ -60,7 +61,7 @@ public class SnowPileBlock extends SnowLayerBlock implements IForgeBlockExtensio
         }
 
         // Then cause block updates
-        level.blockUpdated(pos, TFCBlocks.SNOW_PILE.get());
+        level.updateNeighborsAt(pos, TFCBlocks.SNOW_PILE.get());
         if (savedAboveState != null)
         {
             level.blockUpdated(posAbove, Blocks.AIR);
@@ -137,11 +138,11 @@ public class SnowPileBlock extends SnowLayerBlock implements IForgeBlockExtensio
      * - Once removed enough, they convert to the underlying block state.
      */
     @Override
-    public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, boolean willHarvest, FluidState fluid)
+    public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, ItemStack toolStack, boolean willHarvest, FluidState fluid)
     {
         @Nullable final PileBlockEntity snowPile =
             level.getBlockEntity(pos, TFCBlockEntities.PILE.get()).orElse(null); // Store the blockentity before it is removed
-        super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
+        super.onDestroyedByPlayer(state, level, pos, player, toolStack, willHarvest, fluid);
         removePileOrSnow(level, pos, state, snowPile);
         return true; // Cause drops and other stuff to occur
     }

@@ -9,6 +9,7 @@ package net.dries007.tfc.common.blocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -53,7 +54,7 @@ public class IcePileBlock extends IceBlock implements IForgeBlockExtension, Enti
                 }
 
                 // Block updates after we have removed both blocks
-                level.blockUpdated(groundPos, TFCBlocks.ICE_PILE.get());
+                level.updateNeighborsAt(groundPos, TFCBlocks.ICE_PILE.get());
                 if (icePileAtSurface)
                 {
                     level.blockUpdated(surfacePos, Blocks.AIR);
@@ -127,7 +128,7 @@ public class IcePileBlock extends IceBlock implements IForgeBlockExtension, Enti
      * When destroyed, replace with the hidden blocks, and schedule ticks for them
      */
     @Override
-    public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, boolean willHarvest, FluidState fluid)
+    public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, ItemStack toolStack, boolean willHarvest, FluidState fluid)
     {
         playerWillDestroy(level, pos, state, player);
         removeIcePileOrIce(level, pos, state);
