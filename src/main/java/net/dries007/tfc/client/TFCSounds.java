@@ -13,6 +13,11 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.core.Holder;
+import net.minecraft.world.entity.animal.pig.PigSoundVariants;
+import net.minecraft.world.entity.animal.cow.CowSoundVariants;
+import net.minecraft.world.entity.animal.chicken.ChickenSoundVariants;
+import net.minecraft.world.entity.animal.feline.CatSoundVariants;
 import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -84,15 +89,25 @@ public final class TFCSounds
     public static final ResourceKey<BlockSoundSet> THIN = registerBlock("thin");
 
     // Entities
-    public static final EntityId PIG = registerEntity(SoundEvents.PIG_AMBIENT, SoundEvents.PIG_DEATH, SoundEvents.PIG_HURT, SoundEvents.PIG_STEP);
-    public static final EntityId COW = registerEntity(SoundEvents.COW_AMBIENT, SoundEvents.COW_DEATH, SoundEvents.COW_HURT, SoundEvents.COW_STEP);
-    public static final EntityId CHICKEN = registerEntity(SoundEvents.CHICKEN_AMBIENT, SoundEvents.CHICKEN_DEATH, SoundEvents.CHICKEN_HURT, SoundEvents.CHICKEN_STEP);
+    private static Supplier<SoundEvent> sound(Optional<Holder<SoundEvent>> sound)
+    {
+        return () -> sound.orElseThrow().value();
+    }
+
+    private static final var PIG_SOUND_SET = SoundEvents.PIG_SOUNDS.get(PigSoundVariants.SoundSet.CLASSIC).adultSounds();
+    private static final var COW_SOUND_SET = SoundEvents.COW_SOUNDS.get(CowSoundVariants.SoundSet.CLASSIC);
+    private static final var CHICKEN_SOUND_SET = SoundEvents.CHICKEN_SOUNDS.get(ChickenSoundVariants.SoundSet.CLASSIC).adultSounds();
+    private static final var CAT_SOUND_SET = SoundEvents.CAT_SOUNDS.get(CatSoundVariants.SoundSet.CLASSIC).adultSounds();
+
+    public static final EntityId PIG = new EntityId(sound(PIG_SOUND_SET.ambientSound()), sound(PIG_SOUND_SET.deathSound()), sound(PIG_SOUND_SET.hurtSound()), sound(PIG_SOUND_SET.stepSound()), Optional.empty(), Optional.empty());
+    public static final EntityId COW = new EntityId(sound(COW_SOUND_SET.ambientSound()), sound(COW_SOUND_SET.deathSound()), sound(COW_SOUND_SET.hurtSound()), sound(COW_SOUND_SET.stepSound()), Optional.empty(), Optional.empty());
+    public static final EntityId CHICKEN = new EntityId(sound(CHICKEN_SOUND_SET.ambientSound()), sound(CHICKEN_SOUND_SET.deathSound()), sound(CHICKEN_SOUND_SET.hurtSound()), sound(CHICKEN_SOUND_SET.stepSound()), Optional.empty(), Optional.empty());
     public static final EntityId GOAT = registerEntity(SoundEvents.GOAT_AMBIENT, SoundEvents.GOAT_DEATH, SoundEvents.GOAT_HURT, SoundEvents.GOAT_STEP);
     public static final EntityId SHEEP = registerEntity(SoundEvents.SHEEP_AMBIENT, SoundEvents.SHEEP_DEATH, SoundEvents.SHEEP_HURT, SoundEvents.SHEEP_STEP);
     public static final EntityId DONKEY = registerEntity(SoundEvents.DONKEY_AMBIENT, SoundEvents.DONKEY_DEATH, SoundEvents.DONKEY_HURT, SoundEvents.HORSE_STEP);
     public static final EntityId MULE = registerEntity(SoundEvents.MULE_AMBIENT, SoundEvents.MULE_DEATH, SoundEvents.MULE_HURT, SoundEvents.HORSE_STEP);
     public static final EntityId HORSE = registerEntity(SoundEvents.HORSE_AMBIENT, SoundEvents.HORSE_DEATH, SoundEvents.HORSE_HURT, SoundEvents.HORSE_STEP);
-    public static final EntityId CAT = new EntityId(() -> SoundEvents.CAT_AMBIENT, () -> SoundEvents.CAT_DEATH, () -> SoundEvents.CAT_HURT, () -> SoundEvents.CHICKEN_STEP, Optional.of(() -> SoundEvents.CAT_HISS), Optional.of(() -> SoundEvents.CAT_PURR));
+    public static final EntityId CAT = new EntityId(sound(CAT_SOUND_SET.ambientSound()), sound(CAT_SOUND_SET.deathSound()), sound(CAT_SOUND_SET.hurtSound()), sound(CHICKEN_SOUND_SET.stepSound()), Optional.of(sound(CAT_SOUND_SET.hissSound())), Optional.of(sound(CAT_SOUND_SET.purrSound())));
     public static final EntityId TURTLE = registerEntity(SoundEvents.TURTLE_AMBIENT_LAND, SoundEvents.TURTLE_DEATH, SoundEvents.TURTLE_HURT, SoundEvents.TURTLE_SHAMBLE);
 
     public static final EntityId DOG = registerEntity("dog", true, true);
