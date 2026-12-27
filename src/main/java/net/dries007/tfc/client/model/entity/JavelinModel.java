@@ -6,8 +6,6 @@
 
 package net.dries007.tfc.client.model.entity;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -18,7 +16,9 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.rendertype.RenderType;
 
-public class JavelinModel extends Model
+import net.dries007.tfc.client.render.entity.ThrownJavelinRenderer;
+
+public class JavelinModel extends Model<ThrownJavelinRenderer.RenderState>
 {
     public static LayerDefinition createBodyLayer()
     {
@@ -37,17 +37,14 @@ public class JavelinModel extends Model
         return LayerDefinition.create(meshdefinition, 128, 128);
     }
 
-    private final ModelPart root;
-
     public JavelinModel(ModelPart root)
     {
-        super(RenderType::entitySolid);
-        this.root = root;
+        super(root, RenderType::entitySolid);
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color)
+    public void setupAnim(ThrownJavelinRenderer.RenderState state)
     {
-        this.root.render(poseStack, buffer, packedLight, packedOverlay, color);
+        resetPose();
     }
 }
