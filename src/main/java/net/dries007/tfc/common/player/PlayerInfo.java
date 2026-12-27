@@ -7,6 +7,9 @@
 package net.dries007.tfc.common.player;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import com.mojang.serialization.Codec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -78,6 +81,7 @@ public final class PlayerInfo extends net.minecraft.world.food.FoodData implemen
     private INutritionData nutrition; // Nutrition information
 
     private boolean modified = true;
+    private float trackedExhaustionLevel;
 
     public PlayerInfo(Player player)
     {
@@ -146,7 +150,7 @@ public final class PlayerInfo extends net.minecraft.world.food.FoodData implemen
     @Override
     public void setThirst(float value)
     {
-        thirst = Mth.clamp(value, 0, MAX_THIRST);
+        thirst = Math.clamp(value, 0f, MAX_THIRST);
         modified = true;
     }
 
@@ -200,7 +204,7 @@ public final class PlayerInfo extends net.minecraft.world.food.FoodData implemen
         // It is important to add nutrients before calling `FoodData#eat`, otherwise `getFoodLevel` will return the food level _after_ eating, instead of the food level at time of eating.
         // We can't rely on `getLastFoodLevel` either since that value only gets set in `FoodData#tick`, so a tick-perfect call to this method would lead to an incorrect value being used.
         // This only leaves splitting the call to `INutritionData#addNutrients` and the call to `INutritionData#setHungerAndUpdate` into separate parts before and after calling `FoodData#eat`
-        if (!player.level().isClientSide)
+        if (!player.level().isClientSide())
         {
             nutrition.addNutrients(food, getFoodLevel());
         }
@@ -249,7 +253,7 @@ public final class PlayerInfo extends net.minecraft.world.food.FoodData implemen
      * @param player The server player
      */
     @Override
-    public void tick(Player player)
+    public void tick(ServerPlayer player)
     {
         final Difficulty difficulty = player.level().getDifficulty();
         if (difficulty == Difficulty.PEACEFUL && TFCConfig.SERVER.enablePeacefulDifficultyPassiveRegeneration.get())
@@ -278,7 +282,7 @@ public final class PlayerInfo extends net.minecraft.world.food.FoodData implemen
             player.causeFoodExhaustion(PASSIVE_EXHAUSTION_PER_TICK * TFCConfig.SERVER.passiveExhaustionModifier.get().floatValue());
 
             // Same check as the original food stats, so hunger and thirst loss are synced
-            if (food.getExhaustionLevel() >= 4.0F)
+            if (trackedExhaustionLevel >= 4.0F)
             {
                 addThirst(-(TFCConfig.SERVER.thirstModifier.get().floatValue() * (1 + getThirstContributionFromTemperature())));
 
@@ -293,11 +297,18 @@ public final class PlayerInfo extends net.minecraft.world.food.FoodData implemen
             if (difficulty == Difficulty.PEACEFUL)
             {
                 // Copied from vanilla's food stats, so we consume food in peaceful mode (would normally be part of the super.tick call)
-                if (food.getExhaustionLevel() > 4.0F && getSaturationLevel() <= 0)
+                if (trackedExhaustionLevel > 4.0F && getSaturationLevel() <= 0)
                 {
                     setFoodLevel(Math.max(getFoodLevel() - 1, 0));
                 }
             }
+        }
+
+        // Mirror the part of exhaustion consumed by vanilla's FoodData#tick. Minecraft 26.4 no longer
+        // exposes FoodData#getExhaustionLevel, so this value is maintained by this wrapper.
+        if (trackedExhaustionLevel > 4.0F)
+        {
+            trackedExhaustionLevel -= 4.0F;
         }
 
         // Next, tick the original food stats and update the hunger value in NutritionData
@@ -307,7 +318,7 @@ public final class PlayerInfo extends net.minecraft.world.food.FoodData implemen
         // Apply custom TFC regeneration
         if (player.tickCount % 10 == 0)
         {
-            if (player.isHurt() && getFoodLevel() >= 4.0f && getThirst() > 20f)
+            if (player.getHealth() < player.getMaxHealth() && getFoodLevel() >= 4.0f && getThirst() > 20f)
             {
                 final float foodBonus = Mth.inverseLerp(getFoodLevel(), 4, MAX_HUNGER);
                 final float thirstBonus = Mth.inverseLerp(getThirst(), 20, MAX_THIRST);
@@ -322,8 +333,8 @@ public final class PlayerInfo extends net.minecraft.world.food.FoodData implemen
         {
             if (thirst < 10f)
             {
-                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 160, 1, false, false));
-                player.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 160, 1, false, false));
+                player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 160, 1, false, false));
+                player.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, 160, 1, false, false));
                 if (thirst <= 0f)
                 {
                     // Hurt the player, same as starvation
@@ -354,31 +365,37 @@ public final class PlayerInfo extends net.minecraft.world.food.FoodData implemen
     // ===== Serialization via FoodData ===== //
 
     @Override
-    public void readAdditionalSaveData(CompoundTag root)
+    public void readAdditionalSaveData(ValueInput root)
     {
-        final CompoundTag tag = root.getCompound("tfc:food");
+        final ValueInput tag = root.childOrEmpty("tfc:food");
 
         food.readAdditionalSaveData(root);
-        lastDrinkTick = tag.getLong("lastDrinkTick");
-        thirst = tag.getFloat("thirst");
-        chiselMode = ChiselMode.REGISTRY.get(Identifier.tryParse(tag.getString("chiselMode")));
+        lastDrinkTick = tag.getLongOr("lastDrinkTick", Long.MIN_VALUE);
+        thirst = tag.getFloatOr("thirst", MAX_THIRST);
+        tag.read("chiselMode", Codec.STRING).map(Identifier::tryParse).ifPresent(id -> {
+            if (id != null)
+            {
+                final ChiselMode loadedMode = ChiselMode.REGISTRY.get(id);
+                if (loadedMode != null) chiselMode = loadedMode;
+            }
+        });
         nutrition.setHunger(getFoodLevel());
-        nutrition.readFromNbt(tag.get("nutrition"));
-        intoxicationTick = tag.getLong("intoxication");
+        tag.read("nutrition", CompoundTag.CODEC).ifPresent(nutrition::readFromNbt);
+        intoxicationTick = tag.getLongOr("intoxication", Long.MIN_VALUE);
+        trackedExhaustionLevel = tag.getFloatOr("trackedExhaustion", 0f);
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag root)
+    public void addAdditionalSaveData(ValueOutput root)
     {
-        final CompoundTag tag = new CompoundTag();
-
-        root.put("tfc:food", tag);
         food.addAdditionalSaveData(root);
+        final ValueOutput tag = root.child("tfc:food");
         tag.putLong("lastDrinkTick", lastDrinkTick);
         tag.putFloat("thirst", thirst);
         tag.putString("chiselMode", ChiselMode.REGISTRY.getKey(chiselMode).toString());
-        tag.put("nutrition", nutrition.writeToNbt());
+        tag.store("nutrition", CompoundTag.CODEC, nutrition.writeToNbt());
         tag.putLong("intoxication", intoxicationTick);
+        tag.putFloat("trackedExhaustion", trackedExhaustionLevel);
     }
 
     @Override
@@ -402,13 +419,7 @@ public final class PlayerInfo extends net.minecraft.world.food.FoodData implemen
         return food.getFoodLevel();
     }
 
-    @Override
-    public int getLastFoodLevel()
-    {
-        return food.getLastFoodLevel();
-    }
-
-    @Override
+""    @Override
     public boolean needsFood()
     {
         return food.needsFood();
@@ -421,10 +432,9 @@ public final class PlayerInfo extends net.minecraft.world.food.FoodData implemen
         food.addExhaustion(EXHAUSTION_MULTIPLIER * exhaustion);
     }
 
-    @Override
     public float getExhaustionLevel()
     {
-        return food.getExhaustionLevel();
+        return trackedExhaustionLevel;
     }
 
     @Override
@@ -441,7 +451,7 @@ public final class PlayerInfo extends net.minecraft.world.food.FoodData implemen
     @Override
     public void setFoodLevel(int foodLevel)
     {
-        if (!this.player.level().isClientSide)
+        if (!this.player.level().isClientSide())
         {
             modified = true;
             nutrition.setHungerAndUpdate(foodLevel);
@@ -455,13 +465,7 @@ public final class PlayerInfo extends net.minecraft.world.food.FoodData implemen
         food.setSaturation(saturationLevel);
     }
 
-    @Override
-    public void setExhaustion(float exhaustionLevel)
-    {
-        food.setExhaustion(exhaustionLevel);
-    }
-
-    // ===== Private Implementation Details ===== //
+""    // ===== Private Implementation Details ===== //
 
     private ICalendar calendar()
     {
