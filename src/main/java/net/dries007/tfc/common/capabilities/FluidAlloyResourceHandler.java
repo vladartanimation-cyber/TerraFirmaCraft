@@ -129,7 +129,8 @@ public final class FluidAlloyResourceHandler extends SnapshotJournal<FluidAlloy>
         return drain(simulated.getAmount(), FluidAction.EXECUTE).getAmount();
     }
 
-    private FluidStack drain(int amount, FluidAction action)
+    @Override
+    public FluidStack drain(int amount, FluidAction action)
     {
         final Level currentLevel = level.get();
         return currentLevel == null
