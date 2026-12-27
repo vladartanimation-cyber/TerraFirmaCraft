@@ -136,7 +136,7 @@ public final class RecipeHelpers
 
     public static Stream<Item> stream(Ingredient ingredient)
     {
-        return ingredient.items().map(Holder::value);
+        return ingredient.items().map(holder -> holder.value());
     }
 
     public static Collection<Fluid> fluidKeys(FluidIngredient ingredient)
@@ -151,7 +151,7 @@ public final class RecipeHelpers
 
     public static Stream<Fluid> stream(FluidIngredient ingredient)
     {
-        return ingredient.fluids().stream().map(Holder::value);
+        return ingredient.fluids().stream().map(holder -> holder.value());
     }
 
     @Nullable
