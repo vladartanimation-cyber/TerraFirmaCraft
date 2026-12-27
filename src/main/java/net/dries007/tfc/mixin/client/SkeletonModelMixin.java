@@ -7,54 +7,41 @@
 package net.dries007.tfc.mixin.client;
 
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.SkeletonModel;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.world.InteractionHand;
+import net.minecraft.client.model.monster.skeleton.SkeletonModel;
+import net.minecraft.client.renderer.entity.state.SkeletonRenderState;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.monster.RangedAttackMob;
-import net.minecraft.world.item.ItemStack;
-
-import net.dries007.tfc.common.items.JavelinItem;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import net.dries007.tfc.common.items.JavelinItem;
+
 /**
- * For some reason mobs do not intelligently select arm poses like players do. Should probably be a forge PR someday.
+ * Uses Minecraft 26.4's skeleton render state to select the spear pose for TFC javelins.
  */
 @Mixin(SkeletonModel.class)
-public abstract class SkeletonModelMixin<T extends Mob & RangedAttackMob> extends HumanoidModel<T>
+public abstract class SkeletonModelMixin extends HumanoidModel<SkeletonRenderState>
 {
-    public SkeletonModelMixin(ModelPart part)
+    public SkeletonModelMixin(ModelPart root)
     {
-        super(part);
+        super(root);
     }
 
-    @Inject(method = "prepareMobModel(Lnet/minecraft/world/entity/Mob;FFF)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Mob;getItemInHand(Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/item/ItemStack;"))
-    private void inject$prepareMobModel(T entity, float ageInTicks, float limbSwing, float limbSwingAmount, CallbackInfo ci)
+    @Inject(method = "setupAnim", at = @At("HEAD"))
+    private void tfc$setupJavelinPose(SkeletonRenderState state, CallbackInfo ci)
     {
-        ItemStack itemstack = entity.getItemInHand(InteractionHand.MAIN_HAND);
-        if (itemstack.getItem() instanceof JavelinItem && entity.isAggressive())
+        if (state.isAggressive && state.getMainHandItemStack().getItem() instanceof JavelinItem)
         {
-            if (entity.getMainArm() == HumanoidArm.RIGHT)
+            if (state.mainArm == HumanoidArm.RIGHT)
             {
-                this.rightArmPose = ArmPose.THROW_SPEAR;
+                state.rightArmPose = ArmPose.SPEAR;
             }
             else
             {
-                this.leftArmPose = ArmPose.THROW_SPEAR;
+                state.leftArmPose = ArmPose.SPEAR;
             }
-        }
-    }
-
-    @Inject(method = "setupAnim(Lnet/minecraft/world/entity/Mob;FFFFF)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Mob;getMainHandItem()Lnet/minecraft/world/item/ItemStack;"), cancellable = true)
-    private void inject$setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw, float headPitch, CallbackInfo ci)
-    {
-        if (entity.getMainHandItem().getItem() instanceof JavelinItem)
-        {
-            ci.cancel();
         }
     }
 }
