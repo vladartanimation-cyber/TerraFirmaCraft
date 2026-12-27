@@ -2,7 +2,11 @@
   "__comment__": "This file was automatically created by mcresources",
   "variants": {
     "": {
-      "model": "tfc:block/wood/leaves/sycamore_dynamic"
+      "type": "tfc:leaves",
+      "dense_leaves": "tfc:block/wood/leaves/dense_leaves/sycamore",
+      "sparse_leaves": "tfc:block/wood/leaves/sparse_leaves/sycamore",
+      "bare": "tfc:block/wood/leaves/bare/sycamore",
+      "blooming": "tfc:block/wood/leaves/blooming/sycamore"
     }
   }
 }

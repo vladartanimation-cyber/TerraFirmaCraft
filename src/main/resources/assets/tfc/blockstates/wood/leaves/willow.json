@@ -2,7 +2,11 @@
   "__comment__": "This file was automatically created by mcresources",
   "variants": {
     "": {
-      "model": "tfc:block/wood/leaves/willow_dynamic"
+      "type": "tfc:leaves",
+      "dense_leaves": "tfc:block/wood/leaves/dense_leaves/willow",
+      "sparse_leaves": "tfc:block/wood/leaves/sparse_leaves/willow",
+      "bare": "tfc:block/wood/leaves/bare/willow",
+      "blooming": "tfc:block/wood/leaves/blooming/willow"
     }
   }
 }

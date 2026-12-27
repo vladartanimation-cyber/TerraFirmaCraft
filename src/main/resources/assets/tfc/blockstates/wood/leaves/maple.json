@@ -2,7 +2,11 @@
   "__comment__": "This file was automatically created by mcresources",
   "variants": {
     "": {
-      "model": "tfc:block/wood/leaves/maple_dynamic"
+      "type": "tfc:leaves",
+      "dense_leaves": "tfc:block/wood/leaves/dense_leaves/maple",
+      "sparse_leaves": "tfc:block/wood/leaves/sparse_leaves/maple",
+      "bare": "tfc:block/wood/leaves/bare/maple",
+      "blooming": "tfc:block/wood/leaves/blooming/maple"
     }
   }
 }

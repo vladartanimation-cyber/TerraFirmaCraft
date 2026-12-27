@@ -2,7 +2,11 @@
   "__comment__": "This file was automatically created by mcresources",
   "variants": {
     "": {
-      "model": "tfc:block/wood/leaves/blackwood_dynamic"
+      "type": "tfc:leaves",
+      "dense_leaves": "tfc:block/wood/leaves/dense_leaves/blackwood",
+      "sparse_leaves": "tfc:block/wood/leaves/sparse_leaves/blackwood",
+      "bare": "tfc:block/wood/leaves/bare/blackwood",
+      "blooming": "tfc:block/wood/leaves/blooming/blackwood"
     }
   }
 }

@@ -2,7 +2,11 @@
   "__comment__": "This file was automatically created by mcresources",
   "variants": {
     "": {
-      "model": "tfc:block/wood/leaves/douglas_fir_dynamic"
+      "type": "tfc:leaves",
+      "dense_leaves": "tfc:block/wood/leaves/dense_leaves/douglas_fir",
+      "sparse_leaves": "tfc:block/wood/leaves/sparse_leaves/douglas_fir",
+      "bare": "tfc:block/wood/leaves/bare/douglas_fir",
+      "blooming": "tfc:block/wood/leaves/blooming/douglas_fir"
     }
   }
 }

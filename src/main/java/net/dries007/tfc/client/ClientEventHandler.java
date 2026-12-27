@@ -902,6 +902,7 @@ public final class ClientEventHandler
         event.register(NeoForgeClientRegistries.Keys.BLOCK_STATE_MODEL_TYPE, helper -> {
             helper.register(Helpers.identifier("mold_table"), MoldTableBlockModel.Unbaked.CODEC);
             helper.register(Helpers.identifier("plant"), PlantBlockModel.Unbaked.CODEC);
+            helper.register(Helpers.identifier("leaves"), LeavesBlockModel.Unbaked.CODEC);
         });
     }
 
