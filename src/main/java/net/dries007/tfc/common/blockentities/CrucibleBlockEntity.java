@@ -33,6 +33,7 @@ import org.jetbrains.annotations.Nullable;
 import net.dries007.tfc.common.capabilities.DelegateItemHandler;
 import net.dries007.tfc.common.capabilities.FluidAlloyResourceHandler;
 import net.dries007.tfc.common.capabilities.InventoryItemHandler;
+import net.dries007.tfc.common.capabilities.ItemCapabilities;
 import net.dries007.tfc.common.capabilities.PartialFluidHandler;
 import net.dries007.tfc.common.capabilities.PartialItemHandler;
 import net.dries007.tfc.common.capabilities.SidedHandler;
@@ -156,7 +157,7 @@ public class CrucibleBlockEntity extends TickableInventoryBlockEntity<CrucibleBl
         if (crucible.inventory.isMolten())
         {
             final FluidStack outputDrop = crucible.inventory.getFluidHandler().drain(1, TFCFluidHandler.FluidAction.SIMULATE);
-            final FluidStack outputRemainder = Helpers.mergeOutputFluidIntoSlot(crucible.inventory.getFluidHandler(), outputDrop, crucible.temperature, SLOT_OUTPUT);
+            final FluidStack outputRemainder = Helpers.mergeOutputFluidIntoSlot(crucible.inventory, outputDrop, crucible.temperature, SLOT_OUTPUT);
             if (outputRemainder.isEmpty())
             {
                 // Remainder was emptied, so do the extraction for real
@@ -249,7 +250,7 @@ public class CrucibleBlockEntity extends TickableInventoryBlockEntity<CrucibleBl
     @Override
     public boolean isItemValid(int slot, ItemStack stack)
     {
-        return HeatCapability.has(stack) && (slot != SLOT_OUTPUT || Helpers.mightHaveCapability(stack, Capabilities.Fluid.ITEM));
+        return HeatCapability.has(stack) && (slot != SLOT_OUTPUT || Helpers.mightHaveCapability(stack, ItemCapabilities.FLUID));
     }
 
     @Override
