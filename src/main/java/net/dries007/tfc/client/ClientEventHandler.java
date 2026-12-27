@@ -70,6 +70,8 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
+import net.neoforged.neoforge.client.registries.NeoForgeClientRegistries;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
@@ -79,7 +81,6 @@ import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 
 
-import net.neoforged.neoforge.client.event.RegisterPresetEditorsEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -1071,9 +1072,10 @@ public final class ClientEventHandler
         }
     }
 
-    public static void registerPresetEditors(RegisterPresetEditorsEvent event)
+    public static void registerPresetEditors(RegisterEvent event)
     {
-        event.register(TerraFirmaCraft.PRESET, CreateTFCWorldScreen::new);
+        event.register(NeoForgeClientRegistries.Keys.WORLD_PRESET_EDITOR, helper ->
+            helper.register(TerraFirmaCraft.PRESET.location(), CreateTFCWorldScreen::new));
     }
 
     public static void registerExtensions(RegisterClientExtensionsEvent event)
