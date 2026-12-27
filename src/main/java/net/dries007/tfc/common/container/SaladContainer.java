@@ -13,7 +13,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.dries007.tfc.common.capabilities.TFCItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.TFCTags;
@@ -41,7 +41,7 @@ public class SaladContainer extends Container implements ISlotCallback
         return new SaladContainer(windowId).init(inventory);
     }
 
-    private final ItemStackHandler inventory;
+    private final TFCItemHandler inventory;
     private boolean skipOutputUpdates = false;
 
     protected SaladContainer(int windowId)
