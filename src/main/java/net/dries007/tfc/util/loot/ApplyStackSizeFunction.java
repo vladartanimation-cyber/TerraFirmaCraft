@@ -24,7 +24,7 @@ public class ApplyStackSizeFunction extends LootItemConditionalFunction
 
     public ApplyStackSizeFunction(Optional<Holder<LootItemCondition>> condition)
     {
-        super(predicates);
+        super(condition);
     }
 
     @Override
