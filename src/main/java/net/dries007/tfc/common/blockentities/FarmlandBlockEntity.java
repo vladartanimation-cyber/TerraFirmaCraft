@@ -8,8 +8,8 @@ package net.dries007.tfc.common.blockentities;
 
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Mth;
@@ -90,23 +90,27 @@ public class FarmlandBlockEntity extends TFCBlockEntity implements IFarmland, IC
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        loadNutrientsWithoutSync(nbt);
-        loadAdditionalWaterWithoutSync(nbt);
-        lastUpdateTick = nbt.getLong("tick");
-        lastWaterTick = nbt.getLong("waterTick");
-        super.loadAdditional(nbt, provider);
+        super.loadAdditional(input);
+        setNutrientWithoutSync(NITROGEN, input.getFloatOr("n", 0f));
+        setNutrientWithoutSync(PHOSPHOROUS, input.getFloatOr("p", 0f));
+        setNutrientWithoutSync(POTASSIUM, input.getFloatOr("k", 0f));
+        setAdditionalWaterWithoutSync(input.getFloatOr("water", 0f));
+        lastUpdateTick = input.getLongOr("tick", Integer.MIN_VALUE);
+        lastWaterTick = input.getLongOr("waterTick", 0L);
     }
 
     @Override
-    public void saveAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        saveNutrients(nbt);
-        saveAdditionalWater(nbt);
-        nbt.putLong("tick", lastUpdateTick);
-        nbt.putLong("waterTick", lastWaterTick);
-        super.saveAdditional(nbt, provider);
+        super.saveAdditional(output);
+        output.putFloat("n", getNutrient(NITROGEN));
+        output.putFloat("p", getNutrient(PHOSPHOROUS));
+        output.putFloat("k", getNutrient(POTASSIUM));
+        output.putFloat("water", getAdditionalWater());
+        output.putLong("tick", lastUpdateTick);
+        output.putLong("waterTick", lastWaterTick);
     }
 
     public void addHoeOverlayInfo(Level level, BlockPos pos, Consumer<Component> text, boolean includeHydration, boolean includeNutrients)
