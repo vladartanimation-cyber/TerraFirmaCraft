@@ -1,0 +1,38 @@
+{
+  "__comment__": "This file was automatically created by mcresources",
+  "type": "minecraft:cave",
+  "probability": 0.02,
+  "y": {
+    "type": "uniform",
+    "min_inclusive": { "absolute": -56 },
+    "max_inclusive": { "absolute": 126 }
+  },
+  "count": {
+    "type": "uniform",
+    "min_inclusive": 1,
+    "max_inclusive": 4
+  },
+  "thickness": 1.0,
+  "weird_thickness_bias": false,
+  "room_vertical_radius_multiplier": {
+    "type": "uniform",
+    "min_inclusive": 0.1,
+    "max_exclusive": 0.9
+  },
+  "horizontal_radius_multiplier": {
+    "type": "uniform",
+    "min_inclusive": 1.5,
+    "max_exclusive": 2.5
+  },
+  "vertical_radius_multiplier": {
+    "type": "uniform",
+    "min_inclusive": 1.5,
+    "max_exclusive": 2.5
+  },
+  "start_vertical_radius_multiplier": 1.0,
+  "floor_level": {
+    "type": "uniform",
+    "min_inclusive": -1.0,
+    "max_exclusive": 0.3
+  }
+}
