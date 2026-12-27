@@ -13,7 +13,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -27,7 +27,7 @@ import net.dries007.tfc.compat.jei.JEIIntegration;
 
 public abstract class SimpleItemRecipeCategory<T extends ItemRecipe> extends BaseRecipeCategory<T>
 {
-    public SimpleItemRecipeCategory(RecipeType<RecipeHolder<T>> type, IGuiHelper helper, ItemStack icon)
+    public SimpleItemRecipeCategory(IRecipeType<RecipeHolder<T>> type, IGuiHelper helper, ItemStack icon)
     {
         super(type, helper, 98, 26, icon);
     }

@@ -12,7 +12,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -29,7 +29,7 @@ public class SewingRecipeCategory extends BaseRecipeCategory<SewingRecipe>
     private final IDrawable wool;
     private final IDrawable burlap;
 
-    public SewingRecipeCategory(RecipeType<RecipeHolder<SewingRecipe>> type, IGuiHelper helper)
+    public SewingRecipeCategory(IRecipeType<RecipeHolder<SewingRecipe>> type, IGuiHelper helper)
     {
         super(type, helper, 144, 70, new ItemStack(TFCItems.BONE_NEEDLE.get()));
 

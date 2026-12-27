@@ -13,7 +13,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -30,7 +30,7 @@ import net.dries007.tfc.util.calendar.Calendars;
 
 public class SealedBarrelRecipeCategory extends BarrelRecipeCategory<SealedBarrelRecipe>
 {
-    public SealedBarrelRecipeCategory(RecipeType<RecipeHolder<SealedBarrelRecipe>> type, IGuiHelper helper)
+    public SealedBarrelRecipeCategory(IRecipeType<RecipeHolder<SealedBarrelRecipe>> type, IGuiHelper helper)
     {
         super(type, helper, 148, 32, Wood.MAPLE);
     }
