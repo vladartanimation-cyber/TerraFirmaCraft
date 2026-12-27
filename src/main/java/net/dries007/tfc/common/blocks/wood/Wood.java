@@ -35,6 +35,7 @@ import org.apache.commons.lang3.function.TriFunction;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.blockentities.BarrelBlockEntity;
+import net.dries007.tfc.util.DispenserBehaviors;
 import net.dries007.tfc.common.blockentities.LoomBlockEntity;
 import net.dries007.tfc.common.blockentities.SluiceBlockEntity;
 import net.dries007.tfc.common.blockentities.TFCBlockEntities;
@@ -277,7 +278,9 @@ public enum Wood implements RegistryWood
         @Nullable
         public Function<Block, BlockItem> createBlockItem(RegistryWood wood, Item.Properties properties)
         {
-            return needsItem() ? block -> blockItemFactory.apply(block, properties, wood) : null;
+            if (!needsItem()) return null;
+            final Item.Properties itemProperties = this == CHEST ? DispenserBehaviors.withBehaviors(properties, DispenserBehaviors.CHEST) : properties;
+            return block -> blockItemFactory.apply(block, itemProperties, wood);
         }
 
         public String nameFor(RegistryWood wood)
