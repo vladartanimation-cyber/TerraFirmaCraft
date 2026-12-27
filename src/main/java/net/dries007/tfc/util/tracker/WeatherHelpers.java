@@ -60,7 +60,7 @@ import net.dries007.tfc.world.chunkdata.ChunkData;
  */
 public final class WeatherHelpers
 {
-    private static final Holder<PoiType> CLIMATE = BuiltInRegistries.POINT_OF_INTEREST_TYPE.getHolderOrThrow(TFCPoiTypes.CLIMATE.unwrapKey().orElseThrow());
+    private static final Holder<PoiType> CLIMATE = BuiltInRegistries.POINT_OF_INTEREST_TYPE.getOrThrow(TFCPoiTypes.CLIMATE.unwrapKey().orElseThrow());
 
     // The number of ticks per a single snow accumulation/melt event in a single chunk. For reference, vanilla operates at
     // (48 / randomTickSpeed), or 16 ticks. We do melting much slower, since it's statistically much less likely to be raining
@@ -150,10 +150,10 @@ public final class WeatherHelpers
         // but clients will only visually see rain if it is within the rainfall range to occur. Clients also do their own
         // interpolation of this value
         level.oRainLevel = level.rainLevel;
-        level.rainLevel = Mth.clamp(level.rainLevel + (rain >= 0 ? 0.01f : -0.01f), 0, 1);
+        level.rainLevel = Math.clamp(level.rainLevel + (rain >= 0 ? 0.01f : -0.01f), 0, 1);
 
         level.oThunderLevel = level.thunderLevel;
-        level.thunderLevel = Mth.clamp(level.thunderLevel + (thunder ? 0.01f : -0.01f), 0, 1);
+        level.thunderLevel = Math.clamp(level.thunderLevel + (thunder ? 0.01f : -0.01f), 0, 1);
 
         // Now, if any updates were made, do syncing to all clients, via the vanilla packets.
         if (level.oRainLevel != level.rainLevel)
@@ -371,7 +371,7 @@ public final class WeatherHelpers
         int total = 0;
 
         final SectionStorageAccessor<PoiSection> poi = getPoiManager(level);
-        for (int sectionY = level.getMaxSection() - 1; sectionY >= level.getMinSection(); sectionY--)
+        for (int sectionY = level.getMaxSectionY() - 1; sectionY >= level.getMinSectionY(); sectionY--)
         {
             final Set<PoiRecord> objects = getPoiRecords(poi, chunkPos, sectionY);
             if (objects != null)
@@ -392,7 +392,7 @@ public final class WeatherHelpers
         // PoiManager doesn't have the methods we need, and they look pretty slow. We just need a randomly sampled poi from this chunk, and we
         // don't really care about section. So this is likely more efficient.
         final SectionStorageAccessor<PoiSection> poi = getPoiManager(level);
-        for (int sectionY = level.getMinSection(); sectionY < level.getMaxSection(); sectionY++)
+        for (int sectionY = level.getMinSectionY(); sectionY < level.getMaxSectionY(); sectionY++)
         {
             final Set<PoiRecord> entries = getPoiRecords(poi, chunkPos, sectionY);
             if (entries != null && !entries.isEmpty())
