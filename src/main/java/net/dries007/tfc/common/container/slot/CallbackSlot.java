@@ -26,7 +26,7 @@ public class CallbackSlot extends Slot
 
     public CallbackSlot(ISlotCallback callback, TFCItemHandler inventory, int index, int x, int y)
     {
-        super(new SingleSlotContainer(callback, inventory, index), 0, x, y);
+        super(new SingleSlotContainer(callback, inventory, index), 0, x, y, Slot.Section.CONTAINER);
         this.callback = callback;
         this.inventorySlot = index;
     }
