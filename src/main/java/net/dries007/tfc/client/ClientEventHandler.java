@@ -23,6 +23,7 @@ import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 import net.minecraft.client.model.object.boat.BoatModel;
 import net.minecraft.client.model.animal.camel.AdultCamelModel;
 import net.minecraft.client.model.animal.equine.DonkeyModel;
+import net.minecraft.client.model.animal.equine.BabyDonkeyModel;
 import net.minecraft.client.model.animal.fish.CodModel;
 import net.minecraft.client.model.animal.goat.GoatModel;
 import net.minecraft.client.model.object.cart.MinecartModel;
