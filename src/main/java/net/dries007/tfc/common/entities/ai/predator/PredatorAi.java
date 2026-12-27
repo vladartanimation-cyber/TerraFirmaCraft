@@ -88,7 +88,7 @@ public class PredatorAi
             }
             else if (current == Activity.AVOID && !brain.hasMemoryValue(MemoryModuleType.PACIFIED))
             {
-                brain.updateActivityFromSchedule(predator.level().getDayTime(), predator.level().getGameTime());
+                updateDayNightActivity(predator);
             }
         }
         predator.setAggressive(brain.hasMemoryValue(MemoryModuleType.ATTACK_TARGET));

@@ -151,7 +151,6 @@ public final class TerraFirmaCraft
         TFCEffects.EFFECTS.register(bus);
         TFCBrain.ACTIVITIES.register(bus);
         TFCBrain.MEMORY_TYPES.register(bus);
-        TFCBrain.SCHEDULES.register(bus);
         TFCBrain.SENSOR_TYPES.register(bus);
         TFCBrain.POI_TYPES.register(bus);
         TFCAdvancements.TRIGGERS.register(bus);
