@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.EmptyBucketDispenseBehavior;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityType;
@@ -53,6 +54,7 @@ import net.dries007.tfc.common.entities.aquatic.Fish;
 import net.dries007.tfc.common.fluids.FluidId;
 import net.dries007.tfc.common.fluids.TFCFluids;
 import net.dries007.tfc.config.TFCConfig;
+import net.dries007.tfc.util.DispenserBehaviors;
 import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.util.Metal;
 import net.dries007.tfc.util.registry.IdHolder;
@@ -247,7 +249,7 @@ public final class TFCItems
     public static final ItemId JUTE_FIBER = register("jute_fiber");
     public static final ItemId JUTE_NET = register("jute_net");
     public static final ItemId KAOLIN_CLAY = register("kaolin_clay");
-    public static final ItemId HANDSTONE = register("handstone", () -> new Item(new Properties().durability(250)));
+    public static final ItemId HANDSTONE = register("handstone", () -> new Item(DispenserBehaviors.withBehaviors(new Properties().durability(250), DispenserBehaviors.HANDSTONE)));
     public static final ItemId MORTAR = register("mortar");
     public static final ItemId OLIVE_PASTE = register("olive_paste");
     public static final ItemId CANOLA_PASTE = register("canola_paste");
@@ -413,19 +415,19 @@ public final class TFCItems
     // Fluid Buckets
 
     public static final Map<FluidId, ItemId> FLUID_BUCKETS = FluidId.mapOf(fluid ->
-        register("bucket/" + fluid.name(), () -> new BucketItem(fluid.fluid().get(), new Properties().craftRemainder(Items.BUCKET).stacksTo(1)))
+        register("bucket/" + fluid.name(), () -> new BucketItem(fluid.fluid().get(), DispenserBehaviors.withBehaviors(new Properties().craftRemainder(Items.BUCKET).stacksTo(1), EmptyBucketDispenseBehavior.INSTANCE)))
     );
 
     public static final ItemId RED_STEEL_BUCKET = register("metal/bucket/red_steel", () -> new FluidContainerItem(new Properties(), TFCConfig.SERVER.metalBucketCapacity, TFCTags.Fluids.USABLE_IN_RED_STEEL_BUCKET, true, TFCConfig.SERVER.metalBucketCanPlaceSources));
     public static final ItemId BLUE_STEEL_BUCKET = register("metal/bucket/blue_steel", () -> new FluidContainerItem(new Properties(), TFCConfig.SERVER.metalBucketCapacity, TFCTags.Fluids.USABLE_IN_BLUE_STEEL_BUCKET, true, TFCConfig.SERVER.metalBucketCanPlaceSources));
 
-    public static final ItemId COD_BUCKET = register("bucket/cod", () -> new MobBucketItem(TFCEntities.COD.get(), TFCFluids.SALT_WATER.getSource(), SoundEvents.BUCKET_EMPTY_FISH, new Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
-    public static final ItemId PUFFERFISH_BUCKET = register("bucket/pufferfish", () -> new MobBucketItem(TFCEntities.PUFFERFISH.get(), TFCFluids.SALT_WATER.getSource(), SoundEvents.BUCKET_EMPTY_FISH, new Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
-    public static final ItemId JELLYFISH_BUCKET = register("bucket/jellyfish", () -> new MobBucketItem(TFCEntities.JELLYFISH.get(), TFCFluids.SALT_WATER.getSource(), SoundEvents.BUCKET_EMPTY_FISH, new Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
-    public static final ItemId TROPICAL_FISH_BUCKET = register("bucket/tropical_fish", () -> new MobBucketItem(TFCEntities.TROPICAL_FISH.get(), TFCFluids.SALT_WATER.getSource(), SoundEvents.BUCKET_EMPTY_FISH, new Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
+    public static final ItemId COD_BUCKET = register("bucket/cod", () -> new MobBucketItem(TFCEntities.COD.get(), TFCFluids.SALT_WATER.getSource(), SoundEvents.BUCKET_EMPTY_FISH, DispenserBehaviors.withBehaviors(new Properties().craftRemainder(Items.BUCKET).stacksTo(1), EmptyBucketDispenseBehavior.INSTANCE)));
+    public static final ItemId PUFFERFISH_BUCKET = register("bucket/pufferfish", () -> new MobBucketItem(TFCEntities.PUFFERFISH.get(), TFCFluids.SALT_WATER.getSource(), SoundEvents.BUCKET_EMPTY_FISH, DispenserBehaviors.withBehaviors(new Properties().craftRemainder(Items.BUCKET).stacksTo(1), EmptyBucketDispenseBehavior.INSTANCE)));
+    public static final ItemId JELLYFISH_BUCKET = register("bucket/jellyfish", () -> new MobBucketItem(TFCEntities.JELLYFISH.get(), TFCFluids.SALT_WATER.getSource(), SoundEvents.BUCKET_EMPTY_FISH, DispenserBehaviors.withBehaviors(new Properties().craftRemainder(Items.BUCKET).stacksTo(1), EmptyBucketDispenseBehavior.INSTANCE)));
+    public static final ItemId TROPICAL_FISH_BUCKET = register("bucket/tropical_fish", () -> new MobBucketItem(TFCEntities.TROPICAL_FISH.get(), TFCFluids.SALT_WATER.getSource(), SoundEvents.BUCKET_EMPTY_FISH, DispenserBehaviors.withBehaviors(new Properties().craftRemainder(Items.BUCKET).stacksTo(1), EmptyBucketDispenseBehavior.INSTANCE)));
 
     public static final Map<Fish, ItemId> FRESHWATER_FISH_BUCKETS = Helpers.mapOf(Fish.class, fish ->
-        register("bucket/" + fish.getSerializedName(), () -> new MobBucketItem(TFCEntities.FRESHWATER_FISH.get(fish).get(), Fluids.WATER, SoundEvents.BUCKET_EMPTY_FISH, new Properties().craftRemainder(Items.BUCKET).stacksTo(1)))
+        register("bucket/" + fish.getSerializedName(), () -> new MobBucketItem(TFCEntities.FRESHWATER_FISH.get(fish).get(), Fluids.WATER, SoundEvents.BUCKET_EMPTY_FISH, DispenserBehaviors.withBehaviors(new Properties().craftRemainder(Items.BUCKET).stacksTo(1), EmptyBucketDispenseBehavior.INSTANCE)))
     );
 
 
