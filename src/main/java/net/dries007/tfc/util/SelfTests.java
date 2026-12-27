@@ -204,7 +204,7 @@ public final class SelfTests
             .map(key -> key.identifier())
             .collect(Collectors.toSet());
         final List<Block> missingLootTables = blocks.stream()
-            .filter(b -> !lootTables.contains(b.getLootTable().identifier()))
+            .filter(b -> b.getLootTable().map(ResourceKey::identifier).filter(lootTables::contains).isEmpty())
             .filter(b -> !b.defaultBlockState().isAir())
             .toList();
 
@@ -356,7 +356,7 @@ public final class SelfTests
         }
 
         final SoundManager soundManager = Minecraft.getInstance().getSoundManager();
-        BuiltInRegistries.SOUND_EVENT.forEach(sound -> Optional.ofNullable(soundManager.getSoundEvent(sound.getLocation()))
+        BuiltInRegistries.SOUND_EVENT.forEach(sound -> Optional.ofNullable(soundManager.getSoundEvent(sound.location()))
             .map(WeighedSoundEvents::getSubtitle)
             .ifPresent(subtitle -> validateTranslation(LOGGER, missingTranslations, subtitle)));
 
@@ -411,8 +411,10 @@ public final class SelfTests
 
     private static boolean validatePotFluidUsability(RecipeManager manager)
     {
-        final Set<Fluid> errors = manager.getAllRecipesFor(TFCRecipeTypes.POT.get()).stream()
-            .flatMap(recipe -> RecipeHelpers.stream(recipe.value().getFluidIngredient()))
+        final Set<Fluid> errors = manager.getRecipes().stream()
+            .filter(recipe -> recipe.value().getType() == TFCRecipeTypes.POT.get())
+            .map(recipe -> (PotRecipe) recipe.value())
+            .flatMap(recipe -> RecipeHelpers.stream(recipe.getFluidIngredient()))
             .filter(fluid -> !Helpers.isFluid(fluid, TFCTags.Fluids.USABLE_IN_POT))
             .collect(Collectors.toSet());
         return logErrors("{} fluids are listed in pot recipes that are not tagged as tfc:usable_in_pot", errors, LOGGER);
@@ -424,16 +426,17 @@ public final class SelfTests
             .filter(recipe -> recipe.value() instanceof BarrelRecipe)
             .map(recipe -> (BarrelRecipe) recipe.value())
             .flatMap(recipe -> Stream.concat(RecipeHelpers.stream(recipe.getInputFluid()), Stream.of(recipe.getOutputFluid().getFluid())))
-            .filter(fluid -> !fluid.isSame(Fluids.EMPTY) && !Helpers.isFluid(fluid, TFCTags.Fluids.USABLE_IN_BARREL))
+            .filter(fluid -> !fluid != Fluids.EMPTY && !Helpers.isFluid(fluid, TFCTags.Fluids.USABLE_IN_BARREL))
             .collect(Collectors.toSet());
         return logErrors("{} fluids are listed in barrel recipes that are not tagged as tfc:usable_in_barrel", errors, LOGGER);
     }
 
     private static boolean validateUniqueBloomeryRecipes(RecipeManager manager)
     {
-        final List<Fluid> errors = manager.getAllRecipesFor(TFCRecipeTypes.BLOOMERY.get())
-            .stream()
-            .flatMap(recipe -> RecipeHelpers.stream(recipe.value().getInputFluid()))
+        final List<Fluid> errors = manager.getRecipes().stream()
+            .filter(recipe -> recipe.value().getType() == TFCRecipeTypes.BLOOMERY.get())
+            .map(recipe -> (BloomeryRecipe) recipe.value())
+            .flatMap(recipe -> RecipeHelpers.stream(recipe.getInputFluid()))
             .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
             .entrySet()
             .stream()
@@ -445,8 +448,10 @@ public final class SelfTests
 
     private static boolean validateUniqueLoomRecipes(RecipeManager manager)
     {
-        final List<Item> errors = manager.getAllRecipesFor(TFCRecipeTypes.LOOM.get()).stream()
-            .flatMap(recipe -> Arrays.stream(recipe.value().getItemStackIngredient().ingredient().getItems()))
+        final List<Item> errors = manager.getRecipes().stream()
+            .filter(recipe -> recipe.value().getType() == TFCRecipeTypes.LOOM.get())
+            .map(recipe -> (LoomRecipe) recipe.value())
+            .flatMap(recipe -> Arrays.stream(recipe.getItemStackIngredient().ingredient().getItems()))
             .map(ItemStack::getItem)
             .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
             .entrySet().stream().filter(m -> m.getValue() > 1)
@@ -456,8 +461,9 @@ public final class SelfTests
 
     private static boolean validateMoldsCanContainCastingIngredients(RecipeManager manager)
     {
-        final List<String> errors = manager.getAllRecipesFor(TFCRecipeTypes.CASTING.get())
-            .stream()
+        final List<String> errors = manager.getRecipes().stream()
+            .filter(recipe -> recipe.value().getType() == TFCRecipeTypes.CASTING.get())
+            .map(recipe -> (CastingRecipe) recipe.value())
             .map(holder -> {
                 for (ItemStack stack : holder.value().getIngredient().getItems())
                 {
@@ -477,9 +483,10 @@ public final class SelfTests
 
     private static boolean validateHeatingRecipeIngredientsAreHeatable(RecipeManager manager)
     {
-        final List<ItemStack> errors = manager.getAllRecipesFor(TFCRecipeTypes.HEATING.get())
-            .stream()
-            .flatMap(recipe -> Arrays.stream(recipe.value().getIngredient().getItems()))
+        final List<ItemStack> errors = manager.getRecipes().stream()
+            .filter(recipe -> recipe.value().getType() == TFCRecipeTypes.HEATING.get())
+            .map(recipe -> (HeatingRecipe) recipe.value())
+            .flatMap(recipe -> Arrays.stream(recipe.getIngredient().getItems()))
             .filter(stack -> HeatCapability.getDefinition(stack) == null)
             .toList();
         return logErrors("{} items found as ingredients to heating recipes without a heat definition!", errors, LOGGER);
