@@ -6,10 +6,10 @@
 
 package net.dries007.tfc.client.screen;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import org.joml.Matrix3x2fStack;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
@@ -23,13 +23,13 @@ public class ScreenParticle
     private int lifetime;
 
 
-    private final ResourceLocation texture;
+    private final Identifier texture;
     private final int width;
     private final int height;
     private final int rotationSign;
     private final float scale;
 
-    public ScreenParticle(ResourceLocation texture, float x, float y, float dx, float dy, int width, int height, RandomSource random)
+    public ScreenParticle(Identifier texture, float x, float y, float dx, float dy, int width, int height, RandomSource random)
     {
         this.texture = texture;
         this.x = x;
@@ -44,18 +44,18 @@ public class ScreenParticle
         this.height = height;
     }
 
-    public void render(GuiGraphics graphics)
+    public void render(GuiGraphicsExtractor graphics)
     {
-        final PoseStack poseStack = graphics.pose();
-        poseStack.pushPose();
+        final Matrix3x2fStack poseStack = graphics.pose();
+        poseStack.pushMatrix();
 
-        poseStack.translate(x, y, 0f);
-        poseStack.mulPose(Axis.ZP.rotationDegrees(rotation));
-        poseStack.scale(scale, scale, 1f);
+        poseStack.translate(x, y);
+        poseStack.rotate((float) Math.toRadians(rotation));
+        poseStack.scale(scale, scale);
 
-        graphics.blit(texture, 0, 0, 0, 0, 0, width, height, width, height);
+        graphics.blit(GuiPipeline.TEXTURED, texture, 0, 0, 0f, 0f, width, height, width, height, width, height);
 
-        poseStack.popPose();
+        poseStack.popMatrix();
     }
 
     public void tick()
