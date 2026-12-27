@@ -16,7 +16,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -26,8 +26,9 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.animal.CatVariant;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.animal.feline.CatVariant;
+import net.minecraft.world.entity.animal.feline.CatVariants;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -44,7 +45,7 @@ public class TFCCat extends TamableMammal
 {
     public static final EntityDataAccessor<Holder<CatVariant>> DATA_VARIANT = SynchedEntityData.defineId(TFCCat.class, EntityDataSerializers.CAT_VARIANT);
 
-    private static final List<ResourceKey<CatVariant>> LEGACY_CAT_VARIANTS = List.of(CatVariant.TABBY, CatVariant.BLACK, CatVariant.RED, CatVariant.SIAMESE, CatVariant.BRITISH_SHORTHAIR, CatVariant.CALICO, CatVariant.PERSIAN, CatVariant.RAGDOLL, CatVariant.WHITE, CatVariant.JELLIE, CatVariant.ALL_BLACK);
+    private static final List<ResourceKey<CatVariant>> LEGACY_CAT_VARIANTS = List.of(CatVariants.TABBY, CatVariants.BLACK, CatVariants.RED, CatVariants.SIAMESE, CatVariants.BRITISH_SHORTHAIR, CatVariants.CALICO, CatVariants.PERSIAN, CatVariants.RAGDOLL, CatVariants.WHITE, CatVariants.JELLIE, CatVariants.ALL_BLACK);
 
     public TFCCat(EntityType<? extends TamableMammal> type, Level level)
     {
@@ -67,7 +68,7 @@ public class TFCCat extends TamableMammal
         super.createGenes(tag, male);
         if (male instanceof TFCCat maleCat)
         {
-            final ResourceLocation variant = BuiltInRegistries.CAT_VARIANT.getKey(random.nextBoolean() ? maleCat.getVariant() : getVariant());
+            final Identifier variant = BuiltInRegistries.CAT_VARIANT.getKey(random.nextBoolean() ? maleCat.getVariant() : getVariant());
             if (variant != null)
                 tag.putString("variant", variant.toString());
         }
@@ -79,14 +80,14 @@ public class TFCCat extends TamableMammal
         super.applyGenes(tag, baby);
         if (baby instanceof TFCCat cat)
         {
-            final ResourceLocation variant = ResourceLocation.tryParse(EntityHelpers.getStringOrDefault(tag, "variant", CatVariant.BLACK.toString()));
+            final Identifier variant = Identifier.tryParse(EntityHelpers.getStringOrDefault(tag, "variant", CatVariants.BLACK.toString()));
             if (variant != null)
                 BuiltInRegistries.CAT_VARIANT.getHolder(variant).ifPresent(cat::setVariant);
         }
     }
 
     @Override
-    public void initCommonAnimalData(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason)
+    public void initCommonAnimalData(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason)
     {
         super.initCommonAnimalData(level, difficulty, reason);
 
@@ -100,7 +101,7 @@ public class TFCCat extends TamableMammal
         final ServerLevel serverlevel = level.getLevel();
         if (serverlevel.structureManager().getStructureWithPieceAt(this.blockPosition(), StructureTags.CATS_SPAWN_AS_BLACK).isValid())
         {
-            this.setVariant(BuiltInRegistries.CAT_VARIANT.getHolderOrThrow(CatVariant.ALL_BLACK));
+            this.setVariant(BuiltInRegistries.CAT_VARIANT.getHolderOrThrow(CatVariants.ALL_BLACK));
             this.setPersistenceRequired();
         }
     }
@@ -115,7 +116,7 @@ public class TFCCat extends TamableMammal
     protected void defineSynchedData(SynchedEntityData.Builder builder)
     {
         super.defineSynchedData(builder);
-        builder.define(DATA_VARIANT, BuiltInRegistries.CAT_VARIANT.getHolderOrThrow(CatVariant.BLACK));
+        builder.define(DATA_VARIANT, BuiltInRegistries.CAT_VARIANT.getHolderOrThrow(CatVariants.BLACK));
     }
 
     public CatVariant getVariant()
@@ -128,16 +129,16 @@ public class TFCCat extends TamableMammal
         this.entityData.set(DATA_VARIANT, type);
     }
 
-    public ResourceLocation getTextureLocation()
+    public Identifier getTextureLocation()
     {
-        return getVariant().texture();
+        return getVariant().adultAssetInfo().texturePath();
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag tag)
     {
         super.addAdditionalSaveData(tag);
-        ResourceLocation key = BuiltInRegistries.CAT_VARIANT.getKey(this.getVariant());
+        Identifier key = BuiltInRegistries.CAT_VARIANT.getKey(this.getVariant());
         if (key != null)
         {
             tag.putString("variant", key.toString());
@@ -150,7 +151,7 @@ public class TFCCat extends TamableMammal
         super.readAdditionalSaveData(tag);
         if (tag.contains("variant", Tag.TAG_STRING))
         {
-            Optional.ofNullable(ResourceLocation.tryParse(tag.getString("variant")))
+            Optional.ofNullable(Identifier.tryParse(tag.getString("variant")))
                 .flatMap(BuiltInRegistries.CAT_VARIANT::getHolder)
                 .ifPresent(this::setVariant);
         }

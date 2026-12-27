@@ -31,7 +31,8 @@ import net.minecraft.world.entity.ai.behavior.SetWalkTargetFromAttackTargetIfTar
 import net.minecraft.world.entity.ai.behavior.SetWalkTargetFromLookTarget;
 import net.minecraft.world.entity.ai.behavior.StartAttacking;
 import net.minecraft.world.entity.ai.behavior.StopAttackingIfTargetInvalid;
-import net.minecraft.world.entity.ai.behavior.TryFindWater;
+import net.minecraft.world.entity.ai.behavior.TryFindLiquid;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
@@ -98,7 +99,7 @@ public class PinnipedAI
                 Pair.of(BabyFollowAdult.create(ADULT_FOLLOW_RANGE, PinnipedAI::getChasingSpeedModifier), 1),
                 Pair.of(new FollowTemptation(PinnipedAI::getSpeedModifier), 1)
             ))),
-            Pair.of(3, TryFindWater.create(6, 0.15F)),
+            Pair.of(3, TryFindLiquid.create(6, 0.15F, FluidTags.WATER)),
             Pair.of(4, createIdleMovementBehaviors())
         ));
     }

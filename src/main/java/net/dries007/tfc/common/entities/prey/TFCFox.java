@@ -57,13 +57,13 @@ public class TFCFox extends Fox
     }
 
     @Override
-    public Type getVariant()
+    public Fox.Variant getVariant()
     {
-        return Fox.Type.byId(entityData.get(DATA_TYPE_ID_TFC)); // overloads vanilla entity data so we can set it
+        return Fox.Variant.byId(entityData.get(DATA_TYPE_ID_TFC)); // overloads vanilla entity data so we can set it
     }
 
     @Override
-    public void setVariant(Fox.Type id)
+    public void setVariant(Fox.Variant id)
     {
         entityData.set(DATA_TYPE_ID_TFC, id.getId());
     }
@@ -92,7 +92,7 @@ public class TFCFox extends Fox
         spawnData = super.finalizeSpawn(level, difficulty, spawnType, spawnData);
         BlockPos pos = blockPosition();
         final ChunkData chunkData = ChunkData.get(level, pos);
-        setVariant(chunkData.getAverageSeaLevelTemp(blockPosition()) < 0 ? Type.SNOW : Type.RED);
+        setVariant(chunkData.getAverageSeaLevelTemp(blockPosition()) < 0 ? Fox.Variant.SNOW : Fox.Variant.RED);
         return spawnData;
     }
 
