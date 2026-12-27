@@ -71,15 +71,15 @@ public abstract class GuiBookMixin extends Screen
         }
     }
 
-    @Inject(method = "render", at = @At("HEAD"), cancellable = false)
-    public void injectRenderConsistentBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, CallbackInfo ci)
+    @Inject(method = "extractRenderState", at = @At("HEAD"))
+    public void injectRenderConsistentBackground(GuiGraphicsExtractor graphics, CallbackInfo ci)
     {
         if (book.id.equals(Helpers.resourceLocation("tfc", "field_guide")))
         {
-            graphics.pose().pushPose();
-            graphics.pose().scale(8, 8, 1);
-            renderTransparentBackground(graphics);
-            graphics.pose().popPose();
+            graphics.pose().pushMatrix();
+            graphics.pose().scale(8.0F, 8.0F);
+            extractTransparentBackground(graphics);
+            graphics.pose().popMatrix();
         }
     }
 }
