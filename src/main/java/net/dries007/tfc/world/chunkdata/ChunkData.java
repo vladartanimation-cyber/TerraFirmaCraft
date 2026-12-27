@@ -256,7 +256,7 @@ public sealed class ChunkData
     {
         // Iterate to the next snow position
         nextSnowPosition++;
-        chunk.setUnsaved(true); // Flag the chunk, since we need to re-save the data
+        chunk.markUnsaved(); // Flag the chunk, since we need to re-save the data
     }
 
     /**
@@ -359,23 +359,23 @@ public sealed class ChunkData
 
     public void deserializeNBT(CompoundTag nbt)
     {
-        status = Status.valueOf(nbt.getByte("status"));
+        status = Status.valueOf(nbt.getByteOr("status", (byte) 0));
         if (status == Status.FULL)
         {
             assert generator != null;
 
-            rockData.setSurfaceHeight(nbt.getIntArray("surfaceHeight"));
-            aquiferSurfaceHeight = nbt.getIntArray("aquiferSurfaceHeight");
+            rockData.setSurfaceHeight(nbt.getIntArray("surfaceHeight").orElseGet(() -> new int[0]));
+            aquiferSurfaceHeight = nbt.getIntArray("aquiferSurfaceHeight").orElseGet(() -> new int[0]);
         }
         if (status == Status.FULL || status == Status.PARTIAL)
         {
-            rainfallLayer = new LerpFloatLayer(nbt.getCompound("rainfall"));
-            rainVarianceLayer = new LerpFloatLayer(nbt.getCompound("rainVariance"));
-            baseGroundwaterLayer = new LerpFloatLayer(nbt.getCompound("baseGroundwater"));
-            temperatureLayer = new LerpFloatLayer(nbt.getCompound("temperature"));
-            forestType = ForestType.valueOf(nbt.getByte("forestType"));
-            lastRandomTick = nbt.getLong("lastRandomTick");
-            nextSnowPosition = nbt.getByte("nextSnowPosition");
+            rainfallLayer = new LerpFloatLayer(nbt.getCompoundOrEmpty("rainfall"));
+            rainVarianceLayer = new LerpFloatLayer(nbt.getCompoundOrEmpty("rainVariance"));
+            baseGroundwaterLayer = new LerpFloatLayer(nbt.getCompoundOrEmpty("baseGroundwater"));
+            temperatureLayer = new LerpFloatLayer(nbt.getCompoundOrEmpty("temperature"));
+            forestType = ForestType.valueOf(nbt.getByteOr("forestType", (byte) 0));
+            lastRandomTick = nbt.getLongOr("lastRandomTick", Integer.MIN_VALUE);
+            nextSnowPosition = nbt.getByteOr("nextSnowPosition", (byte) 0);
         }
     }
 
