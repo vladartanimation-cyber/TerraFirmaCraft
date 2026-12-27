@@ -29,6 +29,7 @@ import net.dries007.tfc.common.component.TFCComponents;
 import net.dries007.tfc.common.component.fluid.FluidComponent;
 import net.dries007.tfc.common.component.fluid.FluidContainerInfo;
 import net.dries007.tfc.common.fluids.FluidHelpers;
+import net.dries007.tfc.util.DispenserBehaviors;
 import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.util.tooltip.Tooltips;
 
@@ -41,7 +42,7 @@ public class FluidContainerItem extends Item
 
     protected FluidContainerItem(Properties properties, Supplier<Integer> capacity, TagKey<Fluid> whitelist, boolean canPlaceLiquidsInWorld, Supplier<Boolean> canPlaceSourceBlocks)
     {
-        super(properties.component(TFCComponents.FLUID, FluidComponent.EMPTY));
+        super(DispenserBehaviors.withBehaviors(properties, DispenserBehaviors.FLUID_CONTAINER).component(TFCComponents.FLUID, FluidComponent.EMPTY));
 
         this.canPlaceLiquidsInWorld = canPlaceLiquidsInWorld;
         this.canPlaceSourceBlocks = canPlaceSourceBlocks;
