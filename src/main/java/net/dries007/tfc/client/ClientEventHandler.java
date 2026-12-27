@@ -506,9 +506,9 @@ public final class ClientEventHandler
         ENTITY_RENDERERS.registerRenderer(TFCEntities.ARMADILLO.holder(), ArmadilloRenderer::new);
 
         // BEs
-        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.FIREPIT.holder(), ctx -> new FirepitBlockEntityRenderer<>());
-        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.POT.holder(), ctx -> new PotBlockEntityRenderer());
-        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.GRILL.holder(), ctx -> new GrillBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.FIREPIT.holder(), FirepitBlockEntityRenderer::new);
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.POT.holder(), PotBlockEntityRenderer::new);
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.GRILL.holder(), GrillBlockEntityRenderer::new);
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.PLACED_ITEM.holder(), ctx -> new PlacedItemBlockEntityRenderer<>());
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.PIT_KILN.holder(), ctx -> new PitKilnBlockEntityRenderer());
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.SHELF.holder(), ctx -> new PlacedItemBlockEntityRenderer<>());
@@ -665,7 +665,7 @@ public final class ClientEventHandler
         }
 
         PlacedItemBlockEntityRenderer.MODELS.forEach((item, model) -> register(event, model.model()));
-        FirepitBlockEntityRenderer.BURN_STAGE_MODELS.values().forEach(list -> list.forEach(id -> register(event, id)));
+        FirepitBlockEntityRenderer.registerStandaloneModels(event);
 
         register(event, CrankshaftBlockEntityRenderer.WHEEL_MODEL);
 
