@@ -7,32 +7,33 @@
 package net.dries007.tfc.client.particle;
 
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.util.RandomSource;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
 
-public class SleepParticle extends TextureSheetParticle
+public class SleepParticle extends SingleQuadParticle
 {
-    public SleepParticle(ClientLevel level, double x, double y, double z)
+    public SleepParticle(ClientLevel level, double x, double y, double z, TextureAtlasSprite texture)
     {
-        super(level, x, y, z);
+        super(level, x, y, z, texture);
         quadSize *= 0.75f;
         lifetime = 60 + level.random.nextInt(12);
     }
 
     @Override
-    public ParticleRenderType getRenderType()
+    protected SingleQuadParticle.Layer getLayer()
     {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
     public record Provider(SpriteSet sprite) implements ParticleProvider<SimpleParticleType>
     {
         @Override
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed)
+        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random)
         {
-            SleepParticle particle = new SleepParticle(level, x, y, z);
+            SleepParticle particle = new SleepParticle(level, x, y, z, sprite.get(random));
             particle.xd = xSpeed; particle.yd = ySpeed; particle.zd = zSpeed;
-            particle.pickSprite(sprite);
             return particle;
         }
     }
