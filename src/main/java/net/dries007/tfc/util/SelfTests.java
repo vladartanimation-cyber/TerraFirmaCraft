@@ -199,7 +199,9 @@ public final class SelfTests
             .reloadableRegistries()
             .lookup()
             .lookupOrThrow(Registries.LOOT_TABLE)
-            .keySet();
+            .listElementIds()
+            .map(key -> key.identifier())
+            .collect(Collectors.toSet());
         final List<Block> missingLootTables = blocks.stream()
             .filter(b -> !lootTables.contains(b.getLootTable().identifier()))
             .filter(b -> !b.defaultBlockState().isAir())

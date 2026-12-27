@@ -6,22 +6,17 @@
 
 package net.dries007.tfc.common.recipes;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeInput;
+import net.minecraft.world.item.crafting.PlacementInfo;
+import net.minecraft.world.item.crafting.RecipeBookCategory;
+import net.minecraft.world.item.crafting.RecipeBookCategories;
 
 /**
  * A simple set of implementations for {@link Recipe}, that skips some of the more unused methods for non-crafting uses.
  */
 public interface ISimpleRecipe<C extends RecipeInput> extends Recipe<C>
 {
-    @Override
-    default boolean canCraftInDimensions(int width, int height)
-    {
-        return true;
-    }
-
     /**
      * This is overridden by default for our recipes as vanilla only supports it's own recipe types in the recipe book anyway.
      * There have been forge PRs to try and add support to this, but frankly, nobody cares.
@@ -34,8 +29,26 @@ public interface ISimpleRecipe<C extends RecipeInput> extends Recipe<C>
     }
 
     @Override
-    default ItemStack getResultItem(HolderLookup.Provider registries)
+    default String group()
     {
-        return ItemStack.EMPTY;
+        return "";
+    }
+
+    @Override
+    default PlacementInfo placementInfo()
+    {
+        return PlacementInfo.NOT_PLACEABLE;
+    }
+
+    @Override
+    default RecipeBookCategory recipeBookCategory()
+    {
+        return RecipeBookCategories.CRAFTING_MISC;
+    }
+
+    @Override
+    default boolean showNotification()
+    {
+        return false;
     }
 }

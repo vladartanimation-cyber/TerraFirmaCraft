@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.NonNullList;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -158,7 +159,7 @@ public interface DataGenerationHelpers
 
         public Builder input(ItemLike item) {return input(item, 1);}
 
-        public Builder input(ItemLike item, int count) {return input(Ingredient.of(item), count);}
+        public Builder input(ItemLike item, int count) {return input(Ingredient.of(BuiltInRegistries.ITEM.getTagOrEmpty(item)), count);}
 
         public Builder input(TagKey<Item> item) {return input(item, 1);}
 

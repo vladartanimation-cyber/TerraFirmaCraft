@@ -25,6 +25,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -152,7 +153,12 @@ public final class FluidAlloy
 
     public FluidStack drain(Level level, int removeAmount, FluidAction action)
     {
-        return drain(level.getRecipeManager(), removeAmount, action);
+        return drain(getRecipeManager(level), removeAmount, action);
+    }
+
+    private static RecipeManager getRecipeManager(Level level)
+    {
+        return level instanceof ServerLevel serverLevel ? serverLevel.recipeAccess() : Helpers.getUnsafeRecipeManager();
     }
 
     private FluidStack drain(RecipeManager recipes, int removeAmount, FluidAction action)
@@ -199,7 +205,7 @@ public final class FluidAlloy
 
     public FluidStack getResult(Level level)
     {
-        return getResult(level.getRecipeManager());
+        return getResult(getRecipeManager(level));
     }
 
     private FluidStack getResult(RecipeManager recipes)

@@ -20,7 +20,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
-import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.registries.NewDatapackRegistryEvent;
 import net.neoforged.neoforge.registries.NewRegistryEvent;
@@ -110,8 +110,8 @@ public final class TerraFirmaCraft
         LOGGER.info("Options: Assertions = {}, Debug = {}, Production = {}, Dist = {}, Self Test = {} (Fatal = {})",
             detectAssertionsEnabled(),
             LOGGER.isDebugEnabled(),
-            FMLEnvironment.production,
-            FMLEnvironment.dist,
+            FMLLoader.getCurrent().isProduction(),
+            FMLLoader.getCurrent().getDist(),
             SelfTests.ENABLED,
             SelfTests.THROW_ON_FAIL);
 

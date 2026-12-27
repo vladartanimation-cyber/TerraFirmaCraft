@@ -161,7 +161,7 @@ public class IndirectHashCollection<K, R>
         public void reload(RecipeManager manager)
         {
             cache.clear();
-            RecipeHelpers.getRecipes(manager, recipeType).forEach(holder -> cache.put(holder.id(), holder.value()));
+            RecipeHelpers.getRecipes(manager, recipeType).forEach(holder -> cache.put(holder.id().identifier(), holder.value()));
         }
     }
 }

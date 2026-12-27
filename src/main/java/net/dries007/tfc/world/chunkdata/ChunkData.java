@@ -238,7 +238,7 @@ public sealed class ChunkData
     public void setLastRandomTick(ChunkAccess chunk, long tick)
     {
         this.lastRandomTick = tick;
-        chunk.setUnsaved(true); // Flag the chunk, since we need to re-save the data
+        chunk.markUnsaved(); // Flag the chunk, since we need to re-save the data
     }
 
     public BlockPos getNextSnowPos(ChunkPos chunkPos)

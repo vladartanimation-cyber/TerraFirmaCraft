@@ -6,8 +6,6 @@
 
 package net.dries007.tfc.common.recipes;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Contract;
@@ -28,16 +26,10 @@ public interface INoopInputRecipe extends ISimpleRecipe<NoopInput>
     }
 
     @Override
-    @Contract("_, _ -> fail")
-    default ItemStack assemble(NoopInput input, HolderLookup.Provider registries)
+    @Contract("_ -> fail")
+    default ItemStack assemble(NoopInput input)
     {
         throw new UnsupportedOperationException();
     }
 
-    @Override
-    @Contract("_ -> fail")
-    default NonNullList<ItemStack> getRemainingItems(NoopInput input)
-    {
-        throw new UnsupportedOperationException();
-    }
 }

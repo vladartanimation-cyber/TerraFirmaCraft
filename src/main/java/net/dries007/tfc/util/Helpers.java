@@ -183,7 +183,7 @@ public final class Helpers
 
     public static ChunkPos chunkPos(BlockPos pos)
     {
-        return new ChunkPos(pos);
+        return new ChunkPos(pos.getX() >> 4, pos.getZ() >> 4);
     }
 
     public static ChunkPos chunkPos(long packed)

@@ -7,6 +7,7 @@
 package net.dries007.tfc.world.noise;
 
 import java.util.function.DoubleUnaryOperator;
+import net.minecraft.util.Mth;
 
 /**
  * Wrapper for a 2D noise layer
