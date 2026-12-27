@@ -121,7 +121,7 @@ public record Drinkable(
                     {
                         doDrink(level, player, state, pos, info, drinkable);
                     }
-                    return InteractionResult.sidedSuccess(level.isClientSide());
+                    return InteractionResult.SUCCESS;
                 }
             }
             else
