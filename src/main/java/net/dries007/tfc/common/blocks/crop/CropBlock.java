@@ -136,7 +136,7 @@ public abstract class CropBlock extends net.minecraft.world.level.block.CropBloc
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
     {
         return CropHelpers.useFertilizer(level, player, hand, pos.below())
-            ? (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER)
+            ? (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER)
             : super.useItemOn(stack, state, level, pos, player, hand, hitResult);
     }
 
