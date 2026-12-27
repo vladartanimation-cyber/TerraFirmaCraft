@@ -12,6 +12,7 @@ import org.joml.Vector3f;
 import org.jetbrains.annotations.Nullable;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -108,7 +109,7 @@ public class ChannelBlockEntityRenderer implements BlockEntityRenderer<ChannelBl
         });
     }
 
-    private static void drawCuboid(PoseStack.Pose pose, net.minecraft.client.renderer.SubmitNodeCollector.VertexConsumer buffer,
+    private static void drawCuboid(PoseStack.Pose pose, VertexConsumer buffer,
         TextureAtlasSprite sprite, int color, int light, AABB bounds, Matrix4f transform)
     {
         final float minX = (float) bounds.minX;
@@ -130,7 +131,7 @@ public class ChannelBlockEntityRenderer implements BlockEntityRenderer<ChannelBl
             RenderHelpers.getZVertices(minX, minY, minZ, maxX, maxY, maxZ), xPixels, yPixels, 0F, 0F, 1F);
     }
 
-    private static void drawFace(PoseStack.Pose pose, net.minecraft.client.renderer.SubmitNodeCollector.VertexConsumer buffer,
+    private static void drawFace(PoseStack.Pose pose, VertexConsumer buffer,
         TextureAtlasSprite sprite, int color, int light, Matrix4f transform, Matrix3f normalTransform,
         float[][] vertices, float uSize, float vSize, float normalX, float normalY, float normalZ)
     {
