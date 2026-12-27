@@ -117,7 +117,7 @@ public record Drinkable(
                 final Drinkable drinkable = get(fluid);
                 if (drinkable != null && (info.getThirst() < PlayerInfo.MAX_THIRST || drinkable.food.water() == 0 || drinkable.mayDrinkWhenFull))
                 {
-                    if (!level.isClientSide()() && doDrink)
+                    if (!level.isClientSide() && doDrink)
                     {
                         doDrink(level, player, state, pos, info, drinkable);
                     }
@@ -159,7 +159,7 @@ public record Drinkable(
      */
     public void onDrink(Player player, int mB)
     {
-        assert !player.level().isClientSide;
+        assert !player.level().isClientSide();
 
         final float multiplier = mB / (float) HAND_DRINK_MB;
         final RandomSource random = player.getRandom();
