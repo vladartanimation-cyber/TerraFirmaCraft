@@ -6,30 +6,42 @@
 
 package net.dries007.tfc.mixin.client;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.BreakingItemParticle;
-import net.minecraft.client.particle.TextureSheetParticle;
+import net.minecraft.client.particle.Particle;
+import net.minecraft.client.particle.SingleQuadParticle;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(BreakingItemParticle.class)
-public abstract class BreakingItemParticleMixin extends TextureSheetParticle
+import net.dries007.tfc.common.component.food.FoodCapability;
+import net.dries007.tfc.config.TFCConfig;
+
+/**
+ * Keeps the rotten-food tint on item debris in the 26.4 particle provider.
+ */
+@Mixin(BreakingItemParticle.Provider.class)
+public abstract class BreakingItemParticleMixin
 {
-    protected BreakingItemParticleMixin(ClientLevel level, double x, double y, double z)
+    @Inject(method = "createParticle", at = @At("RETURN"))
+    private void tfc$tintRottenFoodDebris(ItemParticleOption options, ClientLevel level,
+                                          double x, double y, double z,
+                                          double xAux, double yAux, double zAux,
+                                          RandomSource random, CallbackInfoReturnable<Particle> cir)
     {
-        super(level, x, y, z);
-    }
-
-    @Inject(method = "<init>(Lnet/minecraft/client/multiplayer/ClientLevel;DDDLnet/minecraft/world/item/ItemStack;)V", at = @At("TAIL"))
-    private void inject$constructor(ClientLevel level, double x, double y, double z, ItemStack item, CallbackInfo ci)
-    {
-        int i = Minecraft.getInstance().getItemColors().getColor(item, 0);
-        this.rCol *= (float)(i >> 16 & 255) / 255.0F;
-        this.gCol *= (float)(i >> 8 & 255) / 255.0F;
-        this.bCol *= (float)(i & 255) / 255.0F;
+        final ItemStack stack = options.getItem().create();
+        if (FoodCapability.isRotten(stack) && cir.getReturnValue() instanceof SingleQuadParticle particle)
+        {
+            final int color = TFCConfig.CLIENT.foodExpiryOverlayColor.get();
+            particle.setColor(
+                ((color >> 16) & 0xFF) / 255.0F,
+                ((color >> 8) & 0xFF) / 255.0F,
+                (color & 0xFF) / 255.0F
+            );
+        }
     }
 }
