@@ -39,7 +39,10 @@ import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.layers.CustomHeadLayer;
 import net.minecraft.client.renderer.entity.layers.PlayerItemInHandLayer;
-import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -513,10 +516,14 @@ public final class RenderHelpers
     /**
      * This is the map code in {@link net.minecraft.client.renderer.ItemInHandRenderer}
      */
-    public static void renderTwoHandedItem(PoseStack poseStack, MultiBufferSource source, int combinedLight, float pitch, float equipProgress, float swingProgress, ItemStack stack)
+    public static void renderTwoHandedItem(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int combinedLight, float pitch, float equipProgress, float swingProgress, PlayerRenderState playerState, ItemStack stack)
     {
         final Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) return;
+        if (mc.player == null || playerState.avatarRenderState == null) return;
+
+        final AvatarRenderState avatarState = playerState.avatarRenderState;
+        final AvatarRenderer avatarRenderer = (AvatarRenderer) mc.getEntityRenderDispatcher().getRenderer(mc.player);
+        final Identifier skinTexture = avatarRenderer.getTextureLocation(avatarState);
 
         final float swingSqrt = Mth.sqrt(swingProgress);
         final float y = -0.2F * Mth.sin(swingProgress * (float) Math.PI);
@@ -527,12 +534,12 @@ public final class RenderHelpers
         poseStack.translate(0.0D, 0.04F + equipProgress * -1.2F + tilt * -0.5F, -0.72F);
         // tfc: clamp the tilt amount, and reverse the tilt direction based on the player looking around
         poseStack.mulPose(Axis.XP.rotationDegrees(Mth.clamp(tilt, 0.3F, 0.51F) * 85.0F));
-        if (!mc.player.isInvisible())
+        if (!avatarState.isInvisible)
         {
             poseStack.pushPose();
             poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
-            renderMapHand(mc, poseStack, source, combinedLight, HumanoidArm.RIGHT);
-            renderMapHand(mc, poseStack, source, combinedLight, HumanoidArm.LEFT);
+            renderMapHand(avatarRenderer, avatarState, poseStack, submitNodeCollector, combinedLight, HumanoidArm.RIGHT, skinTexture);
+            renderMapHand(avatarRenderer, avatarState, poseStack, submitNodeCollector, combinedLight, HumanoidArm.LEFT, skinTexture);
             poseStack.popPose();
         }
 
@@ -540,11 +547,10 @@ public final class RenderHelpers
         poseStack.mulPose(Axis.XP.rotationDegrees(Mth.sin(swingSqrt * (float) Math.PI) * 20.0F));
         poseStack.scale(2.0F, 2.0F, 2.0F);
 
-        final boolean right = mc.player.getMainArm() == HumanoidArm.RIGHT;
+        final boolean right = avatarState.mainArm == HumanoidArm.RIGHT;
         mc.getEntityRenderDispatcher().getItemInHandRenderer().renderItem(mc.player, stack,
             right ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND,
-            !right, poseStack, source, combinedLight);
-
+            poseStack, submitNodeCollector, combinedLight);
     }
 
     public static void renderArmWithBlowpipe(PlayerItemInHandLayer<?, ?> layer, ItemInHandRenderer handRenderer, LivingEntity entity, ItemStack stack, HumanoidArm arm, PoseStack poseStack, MultiBufferSource buffers, int light)
@@ -721,25 +727,22 @@ public final class RenderHelpers
         return -Mth.cos(deg) * 0.5F + 0.5F;
     }
 
-    private static void renderMapHand(Minecraft mc, PoseStack poseStack, MultiBufferSource source, int combinedLight, HumanoidArm arm)
+    private static void renderMapHand(AvatarRenderer avatarRenderer, AvatarRenderState avatarState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int combinedLight, HumanoidArm arm, Identifier skinTexture)
     {
-        assert mc.player != null;
-
-        final PlayerRenderer playerRenderer = (PlayerRenderer) mc.getEntityRenderDispatcher().<AbstractClientPlayer>getRenderer(mc.player);
         poseStack.pushPose();
         final float side = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
         poseStack.mulPose(Axis.YP.rotationDegrees(92.0F));
         poseStack.mulPose(Axis.XP.rotationDegrees(45.0F));
-        float degrees = side * -41.0F + calculateArmMovement(mc.player);
+        final float degrees = side * -41.0F + calculateArmMovement(Minecraft.getInstance().player);
         poseStack.mulPose(Axis.ZP.rotationDegrees(degrees)); // tfc: jiggle the arms
         poseStack.translate(side * 0.3D, -1.1D, 0.45D);
         if (arm == HumanoidArm.RIGHT)
         {
-            playerRenderer.renderRightHand(poseStack, source, combinedLight, mc.player);
+            avatarRenderer.submitRightHand(poseStack, submitNodeCollector, combinedLight, skinTexture, avatarState.showRightSleeve);
         }
         else
         {
-            playerRenderer.renderLeftHand(poseStack, source, combinedLight, mc.player);
+            avatarRenderer.submitLeftHand(poseStack, submitNodeCollector, combinedLight, skinTexture, avatarState.showLeftSleeve);
         }
         poseStack.popPose();
     }
