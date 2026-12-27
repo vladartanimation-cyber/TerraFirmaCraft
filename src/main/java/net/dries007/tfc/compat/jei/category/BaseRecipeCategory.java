@@ -8,6 +8,7 @@ package net.dries007.tfc.compat.jei.category;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.StreamSupport;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawableAnimated;
 import mezz.jei.api.gui.drawable.IDrawableStatic;
@@ -18,6 +19,7 @@ import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -97,7 +99,7 @@ public abstract class BaseRecipeCategory<T extends Recipe<?>> extends AbstractRe
 
     public static Ingredient tagIngredient(TagKey<Item> tag)
     {
-        return Ingredient.of(BuiltInRegistries.ITEM.getTagOrEmpty(tag));
+        return Ingredient.of(StreamSupport.stream(BuiltInRegistries.ITEM.getTagOrEmpty(tag).spliterator(), false).map(Holder::value));
     }
 
     public static List<ItemStack> collapse(ItemStackProvider output)

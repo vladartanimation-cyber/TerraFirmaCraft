@@ -10,6 +10,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.stream.StreamSupport;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Holder;
@@ -239,7 +240,7 @@ public class BarrelRecipe implements INoopInputRecipe, IRecipePredicate<BarrelIn
 
         public Builder input(ItemLike item) {return input(SizedIngredient.of(item, 1));}
 
-        public Builder input(TagKey<Item> item) {return input(new SizedIngredient(Ingredient.of(BuiltInRegistries.ITEM.getTagOrEmpty(item)), 1));}
+        public Builder input(TagKey<Item> item) {return input(new SizedIngredient(Ingredient.of(StreamSupport.stream(BuiltInRegistries.ITEM.getTagOrEmpty(item).spliterator(), false).map(Holder::value)), 1));}
 
         public Builder input(Ingredient item) {return input(new SizedIngredient(item, 1));}
 
@@ -249,7 +250,7 @@ public class BarrelRecipe implements INoopInputRecipe, IRecipePredicate<BarrelIn
             return this;
         }
 
-        public Builder input(TagKey<Fluid> fluid, int amount) {return input(new SizedFluidIngredient(FluidIngredient.of(BuiltInRegistries.FLUID.getTagOrEmpty(fluid)), amount));}
+        public Builder input(TagKey<Fluid> fluid, int amount) {return input(new SizedFluidIngredient(FluidIngredient.of(StreamSupport.stream(BuiltInRegistries.FLUID.getTagOrEmpty(fluid).spliterator(), false).map(Holder::value)), amount));}
 
         public Builder input(Fluid fluid, int amount) {return input(SizedFluidIngredient.of(fluid, amount));}
 
