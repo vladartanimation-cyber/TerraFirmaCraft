@@ -21,7 +21,8 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -660,36 +661,29 @@ public final class RenderHelpers
 
     public static TextureAtlasSprite getAndBindFluidSprite(FluidStack fluid)
     {
-        setShaderColor(getFluidColor(fluid));
-        RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
+        // The extracted GUI render state carries its own texture and tint; no global RenderSystem binding is required.
         return Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(FluidRendererExtension.of(fluid.getFluid()).stillTexture());
     }
 
     /**
      * Renders a solid rectangle over the region {@code [x, y] x [x + width, y + height]}, composed of the given sprite. The sprite is assumed to have a regular width and height of {@code spriteWidth x spriteHeight}. This will tile the given texture as many times as necessary to cover the region.
      */
-    public static void fillAreaWithSprite(GuiGraphics stack, TextureAtlasSprite sprite, int x, int y, int regionWidth, int regionHeight, int spriteWidth, int spriteHeight)
+    public static void fillAreaWithSprite(GuiGraphicsExtractor graphics, TextureAtlasSprite sprite, int x, int y, int regionWidth, int regionHeight, int spriteWidth, int spriteHeight)
     {
         final int tileWidth = Helpers.ceilDiv(regionWidth, spriteWidth);
         final int tileHeight = Helpers.ceilDiv(regionHeight, spriteHeight);
+        final int color = getFluidColorFromSprite(sprite);
 
         for (int tileX = 0; tileX < tileWidth; tileX++)
         {
             for (int tileY = 0; tileY < tileHeight; tileY++)
             {
-                // Top left (x, y) coordinate of this tile to be drawn
                 final int offsetX = tileX * spriteWidth;
                 final int offsetY = tileY * spriteHeight;
-
-                // The actual (width, height) pair of this tile, cut off by the region bounds, which are not an exact multiple of tile (width, height)
                 final int actualWidth = Math.min(spriteWidth, regionWidth - offsetX);
                 final int actualHeight = Math.min(spriteHeight, regionHeight - offsetY);
 
-                // The fraction in [0, 1] x [0, 1] of this tile that needs to be drawn
-                final float widthRatio = (float) actualWidth / spriteWidth;
-                final float heightRatio = (float) actualHeight / spriteHeight;
-
-                blit(stack, x + offsetX, y + offsetY, actualWidth, actualHeight, sprite.getU0(), sprite.getU(widthRatio), sprite.getV0(), sprite.getV(heightRatio));
+                graphics.blitSprite(GuiPipeline.TEXTURED, sprite, x + offsetX, y + offsetY, actualWidth, actualHeight, color);
             }
         }
     }
