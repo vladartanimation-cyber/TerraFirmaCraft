@@ -78,7 +78,7 @@ public class CalendarEventHandler
 
     public static void onPlayerStartSleeping(CanPlayerSleepEvent event)
     {
-        if (event.getVanillaProblem() == BedRule.CAN_SLEEP_WHEN_DARK.asProblem() || event.getVanillaProblem() == null)
+        if (BedRule.CAN_SLEEP_WHEN_DARK.asProblem().equals(event.getVanillaProblem()) || event.getVanillaProblem() == null)
         {
             // Vanilla denied it due to the time, or allowed it (without checking calendar time). We replace this with our outcome here
             // N.B. We can replace the vanilla tooltip from "Only at night/thunderstorm" to "Only at night" because we will
