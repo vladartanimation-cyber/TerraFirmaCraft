@@ -158,14 +158,14 @@ public interface IWeatheringBlock
         final ClimateModel model = Climate.get(level);
 
         float temp = Mth.abs(-0.5f + (Math.clamp(model.getInstantTemperature(level, pos), -40, 40) + 40) / 80f) * 2;
-        float rainfall = Mth.clamp(model.getAverageRainfall(level, pos), 0, 500) / 500f;
-        float wind = Mth.clamp(model.getWind(level, pos).length(), 0, 1);
+        float rainfall = Math.clamp(model.getAverageRainfall(level, pos), 0, 500) / 500f;
+        float wind = Math.clamp(model.getWind(level, pos).length(), 0, 1);
         float raining = level.isRainingAt(pos) ? 1 : 0.5f;
 
         float climate = temp * rainfall; // range 0 - 1
         float weather = raining * wind; // range 0 - 1
 
-        return (Mth.clamp(climate, 0, 1) + 0.2f) * 0.6f + (Mth.clamp(weather, 0, 1) + 0.2f) * 0.4f; // weight immediate weather and overall climate
+        return (Math.clamp(climate, 0, 1) + 0.2f) * 0.6f + (Math.clamp(weather, 0, 1) + 0.2f) * 0.4f; // weight immediate weather and overall climate
     }
 
     private void changeToNextState(ServerLevel level, BlockPos pos, BlockState state)
