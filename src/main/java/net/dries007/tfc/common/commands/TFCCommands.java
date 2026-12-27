@@ -22,9 +22,9 @@ public final class TFCCommands
         dispatcher.register(Commands.literal("tfc")
             .then(ClearWorldCommand.create())
             .then(PlayerCommand.create())
-            .then(CountBlockCommand.create(context))
+            .then(CountBlockCommand.create())
             .then(PropickCommand.create())
-            .then(AddTrimCommand.create(context)));
+            .then(AddTrimCommand.create()));
 
         dispatcher.getRoot().getChildren().removeIf(node -> node.getName().equals("time") || node.getName().equals("weather"));
         dispatcher.register(TimeCommand.create());

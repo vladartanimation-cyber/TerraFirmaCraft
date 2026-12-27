@@ -9,7 +9,6 @@ package net.dries007.tfc.common.commands;
 import java.util.function.Predicate;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.permissions.Permission;
@@ -34,12 +33,12 @@ public final class CountBlockCommand
 {
     private static final String DONE = "tfc.commands.count_block.done";
 
-    public static LiteralArgumentBuilder<CommandSourceStack> create(CommandBuildContext cmdContext)
+    public static LiteralArgumentBuilder<CommandSourceStack> create()
     {
         return Commands.literal("count")
             .requires(Commands.hasPermission(new PermissionCheck.Require(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS))))
             .then(Commands.argument("radius", IntegerArgument.integer(1, 250))
-                .then(Commands.argument("block", BlockPredicateArgument.blockPredicate(cmdContext))
+                .then(Commands.argument("block", BlockPredicateArgument.blockPredicate())
                     .executes(context -> countBlock(
                         context.getSource(),
                         IntegerArgument.getInteger(context, "radius"),

@@ -14,7 +14,6 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.arguments.StringArgument;
-import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.permissions.Permission;
@@ -49,11 +48,11 @@ public class AddTrimCommand
     private static final String FAIL_BAD_MATERIAL = "tfc.commands.trim.bad_material";
     private static final String FAIL_BAD_TEMPLATE = "tfc.commands.trim.bad_template";
 
-    public static LiteralArgumentBuilder<CommandSourceStack> create(CommandBuildContext buildContext)
+    public static LiteralArgumentBuilder<CommandSourceStack> create()
     {
         return Commands.literal("trim").requires(Commands.hasPermission(new PermissionCheck.Require(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS))))
-            .then(Commands.argument("material", ItemArgument.item(buildContext))
-                .then(Commands.argument("pattern", ItemArgument.item(buildContext))
+            .then(Commands.argument("material", ItemArgument.item())
+                .then(Commands.argument("pattern", ItemArgument.item())
                     .executes(context -> addTrim(context.getSource(), context.getArgument("material", ItemInput.class).getItem(), context.getArgument("pattern", ItemInput.class).getItem(), context.getSource().getPlayerOrException().getMainHandItem()))
                     .then(Commands.argument("metal", StringArgument.word())
                         .suggests((context, builder) -> {
