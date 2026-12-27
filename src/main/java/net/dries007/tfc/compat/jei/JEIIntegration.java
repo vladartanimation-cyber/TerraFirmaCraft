@@ -74,6 +74,7 @@ import net.dries007.tfc.common.recipes.KnappingRecipe;
 import net.dries007.tfc.common.recipes.LoomRecipe;
 import net.dries007.tfc.common.recipes.PotRecipe;
 import net.dries007.tfc.common.recipes.QuernRecipe;
+import net.dries007.tfc.common.recipes.RecipeHelpers;
 import net.dries007.tfc.common.recipes.ScrapingRecipe;
 import net.dries007.tfc.common.recipes.SealedBarrelRecipe;
 import net.dries007.tfc.common.recipes.SewingRecipe;
@@ -161,8 +162,7 @@ public final class JEIIntegration implements IModPlugin
 
     private static <C extends RecipeInput, T extends Recipe<C>> List<RecipeHolder<T>> recipes(Supplier<net.minecraft.world.item.crafting.RecipeType<T>> type, Predicate<T> filter)
     {
-        return ClientHelpers.getLevelOrThrow().getRecipeManager()
-            .getAllRecipesFor(type.get())
+        return RecipeHelpers.getRecipes(ClientHelpers.getLevelOrThrow(), type)
             .stream()
             .filter(holder -> filter.test(holder.value()))
             .toList();

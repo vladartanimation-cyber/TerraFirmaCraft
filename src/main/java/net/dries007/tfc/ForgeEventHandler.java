@@ -172,6 +172,7 @@ import net.dries007.tfc.common.items.TFCShieldItem;
 import net.dries007.tfc.common.player.IPlayerInfo;
 import net.dries007.tfc.common.recipes.CollapseRecipe;
 import net.dries007.tfc.common.recipes.LandslideRecipe;
+import net.dries007.tfc.common.recipes.TFCRecipeTypes;
 import net.dries007.tfc.config.TFCConfig;
 import net.dries007.tfc.network.DataManagerSyncPacket;
 import net.dries007.tfc.network.PlayerDrinkPacket;
@@ -1366,6 +1367,29 @@ public final class ForgeEventHandler
 
     public static void onDataPackSync(OnDatapackSyncEvent event)
     {
+        event.sendRecipes(
+            TFCRecipeTypes.COLLAPSE.get(),
+            TFCRecipeTypes.LANDSLIDE.get(),
+            TFCRecipeTypes.CHISEL.get(),
+            TFCRecipeTypes.HEATING.get(),
+            TFCRecipeTypes.QUERN.get(),
+            TFCRecipeTypes.POT.get(),
+            TFCRecipeTypes.SCRAPING.get(),
+            TFCRecipeTypes.KNAPPING.get(),
+            TFCRecipeTypes.ALLOY.get(),
+            TFCRecipeTypes.CASTING.get(),
+            TFCRecipeTypes.LOOM.get(),
+            TFCRecipeTypes.BARREL_SEALED.get(),
+            TFCRecipeTypes.BARREL_INSTANT.get(),
+            TFCRecipeTypes.BARREL_INSTANT_FLUID.get(),
+            TFCRecipeTypes.BLOOMERY.get(),
+            TFCRecipeTypes.ANVIL.get(),
+            TFCRecipeTypes.WELDING.get(),
+            TFCRecipeTypes.BLAST_FURNACE.get(),
+            TFCRecipeTypes.GLASSWORKING.get(),
+            TFCRecipeTypes.SEWING.get()
+        );
+
         if (event.getPlayer() == null)
         {
             PacketDistributor.sendToAllPlayers(new DataManagerSyncPacket());
@@ -1387,7 +1411,7 @@ public final class ForgeEventHandler
     {
         if (event.shouldUpdateStaticData() && event.getUpdateCause() == TagsUpdatedEvent.UpdateCause.SERVER_DATA_LOAD)
         {
-            Helpers.updateReloadableData(event.getRegistryAccess(), Helpers.getUnsafeRecipeManager());
+            Helpers.updateReloadableData(event.getRegistryAccess(), Helpers.getUnsafeRecipeMap());
         }
     }
 

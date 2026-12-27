@@ -659,7 +659,8 @@ public class ClientForgeEventHandler
 
     public static void onRecipesReceived(RecipesReceivedEvent event)
     {
-        Helpers.updateReloadableData(ClientHelpers.getLevelOrThrow().registryAccess(), ClientHelpers.getLevelOrThrow().getRecipeManager());
+        Helpers.setCachedRecipeMap(event.getRecipeMap());
+        Helpers.updateReloadableData(ClientHelpers.getLevelOrThrow().registryAccess(), event.getRecipeMap());
     }
 
     private static void onScreenOpen(ScreenEvent.Opening event)
