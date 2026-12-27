@@ -6,9 +6,6 @@
 
 package net.dries007.tfc.client.model.entity;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.dries007.tfc.common.blockentities.rotation.WindmillBlockEntity;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
@@ -16,14 +13,9 @@ import net.minecraft.client.model.geom.builders.*;
 public class WindmillBladeLatticeModel extends WindmillBladeModel
 {
 
-    private final ModelPart blade;
-    private final ModelPart main;
-
     public WindmillBladeLatticeModel(ModelPart root)
     {
         super(root);
-        this.blade = root.getChild("blade");
-        this.main = root.getChild("main");
     }
 
 
@@ -42,16 +34,4 @@ public class WindmillBladeLatticeModel extends WindmillBladeModel
         return LayerDefinition.create(meshdefinition, 256, 256);
     }
 
-    public void setupAnim(WindmillBlockEntity windmill, float partialTick, float offsetAngle)
-    {
-        main.xRot = -(windmill.getRotationAngle(partialTick) + offsetAngle);
-        blade.xRot = -(windmill.getRotationAngle(partialTick) + offsetAngle);
-    }
-
-    @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color)
-    {
-        main.render(poseStack, vertexConsumer, packedLight, packedOverlay, -1);
-        blade.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-    }
 }

@@ -6,9 +6,10 @@
 
 package net.dries007.tfc.client.model.entity;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.Model;
+import net.minecraft.client.renderer.rendertype.RenderType;
+
+import net.dries007.tfc.client.render.blockentity.WindmillBlockEntityRenderer.RenderState;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
@@ -16,18 +17,15 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.rendertype.RenderType;
 
-import net.dries007.tfc.common.blockentities.rotation.WindmillBlockEntity;
-
-public class WindmillBladeModel extends Model
+public class WindmillBladeModel extends Model<RenderState>
 {
     private final ModelPart blade;
     private final ModelPart main;
 
     public WindmillBladeModel(ModelPart root)
     {
-        super(RenderType::entityCutout);
+        super(root, RenderType::entityCutout);
         this.blade = root.getChild("blade");
         this.main = root.getChild("main");
     }
@@ -45,18 +43,12 @@ public class WindmillBladeModel extends Model
         return LayerDefinition.create(meshdefinition, 256, 256);
     }
 
-    public void setupAnim(WindmillBlockEntity windmill, float partialTick, float offsetAngle)
-    {
-        main.xRot = -(windmill.getRotationAngle(partialTick) + offsetAngle);
-        blade.xRot = -(windmill.getRotationAngle(partialTick) + offsetAngle);
-    }
-
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color)
+    public void setupAnim(RenderState state)
     {
-        main.render(poseStack, vertexConsumer, packedLight, packedOverlay, -1);
-        blade.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+        resetPose();
+        final float angle = -(state.rotationAngle + state.bladeOffsetAngle);
+        main.xRot = angle;
+        blade.xRot = angle;
     }
-
-    public void renderWindmillExtras(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {}
 }
