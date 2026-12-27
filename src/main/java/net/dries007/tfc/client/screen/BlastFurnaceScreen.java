@@ -6,10 +6,11 @@
 
 package net.dries007.tfc.client.screen;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.fluids.FluidStack;
 
@@ -24,7 +25,7 @@ import net.dries007.tfc.util.tooltip.Tooltips;
 
 public class BlastFurnaceScreen extends BlockEntityScreen<BlastFurnaceBlockEntity, BlastFurnaceContainer>
 {
-    private static final ResourceLocation BLAST_FURNACE = Helpers.identifier("textures/gui/blast_furnace.png");
+    private static final Identifier BLAST_FURNACE = Helpers.identifier("textures/gui/blast_furnace.png");
 
     public BlastFurnaceScreen(BlastFurnaceContainer container, Inventory playerInventory, Component name)
     {
@@ -35,9 +36,9 @@ public class BlastFurnaceScreen extends BlockEntityScreen<BlastFurnaceBlockEntit
     }
 
     @Override
-    protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY)
+    public void extractBackground(GuiGraphicsExtractor graphics)
     {
-        super.renderBg(graphics, partialTicks, mouseX, mouseY);
+        super.extractBackground(graphics);
 
         final int capacity = blockEntity.getCapacity();
         final int fuelCount = blockEntity.getFuelCount();
@@ -55,7 +56,7 @@ public class BlastFurnaceScreen extends BlockEntityScreen<BlastFurnaceBlockEntit
         final int temperature = Heat.scaleTemperatureForGui(blockEntity.getTemperature());
         if (temperature > 0)
         {
-            graphics.blit(texture, leftPos + 8, topPos + 76 - Math.min(51, temperature), 176, 0, 15, 5);
+            graphics.blit(GuiPipeline.TEXTURED, texture, leftPos + 8, topPos + 76 - Math.min(51, temperature), 176, 0, 15, 5, 256, 256);
         }
 
         // Render output fluid tank
@@ -72,9 +73,11 @@ public class BlastFurnaceScreen extends BlockEntityScreen<BlastFurnaceBlockEntit
     }
 
     @Override
-    protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY)
+    public void extractRenderState(GuiGraphicsExtractor graphics)
     {
-        super.renderTooltip(graphics, mouseX, mouseY);
+        super.extractRenderState(graphics);
+        final int mouseX = graphics.mouseX();
+        final int mouseY = graphics.mouseY();
 
         final int capacity = blockEntity.getCapacity();
         final int fuelCount = blockEntity.getFuelCount();
@@ -84,27 +87,27 @@ public class BlastFurnaceScreen extends BlockEntityScreen<BlastFurnaceBlockEntit
 
         if (RenderHelpers.isInside(mouseX, mouseY, leftPos + 42, topPos + 22, 10, 66))
         {
-            graphics.renderTooltip(font, Component.translatable("tfc.tooltip.blast_furnace_ore", inputCount, capacity), mouseX, mouseY);
+            graphics.setTooltipForNextFrame(font, Component.translatable("tfc.tooltip.blast_furnace_ore", inputCount, capacity), mouseX, mouseY);
         }
         if (RenderHelpers.isInside(mouseX, mouseY, leftPos + 124, topPos + 22, 10, 66))
         {
-            graphics.renderTooltip(font, Component.translatable("tfc.tooltip.blast_furnace_fuel", fuelCount, capacity), mouseX, mouseY);
+            graphics.setTooltipForNextFrame(font, Component.translatable("tfc.tooltip.blast_furnace_fuel", fuelCount, capacity), mouseX, mouseY);
         }
         if (RenderHelpers.isInside(mouseX, mouseY, leftPos + 70, topPos + 54, 36, 31) && !fluid.isEmpty())
         {
-            graphics.renderTooltip(font, Tooltips.fluidUnitsOf(fluid), mouseX, mouseY);
+            graphics.setComponentTooltipForNextFrame(font, Tooltips.fluidUnitsOf(fluid), mouseX, mouseY);
         }
         if (RenderHelpers.isInside(mouseX, mouseY, leftPos + 8, topPos + 76 - 51, 15, 51))
         {
             final var text = TFCConfig.CLIENT.heatTooltipStyle.get().formatColored(blockEntity.getTemperature());
             if (text != null)
             {
-                graphics.renderTooltip(font, text, mouseX, mouseY);
+                graphics.setTooltipForNextFrame(font, text, mouseX, mouseY);
             }
         }
     }
 
-    private void renderCapacityLimitedFillMeter(GuiGraphics graphics, int x, int y, int fillU, int maximum, int capacity, int content)
+    private void renderCapacityLimitedFillMeter(GuiGraphicsExtractor graphics, int x, int y, int fillU, int maximum, int capacity, int content)
     {
         if (capacity == 0)
         {
@@ -115,7 +118,7 @@ public class BlastFurnaceScreen extends BlockEntityScreen<BlastFurnaceBlockEntit
         {
             // If we have capacity but no content, we render just an top section of the empty content bar.
             final int emptyHeight = (64 * capacity) / maximum;
-            graphics.blit(texture, leftPos + x, topPos + y + 64 - emptyHeight, 236, 0, 10, 1 + emptyHeight);
+            graphics.blit(GuiPipeline.TEXTURED, texture, leftPos + x, topPos + y + 64 - emptyHeight, 236, 0, 10, 1 + emptyHeight, 256, 256);
         }
         else
         {
@@ -123,8 +126,8 @@ public class BlastFurnaceScreen extends BlockEntityScreen<BlastFurnaceBlockEntit
             final int emptyHeight = (64 * capacity) / maximum;
             final int fillHeight = (64 * content) / maximum;
 
-            graphics.blit(texture, leftPos + x, topPos + y + 64 - emptyHeight, 236, 0, 10, 1 + emptyHeight - fillHeight);
-            graphics.blit(texture, leftPos + x, topPos + y + 65 - fillHeight, fillU, 1, 10, fillHeight);
+            graphics.blit(GuiPipeline.TEXTURED, texture, leftPos + x, topPos + y + 64 - emptyHeight, 236, 0, 10, 1 + emptyHeight - fillHeight, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, texture, leftPos + x, topPos + y + 65 - fillHeight, fillU, 1, 10, fillHeight, 256, 256);
         }
     }
 
