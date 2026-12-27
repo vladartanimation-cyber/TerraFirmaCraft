@@ -249,7 +249,7 @@ public class BarrelBlockEntity extends TickableInventoryBlockEntity<BarrelBlockE
     {
         return switch (slot)
         {
-            case SLOT_FLUID_CONTAINER_IN -> (!stack.isEmpty() && ItemAccess.forStack(stack).getCapability(ItemCapabilities.FLUID) != null);
+            case SLOT_FLUID_CONTAINER_IN -> (!stack.isEmpty() && ItemAccess.forStack(stack).getCapability(Capabilities.Fluid.ITEM) != null);
             case SLOT_ITEM ->
             {
                 // We only want to deny heavy/huge (aka things that can hold inventory).
@@ -439,7 +439,7 @@ public class BarrelBlockEntity extends TickableInventoryBlockEntity<BarrelBlockE
             {
                 final @Nullable ResourceHandler<FluidResource> fluidHandler = level.getCapability(Capabilities.Fluid.BLOCK, faucetPos.below(), Direction.UP);
 
-                if (fluidHandler != null && FluidHelpers.transferExact(this.inventory.tank, fluidHandler, 1))
+                if (fluidHandler != null && FluidHelpers.transferExact(this.inventory.tank, TFCFluidHandler.wrap(fluidHandler), 1))
                 {
                     if (level.getGameTime() % 12 == 0 && level instanceof ServerLevel server)
                     {
@@ -584,7 +584,7 @@ public class BarrelBlockEntity extends TickableInventoryBlockEntity<BarrelBlockE
         getRecipe(); // Load recipe if present
         final RecipeHolder<SealedBarrelRecipe> holder = recipe.value();
         return holder != null
-            ? Component.translatable("tfc.recipe.barrel." + holder.id().getNamespace() + "." + holder.id().getPath().replace('/', '.'))
+            ? Component.translatable("tfc.recipe.barrel." + holder.id().identifier().getNamespace() + "." + holder.id().identifier().getPath().replace('/', '.'))
             : null;
     }
 
@@ -724,7 +724,7 @@ public class BarrelBlockEntity extends TickableInventoryBlockEntity<BarrelBlockE
         public void serialize(ValueOutput output)
         {
             inventory.serialize(output.child("inventory"));
-            output.store("tank", CompoundTag.CODEC, tank.writeToNBT(output.lookup(), new CompoundTag()));
+            tank.serialize(output.child("tank"));
             output.store("excess", ItemStack.OPTIONAL_CODEC.listOf(), excess);
         }
 
@@ -732,7 +732,7 @@ public class BarrelBlockEntity extends TickableInventoryBlockEntity<BarrelBlockE
         public void deserialize(ValueInput input)
         {
             inventory.deserialize(input.child("inventory"));
-            input.read("tank", CompoundTag.CODEC).ifPresent(tag -> tank.readFromNBT(input.lookup(), tag));
+            tank.deserialize(input.childOrEmpty("tank"));
             input.read("excess", ItemStack.OPTIONAL_CODEC.listOf()).ifPresent(contents -> {
                 excess.clear();
                 excess.addAll(contents);
