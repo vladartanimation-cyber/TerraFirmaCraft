@@ -431,7 +431,7 @@ public final class SelfTests
             .filter(recipe -> recipe.value() instanceof BarrelRecipe)
             .map(recipe -> (BarrelRecipe) recipe.value())
             .flatMap(recipe -> Stream.concat(RecipeHelpers.stream(recipe.getInputFluid()), Stream.of(recipe.getOutputFluid().getFluid())))
-            .filter(fluid -> !fluid != Fluids.EMPTY && !Helpers.isFluid(fluid, TFCTags.Fluids.USABLE_IN_BARREL))
+            .filter(fluid -> fluid != Fluids.EMPTY && !Helpers.isFluid(fluid, TFCTags.Fluids.USABLE_IN_BARREL))
             .collect(Collectors.toSet());
         return logErrors("{} fluids are listed in barrel recipes that are not tagged as tfc:usable_in_barrel", errors, LOGGER);
     }
