@@ -8,17 +8,19 @@ package net.dries007.tfc.client.particle;
 
 import net.minecraft.client.particle.*;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.util.RandomSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
 /*
  * Implementation for generic bubble particles, overriding default bubble particles to work in any liquid not just water.
  */
-public class BubbleParticle extends TextureSheetParticle
+public class BubbleParticle extends SingleQuadParticle
 {
-    public BubbleParticle(ClientLevel worldIn, double x, double y, double z, double motionX, double motionY, double motionZ)
+    public BubbleParticle(ClientLevel worldIn, double x, double y, double z, double motionX, double motionY, double motionZ, TextureAtlasSprite sprite)
     {
         // Sets Bubble particle paramters
-        super(worldIn, x, y, z);
+        super(worldIn, x, y, z, sprite);
         this.setSize(0.02F, 0.02F);
         this.quadSize *= random.nextFloat() * 0.6F + 0.2F;
         this.xd = motionX * 0.2D + (Math.random() * 2.0D - 1.0D) * 0.02D;
@@ -45,9 +47,9 @@ public class BubbleParticle extends TextureSheetParticle
     }
 
     @Override
-    public ParticleRenderType getRenderType()
+    protected SingleQuadParticle.Layer getLayer()
     {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
     public record Provider(SpriteSet sprite) implements ParticleProvider<SimpleParticleType>
@@ -55,9 +57,7 @@ public class BubbleParticle extends TextureSheetParticle
         @Override
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed)
         {
-            BubbleParticle particle = new BubbleParticle(level, x, y, z, xSpeed, ySpeed, zSpeed);
-            particle.pickSprite(sprite);
-            return particle;
+            return new BubbleParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, sprite.get(random));
         }
     }
 }
