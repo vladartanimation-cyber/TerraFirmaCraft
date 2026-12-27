@@ -54,7 +54,7 @@ public record AlloyRecipe(
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer()
+    public RecipeSerializer<? extends Recipe<NoopInput>> getSerializer()
     {
         return TFCRecipeSerializers.ALLOY.get();
     }
