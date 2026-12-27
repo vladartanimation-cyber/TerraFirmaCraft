@@ -15,7 +15,7 @@ import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.RegistryAccess;
@@ -130,7 +130,7 @@ public abstract class BaseRecipeCategory<T extends Recipe<?>> extends AbstractRe
     protected final IDrawableStatic arrow;
     protected final IDrawableAnimated arrowAnimated;
 
-    public BaseRecipeCategory(RecipeType<RecipeHolder<T>> type, IGuiHelper helper, int width, int height, ItemStack icon)
+    public BaseRecipeCategory(IRecipeType<RecipeHolder<T>> type, IGuiHelper helper, int width, int height, ItemStack icon)
     {
         super(type, Component.translatable(TerraFirmaCraft.MOD_ID + ".jei." + type.getUid().getPath()), helper.createDrawableIngredient(JEIIntegration.ITEM_STACK, FoodCapability.setNonDecaying(icon)), width, height);
         this.slot = helper.getSlotDrawable();
