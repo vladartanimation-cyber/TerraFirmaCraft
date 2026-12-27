@@ -127,7 +127,7 @@ public class FruitTreeSaplingBlock extends BushBlock implements IForgeBlockExten
         {
             if (!player.isCreative()) held.shrink(1);
             level.setBlockAndUpdate(pos, state.setValue(SAPLINGS, saplings + 1));
-            return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+            return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }

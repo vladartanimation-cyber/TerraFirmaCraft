@@ -110,7 +110,7 @@ public class SpreadingCaneBlock extends SpreadingBushBlock
         {
             final BlockState newState = state.setValue(STAGE, state.getValue(STAGE) + 1);
             placeBlockAndResetCounter(level, pos, newState, cycles, growthsRemaining);
-            level.getBlockState(pos).randomTick(level, pos, level.random);
+            level.getBlockState(pos).randomTick(level, pos, level.getRandom());
             return; // Increment stage if possible
         }
 
@@ -137,7 +137,7 @@ public class SpreadingCaneBlock extends SpreadingBushBlock
             {
                 TerraFirmaCraft.LOGGER.error("Failed to update growing berry bush block entity at: {}", pos);
             }
-            level.getBlockState(pos).tick(level, pos, level.random);
+            level.getBlockState(pos).tick(level, pos, level.getRandom());
         }
     }
 
