@@ -9,13 +9,15 @@ package net.dries007.tfc.util.loot;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import net.minecraft.util.context.ContextKey;
+import java.util.Set;
 import com.mojang.serialization.MapCodec;
 
 import org.jetbrains.annotations.Contract;
 
 import net.dries007.tfc.common.entities.livestock.TFCAnimalProperties;
 
-public enum IsMaleCondition implements LootItemCondition
+public enum IsMaleCondition implements LootItemCondition.ContextUser
 {
     INSTANCE;
 
@@ -25,6 +27,12 @@ public enum IsMaleCondition implements LootItemCondition
     public MapCodec<IsMaleCondition> codec()
     {
         return CODEC;
+    }
+
+    @Override
+    public Set<ContextKey<?>> requiredContextParams()
+    {
+        return Set.of(LootContextParams.THIS_ENTITY);
     }
 
     @Override
