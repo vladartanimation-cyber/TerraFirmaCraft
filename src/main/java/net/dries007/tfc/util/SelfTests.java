@@ -37,6 +37,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.locale.Language;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -314,7 +315,7 @@ public final class SelfTests
     @SuppressWarnings("ConstantConditions")
     private static boolean validateTranslationsAndCreativeTabs()
     {
-        final Set<String> missingTranslations = Bootstrap.getMissingTranslations();
+        final Set<String> missingTranslations = Bootstrap.getMissingTranslations(Language.getInstance());
         final List<ItemStack> stacks = new ArrayList<>();
         final Set<Item> items = new HashSet<>();
 
