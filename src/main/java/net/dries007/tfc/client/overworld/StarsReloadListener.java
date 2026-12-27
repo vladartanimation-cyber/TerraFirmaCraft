@@ -47,7 +47,7 @@ public class StarsReloadListener extends SimplePreparableReloadListener<JsonElem
     {
         try
         {
-            LevelRendererExtension.INSTANCE.updateStars(Star.CODEC.parse(JsonOps.INSTANCE, object).getOrThrow(JsonParseException::new));
+            TFCSkyboxRenderer.INSTANCE.updateStars(Star.CODEC.parse(JsonOps.INSTANCE, object).getOrThrow(JsonParseException::new));
         }
         catch (JsonParseException e)
         {
