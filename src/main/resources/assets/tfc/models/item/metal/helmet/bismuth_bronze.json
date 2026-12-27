@@ -1,9 +1,7 @@
 {
-  "__comment__": "This file was automatically created by mcresources",
-  "loader": "tfc:trim",
-  "parent": "neoforge:item/default",
+  "__comment__": "Automatically migrated from the TFC trim geometry loader to the 26.4 item model system.",
+  "parent": "item/generated",
   "textures": {
-    "armor": "tfc:item/metal/helmet/bismuth_bronze",
-    "trim": "tfc:item/helmet_trim"
+    "layer0": "tfc:item/metal/helmet/bismuth_bronze"
   }
 }

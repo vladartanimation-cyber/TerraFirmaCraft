@@ -1,0 +1,10 @@
+{
+  "model": {
+    "type": "neoforge:trimmed_armor",
+    "base_model": {
+      "type": "minecraft:model",
+      "model": "tfc:item/metal/helmet/black_steel"
+    },
+    "base_trim_texture": "tfc:item/helmet_trim"
+  }
+}
