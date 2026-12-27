@@ -125,7 +125,7 @@ public class AnvilScreen extends BlockEntityScreen<AnvilBlockEntity, AnvilContai
                     final int xOffset = i * 19;
 
                     // The rule icon
-                    graphics.blit(GuiPipeline.TEXTURED, texture, guiLeft + 61 + xOffset, guiTop + 13, 16, 16, rule.iconX(), rule.iconY() - 16, 16, 16, 256, 256, 256, 256);
+                    graphics.blit(GuiPipeline.TEXTURED, texture, guiLeft + 61 + xOffset, guiTop + 13, rule.iconX(), rule.iconY() - 16, 16, 16, 16, 16, 256, 256);
 
                     // The overlay
                     if (forging.matches(rule))
@@ -147,7 +147,7 @@ public class AnvilScreen extends BlockEntityScreen<AnvilBlockEntity, AnvilContai
         int index = 0;
         for (ForgeStep step : forging.lastSteps())
         {
-            graphics.blit(GuiPipeline.TEXTURED, texture, guiLeft + 99 - (index * 19), guiTop + 34, 16, 16, step.iconX(), step.iconY() - 16, 16, 16, 256, 256, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, texture, guiLeft + 99 - (index * 19), guiTop + 34, step.iconX(), step.iconY() - 16, 16, 16, 16, 16, 256, 256);
             index++;
         }
     }
