@@ -22,8 +22,8 @@ public class TFCInventoryGuiHandler<T extends AbstractContainerScreen<? extends 
     {
         List<Rect2i> areas = new ArrayList<>();
 
-        int xPosition = guiContainer.getGuiLeft() + guiContainer.getXSize();
-        int yPosition = guiContainer.getGuiTop() + 4; // +23 each button
+        int xPosition = guiContainer.getLeftPos() + guiContainer.getImageWidth();
+        int yPosition = guiContainer.getTopPos() + 4; // +23 each button
         int w = 20;
         int h = 22;
         for (int i = 0; i < 4; i++)

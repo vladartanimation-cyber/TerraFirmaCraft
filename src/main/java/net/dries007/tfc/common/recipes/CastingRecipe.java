@@ -111,7 +111,6 @@ public class CastingRecipe implements INoopInputRecipe, IRecipePredicate<IMold>
         return result.getEmptyStack();
     }
 
-    @Override
     public ItemStack getResultItem(HolderLookup.Provider registries)
     {
         return result.getEmptyStack();

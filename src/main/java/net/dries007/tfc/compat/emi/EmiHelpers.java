@@ -154,7 +154,7 @@ public class EmiHelpers
     static <T extends AbstractContainerScreen<?>> EmiExclusionArea<T> inventoryTabExclusionArea()
     {
         return (screen, consumer) -> {
-            consumer.accept(new Bounds(screen.getGuiLeft() + screen.getXSize(), screen.getGuiTop(), 20, 120));
+            consumer.accept(new Bounds(screen.getLeftPos() + screen.getImageWidth(), screen.getTopPos(), 20, 120));
         };
     }
 

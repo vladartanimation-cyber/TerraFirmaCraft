@@ -21,6 +21,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 
 import net.dries007.tfc.common.recipes.AdvancedShapelessRecipe;
+import net.dries007.tfc.compat.jei.category.BaseRecipeCategory;
 import net.dries007.tfc.common.recipes.outputs.ExtraProductModifier;
 
 // todo: advanced shaped recipes?
@@ -52,9 +53,9 @@ public final class TFCCraftingExtensions
             public void setRecipe(RecipeHolder<AdvancedShapelessRecipe> recipeHolder, IRecipeLayoutBuilder builder, ICraftingGridHelper helper, IFocusGroup focuses)
             {
                 final AdvancedShapelessRecipe recipe = recipeHolder.value();
-                final NonNullList<Ingredient> ingredients = recipe.ingredients();
+                final List<Ingredient> ingredients = recipe.ingredients();
                 final List<List<ItemStack>> inputs = ingredients.stream()
-                    .map(JEIIntegration::itemStacks)
+                    .map(BaseRecipeCategory::itemStacks)
                     .toList();
 
                 final Optional<Ingredient> primaryIngredient = recipe.getPrimaryIngredient();
@@ -70,7 +71,7 @@ public final class TFCCraftingExtensions
                 }
 
                 // locate a matching ingredient to the primary ingredient
-                final List<ItemStack> primaryItems = JEIIntegration.itemStacks(primaryIngredient.get());
+                final List<ItemStack> primaryItems = BaseRecipeCategory.itemStacks(primaryIngredient.get());
                 int primaryIndex = -1;
                 for (int i = 0; i < inputs.size(); i++)
                 {
