@@ -206,7 +206,7 @@ public class SewingTableScreen extends TFCContainerScreen<SewingTableContainer>
     {
         if (slotId == SewingTableContainer.SLOT_RESULT)
             selectedRecipe = null;
-        super.slotClicked(slot, slotId, mouseButton, type);
+        super.slotClicked(slotWidget, slotId, mouseButton, type);
     }
 
     @Override
@@ -217,7 +217,7 @@ public class SewingTableScreen extends TFCContainerScreen<SewingTableContainer>
         final int clickType = event.button();
         if (clickType == 0 && menu.getActiveMaterial() != SewingTableContainer.NEEDLE_ID && isSewing(x, y))
         {
-            mouseClicked(x, y, clickType);
+            mouseClicked(event, false);
         }
         return super.mouseDragged(event, dragX, dragY);
     }
