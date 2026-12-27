@@ -905,6 +905,7 @@ public final class ClientEventHandler
             helper.register(Helpers.identifier("mold_table"), MoldTableBlockModel.Unbaked.CODEC);
             helper.register(Helpers.identifier("plant"), PlantBlockModel.Unbaked.CODEC);
             helper.register(Helpers.identifier("leaves"), LeavesBlockModel.Unbaked.CODEC);
+            helper.register(Helpers.identifier("krummholz"), KrummholzBlockModel.Unbaked.CODEC);
         });
     }
 

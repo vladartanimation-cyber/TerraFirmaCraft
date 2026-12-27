@@ -8,25 +8,64 @@
       },
       "apply": [
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_tip_1"
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_tip_1"
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_tip_1"
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_tip_1",
-          "y": 90
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_tip_1",
+            "y": 90
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_tip_1",
+            "y": 90
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_tip_2"
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_tip_2"
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_tip_2"
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_tip_2",
-          "y": 90
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_tip_2",
+            "y": 90
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_tip_2",
+            "y": 90
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_tip_3"
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_tip_3"
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_tip_3"
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_tip_3",
-          "y": 90
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_tip_3",
+            "y": 90
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_tip_3",
+            "y": 90
+          }
         }
       ]
     },
@@ -37,25 +76,64 @@
       },
       "apply": [
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_tip_1_snowy"
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_tip_1_snowy"
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_tip_1_snowy"
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_tip_1_snowy",
-          "y": 90
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_tip_1_snowy",
+            "y": 90
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_tip_1_snowy",
+            "y": 90
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_tip_2_snowy"
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_tip_2_snowy"
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_tip_2_snowy"
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_tip_2_snowy",
-          "y": 90
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_tip_2_snowy",
+            "y": 90
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_tip_2_snowy",
+            "y": 90
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_tip_3_snowy"
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_tip_3_snowy"
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_tip_3_snowy"
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_tip_3_snowy",
-          "y": 90
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_tip_3_snowy",
+            "y": 90
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_tip_3_snowy",
+            "y": 90
+          }
         }
       ]
     },
@@ -66,67 +144,184 @@
       },
       "apply": [
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_1"
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_1"
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_1"
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_1",
-          "y": 90
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_1",
+            "y": 90
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_1",
+            "y": 90
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_2"
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_2"
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_2"
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_2",
-          "y": 90
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_2",
+            "y": 90
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_2",
+            "y": 90
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_3"
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_3"
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_3"
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_3",
-          "y": 90
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_3",
+            "y": 90
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_3",
+            "y": 90
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_4"
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_4"
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_4"
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_4",
-          "y": 90
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_4",
+            "y": 90
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_4",
+            "y": 90
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_5"
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_5"
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_5"
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_5",
-          "y": 90
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_5",
+            "y": 90
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_5",
+            "y": 90
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_6"
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_6"
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_6"
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_6",
-          "y": 90
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_6",
+            "y": 90
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_6",
+            "y": 90
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_7"
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_7"
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_7"
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_7",
-          "y": 90
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_7",
+            "y": 90
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_7",
+            "y": 90
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_8"
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_8"
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_8"
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_8",
-          "y": 90
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_8",
+            "y": 90
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_8",
+            "y": 90
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_9"
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_9"
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_9"
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_9",
-          "y": 90
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_9",
+            "y": 90
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_9",
+            "y": 90
+          }
         }
       ]
     },
@@ -137,67 +332,184 @@
       },
       "apply": [
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_1_snowy"
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_1_snowy"
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_1_snowy"
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_1_snowy",
-          "y": 90
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_1_snowy",
+            "y": 90
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_1_snowy",
+            "y": 90
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_2_snowy"
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_2_snowy"
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_2_snowy"
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_2_snowy",
-          "y": 90
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_2_snowy",
+            "y": 90
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_2_snowy",
+            "y": 90
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_3_snowy"
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_3_snowy"
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_3_snowy"
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_3_snowy",
-          "y": 90
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_3_snowy",
+            "y": 90
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_3_snowy",
+            "y": 90
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_4_snowy"
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_4_snowy"
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_4_snowy"
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_4_snowy",
-          "y": 90
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_4_snowy",
+            "y": 90
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_4_snowy",
+            "y": 90
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_5_snowy"
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_5_snowy"
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_5_snowy"
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_5_snowy",
-          "y": 90
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_5_snowy",
+            "y": 90
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_5_snowy",
+            "y": 90
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_6_snowy"
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_6_snowy"
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_6_snowy"
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_6_snowy",
-          "y": 90
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_6_snowy",
+            "y": 90
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_6_snowy",
+            "y": 90
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_7_snowy"
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_7_snowy"
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_7_snowy"
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_7_snowy",
-          "y": 90
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_7_snowy",
+            "y": 90
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_7_snowy",
+            "y": 90
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_8_snowy"
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_8_snowy"
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_8_snowy"
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_8_snowy",
-          "y": 90
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_8_snowy",
+            "y": 90
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_8_snowy",
+            "y": 90
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_9_snowy"
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_9_snowy"
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_9_snowy"
+          }
         },
         {
-          "model": "tfc:block/plant/krummholz_dynamic/douglas_fir_9_snowy",
-          "y": 90
+          "type": "tfc:krummholz",
+          "krummholz": {
+            "model": "tfc:block/plant/krummholz/douglas_fir_9_snowy",
+            "y": 90
+          },
+          "xmas_tree": {
+            "model": "tfc:block/plant/xmas_tree/douglas_fir_9_snowy",
+            "y": 90
+          }
         }
       ]
     },

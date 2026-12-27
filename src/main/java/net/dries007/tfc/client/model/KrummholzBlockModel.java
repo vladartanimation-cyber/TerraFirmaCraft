@@ -6,177 +6,110 @@
 
 package net.dries007.tfc.client.model;
 
-import java.util.Calendar;
 import java.util.List;
-import java.util.function.Function;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.block.model.BlockModel;
-import net.minecraft.client.renderer.block.model.ItemOverrides;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.Material;
+import java.util.Calendar;
+
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.block.dispatch.Variant;
 import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.ModelState;
-import net.minecraft.client.resources.model.UnbakedModel;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.IDynamicBakedModel;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.client.model.data.ModelProperty;
-import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
-import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
-import net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
-import org.jetbrains.annotations.Nullable;
+
+import net.neoforged.neoforge.client.model.DynamicBlockStateModel;
+import net.neoforged.neoforge.client.model.block.CustomUnbakedBlockStateModel;
 
 import net.dries007.tfc.client.ClientHelpers;
-import net.dries007.tfc.client.RenderHelpers;
 import net.dries007.tfc.config.TFCConfig;
 import net.dries007.tfc.util.calendar.Calendars;
 
-public class KrummholzBlockModel implements IDynamicBakedModel, IUnbakedGeometry<KrummholzBlockModel>
+/**
+ * Selects the seasonal or Christmas model for Krummholz.
+ */
+public record KrummholzBlockModel(BlockStateModelPart krummholz, BlockStateModelPart xmasTree) implements DynamicBlockStateModel
 {
-    private final BlockModel krummholz;
-    private final BlockModel xmas_tree;
-
-    @Nullable private BakedModel krummholzBakedModel;
-    @Nullable private BakedModel xmasTreeBakedModel;
-
-    public KrummholzBlockModel(BlockModel krummholz, BlockModel xmas_tree)
+    private BlockStateModelPart getModel()
     {
-        this.krummholz = krummholz;
-        this.xmas_tree = xmas_tree;
-    }
-
-    @Override
-    public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData data)
-    {
-        return data.derive().with(BakedModelData.PROPERTY, new BakedModelData(getModelFromBlockState(state, pos), pos)).build();
-    }
-
-    /**
-     * Uses similar logic to {@link LeavesBlockModel}
-     */
-    private BakedModel getModelFromBlockState(@Nullable BlockState state, @Nullable BlockPos pos)
-    {
-        // Fast graphics should disable this behavior entirely, so does a config of -2. Fast graphics make it look bad :)
         if (!ClientHelpers.useFancyGraphics() || TFCConfig.CLIENT.inGameDateForXmas.get() == -2)
         {
-            assert krummholzBakedModel != null;
-            return krummholzBakedModel;
+            return krummholz;
         }
 
-        java.util.Calendar irlCalendar = Calendar.getInstance();
+        final Calendar calendar = Calendar.getInstance();
+        final boolean inGameXmas = TFCConfig.CLIENT.inGameDateForXmas.get() >= 0
+            && Calendars.CLIENT.getAbsoluteCalendarMonthOfYear().ordinal() == 11
+            && Calendars.CLIENT.getCalendarDayOfMonth() == TFCConfig.CLIENT.inGameDateForXmas.get();
+        final boolean realLifeXmas = calendar.get(Calendar.MONTH) + 1 == 12
+            && calendar.get(Calendar.DAY_OF_MONTH) >= 24
+            && calendar.get(Calendar.DAY_OF_MONTH) <= 26;
 
-        final boolean inGameXmas = TFCConfig.CLIENT.inGameDateForXmas.get() >= 0 && (Calendars.CLIENT.getAbsoluteCalendarMonthOfYear().ordinal() == 11 && Calendars.CLIENT.getCalendarDayOfMonth() == TFCConfig.CLIENT.inGameDateForXmas.get());
-        final boolean realLifeXmas = irlCalendar.get(2) + 1 == 12 && irlCalendar.get(5) >= 24 && irlCalendar.get(5) <= 26;
-
-        if (inGameXmas || realLifeXmas) {
-            assert xmasTreeBakedModel != null;
-            return xmasTreeBakedModel;
-        }
-
-        assert krummholzBakedModel != null;
-        return krummholzBakedModel;
+        return inGameXmas || realLifeXmas ? xmasTree : krummholz;
     }
 
     @Override
-    public BakedModel bake(IGeometryBakingContext context, ModelBaker baker, Function<Material, TextureAtlasSprite> atlas, ModelState modelState, ItemOverrides overrides)
+    public Material.Baked particleMaterial()
     {
-        KrummholzBlockModel modelInstance = new KrummholzBlockModel(krummholz, xmas_tree);
-
-        modelInstance.krummholzBakedModel = krummholz.bake(baker, atlas, modelState);
-        modelInstance.xmasTreeBakedModel = xmas_tree.bake(baker, atlas, modelState);
-
-        return modelInstance;
+        return krummholz.particleMaterial();
     }
 
     @Override
-    public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction direction, RandomSource random, ModelData modelData, @Nullable RenderType renderType)
+    public int materialFlags()
     {
-        final BakedModelData bakedData = modelData.get(BakedModelData.PROPERTY);
-        final BlockPos pos;
-        if (bakedData != null)
-        {
-            pos = bakedData.pos;
-        }
-        else
-        {
-            pos = null;
-        }
-
-        return getModelFromBlockState(state, pos).getQuads(state, direction, random, modelData, renderType);
+        return krummholz.materialFlags();
     }
 
     @Override
-    public void resolveParents(Function<Identifier, UnbakedModel> modelGetter, IGeometryBakingContext context)
+    public Object createGeometryKey(BlockAndTintGetter level, BlockPos pos, BlockState state, net.minecraft.util.RandomSource random)
     {
-        krummholz.resolveParents(modelGetter);
-        xmas_tree.resolveParents(modelGetter);
+        return getModel();
     }
 
     @Override
-    public boolean useAmbientOcclusion()
+    public void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, net.minecraft.util.RandomSource random, List<BlockStateModelPart> parts)
     {
-        return true;
+        parts.add(getModel());
     }
 
     @Override
-    public boolean isGui3d()
+    public Material.Baked particleMaterial(BlockAndTintGetter level, BlockPos pos, BlockState state)
     {
-        return false;
+        return getModel().particleMaterial();
     }
 
     @Override
-    public boolean usesBlockLight()
+    public int materialFlags(BlockAndTintGetter level, BlockPos pos, BlockState state)
     {
-        return true;
+        return getModel().materialFlags();
     }
 
-    @Override
-    public boolean isCustomRenderer()
+    public record Unbaked(Variant krummholz, Variant xmasTree) implements CustomUnbakedBlockStateModel
     {
-        return false;
-    }
-
-    @Override
-    @SuppressWarnings("deprecation")
-    public TextureAtlasSprite getParticleIcon()
-    {
-        return krummholzBakedModel != null ? krummholzBakedModel.getParticleIcon() : RenderHelpers.missingTexture();
-    }
-
-    @Override
-    public ItemOverrides getOverrides()
-    {
-        return ItemOverrides.EMPTY;
-    }
-
-    record BakedModelData(BakedModel toRender, BlockPos pos)
-    {
-        public static final ModelProperty<BakedModelData> PROPERTY = new ModelProperty<>();
-    }
-
-    public static class Loader implements IGeometryLoader<KrummholzBlockModel>
-    {
-        public static final Loader INSTANCE = new Loader();
-
-        private Loader() {}
+        public static final MapCodec<Unbaked> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            Variant.MAP_CODEC.fieldOf("krummholz").forGetter(Unbaked::krummholz),
+            Variant.MAP_CODEC.fieldOf("xmas_tree").forGetter(Unbaked::xmasTree)
+        ).apply(instance, Unbaked::new));
 
         @Override
-        public KrummholzBlockModel read(JsonObject json, JsonDeserializationContext context) throws JsonParseException
+        public void resolveDependencies(Resolver resolver)
         {
-            return new KrummholzBlockModel(
-                context.deserialize(json.get("krummholz"), BlockModel.class),
-                context.deserialize(json.get("xmas_tree"), BlockModel.class)
-            );
+            krummholz.resolveDependencies(resolver);
+            xmasTree.resolveDependencies(resolver);
+        }
+
+        @Override
+        public net.minecraft.client.renderer.block.dispatch.BlockStateModel bake(ModelBaker baker)
+        {
+            return new KrummholzBlockModel(krummholz.bake(baker), xmasTree.bake(baker));
+        }
+
+        @Override
+        public MapCodec<? extends CustomUnbakedBlockStateModel> codec()
+        {
+            return CODEC;
         }
     }
 }

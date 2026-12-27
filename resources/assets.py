@@ -1929,34 +1929,24 @@ def generate(rm: ResourceManager):
                     rm.block_model('plant/xmas_tree/%s_tip_%s' % (wood, i), {'0': 'tfc:block/wood/log/%s' % wood, '1': 'tfc:block/wood/leaves/dense_leaves/%s' % wood, 'particle': 'tfc:block/wood/log/%s' % wood}, parent='tfc:block/plant/xmas_tree_tip_%s' % i)
                     rm.block_model('plant/xmas_tree/%s_tip_%s_snowy' % (wood, i), {'0': 'tfc:block/wood/log/%s' % wood, '1': 'tfc:block/wood/leaves/%s_frozen' % wood, 'particle': 'tfc:block/wood/log/%s' % wood}, parent='tfc:block/plant/xmas_tree_tip_%s' % i)
 
-                # Dynamic models
-                for i in range(1, 10):
-                    rm.custom_block_model('plant/krummholz_dynamic/%s_%s' % (wood, i), 'tfc:krummholz', {
-                        'krummholz': {'parent': 'tfc:block/plant/krummholz/%s_%s' % (wood, i)},
-                        'xmas_tree': {'parent': 'tfc:block/plant/xmas_tree/%s_%s' % (wood, i)},
-                    })
-                    rm.custom_block_model('plant/krummholz_dynamic/%s_%s_snowy' % (wood, i), 'tfc:krummholz', {
-                        'krummholz': {'parent': 'tfc:block/plant/krummholz/%s_%s_snowy' % (wood, i)},
-                        'xmas_tree': {'parent': 'tfc:block/plant/xmas_tree/%s_%s_snowy' % (wood, i)},
-                    })
+                # Blockstates use the native 26.4 block-state model pipeline.
+                def krummholz_variant(model_name, y):
+                    krummholz_part = {'model': 'tfc:block/plant/krummholz/%s' % model_name}
+                    xmas_part = {'model': 'tfc:block/plant/xmas_tree/%s' % model_name}
+                    if y is not None:
+                        krummholz_part['y'] = y
+                        xmas_part['y'] = y
+                    return {
+                        'type': 'tfc:krummholz',
+                        'krummholz': krummholz_part,
+                        'xmas_tree': xmas_part
+                    }
 
-                for i in range(1, 4):
-                    rm.custom_block_model('plant/krummholz_dynamic/%s_tip_%s' % (wood, i), 'tfc:krummholz', {
-                        'krummholz': {'parent': 'tfc:block/plant/krummholz/%s_tip_%s' % (wood, i)},
-                        'xmas_tree': {'parent': 'tfc:block/plant/xmas_tree/%s_tip_%s' % (wood, i)},
-                    })
-                    rm.custom_block_model('plant/krummholz_dynamic/%s_tip_%s_snowy' % (wood, i), 'tfc:krummholz', {
-                        'krummholz': {'parent': 'tfc:block/plant/krummholz/%s_tip_%s_snowy' % (wood, i)},
-                        'xmas_tree': {'parent': 'tfc:block/plant/xmas_tree/%s_tip_%s_snowy' % (wood, i)},
-                    })
-
-
-                # Blockstates reference dynamic models
                 block = rm.blockstate_multipart(name,
-                    ({'tip': True, 'snowy': False}, [{'model': 'tfc:block/plant/krummholz_dynamic/%s_tip_%s' % (wood, i), 'y': y} for i in range(1, 4) for y in (None, 90)]),
-                    ({'tip': True, 'snowy': True}, [{'model': 'tfc:block/plant/krummholz_dynamic/%s_tip_%s_snowy' % (wood, i), 'y': y} for i in range(1, 4) for y in (None, 90)]),
-                    ({'tip': False, 'snowy': False}, [{'model': 'tfc:block/plant/krummholz_dynamic/%s_%s' % (wood, i), 'y': y} for i in range(1, 10) for y in (None, 90)]),
-                    ({'tip': False, 'snowy': True}, [{'model': 'tfc:block/plant/krummholz_dynamic/%s_%s_snowy' % (wood, i), 'y': y} for i in range(1, 10) for y in (None, 90)]),
+                    ({'tip': True, 'snowy': False}, [krummholz_variant('%s_tip_%s' % (wood, i), y) for i in range(1, 4) for y in (None, 90)]),
+                    ({'tip': True, 'snowy': True}, [krummholz_variant('%s_tip_%s_snowy' % (wood, i), y) for i in range(1, 4) for y in (None, 90)]),
+                    ({'tip': False, 'snowy': False}, [krummholz_variant('%s_%s' % (wood, i), y) for i in range(1, 10) for y in (None, 90)]),
+                    ({'tip': False, 'snowy': True}, [krummholz_variant('%s_%s_snowy' % (wood, i), y) for i in range(1, 10) for y in (None, 90)]),
                     ({'snowy': True, 'bottom': True}, {'model': 'minecraft:block/snow_height2'})
                     ).with_lang(lang('%s krummholz', wood))
 
