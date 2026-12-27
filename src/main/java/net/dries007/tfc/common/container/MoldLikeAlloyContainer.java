@@ -10,14 +10,15 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.dries007.tfc.common.capabilities.TFCFluidHandler;
+import net.dries007.tfc.common.capabilities.TFCFluidHandlerItem;
+import net.dries007.tfc.common.capabilities.TFCItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.capabilities.InventoryItemHandler;
+import net.dries007.tfc.common.capabilities.ItemCapabilities;
+import net.dries007.tfc.common.fluids.FluidHelpers;
 import net.dries007.tfc.common.component.heat.HeatCapability;
 import net.dries007.tfc.common.component.heat.IHeat;
 import net.dries007.tfc.common.component.mold.IMold;
@@ -33,7 +34,7 @@ public class MoldLikeAlloyContainer extends ItemStackContainer implements ISlotC
     }
 
     @Nullable private final IMold mold;
-    private final IItemHandlerModifiable inventory;
+    private final TFCItemHandler inventory;
 
     private MoldLikeAlloyContainer(ItemStack stack, InteractionHand hand, int slot, Inventory playerInv, int windowId)
     {
@@ -51,10 +52,10 @@ public class MoldLikeAlloyContainer extends ItemStackContainer implements ISlotC
         if (mold != null && mold.isMolten())
         {
             final ItemStack outputStack = inventory.getStackInSlot(0);
-            final @Nullable IFluidHandler outputFluidCap = outputStack.getCapability(Capabilities.FluidHandler.ITEM);
+            final @Nullable TFCFluidHandlerItem outputFluidCap = FluidHelpers.getItemFluidHandler(outputStack);
             if (outputFluidCap != null)
             {
-                final FluidStack drained = mold.drain(1, IFluidHandler.FluidAction.SIMULATE);
+                final FluidStack drained = mold.drain(1, TFCFluidHandler.FluidAction.SIMULATE);
                 if (!drained.isEmpty())
                 {
                     final int filled = outputFluidCap.fill(drained, IFluidHandler.FluidAction.EXECUTE);
@@ -125,10 +126,10 @@ public class MoldLikeAlloyContainer extends ItemStackContainer implements ISlotC
     @Override
     public boolean isItemValid(int slot, ItemStack stack)
     {
-        return Helpers.mightHaveCapability(stack, Capabilities.FluidHandler.ITEM);
+        return Helpers.mightHaveCapability(stack, ItemCapabilities.FLUID);
     }
 
-    public IItemHandler getInventory()
+    public TFCItemHandler getInventory()
     {
         return inventory;
     }

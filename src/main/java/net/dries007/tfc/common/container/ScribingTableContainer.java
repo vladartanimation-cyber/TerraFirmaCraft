@@ -15,10 +15,9 @@ import net.minecraft.world.inventory.ItemCombinerMenu;
 import net.minecraft.world.inventory.ItemCombinerMenuSlotDefinition;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import net.dries007.tfc.common.capabilities.TFCFluidHandler;
+import net.dries007.tfc.common.capabilities.TFCFluidHandlerItem;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
 
@@ -40,11 +39,11 @@ public class ScribingTableContainer extends ItemCombinerMenu
 
     public static FluidStack getInkFluid(ItemStack stack)
     {
-        final @Nullable IFluidHandlerItem fluidHandler = stack.getCapability(Capabilities.FluidHandler.ITEM);
+        final @Nullable TFCFluidHandlerItem fluidHandler = FluidHelpers.getItemFluidHandler(stack);
         return fluidHandler == null ? FluidStack.EMPTY : getInkFluid(fluidHandler);
     }
 
-    public static FluidStack getInkFluid(IFluidHandlerItem handler)
+    public static FluidStack getInkFluid(TFCFluidHandlerItem handler)
     {
         for (int tank = 0; tank < handler.getTanks(); tank++)
         {
@@ -60,9 +59,9 @@ public class ScribingTableContainer extends ItemCombinerMenu
         return FluidStack.EMPTY;
     }
 
-    public static boolean canExtractFluid(IFluidHandlerItem fluidHandler, FluidStack ink, int amount)
+    public static boolean canExtractFluid(TFCFluidHandlerItem fluidHandler, FluidStack ink, int amount)
     {
-        final FluidStack drainResult = fluidHandler.drain(ink.copyWithAmount(amount), IFluidHandler.FluidAction.SIMULATE);
+        final FluidStack drainResult = fluidHandler.drain(ink.copyWithAmount(amount), TFCFluidHandler.FluidAction.SIMULATE);
         return !drainResult.isEmpty() && drainResult.getAmount() == amount;
     }
 
@@ -90,7 +89,7 @@ public class ScribingTableContainer extends ItemCombinerMenu
         inputSlots.setItem(0, ItemStack.EMPTY);
 
         final ItemStack dye = inputSlots.getItem(1);
-        final @Nullable IFluidHandlerItem dyeFluidHandler = dye.getCapability(Capabilities.FluidHandler.ITEM);
+        final @Nullable TFCFluidHandlerItem dyeFluidHandler = FluidHelpers.getItemFluidHandler(dye);
         final ItemStack resultDye;
         if (dyeFluidHandler != null)
         {

@@ -24,7 +24,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.dries007.tfc.common.capabilities.TFCItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.client.TFCSounds;
@@ -65,7 +65,7 @@ public class PowderkegBlockEntity extends TickableInventoryBlockEntity<Powderkeg
         return getStrength(powderkeg.inventory);
     }
 
-    public static int getStrength(IItemHandler inventory)
+    public static int getStrength(TFCItemHandler inventory)
     {
         int count = 0;
         for (int i = 0; i < inventory.getSlots(); i++)
