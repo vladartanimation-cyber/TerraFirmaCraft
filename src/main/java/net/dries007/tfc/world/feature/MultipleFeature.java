@@ -26,7 +26,7 @@ public class MultipleFeature extends TFCFeature<SimpleRandomSelectorFeature>
     public boolean place(TFCFeaturePlaceContext<SimpleRandomSelectorFeature> context)
     {
         boolean result = false;
-        for (Holder<PlacedFeature> feature : context.config().features)
+        for (Holder<PlacedFeature> feature : context.config().features())
         {
             result |= new FeaturePlacer(context.level(), context.chunkGenerator()).placeWithBiomeCheck(feature.value(), context.random(), context.origin());
         }

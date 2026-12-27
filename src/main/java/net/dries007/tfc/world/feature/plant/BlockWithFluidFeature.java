@@ -6,6 +6,8 @@
 
 package net.dries007.tfc.world.feature.plant;
 
+import net.minecraft.world.level.levelgen.feature.SimpleBlockFeature;
+
 import net.dries007.tfc.world.feature.TFCFeaturePlaceContext;
 
 import net.dries007.tfc.world.feature.TFCFeature;
@@ -16,24 +18,24 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 
-import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
+
 
 import net.dries007.tfc.common.fluids.FluidHelpers;
 
-public class BlockWithFluidFeature extends TFCFeature<SimpleBlockConfiguration>
+public class BlockWithFluidFeature extends TFCFeature<SimpleBlockFeature>
 {
-    public BlockWithFluidFeature(SimpleBlockConfiguration config)
+    public BlockWithFluidFeature(SimpleBlockFeature config)
     {
         super(config);
     }
 
     @Override
-    public boolean place(TFCFeaturePlaceContext<SimpleBlockConfiguration> context)
+    public boolean place(TFCFeaturePlaceContext<SimpleBlockFeature> context)
     {
         final WorldGenLevel level = context.level();
         final BlockPos pos = context.origin();
 
-        final BlockState state = FluidHelpers.fillWithFluid(context.config().toPlace().getState(context.random(), pos), level.getFluidState(pos).getType());
+        final BlockState state = FluidHelpers.fillWithFluid(context.config().toPlace().value().getState(context.random(), pos), level.getFluidState(pos).getType());
         if (state != null && state.canSurvive(level, pos))
         {
             level.setBlock(pos, state, 2);

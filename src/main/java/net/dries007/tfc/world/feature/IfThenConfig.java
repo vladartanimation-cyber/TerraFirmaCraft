@@ -24,6 +24,6 @@ public record IfThenConfig(Holder<PlacedFeature> ifFeature, Holder<PlacedFeature
 
     public Stream<PlacedFeature> getFeatures()
     {
-        return Stream.concat(this.ifFeature.value().getFeatures(), this.ifFeature.value().getFeatures());
+        return Stream.concat(this.ifFeature.value().getFeatures(), this.thenFeature.value().getFeatures());
     }
 }

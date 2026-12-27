@@ -48,17 +48,17 @@ public class SpringFeature extends TFCFeature<net.minecraft.world.level.levelgen
         {
             mutablePos.move(0, -2, 0);
             final BlockState stateBelow = level.getBlockState(mutablePos);
-            if (!config.requiresBlockBelow() || config.validBlocks.contains(getHolder(stateBelow)))
+            if (!config.requiresBlockBelow() || config.validBlocks().contains(getHolder(stateBelow)))
             {
                 final BlockState stateAt = level.getBlockState(pos);
-                if (stateAt.isAir() || config.validBlocks.contains(getHolder(stateAt)))
+                if (stateAt.isAir() || config.validBlocks().contains(getHolder(stateAt)))
                 {
                     int rockCount = 0, holeCount = 0;
                     for (Direction direction : Helpers.DIRECTIONS)
                     {
                         mutablePos.set(pos).move(direction);
                         final BlockState stateAdjacent = level.getBlockState(mutablePos);
-                        if (config.validBlocks.contains(getHolder(stateAdjacent)))
+                        if (config.validBlocks().contains(getHolder(stateAdjacent)))
                         {
                             rockCount++;
                         }
