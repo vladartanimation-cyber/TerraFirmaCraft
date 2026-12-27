@@ -255,14 +255,14 @@ public abstract class PlantBlock extends TFCBushBlock implements ISlowEntities
     {
         if (Helpers.isItem(stack, Tags.Items.TOOLS_SHEAR) && Helpers.isBlock(state, BlockTags.FLOWERS))
         {
-            if (!level.isClientSide)
+            if (!level.isClientSide())
             {
                 Helpers.damageItem(stack, player, hand);
                 level.playSound(null, pos, SoundEvents.SHEEP_SHEAR, SoundSource.BLOCKS, 1.0f, 1.0f);
                 level.removeBlock(pos, false);
                 Block.popResource(level, pos, FlowerCuttingItem.of(new ItemStack(this)));
             }
-            return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+            return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
