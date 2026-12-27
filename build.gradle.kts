@@ -168,6 +168,7 @@ license {
 
     include("**/*.java")
     exclude("net/dries007/tfc/world/noise/FastNoiseLite.java") // Fast Noise
+    exclude("net/dries007/tfc/client/model/ContainedFluidModel.java") // Adapted from NeoForge; retains LGPL-2.1-only license
 }
 
 abstract class MinifyJsonTask : DefaultTask() {
