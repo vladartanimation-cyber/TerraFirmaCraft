@@ -20,6 +20,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
 import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
+import net.dries007.tfc.common.entities.prey.Pest;
 
 
 public class LemmingModel extends HierarchicalAnimatedModel<Pest>

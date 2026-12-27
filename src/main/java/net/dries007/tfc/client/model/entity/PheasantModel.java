@@ -24,6 +24,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
 import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
+import net.dries007.tfc.common.entities.prey.WingedPrey;
 
 
 public class PheasantModel extends HierarchicalAnimatedModel<WingedPrey>
