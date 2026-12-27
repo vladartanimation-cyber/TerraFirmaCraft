@@ -73,7 +73,7 @@ public class BloomBlock extends ExtendedBlock implements EntityBlockExtension
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston)
     {
-        if (level.getBlockEntity(pos) instanceof BloomBlockEntity bloom && newState.getBlock() != this)
+        if (level.getBlockEntity(pos) instanceof BloomBlockEntity bloom)
         {
             popResource(level, pos, bloom.getItem().copyWithCount(bloom.getCount()));
         }
