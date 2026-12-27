@@ -11,8 +11,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.blockentities.DecayingBlockEntity;
@@ -22,18 +20,20 @@ import net.dries007.tfc.common.component.food.FoodTraits;
 import net.dries007.tfc.util.EnvironmentHelpers;
 import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.world.feature.BlockConfig;
+import net.dries007.tfc.world.feature.TFCFeature;
+import net.dries007.tfc.world.feature.TFCFeaturePlaceContext;
 
-public class SpreadingCropFeature extends Feature<BlockConfig<WildSpreadingCropBlock>>
+public class SpreadingCropFeature extends TFCFeature<BlockConfig<WildSpreadingCropBlock>>
 {
     public static final Codec<BlockConfig<WildSpreadingCropBlock>> CODEC = BlockConfig.codec(b -> b instanceof WildSpreadingCropBlock t ? t : null, "Must be a " + WildSpreadingCropBlock.class.getSimpleName());
 
-    public SpreadingCropFeature(Codec<BlockConfig<WildSpreadingCropBlock>> codec)
+    public SpreadingCropFeature(BlockConfig<WildSpreadingCropBlock> config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<BlockConfig<WildSpreadingCropBlock>> context)
+    public boolean place(TFCFeaturePlaceContext<BlockConfig<WildSpreadingCropBlock>> context)
     {
         final WildSpreadingCropBlock block = context.config().block();
         final WorldGenLevel level = context.level();

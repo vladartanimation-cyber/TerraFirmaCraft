@@ -11,26 +11,26 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 
 import net.dries007.tfc.common.blocks.plant.KelpTreeFlowerBlock;
 import net.dries007.tfc.common.blocks.plant.fruit.SpreadingBushBlock;
 import net.dries007.tfc.common.blocks.plant.fruit.SpreadingCaneBlock;
 import net.dries007.tfc.util.EnvironmentHelpers;
 import net.dries007.tfc.world.feature.BlockConfig;
+import net.dries007.tfc.world.feature.TFCFeature;
+import net.dries007.tfc.world.feature.TFCFeaturePlaceContext;
 
-public class SpreadingBushFeature extends Feature<BlockConfig<SpreadingBushBlock>>
+public class SpreadingBushFeature extends TFCFeature<BlockConfig<SpreadingBushBlock>>
 {
     public static final Codec<BlockConfig<SpreadingBushBlock>> CODEC = BlockConfig.codec(b -> b instanceof SpreadingBushBlock t ? t : null, "Must be a " + KelpTreeFlowerBlock.class.getSimpleName());
 
-    public SpreadingBushFeature(Codec<BlockConfig<SpreadingBushBlock>> codec)
+    public SpreadingBushFeature(BlockConfig<SpreadingBushBlock> config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<BlockConfig<SpreadingBushBlock>> context)
+    public boolean place(TFCFeaturePlaceContext<BlockConfig<SpreadingBushBlock>> context)
     {
         final WorldGenLevel level = context.level();
         final var random = context.random();
