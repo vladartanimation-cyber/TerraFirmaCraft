@@ -21,6 +21,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.neoforge.client.event.AppendDebugScreenProfilesEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -54,9 +56,9 @@ public final class TFCClimateDebugEntry implements DebugScreenEntry
     }
 
     @Override
-    public void display(DebugScreenDisplayer displayer, @Nullable net.minecraft.world.level.Level serverOrClientLevel,
-                        @Nullable net.minecraft.world.level.chunk.LevelChunk clientChunk,
-                        @Nullable net.minecraft.world.level.chunk.LevelChunk serverChunk)
+    public void display(DebugScreenDisplayer displayer, @Nullable Level serverOrClientLevel,
+                        @Nullable LevelChunk clientChunk,
+                        @Nullable LevelChunk serverChunk)
     {
         final Minecraft mc = Minecraft.getInstance();
         if (mc.level == null)

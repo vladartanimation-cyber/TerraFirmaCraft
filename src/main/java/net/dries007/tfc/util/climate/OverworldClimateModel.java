@@ -336,10 +336,10 @@ public class OverworldClimateModel implements ClimateModel
         }
 
         // change the wind speed based on altitude (additive)
-        intensity = intensity + Mth.clamp(Mth.clampedMap(y, SEA_LEVEL, SEA_LEVEL + 128, 0f, 0.25f), 0, 1f);
+        intensity = intensity + Math.clamp(Mth.clampedMap(y, SEA_LEVEL, SEA_LEVEL + 128, 0f, 0.25f), 0, 1f);
 
         // defensive in case I'm dumb
-        intensity = Mth.clamp(intensity, 0f, 1f);
+        intensity = Math.clamp(intensity, 0f, 1f);
 
         if (biome.is(TFCTags.Biomes.HAS_PREDICTABLE_WINDS))
         {
@@ -414,7 +414,7 @@ public class OverworldClimateModel implements ClimateModel
         {
             // The influence of daily and monthly temperature is reduced as depth increases
             final float monthInfluence = Helpers.inverseLerp(y, 0, SEA_LEVEL);
-            final float dailyInfluence = Mth.clamp(monthInfluence * 3f - 2f, 0, 1); // Range 0 - 1, decays faster than month influence
+            final float dailyInfluence = Math.clamp(monthInfluence * 3f - 2f, 0, 1); // Range 0 - 1, decays faster than month influence
             return averageTemperature + Mth.lerp(monthInfluence, (float) 0, monthTemperature) + Mth.lerp(dailyInfluence, (float) 0, dailyTemperature);
         }
         else

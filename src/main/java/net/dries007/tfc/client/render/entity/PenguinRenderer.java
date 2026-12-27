@@ -22,7 +22,6 @@ public class PenguinRenderer extends SimpleMobRenderer<Penguin, PenguinModel>
     }
 
     @Override
-    @Override
     protected void setupRotations(TFCAnimalRenderState state, PoseStack stack, float bodyRot, float entityScale)
     {
         super.setupRotations(state, stack, bodyRot, entityScale);

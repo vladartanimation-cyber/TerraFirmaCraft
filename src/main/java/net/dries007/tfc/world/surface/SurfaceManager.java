@@ -9,7 +9,6 @@ package net.dries007.tfc.world.surface;
 import java.util.Map;
 import com.google.common.collect.ImmutableMap;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelAccessor;
@@ -102,18 +101,18 @@ public final class SurfaceManager
     {
         final BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
         final Block[] meter = new Block[] {
-            Blocks.WHITE_STAINED_GLASS,
-            Blocks.LIGHT_GRAY_STAINED_GLASS,
-            Blocks.LIGHT_BLUE_STAINED_GLASS,
-            Blocks.BLUE_STAINED_GLASS,
-            Blocks.CYAN_STAINED_GLASS,
-            Blocks.GREEN_STAINED_GLASS,
-            Blocks.LIME_STAINED_GLASS,
-            Blocks.YELLOW_STAINED_GLASS,
-            Blocks.ORANGE_STAINED_GLASS,
-            Blocks.RED_STAINED_GLASS,
-            Blocks.MAGENTA_STAINED_GLASS,
-            Blocks.PINK_STAINED_GLASS
+            Blocks.STAINED_GLASS.white(),
+            Blocks.STAINED_GLASS.lightGray(),
+            Blocks.STAINED_GLASS.lightBlue(),
+            Blocks.STAINED_GLASS.blue(),
+            Blocks.STAINED_GLASS.cyan(),
+            Blocks.STAINED_GLASS.green(),
+            Blocks.STAINED_GLASS.lime(),
+            Blocks.STAINED_GLASS.yellow(),
+            Blocks.STAINED_GLASS.orange(),
+            Blocks.STAINED_GLASS.red(),
+            Blocks.STAINED_GLASS.magenta(),
+            Blocks.STAINED_GLASS.pink()
         };
 
         for (int x = 0; x < 16; x++)
@@ -123,7 +122,7 @@ public final class SurfaceManager
                 int y = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
                 mutablePos.set(chunkX + x, y, chunkZ + z);
                 double slope = sampleSlope(slopeMap, x, z);
-                int slopeIndex = Mth.clamp((int) slope, 0, meter.length - 1);
+                int slopeIndex = Math.clamp((int) slope, 0, meter.length - 1);
                 chunk.setBlockState(mutablePos, meter[slopeIndex].defaultBlockState(), false);
             }
         }

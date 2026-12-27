@@ -56,7 +56,7 @@ public sealed class ChunkData
      */
     public static ChunkData get(LevelReader level, ChunkPos pos)
     {
-        return get(level.getChunk(pos.x, pos.z));
+        return get(level.getChunk(pos.x(), pos.z()));
     }
 
     /**

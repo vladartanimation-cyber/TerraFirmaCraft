@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.UnaryOperator;
+import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.serialization.DataResult;
@@ -46,6 +47,7 @@ import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.biome.FeatureSorter;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -67,7 +69,7 @@ import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.RandomSupport;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
-import net.minecraft.world.level.levelgen.blending.Blender;
+import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -231,7 +233,13 @@ public class TFCChunkGenerator extends ChunkGenerator implements ChunkGeneratorE
 
 
     @Override
-    public CompletableFuture<ChunkAccess> createBiomes(RandomState randomState, Blender blender, StructureManager structureManager, ChunkAccess chunk)
+    public void addDebugScreenInfo(BiConsumer<String, String> addFact, RandomState randomState, BlockPos feetPos, SamplerContext samplerContext)
+    {
+        // TFC has no additional chunk-generator debug facts to display.
+    }
+
+    @Override
+    public CompletableFuture<ChunkAccess> createBiomes(NoiseBiomeResolver noiseBiomeResolver, RandomState randomState, ChunkAccess chunk)
     {
         return CompletableFuture.supplyAsync(() -> {
             chunkDataGenerator.generate(chunk);
@@ -252,8 +260,8 @@ public class TFCChunkGenerator extends ChunkGenerator implements ChunkGeneratorE
         {
             for (int offsetZ = -8; offsetZ <= 8; ++offsetZ)
             {
-                final ChunkPos sourceChunkPos = new ChunkPos(chunkPos.x + offsetX, chunkPos.z + offsetZ);
-                final ChunkAccess sourceChunk = carverBiomeRegion.getChunk(sourceChunkPos.x, sourceChunkPos.z);
+                final ChunkPos sourceChunkPos = new ChunkPos(chunkPos.x() + offsetX, chunkPos.z() + offsetZ);
+                final ChunkAccess sourceChunk = carverBiomeRegion.getChunk(sourceChunkPos.x(), sourceChunkPos.z());
                 final Iterable<Holder<WorldCarver>> carvers = sourceChunk
                     .carverBiome(() -> customBiomeSource.getBiome(
                         QuartPos.fromBlock(sourceChunkPos.getMinBlockX()),
@@ -263,7 +271,7 @@ public class TFCChunkGenerator extends ChunkGenerator implements ChunkGeneratorE
                 int index = 1;
                 for (Holder<WorldCarver> holder : carvers)
                 {
-                    final RandomSource carverRandom = fork.at(sourceChunkPos.x, index++, sourceChunkPos.z);
+                    final RandomSource carverRandom = fork.at(sourceChunkPos.x(), index++, sourceChunkPos.z());
                     final WorldCarver carver = holder.value();
                     if (carver.isStartChunk(carverRandom))
                     {
@@ -291,7 +299,7 @@ public class TFCChunkGenerator extends ChunkGenerator implements ChunkGeneratorE
 
         final Set<Holder<Biome>> allAdjacentBiomes = new ObjectArraySet<>();
         ChunkPos.rangeClosed(sectionPos.chunk(), 1).forEach((chunkPos1_) -> {
-            final ChunkAccess adjChunk = level.getChunk(chunkPos1_.x, chunkPos1_.z);
+            final ChunkAccess adjChunk = level.getChunk(chunkPos1_.x(), chunkPos1_.z());
             for (LevelChunkSection adjSection : adjChunk.getSections())
             {
                 adjSection.getBiomes().getAll(allAdjacentBiomes::add);
@@ -408,7 +416,7 @@ public class TFCChunkGenerator extends ChunkGenerator implements ChunkGeneratorE
         final ChunkNoiseSamplingSettings settings = createNoiseSamplingSettingsForChunk(chunk);
         final LevelAccessor actualLevel = (LevelAccessor) ((ChunkAccessAccessor) chunk).accessor$getLevelHeightAccessor();
         final ChunkPos chunkPos = chunk.getPos();
-        final RandomSource random = new XoroshiroRandomSource(chunkPos.x * 1842639486192314L, chunkPos.z * 579238196380231L);
+        final RandomSource random = new XoroshiroRandomSource(chunkPos.x() * 1842639486192314L, chunkPos.z() * 579238196380231L);
         final ChunkData chunkData = chunkDataGenerator.generate(chunk);
 
         // Lock sections
@@ -436,7 +444,7 @@ public class TFCChunkGenerator extends ChunkGenerator implements ChunkGeneratorE
             filler.fillFromNoise();
             chunkData.modifyBaseGroundwater(filler.surfaceHeight());
 
-            aquiferCache.set(chunkPos.x, chunkPos.z, filler.aquifer());
+            aquiferCache.set(chunkPos.x(), chunkPos.z(), filler.aquifer());
 
             sections.forEach(LevelChunkSection::release);
 
@@ -483,7 +491,7 @@ public class TFCChunkGenerator extends ChunkGenerator implements ChunkGeneratorE
     private void makeBedrock(ChunkAccess chunk)
     {
         final ChunkPos chunkPos = chunk.getPos();
-        final RandomSource random = new XoroshiroRandomSource(chunkPos.x * 2369412341L, chunkPos.z * 8192836412341L);
+        final RandomSource random = new XoroshiroRandomSource(chunkPos.x() * 2369412341L, chunkPos.z() * 8192836412341L);
         final LevelChunkSection bottomSection = chunk.getSection(0);
         final BlockState bedrock = Blocks.BEDROCK.defaultBlockState();
 
@@ -556,7 +564,7 @@ public class TFCChunkGenerator extends ChunkGenerator implements ChunkGeneratorE
     {
         final ChunkPos chunkPos = chunk.getPos();
 
-        TFCAquifer aquifer = aquiferCache.getIfPresent(chunkPos.x, chunkPos.z);
+        TFCAquifer aquifer = aquiferCache.getIfPresent(chunkPos.x(), chunkPos.z());
         if (aquifer == null)
         {
             final ChunkData chunkData = ChunkData.get(chunk);
@@ -564,7 +572,7 @@ public class TFCChunkGenerator extends ChunkGenerator implements ChunkGeneratorE
             aquifer = new TFCAquifer(chunkPos, settings, baseBlockSource, getSeaLevel(), noiseSampler.positionalRandomFactory, noiseSampler.barrierNoise);
             aquifer.setSurfaceHeights(chunkData.getAquiferSurfaceHeight());
 
-            aquiferCache.set(chunkPos.x, chunkPos.z, aquifer);
+            aquiferCache.set(chunkPos.x(), chunkPos.z(), aquifer);
         }
         return aquifer;
     }

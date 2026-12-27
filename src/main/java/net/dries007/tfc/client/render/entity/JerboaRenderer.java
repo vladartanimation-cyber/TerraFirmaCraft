@@ -22,7 +22,6 @@ public class JerboaRenderer extends SimpleMobRenderer<Pest, JerboaModel>
     }
 
     @Override
-    @Override
     protected void setupRotations(TFCAnimalRenderState state, PoseStack poseStack, float bodyRot, float entityScale)
     {
         super.setupRotations(state, poseStack, bodyRot, entityScale);

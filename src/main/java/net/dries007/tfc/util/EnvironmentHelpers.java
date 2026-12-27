@@ -8,7 +8,6 @@ package net.dries007.tfc.util;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
@@ -30,7 +29,7 @@ public final class EnvironmentHelpers
         if (y > seaLevel)
         {
             // -1.6 C / 10 blocks above sea level
-            float elevationTemperature = Mth.clamp((y - seaLevel) * 0.16225f, 0, 17.822f);
+            float elevationTemperature = Math.clamp((y - seaLevel) * 0.16225f, 0, 17.822f);
             return averageTemp - elevationTemperature;
         }
         else
