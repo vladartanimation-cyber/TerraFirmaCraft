@@ -441,7 +441,6 @@ public enum IngameOverlays
                     {
                         blit(graphics, IngameOverlays.TEXTURE, -8, 0, u, 40, 16, 16);
 
-                        stack.translate(0F, 0F);
                         blit(graphics, IngameOverlays.TEXTURE, -6, 14 - (int) (12 * familiarity), familiarity == 1.0F ? 114 : 94, 74 - (int) (12 * familiarity), 12, (int) (12 * familiarity));
                     }
                     if (animal instanceof MammalProperties mammal && mammal.getPregnantTime() > 0 && mammal.isFertilized())
@@ -488,6 +487,16 @@ public enum IngameOverlays
             return true;
         }
         return false;
+    }
+
+    private static void blit(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int u, int v, int width, int height)
+    {
+        graphics.blit(GuiPipeline.TEXTURED, texture, x, y, u, v, width, height, 256, 256);
+    }
+
+    private static void blit(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int u, int v, int width, int height, int color)
+    {
+        graphics.blit(GuiPipeline.TEXTURED, texture, x, y, u, v, width, height, 256, 256, color);
     }
 
     private static int considerExperienceConfigs()
