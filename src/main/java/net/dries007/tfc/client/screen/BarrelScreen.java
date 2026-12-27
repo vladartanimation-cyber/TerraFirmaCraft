@@ -6,7 +6,8 @@
 
 package net.dries007.tfc.client.screen;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -49,9 +50,9 @@ public class BarrelScreen extends BlockEntityScreen<BarrelBlockEntity, BarrelCon
     }
 
     @Override
-    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY)
+    protected void extractLabels(GuiGraphicsExtractor graphics)
     {
-        super.renderLabels(graphics, mouseX, mouseY);
+        super.extractLabels(graphics);
         if (isSealed())
         {
             drawDisabled(graphics, BarrelBlockEntity.SLOT_FLUID_CONTAINER_IN, BarrelBlockEntity.SLOT_ITEM);
@@ -66,28 +67,28 @@ public class BarrelScreen extends BlockEntityScreen<BarrelBlockEntity, BarrelCon
                     int line = 0;
                     for (FormattedCharSequence text : font.split(recipe, MAX_RECIPE_NAME_LENGTH))
                     {
-                        graphics.drawString(font, text, 70 + Math.floorDiv(MAX_RECIPE_NAME_LENGTH - font.width(text), 2), titleLabelY + (line * font.lineHeight), 0x404040, false);
+                        graphics.text(font, text, 70 + Math.floorDiv(MAX_RECIPE_NAME_LENGTH - font.width(text), 2), titleLabelY + (line * font.lineHeight), 0xFF404040, false);
                         line++;
                     }
                 }
                 else
                 {
-                    graphics.drawString(font, recipe.getString(), 70 + Math.floorDiv(MAX_RECIPE_NAME_LENGTH - font.width(recipe), 2), 61, 0x404040, false);
+                    graphics.text(font, recipe.getString(), 70 + Math.floorDiv(MAX_RECIPE_NAME_LENGTH - font.width(recipe), 2), 61, 0xFF404040, false);
                 }
             }
             final String date = Calendars.CLIENT.getExactTimeAndDate(blockEntity.getSealedTick()).getString();
-            graphics.drawString(font, date, imageWidth / 2 - font.width(date) / 2, 74, 0x404040, false);
+            graphics.text(font, date, imageWidth / 2 - font.width(date) / 2, 74, 0xFF404040, false);
         }
     }
 
     @Override
-    protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY)
+    public void extractBackground(GuiGraphicsExtractor graphics)
     {
-        super.renderBg(graphics, partialTicks, mouseX, mouseY);
+        super.extractBackground(graphics);
 
         if (TerraFirmaCraft.JEI)
         {
-            graphics.blit(texture, getGuiLeft() + 92, getGuiTop() + 21, 227, 0, 9, 14);
+            graphics.blit(GuiPipeline.TEXTURED, texture, getGuiLeft() + 92, getGuiTop() + 21, 227, 0, 9, 14, 256, 256);
         }
 
         final FluidStack fluidStack = blockEntity.getInventory().getFluidInTank(0);
@@ -98,16 +99,17 @@ public class BarrelScreen extends BlockEntityScreen<BarrelBlockEntity, BarrelCon
 
             RenderHelpers.fillAreaWithSprite(graphics, sprite, leftPos + 8, topPos + 70 - fillHeight, 16, fillHeight, 16, 16);
 
-            resetToBackgroundSprite();
         }
 
-        graphics.blit(texture, getGuiLeft() + 7, getGuiTop() + 19, 176, 0, 18, 52);
+        graphics.blit(GuiPipeline.TEXTURED, texture, getGuiLeft() + 7, getGuiTop() + 19, 176, 0, 18, 52, 256, 256);
     }
 
     @Override
-    protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY)
+    public void extractRenderState(GuiGraphicsExtractor graphics)
     {
-        super.renderTooltip(graphics, mouseX, mouseY);
+        super.extractRenderState(graphics);
+        final int mouseX = graphics.mouseX();
+        final int mouseY = graphics.mouseY();
         final int relX = mouseX - getGuiLeft();
         final int relY = mouseY - getGuiTop();
 
@@ -116,7 +118,7 @@ public class BarrelScreen extends BlockEntityScreen<BarrelBlockEntity, BarrelCon
             final FluidStack fluid = blockEntity.getInventory().getFluidInTank(0);
             if (!fluid.isEmpty())
             {
-                graphics.renderTooltip(font, Tooltips.fluidUnitsOf(fluid), mouseX, mouseY);
+                graphics.setComponentTooltipForNextFrame(font, Tooltips.fluidUnitsOf(fluid), mouseX, mouseY);
             }
         }
     }
