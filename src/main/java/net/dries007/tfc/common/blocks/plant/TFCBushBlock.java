@@ -6,12 +6,10 @@
 
 package net.dries007.tfc.common.blocks.plant;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BushBlock;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 import net.dries007.tfc.common.TFCTags;
@@ -46,11 +44,5 @@ public class TFCBushBlock extends BushBlock implements IForgeBlockExtension
     protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos)
     {
         return Helpers.isBlock(state.getBlock(), TFCTags.Blocks.BUSH_PLANTABLE_ON);
-    }
-
-    @Override
-    protected MapCodec<? extends BushBlock> codec()
-    {
-        return Block.simpleCodec(blockProperties -> new TFCBushBlock(ExtendedProperties.of(blockProperties)));
     }
 }
