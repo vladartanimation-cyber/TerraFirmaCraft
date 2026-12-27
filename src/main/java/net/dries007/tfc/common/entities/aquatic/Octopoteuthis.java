@@ -23,7 +23,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.level.portal.TeleportTransition;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.effect.TFCEffects;
@@ -127,7 +127,7 @@ public class Octopoteuthis extends TFCSquid implements IGlow
 
     @Nullable
     @Override
-    public Entity changeDimension(DimensionTransition transition)
+    public Entity changeDimension(TeleportTransition transition)
     {
         tryRemoveLight();
         return super.changeDimension(transition);
