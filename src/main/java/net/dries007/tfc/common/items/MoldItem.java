@@ -153,7 +153,7 @@ public class MoldItem extends Item
                 return InteractionResult.SUCCESS.heldItemTransformedTo(stack);
             }
         }
-        return InteractionResultHolder.pass(stack);
+        return InteractionResult.PASS;
     }
 
     @Override
