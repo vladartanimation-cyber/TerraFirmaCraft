@@ -17,6 +17,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -106,10 +107,13 @@ public final class RecipeHelpers
                     results.set(i, outputStack);
                 }
             }
-            else if (stack.hasCraftingRemainingItem())
+            else
             {
-                final ItemStack outputStack = stack.getCraftingRemainingItem();
-                results.set(i, outputStack);
+                final @Nullable ItemStackTemplate remainder = stack.getCraftingRemainder();
+                if (remainder != null)
+                {
+                    results.set(i, remainder.create());
+                }
             }
         }
         return results;
