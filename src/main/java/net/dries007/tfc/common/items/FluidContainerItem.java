@@ -145,7 +145,7 @@ public class FluidContainerItem extends Item
 
     protected InteractionResult afterFillFailed(TFCFluidHandlerItem handler, Level level, Player player, ItemStack stack, InteractionHand hand)
     {
-        return InteractionResultHolder.pass(stack);
+        return InteractionResult.PASS;
     }
 
     protected InteractionResult afterEmptyFailed(TFCFluidHandlerItem handler, Level level, Player player, ItemStack stack, InteractionHand hand)

@@ -10,7 +10,7 @@ import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
+
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
@@ -20,8 +20,8 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+
+
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.blocks.devices.BarrelBlock;
@@ -39,12 +39,12 @@ public class BarrelBlockItem extends TooltipBlockItem implements Rackable
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand)
+    public InteractionResult use(Level level, Player player, InteractionHand hand)
     {
         final InteractionResult result = tryInteractWithFluid(level, player, hand);
         if (result != InteractionResult.PASS)
         {
-            return new InteractionResultHolder<>(result, player.getItemInHand(hand));
+            return result;
         }
         return super.use(level, player, hand);
     }
@@ -93,7 +93,7 @@ public class BarrelBlockItem extends TooltipBlockItem implements Rackable
     private InteractionResult tryInteractWithFluid(Level level, Player player, InteractionHand hand)
     {
         final ItemStack stack = player.getItemInHand(hand);
-        final @Nullable IFluidHandler handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
+        final @Nullable var handler = FluidHelpers.getItemFluidHandler(stack);
         if (handler == null)
         {
             return InteractionResult.PASS;
@@ -102,7 +102,7 @@ public class BarrelBlockItem extends TooltipBlockItem implements Rackable
         final BlockHitResult hit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
         if (FluidHelpers.transferBetweenWorldAndItem(stack, level, hit, player, hand, false, false, true))
         {
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return InteractionResult.SUCCESS.heldItemTransformedTo(stack);
         }
         return InteractionResult.PASS;
     }

@@ -12,7 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -23,7 +23,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.client.TFCSounds;
@@ -49,12 +49,12 @@ public class PanItem extends Item
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand)
+    public InteractionResult use(Level level, Player player, InteractionHand hand)
     {
         if (hand == InteractionHand.OFF_HAND)
         {
             // We require pans be operated with the main hand - as that's when they render as two-handed
-            return InteractionResultHolder.pass(player.getItemInHand(hand));
+            return InteractionResult.PASS;
         }
         if (Helpers.isFluid(level.getFluidState(player.blockPosition()), TFCTags.Fluids.ANY_INFINITE_WATER))
         {
@@ -90,7 +90,7 @@ public class PanItem extends Item
                         .withParameter(LootContextParams.ORIGIN, entity.position())
                         .withParameter(LootContextParams.TOOL, stack);
                 final List<ItemStack> items = table.getRandomItems(builder.create(LootContextParamSets.FISHING));
-                items.forEach(item -> ItemHandlerHelper.giveItemToPlayer(player, item));
+                items.forEach(item -> Helpers.giveItemToPlayer(player, item));
                 player.awardStat(Stats.ITEM_USED.get(this));
                 return new ItemStack(TFCItems.EMPTY_PAN.get()); // MC calls setItemInHand to place this in the hand
             }
