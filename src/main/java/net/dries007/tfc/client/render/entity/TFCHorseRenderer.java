@@ -9,15 +9,17 @@ package net.dries007.tfc.client.render.entity;
 import java.util.EnumMap;
 import java.util.Map;
 
+import net.minecraft.client.model.animal.equine.EquineSaddleModel;
 import net.minecraft.client.model.animal.equine.HorseModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.AbstractHorseRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.HorseRenderState;
-import net.minecraft.client.renderer.entity.layers.HorseArmorLayer;
 import net.minecraft.client.renderer.entity.layers.HorseMarkingLayer;
+import net.minecraft.client.renderer.entity.layers.SimpleEquipmentLayer;
+import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.animal.horse.Horse;
+import net.minecraft.world.entity.animal.equine.Horse;
 import net.minecraft.world.entity.animal.equine.Variant;
 
 import net.dries007.tfc.util.Helpers;
@@ -47,7 +49,24 @@ public class TFCHorseRenderer extends AbstractHorseRenderer<Horse, HorseRenderSt
             new HorseModel(context.bakeLayer(ModelLayers.HORSE_BABY))
         );
         this.addLayer(new HorseMarkingLayer(this));
-        this.addLayer(new HorseArmorLayer(this, context.getModelSet()));
+        this.addLayer(new SimpleEquipmentLayer<>(
+            this,
+            context.getEquipmentRenderer(),
+            EquipmentClientInfo.LayerType.HORSE_BODY,
+            state -> state.bodyArmorItem,
+            new HorseModel(context.bakeLayer(ModelLayers.HORSE_ARMOR)),
+            null,
+            2
+        ));
+        this.addLayer(new SimpleEquipmentLayer<>(
+            this,
+            context.getEquipmentRenderer(),
+            EquipmentClientInfo.LayerType.HORSE_SADDLE,
+            state -> state.saddle,
+            new EquineSaddleModel(context.bakeLayer(ModelLayers.HORSE_SADDLE)),
+            null,
+            2
+        ));
     }
 
     @Override
@@ -62,6 +81,7 @@ public class TFCHorseRenderer extends AbstractHorseRenderer<Horse, HorseRenderSt
         super.extractRenderState(horse, state, partialTick);
         state.variant = horse.getVariant();
         state.markings = horse.getMarkings();
+        state.bodyArmorItem = horse.getBodyArmorItem().copy();
     }
 
     @Override
