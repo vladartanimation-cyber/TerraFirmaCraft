@@ -77,7 +77,6 @@ public enum PhysicalDamageType implements StringRepresentable
             for (EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET))
             {
                 final ItemStack stack = livingEntity.getItemBySlot(slot);
-            {
                 final PhysicalDamageType.Multiplier armorMultiplier = getResistanceForItem(stack);
                 if (armorMultiplier != null)
                 {
