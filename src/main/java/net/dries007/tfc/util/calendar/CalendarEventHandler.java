@@ -12,6 +12,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player.BedSleepingProblem;
+import net.minecraft.world.attribute.BedRule;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
@@ -77,13 +78,13 @@ public class CalendarEventHandler
 
     public static void onPlayerStartSleeping(CanPlayerSleepEvent event)
     {
-        if (event.getVanillaProblem() == BedSleepingProblem.NOT_POSSIBLE_NOW || event.getVanillaProblem() == null)
+        if (event.getVanillaProblem() == BedRule.CAN_SLEEP_WHEN_DARK.asProblem() || event.getVanillaProblem() == null)
         {
             // Vanilla denied it due to the time, or allowed it (without checking calendar time). We replace this with our outcome here
             // N.B. We can replace the vanilla tooltip from "Only at night/thunderstorm" to "Only at night" because we will
             // never use the former, and this is easier than alternatives for trying to hook into this logic
             final float time = Calendars.SERVER.getCalendarFractionOfDay();
-            event.setProblem((time >= SLEEP_TIME || time <= WAKE_TIME) ? null : BedSleepingProblem.NOT_POSSIBLE_NOW);
+            event.setProblem((time >= SLEEP_TIME || time <= WAKE_TIME) ? null : BedRule.CAN_SLEEP_WHEN_DARK.asProblem());
         }
     }
 
@@ -138,7 +139,7 @@ public class CalendarEventHandler
         if (event.getEntity() instanceof ServerPlayer player)
         {
             // Check total players and reset player / calendar time ticking
-            MinecraftServer server = player.getServer();
+            MinecraftServer server = ((ServerLevel) player.level()).getServer();
             if (server != null)
             {
                 LOGGER.info("Player Logged Out - Checking for Calendar Updates.");
@@ -164,7 +165,7 @@ public class CalendarEventHandler
         if (event.getEntity() instanceof ServerPlayer player)
         {
             // Check total players and reset player / calendar time ticking
-            MinecraftServer server = player.getServer();
+            MinecraftServer server = ((ServerLevel) player.level()).getServer();
             if (server != null)
             {
                 LOGGER.info("Player Logged In - Checking for Calendar Updates.");
