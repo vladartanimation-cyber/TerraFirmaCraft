@@ -251,7 +251,7 @@ public class CrucibleBlockEntity extends TickableInventoryBlockEntity<CrucibleBl
     @Override
     public boolean isItemValid(int slot, ItemStack stack)
     {
-        return HeatCapability.has(stack) && (slot != SLOT_OUTPUT || Helpers.mightHaveCapability(stack, Capabilities.FluidHandler.ITEM));
+        return HeatCapability.has(stack) && (slot != SLOT_OUTPUT || Helpers.mightHaveCapability(stack, Capabilities.Fluid.ITEM));
     }
 
     @Override
@@ -363,7 +363,7 @@ public class CrucibleBlockEntity extends TickableInventoryBlockEntity<CrucibleBl
         }
     }
 
-    public static class CrucibleInventory implements DelegateItemHandler, DelegateFluidHandler, FluidContainer, IHeatConsumer
+    public static class CrucibleInventory implements DelegateItemHandler, FluidContainer, IHeatConsumer
     {
         private static final FluidContainerInfo INFO = new FluidContainerInfo() {
             @Override
@@ -415,14 +415,14 @@ public class CrucibleBlockEntity extends TickableInventoryBlockEntity<CrucibleBl
         public void serialize(ValueOutput output)
         {
             inventory.serialize(output.child("inventory"));
-            output.store("alloy", CompoundTag.CODEC, alloy.serializeNBT());
+            output.store("alloy", FluidAlloy.CODEC, alloy);
         }
 
         @Override
         public void deserialize(ValueInput input)
         {
-            inventory.deserialize(input.child("inventory"));
-            alloy.deserializeNBT(input.read("alloy", CompoundTag.CODEC).orElseGet(CompoundTag::new));
+            inventory.deserialize(input.childOrEmpty("inventory"));
+            input.read("alloy", FluidAlloy.CODEC).ifPresent(alloy::copyFrom);
         }
 
         @Override
