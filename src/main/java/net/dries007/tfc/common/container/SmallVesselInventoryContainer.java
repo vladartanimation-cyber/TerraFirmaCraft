@@ -10,8 +10,11 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.SlotItemHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.component.food.FoodCapability;
@@ -82,12 +85,53 @@ public class SmallVesselInventoryContainer extends ItemStackContainer
     {
         if (vessel != null)
         {
-            // ItemHandlerCopySlot does not call extractItem when Slot#remove is called (e.g. when Q is pressed while hovering a slot)
-            // remove is marked final in said class, so we're giving up slot item caching for the more correct implementation for vessels
-            addSlot(new SlotItemHandler(vessel, 0, 71, 23));
-            addSlot(new SlotItemHandler(vessel, 1, 89, 23));
-            addSlot(new SlotItemHandler(vessel, 2, 71, 41));
-            addSlot(new SlotItemHandler(vessel, 3, 89, 41));
+            // Use a transfer-backed handler, while writing every changed slot back through Vessel so
+            // that preserved-food traits and the vessel's component/heat caches remain synchronized.
+            final VesselItemHandler handler = new VesselItemHandler(vessel);
+            addSlot(new ResourceHandlerSlot(handler, handler::set, 0, 71, 23, Slot.Section.CONTAINER));
+            addSlot(new ResourceHandlerSlot(handler, handler::set, 1, 89, 23, Slot.Section.CONTAINER));
+            addSlot(new ResourceHandlerSlot(handler, handler::set, 2, 71, 41, Slot.Section.CONTAINER));
+            addSlot(new ResourceHandlerSlot(handler, handler::set, 3, 89, 41, Slot.Section.CONTAINER));
+        }
+    }
+
+    private static final class VesselItemHandler extends ItemStacksResourceHandler
+    {
+        private final Vessel vessel;
+
+        private VesselItemHandler(Vessel vessel)
+        {
+            super(copyContents(vessel));
+            this.vessel = vessel;
+        }
+
+        private static NonNullList<ItemStack> copyContents(Vessel vessel)
+        {
+            final NonNullList<ItemStack> contents = NonNullList.withSize(vessel.getSlots(), ItemStack.EMPTY);
+            for (int slot = 0; slot < vessel.getSlots(); slot++)
+            {
+                contents.set(slot, vessel.getStackInSlot(slot).copy());
+            }
+            return contents;
+        }
+
+        @Override
+        public boolean isValid(int slot, ItemResource resource)
+        {
+            return resource.isEmpty() || vessel.isItemValid(slot, resource.toStack());
+        }
+
+        @Override
+        protected int getCapacity(int slot, ItemResource resource)
+        {
+            final int limit = vessel.getSlotLimit(slot);
+            return resource.isEmpty() ? limit : Math.min(limit, resource.getMaxStackSize());
+        }
+
+        @Override
+        protected void onContentsChanged(int slot, ItemStack previousContents)
+        {
+            vessel.setStackInSlot(slot, stacks.get(slot).copy());
         }
     }
 }
