@@ -10,6 +10,8 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -21,8 +23,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ClickType;
-import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.inventory.ContainerInput;
+
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -143,8 +145,11 @@ public class SewingTableScreen extends TFCContainerScreen<SewingTableContainer>
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button)
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick)
     {
+        final double mouseX = event.x();
+        final double mouseY = event.y();
+        final int button = event.button();
         final int sewX = getSewingX(mouseX);
         final int sewY = getSewingY(mouseY);
         if (showRecipes && isSewing(mouseX, mouseY))
@@ -193,11 +198,11 @@ public class SewingTableScreen extends TFCContainerScreen<SewingTableContainer>
             if (mat == SewingTableContainer.NEEDLE_ID)
                 return true;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
-    protected void slotClicked(Slot slot, int slotId, int mouseButton, ClickType type)
+    protected void slotClicked(SlotWidget slotWidget, int slotId, int mouseButton, ContainerInput type)
     {
         if (slotId == SewingTableContainer.SLOT_RESULT)
             selectedRecipe = null;
@@ -205,13 +210,16 @@ public class SewingTableScreen extends TFCContainerScreen<SewingTableContainer>
     }
 
     @Override
-    public boolean mouseDragged(double x, double y, int clickType, double dragX, double dragY)
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY)
     {
+        final double x = event.x();
+        final double y = event.y();
+        final int clickType = event.button();
         if (clickType == 0 && menu.getActiveMaterial() != SewingTableContainer.NEEDLE_ID && isSewing(x, y))
         {
             mouseClicked(x, y, clickType);
         }
-        return super.mouseDragged(x, y, clickType, dragX, dragY);
+        return super.mouseDragged(event, dragX, dragY);
     }
 
     @Override
