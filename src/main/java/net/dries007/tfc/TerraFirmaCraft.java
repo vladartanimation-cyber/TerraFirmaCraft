@@ -119,8 +119,8 @@ public final class TerraFirmaCraft
         DispenserBehaviors.bootstrap();
 
         mod.registerConfig(ModConfig.Type.CLIENT, TFCConfig.CLIENT.spec());
-        mod.registerConfig(ModConfig.Type.SERVER, TFCConfig.SERVER.spec());
-        mod.registerConfig(ModConfig.Type.COMMON, TFCConfig.COMMON.spec());
+        mod.registerConfig(ModConfig.Type.SYNCED, TFCConfig.SERVER.spec());
+        mod.registerConfig(ModConfig.Type.LOCAL, TFCConfig.COMMON.spec());
 
         bus.addListener(this::setup);
         bus.addListener(this::registerRegistries);
@@ -186,7 +186,7 @@ public final class TerraFirmaCraft
         CalendarEventHandler.init();
         ForgeEventHandler.init();
 
-        if (FMLEnvironment.dist == Dist.CLIENT)
+        if (FMLLoader.getDist() == Dist.CLIENT)
         {
             ClientEventHandler.init(mod, bus);
             ClientForgeEventHandler.init();
