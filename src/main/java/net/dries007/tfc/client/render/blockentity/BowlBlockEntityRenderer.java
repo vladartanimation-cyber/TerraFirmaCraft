@@ -78,9 +78,12 @@ public class BowlBlockEntityRenderer implements BlockEntityRenderer<BowlBlockEnt
         }
 
         final TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS).apply(state.texture);
-        collector.submitCustomGeometry(poseStack, RenderType.solid(), (pose, buffer) ->
-            RenderHelpers.renderTexturedFace(pose, buffer, 0xFFFFFF, 4f / 16, 4f / 16, 12f / 16, 12f / 16, state.height, 0, state.lightCoords, sprite)
-        );
+        collector.submitCustomGeometry(poseStack, RenderType.solid(), (pose, buffer) -> {
+            buffer.addVertex(pose, 4f / 16, state.height, 4f / 16).setColor(0xFFFFFF).setUv(sprite.getU(4f / 16), sprite.getV(4f / 16)).setOverlay(0).setLight(state.lightCoords).setNormal(pose, 0, 1, 0);
+            buffer.addVertex(pose, 4f / 16, state.height, 12f / 16).setColor(0xFFFFFF).setUv(sprite.getU(4f / 16), sprite.getV(12f / 16)).setOverlay(0).setLight(state.lightCoords).setNormal(pose, 0, 1, 0);
+            buffer.addVertex(pose, 12f / 16, state.height, 12f / 16).setColor(0xFFFFFF).setUv(sprite.getU(12f / 16), sprite.getV(12f / 16)).setOverlay(0).setLight(state.lightCoords).setNormal(pose, 0, 1, 0);
+            buffer.addVertex(pose, 12f / 16, state.height, 4f / 16).setColor(0xFFFFFF).setUv(sprite.getU(12f / 16), sprite.getV(4f / 16)).setOverlay(0).setLight(state.lightCoords).setNormal(pose, 0, 1, 0);
+        });
     }
 
     public static class RenderState extends BlockEntityRenderState
