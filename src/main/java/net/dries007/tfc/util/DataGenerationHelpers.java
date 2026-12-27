@@ -165,7 +165,7 @@ public interface DataGenerationHelpers
 
         public Builder input(TagKey<Item> item) {return input(item, 1);}
 
-        public Builder input(TagKey<Item> item, int count) {return input(Ingredient.of(BuiltInRegistries.ITEM.getTagOrEmpty(item)), count);}
+        public Builder input(TagKey<Item> item, int count) {return input(Ingredient.of(BuiltInRegistries.ITEM.getTag(item).orElseThrow()), count);}
 
         public Builder input(Ingredient item) {return input(item, 1);}
 
