@@ -148,6 +148,31 @@ public final class RenderHelpers
      * Renders a fully textured, solid cuboid described by the provided {@link AABB}, usually obtained from {@link VoxelShape#bounds()}.
      * Texture widths (in pixels) are inferred to be 16 x the width of the quad, which matches normal block pixel texture sizes.
      */
+    public static void renderTexturedCuboid(PoseStack.Pose pose, VertexConsumer buffer, TextureAtlasSprite sprite, int packedLight, int packedOverlay, float minX, float minY, float minZ, float maxX, float maxY, float maxZ, boolean doShade)
+    {
+        final float xPixels = 16F * (maxX - minX);
+        final float yPixels = 16F * (maxY - minY);
+        final float zPixels = 16F * (maxZ - minZ);
+        renderTexturedQuads(pose, buffer, sprite, packedLight, packedOverlay, getXVertices(minX, minY, minZ, maxX, maxY, maxZ), zPixels, yPixels, 1, 0, 0, doShade);
+        renderTexturedQuads(pose, buffer, sprite, packedLight, packedOverlay, getYVertices(minX, minY, minZ, maxX, maxY, maxZ), zPixels, xPixels, 0, 1, 0, doShade);
+        renderTexturedQuads(pose, buffer, sprite, packedLight, packedOverlay, getZVertices(minX, minY, minZ, maxX, maxY, maxZ), xPixels, yPixels, 0, 0, 1, doShade);
+    }
+
+    private static void renderTexturedQuads(PoseStack.Pose pose, VertexConsumer buffer, TextureAtlasSprite sprite, int packedLight, int packedOverlay, float[][] vertices, float uSize, float vSize, float normalX, float normalY, float normalZ, boolean doShade)
+    {
+        for (float[] vertex : vertices)
+        {
+            final float shade = doShade ? getShade(vertex[5] * normalX, vertex[5] * normalY, vertex[5] * normalZ) : 1F;
+            final int color = ARGB32.colorFromFloat(1F, shade, shade, shade);
+            buffer.addVertex(pose, vertex[0], vertex[1], vertex[2])
+                .setColor(color)
+                .setUv(sprite.getU(vertex[3] * uSize / 16F), sprite.getV(vertex[4] * vSize / 16F))
+                .setLight(packedLight)
+                .setOverlay(packedOverlay)
+                .setNormal(pose, vertex[5] * normalX, vertex[5] * normalY, vertex[5] * normalZ);
+        }
+    }
+
     public static void renderTexturedCuboid(PoseStack poseStack, VertexConsumer buffer, TextureAtlasSprite sprite, int packedLight, int packedOverlay, AABB bounds)
     {
         renderTexturedCuboid(poseStack, buffer, sprite, packedLight, packedOverlay, (float) bounds.minX, (float) bounds.minY, (float) bounds.minZ, (float) bounds.maxX, (float) bounds.maxY, (float) bounds.maxZ);
