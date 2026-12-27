@@ -19,6 +19,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.neoforge.client.event.AppendDebugScreenProfilesEvent;
@@ -127,7 +128,7 @@ public final class TFCClimateDebugEntry implements DebugScreenEntry
         private static String wind(float x, float z)
         {
             return net.minecraft.network.chat.Component.translatable("tfc.tooltip.wind_speed",
-                    Math.floor(windKMH(ClimateRenderCache.INSTANCE.getWind())),
+                    Mth.floor(windKMH(ClimateRenderCache.INSTANCE.getWind())),
                     String.format("%.0f", Math.abs(x * 100)),
                     Helpers.translateEnum(x > 0 ? Direction.EAST : Direction.WEST),
                     String.format("%.0f", Math.abs(z * 100)),
