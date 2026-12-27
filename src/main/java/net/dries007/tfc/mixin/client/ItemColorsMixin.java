@@ -6,40 +6,59 @@
 
 package net.dries007.tfc.mixin.client;
 
-
-import java.util.Map;
-import net.minecraft.client.color.item.ItemColor;
-import net.minecraft.client.color.item.ItemColors;
-import net.minecraft.core.Holder;
-import net.minecraft.world.item.Item;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.ints.IntList;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.world.item.ItemStack;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import net.dries007.tfc.common.component.food.FoodCapability;
 import net.dries007.tfc.config.TFCConfig;
+import net.dries007.tfc.mixin.client.accessor.ItemStackRenderStateAccessor;
+import net.dries007.tfc.mixin.client.accessor.ItemStackRenderStateLayerAccessor;
 
-@Mixin(ItemColors.class)
+/**
+ * Applies the expiry overlay to rotten foods after the 26.4 item model has
+ * populated its render-state layers. Existing model-provided tint sources win.
+ */
+@Mixin(ItemModelResolver.class)
 public abstract class ItemColorsMixin
 {
-    @Shadow @Final private Map<Holder.Reference<Item>, ItemColor> itemColors;
-
-    /**
-     * Inject here as opposed to using the color registry as we want this to function for all rotten foods, not just our items.
-     */
-    @SuppressWarnings("deprecation")
-    @Inject(method = "getColor", at = @At("HEAD"), cancellable = true)
-    private void injectColorHandlerForCapabilityItems(ItemStack stack, int tintIndex, CallbackInfoReturnable<Integer> cir)
+    @Inject(method = "appendItemLayers", at = @At("TAIL"))
+    private void tfc$applyRottenFoodTint(ItemStackRenderState output, ItemStack item,
+                                          net.minecraft.world.item.ItemDisplayContext displayContext,
+                                          @org.jetbrains.annotations.Nullable net.minecraft.world.level.Level level,
+                                          @org.jetbrains.annotations.Nullable net.minecraft.world.item.ItemOwner owner,
+                                          int seed, CallbackInfo ci)
     {
-        // Only modify if the default color handler would not be used, and this is a rotten food
-        if (!itemColors.containsKey(stack.getItem().builtInRegistryHolder()) &&
-            FoodCapability.isRotten(stack))
+        if (!FoodCapability.isRotten(item))
         {
-            cir.setReturnValue(TFCConfig.CLIENT.foodExpiryOverlayColor.get());
+            return;
+        }
+
+        final ItemStackRenderStateAccessor state = (ItemStackRenderStateAccessor) output;
+        final ItemStackRenderState.LayerRenderState[] layers = state.tfc$getLayers();
+        final int layerCount = state.tfc$getActiveLayerCount();
+
+        // Do not override model tint sources supplied by the item itself.
+        for (int i = 0; i < layerCount; i++)
+        {
+            final IntList tintLayers = ((ItemStackRenderStateLayerAccessor) layers[i]).tfc$getTintLayers();
+            if (tintLayers != null && !tintLayers.isEmpty())
+            {
+                return;
+            }
+        }
+
+        final int color = TFCConfig.CLIENT.foodExpiryOverlayColor.get();
+        for (int i = 0; i < layerCount; i++)
+        {
+            final ItemStackRenderStateLayerAccessor layer = (ItemStackRenderStateLayerAccessor) layers[i];
+            layer.tfc$setTintLayers(new IntArrayList(new int[] { color }));
         }
     }
 }
