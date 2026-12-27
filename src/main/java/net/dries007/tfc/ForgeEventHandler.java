@@ -1399,7 +1399,7 @@ public final class ForgeEventHandler
      * In that case, we need to rely on the fact that {@link AddServerReloadListenersEvent} will be fired before that point, and we can capture the server's recipe manager there.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static void onTagsUpdated(TagsUpdatedEvent event)
+    public static void onTagsUpdated(TagsUpdatedEvent.ServerDataLoad event)
     {
         if (event.shouldUpdateStaticData())
         {
