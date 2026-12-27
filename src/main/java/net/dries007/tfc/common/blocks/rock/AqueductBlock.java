@@ -6,13 +6,11 @@
 
 package net.dries007.tfc.common.blocks.rock;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -39,7 +37,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.blocks.DirectionPropertyBlock;
-import net.dries007.tfc.common.blocks.IForgeBlockExtension;
 import net.dries007.tfc.common.blocks.TFCBlockStateProperties;
 import net.dries007.tfc.common.fluids.FluidHelpers;
 import net.dries007.tfc.common.fluids.FluidProperty;
@@ -173,10 +170,10 @@ public class AqueductBlock extends HorizontalDirectionalBlock implements IFluidL
     {
         final BlockState newState = level.getBlockState(pos);
         final Fluid containedFluid = state.getValue(getFluidProperty()).getFluid();
-        if (newState.getBlock() != this && containedFluid != Fluids.EMPTY && newState.getFluidState().getType().isSame(containedFluid))
+        if (newState.getBlock() != this && containedFluid != Fluids.EMPTY && newState.getFluidState().getType() == containedFluid)
         {
             final BlockState newFluidState = newState.getFluidState().getType() instanceof FlowingFluid fluid
-                ? fluid.getFlowing(1, false).createLegacyBlock()
+                ? fluid.getFlowing(1).createLegacyBlock()
                 : Blocks.AIR.defaultBlockState();
             level.setBlock(pos, newFluidState, Block.UPDATE_CLIENTS);
         }
@@ -224,7 +221,7 @@ public class AqueductBlock extends HorizontalDirectionalBlock implements IFluidL
     }
 
     @Override
-    public ItemStack pickupBlock(@Nullable Player player, LevelAccessor level, BlockPos pos, BlockState state)
+    public ItemStack pickupBlock(@Nullable LivingEntity user, LevelAccessor level, BlockPos pos, BlockState state)
     {
         final Fluid containedFluid = state.getValue(getFluidProperty()).getFluid();
         if (containedFluid == Fluids.LAVA)
@@ -235,7 +232,7 @@ public class AqueductBlock extends HorizontalDirectionalBlock implements IFluidL
         {
             level.scheduleTick(pos, this, LONG_TICK_DELAY);
         }
-        return IFluidLoggable.super.pickupBlock(player, level, pos, state);
+        return IFluidLoggable.super.pickupBlock(user, level, pos, state);
     }
 
     @Override
@@ -271,7 +268,7 @@ public class AqueductBlock extends HorizontalDirectionalBlock implements IFluidL
                     // Validate that the aqueduct is not also expecting this block as a source, and it contains the same fluid.
                     valid = sourceState.getValue(getFluidProperty()) == sourceFluid && sourceState.getValue(FACING) != sourceDirection.getOpposite();
                 }
-                else if (isValidSource(sourceState) && sourceState.getFluidState().getType().isSame(sourceFluid.getFluid()))
+                else if (isValidSource(sourceState) && sourceState.getFluidState().getType() == sourceFluid.getFluid())
                 {
                     // Source block is valid
                     valid = true;
@@ -306,7 +303,7 @@ public class AqueductBlock extends HorizontalDirectionalBlock implements IFluidL
 
                 final BlockPos adjacentPos = pos.relative(direction);
                 final BlockState adjacentState = level.getBlockState(adjacentPos);
-                final Fluid adjacentFluid = adjacentState.getFluidState().getType() instanceof FlowingFluid flow ? flow.getSource() : adjacentState.getFluidState().getType();
+                final Fluid adjacentFluid = adjacentState.getFluidState().getType() instanceof FlowingFluid flow ? flow.getSource().getType() : adjacentState.getFluidState().getType();
                 if (adjacentState.getBlock() instanceof AqueductBlock)
                 {
                     // Adjacent aqueduct - it must be open, and contain a fluid, and not pointing to this block as a source
@@ -364,11 +361,5 @@ public class AqueductBlock extends HorizontalDirectionalBlock implements IFluidL
     {
         // super method uses rotate which breaks the orientation of asymmetrical blocks
         return DirectionPropertyBlock.mirror(state, mirror).setValue(FACING, mirror.mirror(state.getValue(FACING)));
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec()
-    {
-        return IForgeBlockExtension.getFakeBlockCodec();
     }
 }
