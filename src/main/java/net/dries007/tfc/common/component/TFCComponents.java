@@ -7,11 +7,14 @@
 package net.dries007.tfc.common.component;
 
 import java.lang.reflect.Field;
+import java.util.List;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
+import net.dries007.tfc.util.DispenserBehaviors;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -88,7 +91,9 @@ public final class TFCComponents
     public static void onModifyDefaultComponents(ModifyDefaultComponentsEvent event)
     {
         // Modify the damage value of flint and steel to match other TFC steel items
-        event.modify(Items.FLINT_AND_STEEL, b -> b.set(DataComponents.MAX_DAMAGE, TFCTiers.STEEL.getUses()));
+        event.modify(Items.FLINT_AND_STEEL, b -> b
+            .set(DataComponents.MAX_DAMAGE, TFCTiers.STEEL.getUses())
+            .set(DataComponents.DISPENSE_BEHAVIOR, Holder.direct(List.of(DispenserBehaviors.FLINT_AND_STEEL, DispenserBehaviors.vanillaIgniteFallback()))));
 
         // Modify eggs to add the egg component's default non-fertilized value
         event.modify(Items.EGG, b -> b.set(EGG.get(), EggComponent.DEFAULT));
