@@ -42,7 +42,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.client.TFCSounds;
@@ -165,7 +165,7 @@ public abstract class TFCChestedHorse extends AbstractChestedHorse implements Ho
                         // removing the barrel
                         if (stack.isEmpty())
                         {
-                            ItemHandlerHelper.giveItemToPlayer(player, getChestItem().copy());
+                            Helpers.giveItemToPlayer(player, getChestItem().copy());
                             setChestItem(ItemStack.EMPTY);
                             return InteractionResult.sidedSuccess(this.level().isClientSide);
                         }

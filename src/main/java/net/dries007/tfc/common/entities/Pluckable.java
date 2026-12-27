@@ -15,13 +15,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+
 
 import net.dries007.tfc.common.TFCDamageTypes;
 import net.dries007.tfc.common.entities.livestock.Age;
 import net.dries007.tfc.common.entities.livestock.TFCAnimalProperties;
 import net.dries007.tfc.util.calendar.Calendars;
 import net.dries007.tfc.util.calendar.ICalendar;
+import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.util.events.AnimalProductEvent;
 
 public interface Pluckable
@@ -65,7 +66,7 @@ public interface Pluckable
                     {
                         TFCDamageTypes.pluck(entity, entity.getMaxHealth() * 0.15f, null);
                         properties.addUses(event.getUses());
-                        ItemHandlerHelper.giveItemToPlayer(player, event.getProduct());
+                        Helpers.giveItemToPlayer(player, event.getProduct());
                     }
                     setLastPluckedTick(Calendars.SERVER.getTicks());
                 }
@@ -77,7 +78,7 @@ public interface Pluckable
             }
             else
             {
-                ItemHandlerHelper.giveItemToPlayer(player, feather);
+                Helpers.giveItemToPlayer(player, feather);
                 TFCDamageTypes.pluck(entity, entity.getMaxHealth() * 0.15f, null);
                 setLastPluckedTick(Calendars.SERVER.getTicks());
             }
