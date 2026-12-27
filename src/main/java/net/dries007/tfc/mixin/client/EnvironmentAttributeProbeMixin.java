@@ -16,6 +16,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
+import org.joml.Vector4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -83,6 +84,15 @@ public abstract class EnvironmentAttributeProbeMixin
             final float solarZenith = ClientSolarCalculatorBridge.getSunPosition(level, pos).zenith();
             final float brightness = Mth.clamp((solarZenith - Mth.HALF_PI) / Mth.HALF_PI, 0.0F, 1.0F);
             cir.setReturnValue((Value) Float.valueOf(brightness));
+            return;
+        }
+
+        if (attribute.equals(EnvironmentAttributes.SUNRISE_SUNSET_COLOR))
+        {
+            final float solarZenith = ClientSolarCalculatorBridge.getSunPosition(level, pos).zenith();
+            final float distanceFromHorizon = Math.abs(solarZenith - Mth.HALF_PI);
+            final float alpha = Mth.clamp(1.0F - distanceFromHorizon / 0.42F, 0.0F, 1.0F);
+            cir.setReturnValue((Value) new Vector4f(1.0F, 0.42F, 0.16F, alpha));
             return;
         }
 
