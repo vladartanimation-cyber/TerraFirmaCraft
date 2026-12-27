@@ -72,7 +72,6 @@ import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.BlockTintSources;
 import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 
 
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
@@ -333,7 +332,6 @@ public final class ClientEventHandler
         PARTICLE_PROVIDERS.register(bus);
 
         bus.addListener(ClientEventHandler::registerExtensions);
-        bus.addListener(ClientEventHandler::registerSpecialItemRenderers);
         bus.addListener(ClientEventHandler::registerFluidModels);
         bus.addListener(IngameOverlays::registerOverlays);
 
@@ -692,6 +690,10 @@ public final class ClientEventHandler
     public static void registerModelLoaders(RegisterEvent event)
     {
         TFCItemModelProperties.registerRangeProperties(event);
+        event.register(ClientRegistries.SPECIAL_MODEL_RENDERER_TYPE, helper -> {
+            helper.register(Helpers.identifier("javelin"), JavelinSpecialRenderer.Unbaked.MAP_CODEC);
+            helper.register(Helpers.identifier("pan"), PanSpecialRenderer.Unbaked.MAP_CODEC);
+        });
         // 26.4 moved model loader registration from ModelEvent to the client loader registry.
         event.register(NeoForgeClientRegistries.Keys.UNBAKED_MODEL_LOADER, helper ->
             helper.register(Helpers.identifier("mold"), new MoldsModelLoader()));
@@ -939,12 +941,6 @@ public final class ClientEventHandler
     public static void registerFluidModels(RegisterFluidModelsEvent event)
     {
         FluidRendererExtension.registerFluidModels(event);
-    }
-
-    public static void registerSpecialItemRenderers(RegisterSpecialModelRendererEvent event)
-    {
-        event.register(Helpers.identifier("javelin"), JavelinSpecialRenderer.Unbaked.MAP_CODEC);
-        event.register(Helpers.identifier("pan"), PanSpecialRenderer.Unbaked.MAP_CODEC);
     }
 
 }
