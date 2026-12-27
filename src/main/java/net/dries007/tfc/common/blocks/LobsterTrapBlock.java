@@ -61,7 +61,7 @@ public class LobsterTrapBlock extends DeviceBlock implements IFluidLoggable
             {
                 level.getBlockEntity(pos, TFCBlockEntities.LOBSTER_TRAP.get()).ifPresent(trap -> trap.tryBait(player, stack));
             }
-            return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+            return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
         // Only an empty hand should fall through to taking the contents, otherwise e.g. trying to add more bait would discard the existing bait
         return stack.isEmpty() ? InteractionResult.TRY_WITH_EMPTY_HAND : InteractionResult.PASS;
@@ -78,7 +78,7 @@ public class LobsterTrapBlock extends DeviceBlock implements IFluidLoggable
         {
             level.getBlockEntity(pos, TFCBlockEntities.LOBSTER_TRAP.get()).ifPresent(trap -> trap.takeContents(player));
         }
-        return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+        return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
     }
 
     @Override
