@@ -68,7 +68,6 @@
     "client.SoundEngineMixin",
     "client.WaterDropParticleMixin",
     "client.accessor.BiomeColorsAccessor",
-    "client.accessor.LevelRendererAccessor",
     "client.accessor.LocalPlayerAccessor",
     "client.accessor.SignRendererAccessor",
     "client.compat.jade.NextEntityDropProviderMixin",
