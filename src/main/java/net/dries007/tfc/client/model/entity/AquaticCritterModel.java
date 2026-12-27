@@ -9,6 +9,8 @@ package net.dries007.tfc.client.model.entity;
 import net.minecraft.client.animation.AnimationDefinition;
 import net.minecraft.client.model.geom.ModelPart;
 
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
+
 import net.dries007.tfc.common.entities.aquatic.AquaticCritter;
 
 public class AquaticCritterModel extends HierarchicalAnimatedModel<AquaticCritter>
@@ -28,28 +30,29 @@ public class AquaticCritterModel extends HierarchicalAnimatedModel<AquaticCritte
     }
 
     @Override
-    public void setupAnim(AquaticCritter entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch)
+    public void setupAnim(TFCAnimalRenderState state)
     {
-        super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-        if (entity.hurtAnimation.isStarted())
+        super.setupAnim(state);
+        final float limbSwing = state.walkAnimationPos;
+        final float limbSwingAmount = state.walkAnimationSpeed;
+        if (state.hurtAnimation.isStarted())
         {
-            animate(entity.hurtAnimation, damage, ageInTicks);
+            animate(state.hurtAnimation, damage, state.ageInTicks);
         }
-        else if (!entity.onGround())
+        else if (!state.isOnGround)
         {
             animateWalk(swim, limbSwing, limbSwingAmount, 1f, 2.5f);
         }
         else
         {
-            if (entity.idleAnimation.isStarted())
+            if (state.idleAnimation.isStarted())
             {
-                animate(entity.idleAnimation, calm, ageInTicks);
+                animate(state.idleAnimation, calm, state.ageInTicks);
             }
             else
             {
                 animateWalk(crawl, limbSwing, limbSwingAmount, 1f, 2.5f);
             }
         }
-
     }
 }

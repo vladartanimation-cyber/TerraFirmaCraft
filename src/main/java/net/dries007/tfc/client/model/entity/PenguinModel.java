@@ -19,6 +19,8 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
+
 import net.dries007.tfc.common.entities.aquatic.Penguin;
 
 public class PenguinModel extends HierarchicalAnimatedModel<Penguin>
@@ -69,19 +71,18 @@ public class PenguinModel extends HierarchicalAnimatedModel<Penguin>
     }
 
     @Override
-    public void setupAnim(Penguin entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch)
+    public void setupAnim(TFCAnimalRenderState state)
     {
-        super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-        if (entity.isPlayingDead())
+        super.setupAnim(state);
+        if (state.isPlayingDead)
         {
             core.xRot = -90F * Constants.DEG_TO_RAD;
         }
         else
         {
-            animateWalk(entity.isInWaterOrBubble() ? SWIM : WALK, limbSwing, limbSwingAmount, 3.2f, 2.5f);
-
-            head.xRot = entity.isInWater() ? -1 : headPitch * Constants.DEG_TO_RAD;
-            head.yRot = netHeadYaw * Constants.DEG_TO_RAD;
+            animateWalk(state.isInWaterOrBubble ? SWIM : WALK, state.walkAnimationPos, state.walkAnimationSpeed, 3.2f, 2.5f);
+            head.xRot = state.isInWater ? -1 : state.xRot * Constants.DEG_TO_RAD;
+            head.yRot = state.yRot * Constants.DEG_TO_RAD;
         }
     }
 }

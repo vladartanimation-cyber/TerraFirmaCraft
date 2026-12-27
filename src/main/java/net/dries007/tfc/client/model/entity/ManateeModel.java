@@ -20,6 +20,8 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
+
 import net.dries007.tfc.common.entities.aquatic.Manatee;
 
 public class ManateeModel extends HierarchicalAnimatedModel<Manatee>
@@ -69,14 +71,14 @@ public class ManateeModel extends HierarchicalAnimatedModel<Manatee>
     }
 
     @Override
-    public void setupAnim(Manatee entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch)
+    public void setupAnim(TFCAnimalRenderState state)
     {
-        super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-        animate(entity.swimmingAnimation, SWIM, ageInTicks);
-        animate(entity.idleAnimation, IDLE, ageInTicks);
-        if (entity.idleAnimation.isStarted())
+        super.setupAnim(state);
+        this.animate(state.swimmingAnimation, SWIM, state.ageInTicks);
+        this.animate(state.idleAnimation, IDLE, state.ageInTicks);
+        if (state.idleAnimation.isStarted())
         {
-            final float finRot = (67.5f - 10.19f * Mth.cos(ageInTicks / 20f * 100.2f * Constants.DEG_TO_RAD)) * Constants.DEG_TO_RAD;
+            final float finRot = (67.5f - 10.19f * Mth.cos(state.ageInTicks / 20f * 100.2f * Constants.DEG_TO_RAD)) * Constants.DEG_TO_RAD;
             rightFin.zRot += finRot;
             leftFin.zRot -= finRot;
         }

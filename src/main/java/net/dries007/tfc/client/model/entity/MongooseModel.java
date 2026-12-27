@@ -19,6 +19,8 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
+
 import net.dries007.tfc.common.entities.prey.Pest;
 
 public class MongooseModel extends HierarchicalAnimatedModel<Pest>
@@ -121,20 +123,20 @@ public class MongooseModel extends HierarchicalAnimatedModel<Pest>
 
 
     @Override
-    public void setupAnim(Pest entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch)
+    public void setupAnim(TFCAnimalRenderState state)
     {
-        super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+        super.setupAnim(state);
 
-        this.animate(entity.walkingAnimation, MONGOOSE_RUN, ageInTicks, getAdjustedLandSpeed(entity));
-        this.animate(entity.eatingAnimation, MONGOOSE_EAT, ageInTicks);
-        this.animate(entity.searchingAnimation, MONGOOSE_SEARCH, ageInTicks);
-        this.animate(entity.sniffingAnimation, MONGOOSE_SNIFF, ageInTicks);
-        this.animate(entity.draggingAnimation, MONGOOSE_DRAG, ageInTicks);
+        this.animate(state.walkingAnimation, MONGOOSE_RUN, state.ageInTicks, Math.min(state.landSpeed, 8f));
+        this.animate(state.eatingAnimation, MONGOOSE_EAT, state.ageInTicks);
+        this.animate(state.searchingAnimation, MONGOOSE_SEARCH, state.ageInTicks);
+        this.animate(state.sniffingAnimation, MONGOOSE_SNIFF, state.ageInTicks);
+        this.animate(state.draggingAnimation, MONGOOSE_DRAG, state.ageInTicks);
 
-        if (!entity.searchingAnimation.isStarted() && !entity.sniffingAnimation.isStarted() && !entity.draggingAnimation.isStarted() && !entity.eatingAnimation.isStarted())
+        if (!state.searchingAnimation.isStarted() && !state.sniffingAnimation.isStarted() && !state.draggingAnimation.isStarted() && !state.eatingAnimation.isStarted())
         {
-            this.head.xRot = headPitch * Constants.DEG_TO_RAD;
-            this.head.yRot = netHeadYaw * Constants.DEG_TO_RAD;
+            this.head.xRot = state.xRot * Constants.DEG_TO_RAD;
+            this.head.yRot = state.yRot * Constants.DEG_TO_RAD;
         }
     }
 }
