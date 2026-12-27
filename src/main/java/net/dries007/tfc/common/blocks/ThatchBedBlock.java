@@ -32,7 +32,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
@@ -92,7 +92,7 @@ public class ThatchBedBlock extends BedBlock implements EntityBlockExtension, IF
                 }
             }
         }
-        if (!canSetSpawn(level))
+        if (!getBedRule(level, pos).canSetSpawn(level))
         {
             level.removeBlock(pos, false);
             BlockPos blockpos = pos.relative(state.getValue(FACING).getOpposite());
@@ -100,7 +100,7 @@ public class ThatchBedBlock extends BedBlock implements EntityBlockExtension, IF
             {
                 level.removeBlock(blockpos, false);
             }
-            level.explode(null, level.damageSources().badRespawnPointExplosion(pos.getCenter()), null, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, 7.0F, true, Level.ExplosionInteraction.BLOCK);
+            level.explode(null, level.damageSources().badRespawnPointExplosion(Vec3.atCenterOf(pos)), null, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, 7.0F, true, Level.ExplosionInteraction.BLOCK);
             return InteractionResult.SUCCESS;
         }
         else if (state.getValue(OCCUPIED))
@@ -137,7 +137,7 @@ public class ThatchBedBlock extends BedBlock implements EntityBlockExtension, IF
 
             final ServerPlayer.RespawnConfig lastRespawnConfig = serverPlayer.getRespawnConfig();
             serverPlayer.startSleepInBed(this, state, getBedRule(level, pos), pos).ifLeft(problem -> {
-                if (problem.getMessage() != null)
+                if (problem.message() != null)
                 {
                     player.sendOverlayMessage(problem.getMessage());
                 }
@@ -191,7 +191,7 @@ public class ThatchBedBlock extends BedBlock implements EntityBlockExtension, IF
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player)
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player)
     {
         if (state.getValue(PART) == BedPart.FOOT)
         {
