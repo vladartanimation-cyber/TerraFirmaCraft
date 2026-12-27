@@ -54,7 +54,7 @@ public final class BuiltinWorldPreset
             TerraFirmaCraft.PRESET,
             new WorldPreset(Map.of(
                 LevelStem.OVERWORLD, new LevelStem(
-                    dimensionTypes.getOrThrow(BuiltinDimensionTypes.OVERWORLD),
+                    dimensionTypes.getOrThrow(TerraFirmaCraft.OVERWORLD_DIMENSION_TYPE),
                     new TFCChunkGenerator(
                         new RegionBiomeSource(context.lookup(Registries.BIOME)),
                         noiseSettings.getOrThrow(NoiseGeneratorSettings.OVERWORLD),
