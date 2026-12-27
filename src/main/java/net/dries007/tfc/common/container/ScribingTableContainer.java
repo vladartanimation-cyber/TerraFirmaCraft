@@ -16,7 +16,6 @@ import net.minecraft.world.inventory.ItemCombinerMenuSlotDefinition;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.dries007.tfc.common.capabilities.TFCFluidHandler;
 import net.dries007.tfc.common.capabilities.TFCFluidHandlerItem;
 import org.apache.commons.lang3.StringUtils;
@@ -94,12 +93,12 @@ public class ScribingTableContainer extends ItemCombinerMenu
         final ItemStack resultDye;
         if (dyeFluidHandler != null)
         {
-            FluidStack extracted = dyeFluidHandler.drain(FLUID_INK_COST, IFluidHandler.FluidAction.EXECUTE);
+            FluidStack extracted = dyeFluidHandler.drain(FLUID_INK_COST, TFCFluidHandler.FluidAction.EXECUTE);
             if (extracted.isEmpty())
             {
                 // Some handlers (like normal buckets) will only let you drain the whole 1000mb, so
                 // if this didn't work you get it for free I guess :)
-                dyeFluidHandler.drain(FluidHelpers.BUCKET_VOLUME, IFluidHandler.FluidAction.EXECUTE);
+                dyeFluidHandler.drain(FluidHelpers.BUCKET_VOLUME, TFCFluidHandler.FluidAction.EXECUTE);
             }
             resultDye = dyeFluidHandler.getContainer();
         }
