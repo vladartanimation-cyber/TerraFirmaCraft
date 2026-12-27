@@ -8,10 +8,11 @@ package net.dries007.tfc.common.blocks;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -80,13 +81,13 @@ public class GroundcoverBlock extends ExtendedBlock implements IFluidLoggable
     }
 
     @Override
-    public boolean canPlaceLiquid(@Nullable Player player, BlockGetter level, BlockPos pos, BlockState state, Fluid fluid)
+    public boolean canPlaceLiquid(@Nullable LivingEntity user, BlockGetter level, BlockPos pos, BlockState state, FluidState fluidState)
     {
-        if (fluid instanceof FlowingFluid && !getFluidProperty().canContain(fluid))
+        if (fluidState.getType() instanceof FlowingFluid && !getFluidProperty().canContain(fluidState.getType()))
         {
             return true;
         }
-        return IFluidLoggable.super.canPlaceLiquid(player, level, pos, state, fluid);
+        return IFluidLoggable.super.canPlaceLiquid(user, level, pos, state, fluidState);
     }
 
     @Override
@@ -121,9 +122,9 @@ public class GroundcoverBlock extends ExtendedBlock implements IFluidLoggable
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos)
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random)
     {
-        FluidHelpers.tickFluid(level, currentPos, state);
+        FluidHelpers.tickFluid(ticks, level, currentPos, state);
         return state.canSurvive(level, currentPos) ? state : Blocks.AIR.defaultBlockState();
     }
 
@@ -136,7 +137,7 @@ public class GroundcoverBlock extends ExtendedBlock implements IFluidLoggable
             getDrops(state, serverLevel, pos, entity, null, ItemStack.EMPTY).forEach(stackToSpawn -> Helpers.giveItemToPlayer(player, stackToSpawn));
         }
         level.removeBlock(pos, false);
-        return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+        return InteractionResult.SUCCESS;
     }
 
     @Override
