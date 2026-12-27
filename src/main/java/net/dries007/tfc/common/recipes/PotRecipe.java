@@ -18,6 +18,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
@@ -90,13 +91,13 @@ public class PotRecipe implements ISimpleRecipe<IPotInventory>
     }
 
     @Override
-    public RecipeType<?> getType()
+    public RecipeType<? extends Recipe<IPotInventory>> getType()
     {
         return TFCRecipeTypes.POT.get();
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer()
+    public RecipeSerializer<? extends Recipe<IPotInventory>> getSerializer()
     {
         throw new UnsupportedOperationException();
     }
