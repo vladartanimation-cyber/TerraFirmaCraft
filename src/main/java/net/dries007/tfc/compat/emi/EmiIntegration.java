@@ -30,7 +30,7 @@ import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
-import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.common.Tags;
@@ -53,6 +53,7 @@ import net.dries007.tfc.common.recipes.SimplePotRecipe;
 import net.dries007.tfc.common.recipes.SoupPotRecipe;
 import net.dries007.tfc.common.recipes.TFCRecipeSerializers;
 import net.dries007.tfc.common.recipes.TFCRecipeTypes;
+import net.dries007.tfc.common.recipes.RecipeHelpers;
 import net.dries007.tfc.compat.emi.handlers.EmiAnvilHandler;
 import net.dries007.tfc.compat.emi.handlers.EmiFirepitHandler;
 import net.dries007.tfc.compat.emi.handlers.EmiForgeHandler;
@@ -127,9 +128,9 @@ public final class EmiIntegration implements EmiPlugin
         return category;
     }
 
-    private static <C extends RecipeInput, T extends Recipe<C>> List<RecipeHolder<T>> recipes(RecipeManager manager, Supplier<RecipeType<T>> type)
+    private static <C extends RecipeInput, T extends Recipe<C>> List<RecipeHolder<T>> recipes(RecipeMap recipes, Supplier<RecipeType<T>> type)
     {
-        return manager.getAllRecipesFor(type.get()).stream().toList();
+        return RecipeHelpers.getRecipes(recipes, type).stream().toList();
     }
 
     @Override
@@ -214,9 +215,9 @@ public final class EmiIntegration implements EmiPlugin
         basicRecipeMapping(registry, TFCRecipeTypes.BARREL_INSTANT, EmiInstantBarrelRecipe::new);
         basicRecipeMapping(registry, TFCRecipeTypes.BARREL_INSTANT_FLUID, EmiInstantFluidBarrelRecipe::new);
 
-        for (RecipeHolder<PotRecipe> entry : recipes(registry.getRecipeManager(), TFCRecipeTypes.POT))
+        for (RecipeHolder<PotRecipe> entry : recipes(Helpers.getUnsafeRecipeMap(), TFCRecipeTypes.POT))
         {
-            Identifier id = entry.id();
+            Identifier id = entry.id().identifier();
             PotRecipe recipe = entry.value();
             var serializer = recipe.getSerializer();
             if (serializer == TFCRecipeSerializers.POT_JAM.get())
@@ -233,12 +234,12 @@ public final class EmiIntegration implements EmiPlugin
             }
         }
 
-        for (RecipeHolder<KnappingRecipe> entry : recipes(registry.getRecipeManager(), TFCRecipeTypes.KNAPPING))
+        for (RecipeHolder<KnappingRecipe> entry : recipes(Helpers.getUnsafeRecipeMap(), TFCRecipeTypes.KNAPPING))
         {
             KnappingRecipe recipe = entry.value();
             KnappingType type = recipe.knappingType().get();
             EmiRecipeCategory category = KNAPPING.get(type);
-            registry.addRecipe(new EmiKnappingRecipe(category, entry.id(), recipe));
+            registry.addRecipe(new EmiKnappingRecipe(category, entry.id().identifier(), recipe));
         }
 
         for (var entry : LampFuel.MANAGER.getElements().entrySet())
@@ -248,9 +249,9 @@ public final class EmiIntegration implements EmiPlugin
             registry.addRecipe(new EmiLampFuelRecipe(EmiHelpers.syntheticId("lamp_fuel/" + id.getNamespace() + "/" + id.getPath()), fuel));
         }
 
-        for (RecipeHolder<ScrapingRecipe> entry : recipes(registry.getRecipeManager(), TFCRecipeTypes.SCRAPING))
+        for (RecipeHolder<ScrapingRecipe> entry : recipes(Helpers.getUnsafeRecipeMap(), TFCRecipeTypes.SCRAPING))
         {
-            Identifier id = entry.id();
+            Identifier id = entry.id().identifier();
             ScrapingRecipe recipe = entry.value();
             ItemStack extra = recipe.getExtraDrop().getEmptyStack();
             EmiWorldInteractionRecipe.Builder builder = EmiWorldInteractionRecipe.builder()
@@ -366,9 +367,9 @@ public final class EmiIntegration implements EmiPlugin
     private void overrideRecipes(EmiRegistry registry)
     {
         List<Identifier> removedRecipes = new ArrayList<>();
-        for (RecipeHolder<CraftingRecipe> entry : registry.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING))
+        for (RecipeHolder<CraftingRecipe> entry : RecipeHelpers.getRecipes(Helpers.getUnsafeRecipeMap(), () -> RecipeType.CRAFTING))
         {
-            Identifier id = entry.id();
+            Identifier id = entry.id().identifier();
             CraftingRecipe recipe = entry.value();
 
             if (recipe instanceof AdvancedShapelessRecipe asr)
@@ -390,9 +391,9 @@ public final class EmiIntegration implements EmiPlugin
 
     private static <C extends RecipeInput, T extends Recipe<C>> void basicRecipeMapping(EmiRegistry registry, Supplier<RecipeType<T>> type, BiFunction<Identifier, T, EmiRecipe> mapper)
     {
-        for (RecipeHolder<T> recipe : recipes(registry.getRecipeManager(), type))
+        for (RecipeHolder<T> recipe : recipes(Helpers.getUnsafeRecipeMap(), type))
         {
-            registry.addRecipe(mapper.apply(recipe.id(), recipe.value()));
+            registry.addRecipe(mapper.apply(recipe.id().identifier(), recipe.value()));
         }
     }
 
