@@ -892,18 +892,11 @@ public final class ClientEventHandler
         event.register(ModelIdentifier.standalone(id)); // This event will assert this is the case, piss poor API design here
     }
 
-    public static void registerModelLoaders(ModelEvent.RegisterGeometryLoaders event)
+    public static void registerModelLoaders(RegisterEvent event)
     {
-        event.register(Helpers.identifier("fluid_container"), new ContainedFluidModel.Loader());
-        event.register(Helpers.identifier("trim"), new TrimmedItemModel.Loader());
-        event.register(Helpers.identifier("ingot_pile"), IngotPileBlockModel.INSTANCE);
-        event.register(Helpers.identifier("double_ingot_pile"), DoubleIngotPileBlockModel.INSTANCE);
-        event.register(Helpers.identifier("scraping"), ScrapingBlockModel.INSTANCE);
-        event.register(Helpers.identifier("plant"), PlantBlockModel.Loader.INSTANCE);
-        event.register(Helpers.identifier("leaves"), LeavesBlockModel.Loader.INSTANCE);
-        event.register(Helpers.identifier("krummholz"), KrummholzBlockModel.Loader.INSTANCE);
-        event.register(Helpers.identifier("mold"), new MoldsModelLoader());
-        event.register(Helpers.identifier("mold_table"), MoldTableBlockModel.Loader.INSTANCE);
+        // 26.4 moved model loader registration from ModelEvent to the client loader registry.
+        event.register(NeoForgeClientRegistries.Keys.UNBAKED_MODEL_LOADER, helper ->
+            helper.register(Helpers.identifier("mold"), new MoldsModelLoader()));
     }
 
     public static void registerColorHandlerBlocks(RegisterColorHandlersEvent.Block event)
