@@ -2,7 +2,13 @@
   "__comment__": "This file was automatically created by mcresources",
   "variants": {
     "": {
-      "model": "tfc:block/plant/blue_ginger_dynamic"
+      "type": "tfc:plant",
+      "dormant": "tfc:block/plant/blue_ginger_1",
+      "sprouting": "tfc:block/plant/blue_ginger_1",
+      "budding": "tfc:block/plant/blue_ginger_1",
+      "blooming": "tfc:block/plant/blue_ginger_0",
+      "seeding": "tfc:block/plant/blue_ginger_1",
+      "dying": "tfc:block/plant/blue_ginger_1"
     }
   }
 }

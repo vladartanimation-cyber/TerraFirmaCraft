@@ -2,7 +2,13 @@
   "__comment__": "This file was automatically created by mcresources",
   "variants": {
     "": {
-      "model": "tfc:block/plant/black_orchid_dynamic"
+      "type": "tfc:plant",
+      "dormant": "tfc:block/plant/black_orchid_1",
+      "sprouting": "tfc:block/plant/black_orchid_1",
+      "budding": "tfc:block/plant/black_orchid_2",
+      "blooming": "tfc:block/plant/black_orchid_0",
+      "seeding": "tfc:block/plant/black_orchid_1",
+      "dying": "tfc:block/plant/black_orchid_1"
     }
   }
 }
