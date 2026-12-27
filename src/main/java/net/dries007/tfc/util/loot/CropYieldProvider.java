@@ -7,6 +7,8 @@
 package net.dries007.tfc.util.loot;
 
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.storage.loot.ValidationContext;
+import net.minecraft.world.level.storage.loot.Validatable;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
@@ -25,12 +27,19 @@ public class CropYieldProvider extends MinMaxProvider
     @Override
     public float getFloatUnsafe(LootContext context)
     {
-        final BlockEntity entity = context.getParamOrNull(LootContextParams.BLOCK_ENTITY);
+        final BlockEntity entity = context.getOptional(LootContextParams.BLOCK_ENTITY);
         if (entity instanceof CropBlockEntity crop)
         {
             return Mth.lerp(crop.getYield(), min.getFloat(context), max.getFloat(context));
         }
         return min.getFloat(context);
+    }
+
+    @Override
+    public void validate(ValidationContext context)
+    {
+        Validatable.validate(context, "min", min);
+        Validatable.validate(context, "max", max);
     }
 
     @Override
