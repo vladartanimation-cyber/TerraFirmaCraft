@@ -48,9 +48,9 @@ public abstract class EnvironmentAttributeProbeMixin
             return;
         }
 
-        if (attribute != EnvironmentAttributes.SKY_COLOR
-            && attribute != EnvironmentAttributes.FOG_COLOR
-            && attribute != EnvironmentAttributes.WATER_FOG_COLOR)
+        if (!attribute.equals(EnvironmentAttributes.SKY_COLOR)
+            && !attribute.equals(EnvironmentAttributes.FOG_COLOR)
+            && !attribute.equals(EnvironmentAttributes.WATER_FOG_COLOR))
         {
             return;
         }
@@ -58,11 +58,11 @@ public abstract class EnvironmentAttributeProbeMixin
         final BlockPos pos = BlockPos.containing(position);
         final Biome biome = level.getBiome(pos).value();
         final int color;
-        if (attribute == EnvironmentAttributes.SKY_COLOR)
+        if (attribute.equals(EnvironmentAttributes.SKY_COLOR))
         {
             color = TFCColors.getSkyColor(level, biome, pos);
         }
-        else if (attribute == EnvironmentAttributes.FOG_COLOR)
+        else if (attribute.equals(EnvironmentAttributes.FOG_COLOR))
         {
             color = TFCColors.getFogColor(level, biome, pos);
         }
