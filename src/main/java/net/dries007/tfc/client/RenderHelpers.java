@@ -61,7 +61,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.dries007.tfc.client.extensions.FluidRendererExtension;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.apache.commons.lang3.tuple.Pair;
@@ -584,7 +584,7 @@ public final class RenderHelpers
 
     public static int getFluidColor(Fluid fluid)
     {
-        return IClientFluidTypeExtensions.of(fluid).getTintColor();
+        return FluidRendererExtension.of(fluid).getTintColor();
     }
 
     public static void renderFluidFace(PoseStack poseStack, FluidStack fluidStack, MultiBufferSource buffer, float minX, float minZ, float maxX, float maxZ, float y, int combinedOverlay, int combinedLight)
@@ -594,7 +594,7 @@ public final class RenderHelpers
 
     public static void renderFluidFace(PoseStack poseStack, FluidStack fluidStack, MultiBufferSource buffers, int color, float minX, float minZ, float maxX, float maxZ, float y, int packedOverlay, int packedLight)
     {
-        final ResourceLocation texture = IClientFluidTypeExtensions.of(fluidStack.getFluid()).getStillTexture(fluidStack);
+        final ResourceLocation texture = FluidRendererExtension.of(fluidStack.getFluid()).stillTexture();
         final TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS).apply(texture);
         final VertexConsumer buffer = buffers.getBuffer(RenderType.entityTranslucentCull(BLOCKS_ATLAS));
 
@@ -662,7 +662,7 @@ public final class RenderHelpers
     {
         setShaderColor(getFluidColor(fluid));
         RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
-        return Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(IClientFluidTypeExtensions.of(fluid.getFluid()).getStillTexture(fluid));
+        return Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(FluidRendererExtension.of(fluid.getFluid()).stillTexture());
     }
 
     /**
