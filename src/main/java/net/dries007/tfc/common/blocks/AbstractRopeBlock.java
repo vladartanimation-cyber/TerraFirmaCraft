@@ -8,7 +8,6 @@ package net.dries007.tfc.common.blocks;
 
 import java.util.ArrayList;
 import java.util.List;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
@@ -106,12 +105,6 @@ public class AbstractRopeBlock extends HorizontalDirectionalBlock implements IFo
     public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder)
     {
         super.createBlockStateDefinition(builder.add(FACING));
-    }
-
-    @Override
-    protected MapCodec<HorizontalDirectionalBlock> codec()
-    {
-        return fakeBlockCodec();
     }
 
     @Override
