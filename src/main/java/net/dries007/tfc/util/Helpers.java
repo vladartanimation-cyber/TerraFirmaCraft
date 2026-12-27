@@ -76,6 +76,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.crafting.RecipeInput;
+import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.ChunkPos;
@@ -133,7 +134,6 @@ import net.dries007.tfc.common.component.size.Weight;
 import net.dries007.tfc.common.effect.TFCEffects;
 import net.dries007.tfc.common.entities.ai.prey.PestAi;
 import net.dries007.tfc.common.entities.prey.Pest;
-import net.dries007.tfc.mixin.accessor.RecipeManagerAccessor;
 import net.dries007.tfc.util.collections.IndirectHashCollection;
 import net.dries007.tfc.util.data.FluidHeat;
 import net.dries007.tfc.util.data.Support;
@@ -153,7 +153,7 @@ public final class Helpers
     private static final int PRIME_X = 501125321;
     private static final int PRIME_Y = 1136930381;
 
-    @Nullable private static RecipeManager CACHED_RECIPE_MANAGER = null;
+    @Nullable private static RecipeMap CACHED_RECIPE_MAP = null;
 
     /**
      * @return A {@link Identifier} with the {@code tfc} namespace.
@@ -454,58 +454,56 @@ public final class Helpers
         return state.hasProperty(property) ? state.setValue(property, value) : state;
     }
 
-    public static RecipeManager getUnsafeRecipeManager()
+    public static RecipeMap getUnsafeRecipeMap()
     {
         final MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (server != null)
         {
-            return server.getRecipeManager();
+            return server.getRecipeManager().recipeMap();
         }
 
-        try
+        if (CACHED_RECIPE_MAP != null)
         {
-            final RecipeManager client = ClientHelpers.tryGetSafeRecipeManager();
-            if (client != null)
-            {
-                return client;
-            }
-        }
-        catch (Throwable t)
-        {
-            LOGGER.info("^ This is fine - No client or server recipe manager present upon initial resource reload on physical server");
+            return CACHED_RECIPE_MAP;
         }
 
-        if (CACHED_RECIPE_MANAGER != null)
-        {
-            return CACHED_RECIPE_MANAGER;
-        }
+        throw new IllegalStateException("No recipe map was present - tried server and synchronized client data. This will cause problems!");
+    }
 
-        throw new IllegalStateException("No recipe manager was present - tried server, client, and captured value. This will cause problems!");
+    @Nullable
+    public static RecipeMap tryGetCachedRecipeMap()
+    {
+        return CACHED_RECIPE_MAP;
     }
 
     public static void setCachedRecipeManager(RecipeManager manager)
     {
-        CACHED_RECIPE_MANAGER = manager;
+        setCachedRecipeMap(manager.recipeMap());
     }
 
-    public static void updateReloadableData(RegistryAccess access, RecipeManager manager)
+    public static void setCachedRecipeMap(RecipeMap recipes)
+    {
+        CACHED_RECIPE_MAP = recipes;
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void updateReloadableData(RegistryAccess access, RecipeMap recipes)
     {
         // First, reload all caches
-        IndirectHashCollection.reloadAllCaches(manager);
+        IndirectHashCollection.reloadAllCaches(recipes);
 
         // Then apply post reload actions which may query the cache
         Support.updateMaximumSupportRange();
         FluidHeat.updateCache();
 
         TFCComponents.onModifyDefaultComponentsAfterResourceReload();
-        FoodCapability.markRecipeOutputsAsNonDecaying(access, manager);
+        FoodCapability.markRecipeOutputsAsNonDecaying(access, recipes);
 
-        SelfTests.runDataPackTests(manager);
+        SelfTests.runDataPackTests(recipes);
 
-        final RecipeManagerAccessor accessor = (RecipeManagerAccessor) manager;
         for (RecipeType<?> type : BuiltInRegistries.RECIPE_TYPE)
         {
-            LOGGER.debug("Loaded {} recipes of type {}", accessor.invoke$byType((RecipeType) type).size(), BuiltInRegistries.RECIPE_TYPE.getKey(type));
+            LOGGER.debug("Loaded {} recipes of type {}", recipes.byType((RecipeType) type).size(), BuiltInRegistries.RECIPE_TYPE.getKey(type));
         }
     }
 

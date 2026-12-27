@@ -41,7 +41,7 @@ import net.minecraft.locale.Language;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LiquidBlock;
@@ -147,7 +147,7 @@ public final class SelfTests
         }
     }
 
-    public static void runDataPackTests(RecipeManager manager)
+    public static void runDataPackTests(RecipeMap manager)
     {
         if (TFCConfig.COMMON.enableDatapackTests.get())
         {
@@ -414,9 +414,9 @@ public final class SelfTests
         return logWarnings("{} fluids were in the tfc:usable_in_jug tag but lack a Drinkable json entry", errors, LOGGER);
     }
 
-    private static boolean validatePotFluidUsability(RecipeManager manager)
+    private static boolean validatePotFluidUsability(RecipeMap manager)
     {
-        final Set<Fluid> errors = manager.getRecipes().stream()
+        final Set<Fluid> errors = manager.values().stream()
             .filter(recipe -> recipe.value().getType() == TFCRecipeTypes.POT.get())
             .map(recipe -> (PotRecipe) recipe.value())
             .flatMap(recipe -> RecipeHelpers.stream(recipe.getFluidIngredient()))
@@ -425,9 +425,9 @@ public final class SelfTests
         return logErrors("{} fluids are listed in pot recipes that are not tagged as tfc:usable_in_pot", errors, LOGGER);
     }
 
-    private static boolean validateBarrelFluidUsability(RecipeManager manager)
+    private static boolean validateBarrelFluidUsability(RecipeMap manager)
     {
-        final Set<Fluid> errors = manager.getRecipes().stream()
+        final Set<Fluid> errors = manager.values().stream()
             .filter(recipe -> recipe.value() instanceof BarrelRecipe)
             .map(recipe -> (BarrelRecipe) recipe.value())
             .flatMap(recipe -> Stream.concat(RecipeHelpers.stream(recipe.getInputFluid()), Stream.of(recipe.getOutputFluid().getFluid())))
@@ -436,9 +436,9 @@ public final class SelfTests
         return logErrors("{} fluids are listed in barrel recipes that are not tagged as tfc:usable_in_barrel", errors, LOGGER);
     }
 
-    private static boolean validateUniqueBloomeryRecipes(RecipeManager manager)
+    private static boolean validateUniqueBloomeryRecipes(RecipeMap manager)
     {
-        final List<Fluid> errors = manager.getRecipes().stream()
+        final List<Fluid> errors = manager.values().stream()
             .filter(recipe -> recipe.value().getType() == TFCRecipeTypes.BLOOMERY.get())
             .map(recipe -> (BloomeryRecipe) recipe.value())
             .flatMap(recipe -> RecipeHelpers.stream(recipe.getInputFluid()))
@@ -451,9 +451,9 @@ public final class SelfTests
         return logErrors("{} fluids appeared in multiple bloomery recipes. Currently, every bloomery recipe must have a unique fluid input in order to work", errors, LOGGER);
     }
 
-    private static boolean validateUniqueLoomRecipes(RecipeManager manager)
+    private static boolean validateUniqueLoomRecipes(RecipeMap manager)
     {
-        final List<Item> errors = manager.getRecipes().stream()
+        final List<Item> errors = manager.values().stream()
             .filter(recipe -> recipe.value().getType() == TFCRecipeTypes.LOOM.get())
             .map(recipe -> (LoomRecipe) recipe.value())
             .flatMap(recipe -> recipe.getItemStackIngredient().ingredient().items().map(holder -> holder.value()))
@@ -463,9 +463,9 @@ public final class SelfTests
         return logErrors("{} items appeared in multiple loom recipes. Currently, every loom recipe must have a unique item input in order to work", errors, LOGGER);
     }
 
-    private static boolean validateMoldsCanContainCastingIngredients(RecipeManager manager)
+    private static boolean validateMoldsCanContainCastingIngredients(RecipeMap manager)
     {
-        final List<String> errors = manager.getRecipes().stream()
+        final List<String> errors = manager.values().stream()
             .filter(recipe -> recipe.value().getType() == TFCRecipeTypes.CASTING.get())
             .map(recipe -> (CastingRecipe) recipe.value())
             .map(holder -> {
@@ -486,9 +486,9 @@ public final class SelfTests
         return logErrors("{} mold recipes were invalid", errors, LOGGER);
     }
 
-    private static boolean validateHeatingRecipeIngredientsAreHeatable(RecipeManager manager)
+    private static boolean validateHeatingRecipeIngredientsAreHeatable(RecipeMap manager)
     {
-        final List<ItemStack> errors = manager.getRecipes().stream()
+        final List<ItemStack> errors = manager.values().stream()
             .filter(recipe -> recipe.value().getType() == TFCRecipeTypes.HEATING.get())
             .map(recipe -> (HeatingRecipe) recipe.value())
             .flatMap(recipe -> recipe.getIngredient().items().map(holder -> new ItemStack(holder.value())))
