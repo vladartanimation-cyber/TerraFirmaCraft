@@ -12,12 +12,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.model.data.ModelData;
@@ -121,27 +119,18 @@ public class IngotPileBlockEntity extends TFCBlockEntity
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        final ListTag stacks = new ListTag();
-        for (final Entry entry : entries)
-        {
-            stacks.add(entry.stack.save(provider));
-        }
-        tag.put("stacks", stacks);
-        super.saveAdditional(tag, provider);
+        output.store("stacks", ItemStack.OPTIONAL_CODEC.listOf(), entries.stream().map(entry -> entry.stack).toList());
+        super.saveAdditional(output);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
         entries.clear();
-        final ListTag list = tag.getList("stacks", Tag.TAG_COMPOUND);
-        for (int i = 0; i < list.size(); i++)
-        {
-            entries.add(new Entry(ItemStack.parseOptional(provider, list.getCompound(i))));
-        }
-        super.loadAdditional(tag, provider);
+        input.read("stacks", ItemStack.OPTIONAL_CODEC.listOf()).ifPresent(stacks -> stacks.stream().filter(stack -> !stack.isEmpty()).map(Entry::new).forEach(entries::add));
+        super.loadAdditional(input);
     }
 
     public void fillTooltip(Consumer<Component> tooltip)
