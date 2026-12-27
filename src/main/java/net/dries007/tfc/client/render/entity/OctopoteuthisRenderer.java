@@ -19,7 +19,7 @@ public class OctopoteuthisRenderer extends TFCSquidRenderer<Octopoteuthis>
 {
     private static final Identifier LOCATION = Helpers.identifierMC("textures/entity/squid/glow_squid.png");
 
-    public OctopoteuthisRenderer(EntityRendererProvider.Context ctx, SquidModel<Octopoteuthis> model)
+    public OctopoteuthisRenderer(EntityRendererProvider.Context ctx, SquidModel model)
     {
         super(ctx, model);
     }
