@@ -24,7 +24,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.dries007.tfc.common.capabilities.TFCFluidHandler;
 import net.dries007.tfc.common.capabilities.TFCItemHandler;
-import net.dries007.tfc.common.capabilities.TFCItemHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -70,7 +69,7 @@ public class PotBlockEntity extends AbstractFirepitBlockEntity<PotBlockEntity.Po
         cachedRecipe = null;
         boilingTicks = preBoilingTicks = 0;
 
-        sidedFluidInventory = new SidedHandler<>(inventory);
+        sidedFluidInventory = new SidedHandler<>(inventory.getFluidHandler());
         syncableData.add(() -> boilingTicks, value -> boilingTicks = value);
 
         // Items in top, Fuel and fluid in sides, items and fluid out sides, fluid in top
@@ -95,7 +94,7 @@ public class PotBlockEntity extends AbstractFirepitBlockEntity<PotBlockEntity.Po
     @Override
     protected void loadAdditional(ValueInput input)
     {
-        input.read("output", CompoundTag.CODEC).ifPresent(tag -> output = PotOutput.read(input.lookup(), tag));
+        input.read("output", CompoundTag.CODEC).ifPresent(tag -> output = PotOutput.read((HolderLookup.Provider) input.lookup(), tag));
         boilingTicks = input.read("boilingTicks", Codec.INT).orElse(0);
         preBoilingTicks = input.read("preBoilingTicks", Codec.INT).orElse(0);
         super.loadAdditional(input);
@@ -106,7 +105,7 @@ public class PotBlockEntity extends AbstractFirepitBlockEntity<PotBlockEntity.Po
     {
         if (output != null)
         {
-            valueOutput.store("output", CompoundTag.CODEC, PotOutput.write(valueOutput.lookup(), output));
+            valueOutput.store("output", CompoundTag.CODEC, PotOutput.write(level.registryAccess(), output));
         }
         valueOutput.store("boilingTicks", Codec.INT, boilingTicks);
         valueOutput.store("preBoilingTicks", Codec.INT, preBoilingTicks);
@@ -239,8 +238,7 @@ public class PotBlockEntity extends AbstractFirepitBlockEntity<PotBlockEntity.Po
     protected void updateCachedRecipe()
     {
         assert level != null;
-        cachedRecipe = level.getRecipeManager()
-            .getAllRecipesFor(TFCRecipeTypes.POT.get())
+        cachedRecipe = RecipeHelpers.getRecipes(level, TFCRecipeTypes.POT)
             .stream()
             .map(RecipeHolder::value)
             .filter(recipe -> recipe.matches(inventory, level))
@@ -317,14 +315,14 @@ public class PotBlockEntity extends AbstractFirepitBlockEntity<PotBlockEntity.Po
         public void fluidTankChanged()
         {
             // Fluid may be inserted or extracted via capability (i.e. pipes), so we need to update the recipe and sync to client
-            if (pot.getLevel() != null && !pot.getLevel().isClientSide)
+            if (pot.getLevel() != null && !pot.getLevel().isClientSide())
             {
                 pot.setAndUpdateSlots(-1);
             }
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action)
+        public int fill(FluidStack resource, TFCFluidHandler.FluidAction action)
         {
             return pot.hasRecipeStarted() ? 0 : getFluidHandler().fill(resource, action);
         }
@@ -348,7 +346,7 @@ public class PotBlockEntity extends AbstractFirepitBlockEntity<PotBlockEntity.Po
         }
 
         @Override
-        public @NotNull FluidStack drain(int maxDrain, FluidAction action)
+        public @NotNull FluidStack drain(int maxDrain, TFCFluidHandler.FluidAction action)
         {
             return pot.hasRecipeStarted() ? FluidStack.EMPTY : getFluidHandler().drain(maxDrain, action);
         }
@@ -369,14 +367,14 @@ public class PotBlockEntity extends AbstractFirepitBlockEntity<PotBlockEntity.Po
         public void serialize(ValueOutput output)
         {
             inventory.serialize(output.child("inventory"));
-            output.store("tank", CompoundTag.CODEC, tank.writeToNBT(output.lookup(), new CompoundTag()));
+            tank.serialize(output.child("tank"));
         }
 
         @Override
         public void deserialize(ValueInput input)
         {
-            inventory.deserialize(input.child("inventory"));
-            input.read("tank", CompoundTag.CODEC).ifPresent(tag -> tank.readFromNBT(input.lookup(), tag));
+            inventory.deserialize(input.childOrEmpty("inventory"));
+            tank.deserialize(input.childOrEmpty("tank"));
         }
 
         @Override

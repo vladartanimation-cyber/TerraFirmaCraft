@@ -264,7 +264,7 @@ public class AnvilBlockEntity extends InventoryBlockEntity<AnvilBlockEntity.Anvi
         }
         if (hammer.isEmpty())
         {
-            player.sendSystemMessage(Component.translatable("tfc.tooltip.hammer_required_to_work"), false);
+            player.sendSystemMessage(Component.translatable("tfc.tooltip.hammer_required_to_work"));
             return;
         }
 
@@ -279,14 +279,14 @@ public class AnvilBlockEntity extends InventoryBlockEntity<AnvilBlockEntity.Anvi
         {
             if (!recipe.matches(inventory, level))
             {
-                player.sendSystemMessage(Component.translatable("tfc.tooltip.anvil_is_too_low_tier_to_work"), false);
+                player.sendSystemMessage(Component.translatable("tfc.tooltip.anvil_is_too_low_tier_to_work"));
                 return;
             }
 
             final @Nullable IHeat heat = HeatCapability.get(stack);
             if (heat != null && !heat.canWork())
             {
-                player.sendSystemMessage(Component.translatable("tfc.tooltip.not_hot_enough_to_work"), false);
+                player.sendSystemMessage(Component.translatable("tfc.tooltip.not_hot_enough_to_work"));
                 return;
             }
 
@@ -450,7 +450,7 @@ public class AnvilBlockEntity extends InventoryBlockEntity<AnvilBlockEntity.Anvi
         {
             if (!recipe.isCorrectTier(getTier()))
             {
-                player.sendSystemMessage(Component.translatable("tfc.tooltip.anvil_is_too_low_tier_to_weld"), false);
+                player.sendSystemMessage(Component.translatable("tfc.tooltip.anvil_is_too_low_tier_to_weld"));
                 return InteractionResult.FAIL;
             }
 
@@ -459,13 +459,13 @@ public class AnvilBlockEntity extends InventoryBlockEntity<AnvilBlockEntity.Anvi
 
             if ((leftHeat != null && !leftHeat.canWeld()) || (rightHeat != null && !rightHeat.canWeld()))
             {
-                player.sendSystemMessage(Component.translatable("tfc.tooltip.not_hot_enough_to_weld"), false);
+                player.sendSystemMessage(Component.translatable("tfc.tooltip.not_hot_enough_to_weld"));
                 return InteractionResult.FAIL;
             }
 
             if (inventory.getStackInSlot(SLOT_CATALYST).isEmpty())
             {
-                player.sendSystemMessage(Component.translatable("tfc.tooltip.no_flux_to_weld"), false);
+                player.sendSystemMessage(Component.translatable("tfc.tooltip.no_flux_to_weld"));
                 return InteractionResult.FAIL;
             }
 
@@ -484,7 +484,7 @@ public class AnvilBlockEntity extends InventoryBlockEntity<AnvilBlockEntity.Anvi
             }
 
             markForSync();
-            return InteractionResult.sidedSuccess(level.isClientSide());
+            return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
         }
         return InteractionResult.PASS;
     }

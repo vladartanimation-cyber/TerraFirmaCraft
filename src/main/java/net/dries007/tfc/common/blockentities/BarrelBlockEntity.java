@@ -675,6 +675,12 @@ public class BarrelBlockEntity extends TickableInventoryBlockEntity<BarrelBlockE
         }
 
         @Override
+        public int size()
+        {
+            return inventory.size();
+        }
+
+        @Override
         public TFCFluidHandler getFluidHandler()
         {
             return tank;
@@ -731,7 +737,7 @@ public class BarrelBlockEntity extends TickableInventoryBlockEntity<BarrelBlockE
         @Override
         public void deserialize(ValueInput input)
         {
-            inventory.deserialize(input.child("inventory"));
+            inventory.deserialize(input.childOrEmpty("inventory"));
             tank.deserialize(input.childOrEmpty("tank"));
             input.read("excess", ItemStack.OPTIONAL_CODEC.listOf()).ifPresent(contents -> {
                 excess.clear();
