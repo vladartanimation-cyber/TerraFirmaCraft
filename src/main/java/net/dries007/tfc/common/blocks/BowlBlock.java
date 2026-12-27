@@ -17,7 +17,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.dries007.tfc.common.capabilities.TFCItemHandler;
 
@@ -65,8 +64,8 @@ public class BowlBlock extends BottomSupportedDeviceBlock
                     GlassWorking.apply(held, op);
                     inventory.extractItem(0, 1, false);
                     Helpers.playSound(level, pos, SoundEvents.SAND.placeSound().orElseThrow().value());
-                    player.getCooldowns().addCooldown(held.getItem(), 10);
-                    return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                    player.getCooldowns().addCooldown(held, 10);
+                    return InteractionResult.SUCCESS;
                 }
                 return InteractionResult.TRY_WITH_EMPTY_HAND;
             }
@@ -74,15 +73,15 @@ public class BowlBlock extends BottomSupportedDeviceBlock
             if (held.isEmpty() && hand == InteractionHand.MAIN_HAND)
             {
                 Helpers.giveItemToPlayer(player, inventory.extractItem(0, player.isShiftKeyDown() ? 16 : 1, false));
-                Helpers.playSound(level, pos, SoundEvents.SAND_PLACE);
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                Helpers.playSound(level, pos, SoundEvents.SAND.placeSound().orElseThrow().value());
+                return InteractionResult.SUCCESS;
             }
 
             if (Helpers.isItem(held, TFCTags.Items.BOWL_POWDERS))
             {
                 player.setItemInHand(hand, Helpers.insertAllSlots(inventory, held));
-                Helpers.playSound(level, pos, SoundEvents.SAND_PLACE);
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                Helpers.playSound(level, pos, SoundEvents.SAND.placeSound().orElseThrow().value());
+                return InteractionResult.SUCCESS;
             }
 
             if (Helpers.isItem(held, TFCTags.Items.CAN_BE_SALTED) && Helpers.isItem(current, TFCItems.POWDERS.get(Powder.SALT).get()))
@@ -96,8 +95,8 @@ public class BowlBlock extends BottomSupportedDeviceBlock
                     FoodCapability.applyTrait(salted, FoodTraits.SALTED);
                     Helpers.giveItemToPlayer(player, salted);
                     inventory.extractItem(0, toSalt, false);
-                    Helpers.playSound(level, pos, SoundEvents.SAND_PLACE);
-                    return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                    Helpers.playSound(level, pos, SoundEvents.SAND.placeSound().orElseThrow().value());
+                    return InteractionResult.SUCCESS;
                 }
             }
         }
@@ -105,13 +104,13 @@ public class BowlBlock extends BottomSupportedDeviceBlock
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player)
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player)
     {
 
         if (this == TFCBlocks.WOODEN_BOWL.get())
         {
             return new ItemStack(Items.BOWL);
         }
-        return super.getCloneItemStack(state, target, level, pos, player);
+        return super.getCloneItemStack(level, pos, state, includeData, player);
     }
 }
