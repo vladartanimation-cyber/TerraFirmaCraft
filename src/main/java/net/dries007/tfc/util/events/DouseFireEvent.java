@@ -28,7 +28,7 @@ public class DouseFireEvent extends Event implements ICancellableEvent
 
     public static void douse(Level level, AABB bounds, @Nullable Player player)
     {
-        if (!level.isClientSide) // follows vanilla pattern in ThrownPotion
+        if (!level.isClientSide()) // follows vanilla pattern in ThrownPotion
         {
             for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, bounds, AbstractThrownPotion.WATER_SENSITIVE_OR_ON_FIRE))
             {
