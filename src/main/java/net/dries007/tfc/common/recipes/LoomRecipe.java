@@ -31,7 +31,7 @@ public class LoomRecipe implements INoopInputRecipe, IRecipePredicate<ItemStack>
     public static final IndirectHashCollection<Item, LoomRecipe> CACHE = IndirectHashCollection.createForRecipe(r -> RecipeHelpers.itemKeys(r.ingredient.ingredient()), TFCRecipeTypes.LOOM);
 
     public static final MapCodec<LoomRecipe> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-        SizedIngredient.FLAT_CODEC.fieldOf("ingredient").forGetter(c -> c.ingredient),
+        SizedIngredient.NESTED_CODEC.fieldOf("ingredient").forGetter(c -> c.ingredient),
         ItemStackProvider.CODEC.fieldOf("result").forGetter(c -> c.result),
         Codec.INT.fieldOf("steps").forGetter(c -> c.steps),
         Identifier.CODEC.fieldOf("texture").forGetter(c -> c.inProgressTexture)
