@@ -629,7 +629,6 @@ public final class ClientEventHandler
         event.registerLayerDefinition(RenderHelpers.layerId("mongoose"), MongooseModel::createBodyLayer);
         event.registerLayerDefinition(RenderHelpers.layerId("dog"), DogModel::createBodyLayer);
         event.registerLayerDefinition(RenderHelpers.layerId("cat"), () -> LayerDefinition.create(AdultFelineModel.createBodyMesh(CubeDeformation.NONE), 64, 32));
-        event.registerLayerDefinition(RenderHelpers.layerId("cat_collar"), () -> LayerDefinition.create(AdultFelineModel.createBodyMesh(new CubeDeformation(0.01f)), 64, 32));
         event.registerLayerDefinition(RenderHelpers.layerId("boar"), BoarModel::createBodyLayer);
         event.registerLayerDefinition(RenderHelpers.layerId("wildebeest"), WildebeestModel::createBodyLayer);
         event.registerLayerDefinition(RenderHelpers.layerId("bison"), BisonModel::createBodyLayer);
