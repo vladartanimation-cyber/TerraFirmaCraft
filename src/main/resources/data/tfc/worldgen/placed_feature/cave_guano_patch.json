@@ -4,7 +4,6 @@
   "placement": [
     {
       "type": "tfc:carving_mask",
-      "step": "air",
       "min_y": {
         "above_bottom": 25
       },
