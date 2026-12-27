@@ -19,7 +19,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.FastColor.ARGB32;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
@@ -216,7 +216,7 @@ public class MoldBlockEntityRenderer implements BlockEntityRenderer<MoldTableBlo
             z += 0.5f;
             final float ny = vertex[5] * normalY;
             final float shade = RenderHelpers.getShade(nx, ny, nz);
-            final int shadedColor = ARGB32.colorFromFloat(1f, shade, shade, shade);
+            final int shadedColor = ARGB.colorFromFloat(1f, shade, shade, shade);
             final int finalColor = ARGB32.multiply(color, shadedColor);
             buffer.addVertex(pose, x, vertex[1] + offsetY, z)
                 .setColor(finalColor)
