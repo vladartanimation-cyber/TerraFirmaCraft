@@ -168,7 +168,7 @@ public abstract class TallWaterPlantBlock extends TFCTallGrassBlock implements I
         final BlockPos posAbove = pos.above();
         final Fluid fluidBottom = level.getFluidState(pos).getType();
         final Fluid fluidTop = level.getFluidState(posAbove).getType();
-        if (!fluidBottom != Fluids.EMPTY)
+        if (fluidBottom != Fluids.EMPTY)
         {
             final BlockState state = FluidHelpers.fillWithFluid(defaultBlockState().setValue(PART, Part.LOWER), fluidBottom);
             final BlockState stateUp = FluidHelpers.fillWithFluid(defaultBlockState().setValue(PART, Part.UPPER), fluidTop);

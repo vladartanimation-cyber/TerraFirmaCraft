@@ -145,7 +145,7 @@ public class HotSpringFeature extends TFCFeature<HotSpringConfig>
 
                 // surface depth is deeper near the center of the hot spring
                 // Range: [0.3, 1.0]
-                final float centerFactor = 1 - 0.7f * Mth.clamp(2 * (x * x + z * z) / (float) (config.radius() * config.radius()), 0, 1);
+                final float centerFactor = 1 - 0.7f * Math.clamp(2 * (x * x + z * z) / (float) (config.radius() * config.radius()), 0, 1);
                 final int surfaceDepth = (int) ((8 + random.nextInt(3)) * centerFactor);
                 if (edge)
                 {
@@ -198,7 +198,7 @@ public class HotSpringFeature extends TFCFeature<HotSpringConfig>
             return false;
         }
 
-        final int fissureStarts = 1 + random.nextInt(1 + random.nextInt(Mth.clamp(fissureStartPositions.size(), 1, 7)));
+        final int fissureStarts = 1 + random.nextInt(1 + random.nextInt(Math.clamp(fissureStartPositions.size(), 1, 7)));
         final List<BlockPos> selected = Helpers.uniqueRandomSample(fissureStartPositions, fissureStarts, random);
         for (BlockPos start : selected)
         {

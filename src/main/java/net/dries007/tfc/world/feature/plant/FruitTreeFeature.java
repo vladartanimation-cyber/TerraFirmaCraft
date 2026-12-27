@@ -58,7 +58,7 @@ public class FruitTreeFeature extends TFCFeature<TFCBlockStateConfig>
                 mutablePos.move(0, 1, 0);
             }
             mutablePos.set(pos);
-            BlockState branch = config.state.getBlock().defaultBlockState();
+            BlockState branch = config.state().getBlock().defaultBlockState();
             branch = Helpers.setProperty(branch, GrowingFruitTreeBranchBlock.NATURAL, true);
             branch = Helpers.setProperty(branch, GrowingFruitTreeBranchBlock.SAPLINGS, Mth.nextInt(random, 2, 4));
             setBlock(level, mutablePos, branch);

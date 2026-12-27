@@ -43,7 +43,7 @@ public class BananaFeature extends TFCFeature<TFCBlockStateConfig>
         final var random = context.random();
         final TFCBlockStateConfig config = context.config();
 
-        BlockState banana = config.state;
+        BlockState banana = config.state();
 
         BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
         mutablePos.set(pos);
