@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickAction;
@@ -23,8 +23,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 import net.dries007.tfc.client.TFCSounds;
 import net.dries007.tfc.common.TFCTags;
@@ -35,6 +33,7 @@ import net.dries007.tfc.common.component.heat.HeatCapability;
 import net.dries007.tfc.common.component.heat.HeatComponent;
 import net.dries007.tfc.common.component.mold.IMold;
 import net.dries007.tfc.common.container.TFCContainerProviders;
+import net.dries007.tfc.common.capabilities.TFCFluidHandler;
 import net.dries007.tfc.common.fluids.FluidHelpers;
 import net.dries007.tfc.common.recipes.CastingRecipe;
 import net.dries007.tfc.config.TFCConfig;
@@ -102,7 +101,7 @@ public class MoldItem extends Item
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand)
+    public InteractionResult use(Level level, Player player, InteractionHand hand)
     {
         final ItemStack stack = player.getItemInHand(hand);
         final IMold mold = IMold.get(stack);
@@ -117,7 +116,7 @@ public class MoldItem extends Item
                     if (mold.isMolten())
                     {
                         player.displayClientMessage(Component.translatable("tfc.tooltip.small_vessel.alloy_molten"), true);
-                        return InteractionResultHolder.consume(stack);
+                        return InteractionResult.CONSUME;
                     }
                     else
                     {
@@ -125,16 +124,16 @@ public class MoldItem extends Item
 
                         // Draining directly from the mold is denied, as the mold is not molten
                         // So, we need to clear the mold specially
-                        mold.drainIgnoringTemperature(Integer.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE);
+                        mold.drainIgnoringTemperature(Integer.MAX_VALUE, TFCFluidHandler.FluidAction.EXECUTE);
 
                         // Give them the result of the casting
-                        ItemHandlerHelper.giveItemToPlayer(player, result);
+                        Helpers.giveItemToPlayer(player, result);
                         if (player.getRandom().nextFloat() < recipe.getBreakChance())
                         {
                             stack.shrink(1);
                             level.playSound(null, player.blockPosition(), TFCSounds.CERAMIC_BREAK.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
                         }
-                        return InteractionResultHolder.pass(stack);
+                        return InteractionResult.PASS;
                     }
                 }
             }
@@ -151,7 +150,7 @@ public class MoldItem extends Item
                 {
                     player.displayClientMessage(Component.translatable("tfc.tooltip.small_vessel.alloy_solid"), true);
                 }
-                return InteractionResultHolder.success(stack);
+                return InteractionResult.SUCCESS.heldItemTransformedTo(stack);
             }
         }
         return InteractionResultHolder.pass(stack);
@@ -180,7 +179,7 @@ public class MoldItem extends Item
 
                     // Draining directly from the mold is denied, as the mold is not molten
                     // So, we need to clear the mold specially
-                    mold.drainIgnoringTemperature(Integer.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE);
+                    mold.drainIgnoringTemperature(Integer.MAX_VALUE, TFCFluidHandler.FluidAction.EXECUTE);
 
                     // Give them the result of the casting
                     if (noCarry)
