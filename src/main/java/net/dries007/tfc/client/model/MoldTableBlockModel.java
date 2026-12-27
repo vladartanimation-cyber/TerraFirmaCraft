@@ -13,7 +13,7 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
@@ -26,7 +26,7 @@ import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockAndTintGetter;
@@ -151,7 +151,7 @@ public class MoldTableBlockModel implements IDynamicBakedModel, IUnbakedGeometry
     {
         if (!stack.isEmpty())
         {
-            final ResourceLocation moldLocation = BuiltInRegistries.ITEM.getKey(stack.getItem());
+            final Identifier moldLocation = BuiltInRegistries.ITEM.getKey(stack.getItem());
             final ModelManager modelManager = Minecraft.getInstance().getModelManager();
             final BakedModel model = modelManager.getModel(RenderHelpers.modelId(Helpers.resourceLocation(moldLocation.getNamespace(), "block/mold/" + moldLocation.getPath())));
             if (model != modelManager.getMissingModel())
