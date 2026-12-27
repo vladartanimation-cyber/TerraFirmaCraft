@@ -45,12 +45,12 @@ public abstract class SimpleItemRecipeCategory<T extends ItemRecipe> extends Bas
         IRecipeSlotBuilder outputSlot = builder.addSlot(RecipeIngredientRole.OUTPUT, 76, 5);
 
         final Ingredient ingredient = recipe.getIngredient();
-        final List<ItemStack> inputList = List.of(ingredient.getItems());
+        final List<ItemStack> inputList = itemStacks(ingredient);
         inputSlot.addIngredients(JEIIntegration.ITEM_STACK, inputList);
 
         if (toolSlot != null)
         {
-            toolSlot.addIngredients(Ingredient.of(getToolTag()));
+            toolSlot.addIngredients(tagIngredient(getToolTag()));
             toolSlot.setBackground(slot, -1, -1);
         }
 

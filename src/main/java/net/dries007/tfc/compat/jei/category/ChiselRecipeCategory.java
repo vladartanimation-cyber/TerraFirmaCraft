@@ -43,7 +43,7 @@ public class ChiselRecipeCategory extends BaseRecipeCategory<ChiselRecipe>
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, ChiselRecipe recipe, IFocusGroup focuses)
     {
-        Ingredient chiselIngredient = Ingredient.of(TFCTags.Items.TOOLS_CHISEL);
+        Ingredient chiselIngredient = tagIngredient(TFCTags.Items.TOOLS_CHISEL);
 
         builder.addSlot(RecipeIngredientRole.INPUT, 6, 5)
             .addIngredients(collapse(recipe.getIngredient()))

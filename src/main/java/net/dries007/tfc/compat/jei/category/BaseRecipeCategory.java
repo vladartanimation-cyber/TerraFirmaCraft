@@ -18,8 +18,11 @@ import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -75,14 +78,26 @@ public abstract class BaseRecipeCategory<T extends Recipe<?>> extends AbstractRe
     {
         // Setting this to 1000 makes the liquid amount on the tooltip to display incorrectly
         // use IRecipeSlotBuilder.setFluidRenderer(1, false, 16, 16)} to make the liquid display in the whole slot
-        return Arrays.asList(ingredient.getFluids());
+        return ingredient.ingredient().fluids().stream()
+            .map(fluid -> new FluidStack(fluid.value(), ingredient.amount()))
+            .toList();
     }
 
     public static List<ItemStack> collapse(SizedIngredient input)
     {
-        return Arrays.stream(input.ingredient().getItems())
+        return itemStacks(input.ingredient()).stream()
             .map(stack -> FoodCapability.setTransientNonDecaying(stack.copyWithCount(input.count())))
             .toList();
+    }
+
+    public static List<ItemStack> itemStacks(Ingredient ingredient)
+    {
+        return ingredient.items().map(holder -> new ItemStack(holder.value())).toList();
+    }
+
+    public static Ingredient tagIngredient(TagKey<Item> tag)
+    {
+        return Ingredient.of(BuiltInRegistries.ITEM.getTagOrEmpty(tag));
     }
 
     public static List<ItemStack> collapse(ItemStackProvider output)
@@ -104,7 +119,7 @@ public abstract class BaseRecipeCategory<T extends Recipe<?>> extends AbstractRe
 
     public static Ingredient collapse(BlockIngredient ingredient)
     {
-        return Ingredient.of(ingredient.all().map(ItemStack::new).filter(item -> !item.isEmpty()));
+        return Ingredient.of(ingredient.all());
     }
 
     protected final IDrawableStatic slot;
