@@ -6,10 +6,12 @@
 
 package net.dries007.tfc.common.player;
 
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.Dynamic;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -375,12 +377,11 @@ public final class PlayerInfo extends net.minecraft.world.food.FoodData implemen
         tag.read("chiselMode", Codec.STRING).map(Identifier::tryParse).ifPresent(id -> {
             if (id != null)
             {
-                final ChiselMode loadedMode = ChiselMode.REGISTRY.get(id);
-                if (loadedMode != null) chiselMode = loadedMode;
+                ChiselMode.REGISTRY.get(id).ifPresent(holder -> chiselMode = holder.value());
             }
         });
         nutrition.setHunger(getFoodLevel());
-        tag.read("nutrition", CompoundTag.CODEC).ifPresent(nutrition::readFromNbt);
+        tag.read("nutrition", Codec.PASSTHROUGH).ifPresent(value -> nutrition.readFromNbt((Tag) value.getValue()));
         intoxicationTick = tag.getLongOr("intoxication", Long.MIN_VALUE);
         trackedExhaustionLevel = tag.getFloatOr("trackedExhaustion", 0f);
     }
@@ -393,7 +394,7 @@ public final class PlayerInfo extends net.minecraft.world.food.FoodData implemen
         tag.putLong("lastDrinkTick", lastDrinkTick);
         tag.putFloat("thirst", thirst);
         tag.putString("chiselMode", ChiselMode.REGISTRY.getKey(chiselMode).toString());
-        tag.store("nutrition", CompoundTag.CODEC, nutrition.writeToNbt());
+        tag.store("nutrition", Codec.PASSTHROUGH, new Dynamic<>(NbtOps.INSTANCE, nutrition.writeToNbt()));
         tag.putLong("intoxication", intoxicationTick);
         tag.putFloat("trackedExhaustion", trackedExhaustionLevel);
     }
