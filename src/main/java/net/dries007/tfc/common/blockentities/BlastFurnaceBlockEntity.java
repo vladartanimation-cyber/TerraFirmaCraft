@@ -28,10 +28,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.TFCTags;
@@ -39,6 +35,10 @@ import net.dries007.tfc.common.blocks.MoltenBlock;
 import net.dries007.tfc.common.blocks.devices.BlastFurnaceBlock;
 import net.dries007.tfc.common.blocks.devices.BloomeryBlock;
 import net.dries007.tfc.common.capabilities.DelegateFluidHandler;
+import net.dries007.tfc.common.capabilities.InventoryFluidTank;
+import net.dries007.tfc.common.capabilities.InventoryItemHandler;
+import net.dries007.tfc.common.capabilities.TFCFluidHandler;
+import net.dries007.tfc.common.capabilities.TFCItemHandler;
 import net.dries007.tfc.common.capabilities.PartialFluidHandler;
 import net.dries007.tfc.common.capabilities.SidedHandler;
 import net.dries007.tfc.common.component.heat.HeatCapability;
@@ -184,7 +184,7 @@ public class BlastFurnaceBlockEntity extends TickableInventoryBlockEntity<BlastF
                     final FluidStack newOutputFluid = recipe.assembleFluidOutput(entity.inputFluid);
 
                     // And merge into the output fluid stack
-                    entity.outputFluidTank.fill(newOutputFluid, IFluidHandler.FluidAction.EXECUTE);
+                    entity.outputFluidTank.fill(newOutputFluid, TFCFluidHandler.FluidAction.EXECUTE);
                 }
             }
 
@@ -194,8 +194,8 @@ public class BlastFurnaceBlockEntity extends TickableInventoryBlockEntity<BlastF
         if (!entity.outputFluidTank.isEmpty())
         {
             // If we have output fluid, then try and transfer some, including heat, to the block below
-            final @Nullable IFluidHandler belowFluidHandler = level.getCapability(Capabilities.FluidHandler.BLOCK, pos.below(), Direction.UP);
-            if (belowFluidHandler != null && FluidHelpers.transferExact(entity.outputFluidTank, belowFluidHandler, 1))
+            final var belowFluidHandler = level.getCapability(Capabilities.Fluid.BLOCK, pos.below(), Direction.UP);
+            if (belowFluidHandler != null && FluidHelpers.transferExact(entity.outputFluidTank, TFCFluidHandler.wrap(belowFluidHandler), 1))
             {
                 // And if transfer happened, provide heat to the container below
                 HeatCapability.provideHeatTo(level, pos.below(), Direction.UP, entity.temperature);
@@ -211,9 +211,9 @@ public class BlastFurnaceBlockEntity extends TickableInventoryBlockEntity<BlastF
     private final List<ItemStack> fuelStacks; // Fuel items, consumed sequentially
 
     private final SyncableContainerData syncedData;
-    private final SidedHandler<IFluidHandler> sidedFluidInventory;
+    private final SidedHandler<TFCFluidHandler> sidedFluidInventory;
 
-    private final FluidTank outputFluidTank; // The output fluid, after converting from the input fluid. This is dripped into the container below, excess is voided.
+    private final InventoryFluidTank outputFluidTank; // The output fluid, after converting from the input fluid. This is dripped into the container below, excess is voided.
     private FluidStack inputFluid; // The fluid, after melting from the input. This is immediately converted to output fluid, unless there isn't enough, in which case it is stored here as excess
 
     @Nullable private BlastFurnaceRecipe cachedRecipe;
@@ -235,7 +235,7 @@ public class BlastFurnaceBlockEntity extends TickableInventoryBlockEntity<BlastF
         fuelStacks = new ArrayList<>();
 
         inputFluid = FluidStack.EMPTY;
-        outputFluidTank = new FluidTank(TFCConfig.SERVER.blastFurnaceFluidCapacity.get());
+        outputFluidTank = new InventoryFluidTank(TFCConfig.SERVER.blastFurnaceFluidCapacity.get(), this::markForSync);
 
         syncedData = new SyncableContainerData()
             .add(() -> lastKnownCapacity, value -> lastKnownCapacity = value)
@@ -251,13 +251,13 @@ public class BlastFurnaceBlockEntity extends TickableInventoryBlockEntity<BlastF
     }
 
     @Override
-    public IItemHandler getSidedInventory(@Nullable Direction context)
+    public TFCItemHandler getSidedInventory(@Nullable Direction context)
     {
         return sidedInventory.get(context);
     }
 
     @Nullable
-    public IFluidHandler getSidedFluidInventory(@Nullable Direction context)
+    public TFCFluidHandler getSidedFluidInventory(@Nullable Direction context)
     {
         return sidedFluidInventory.get(context);
     }
@@ -333,7 +333,7 @@ public class BlastFurnaceBlockEntity extends TickableInventoryBlockEntity<BlastF
         Helpers.readItemStacksFromNbt(provider, fuelStacks, nbt.getList("fuelStacks", Tag.TAG_COMPOUND));
 
         inputFluid = FluidStack.parseOptional(provider, nbt.getCompound("inputFluid"));
-        outputFluidTank.readFromNBT(provider, nbt.getCompound("outputFluidTank"));
+        outputFluidTank.setFluid(FluidStack.parseOptional(provider, nbt.getCompound("outputFluidTank")));
 
         temperature = nbt.getFloat("temperature");
         burnTicks = nbt.getInt("burnTicks");
@@ -352,7 +352,7 @@ public class BlastFurnaceBlockEntity extends TickableInventoryBlockEntity<BlastF
         nbt.put("fuelStacks", Helpers.writeItemStacksToNbt(provider, fuelStacks));
 
         nbt.put("inputFluid", inputFluid.saveOptional(provider));
-        nbt.put("outputFluidTank", outputFluidTank.writeToNBT(provider, new CompoundTag()));
+        nbt.put("outputFluidTank", outputFluidTank.getFluid().saveOptional(provider));
 
         nbt.putFloat("temperature", temperature);
         nbt.putInt("burnTicks", burnTicks);
@@ -652,13 +652,13 @@ public class BlastFurnaceBlockEntity extends TickableInventoryBlockEntity<BlastF
         }
     }
 
-    public static class BlastFurnaceInventory extends ItemStackHandler implements DelegateFluidHandler
+    public static class BlastFurnaceInventory extends InventoryItemHandler implements DelegateFluidHandler
     {
         private final BlastFurnaceBlockEntity blastFurnace;
 
         BlastFurnaceInventory(InventoryBlockEntity<?> entity)
         {
-            super(1);
+            super(entity, 1);
 
             blastFurnace = (BlastFurnaceBlockEntity) entity;
         }
@@ -674,7 +674,7 @@ public class BlastFurnaceBlockEntity extends TickableInventoryBlockEntity<BlastF
         }
 
         @Override
-        public IFluidHandler getFluidHandler()
+        public TFCFluidHandler getFluidHandler()
         {
             return blastFurnace.outputFluidTank;
         }
