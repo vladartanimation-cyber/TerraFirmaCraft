@@ -1053,8 +1053,8 @@ public final class ClientEventHandler
         PARTICLE_PROVIDERS.registerSpriteRegistration(TFCParticles.FALLING_LEAF.holder(), set -> new FallingLeafParticle.Provider(set, true));
         PARTICLE_PROVIDERS.registerSpriteRegistration(TFCParticles.FEATHER.holder(), set -> new LeafParticle.Provider(set, false));
         PARTICLE_PROVIDERS.registerSpriteRegistration(TFCParticles.SPARK.holder(), SparkParticle.Provider::new);
-        TFCParticles.BUTTERFLIES.values().forEach(fly -> event.registerSpriteSet(fly.holder(), AnimatedParticle.Provider::new));
-        TFCParticles.MOTHS.values().forEach(moth -> event.registerSpriteSet(moth.holder(), AnimatedParticle.Provider::new));
+        TFCParticles.BUTTERFLIES.values().forEach(fly -> PARTICLE_PROVIDERS.registerSpriteRegistration(fly.holder(), AnimatedParticle.Provider::new));
+        TFCParticles.MOTHS.values().forEach(moth -> PARTICLE_PROVIDERS.registerSpriteRegistration(moth.holder(), AnimatedParticle.Provider::new));
         PARTICLE_PROVIDERS.registerSpriteRegistration(TFCParticles.FLUID_DRIP.holder(), set -> FluidDripParticle.provider(set, FluidDripParticle.FluidHangParticle::new));
         PARTICLE_PROVIDERS.registerSpriteRegistration(TFCParticles.FLUID_FALL.holder(), set -> FluidDripParticle.provider(set, FluidDripParticle.FluidFallAndLandParticle::new));
         PARTICLE_PROVIDERS.registerSpriteRegistration(TFCParticles.FLUID_LAND.holder(), set -> FluidDripParticle.provider(set, FluidDripParticle.FluidLandParticle::new));
