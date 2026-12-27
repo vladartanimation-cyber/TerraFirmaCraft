@@ -247,7 +247,7 @@ public final class InteractionManager
                 if (Helpers.isBlock(stateClicked, TFCBlocks.LOG_PILE.get()))
                 {
                     return level.getBlockEntity(posClicked, TFCBlockEntities.LOG_PILE.get())
-                        .map(logPileBlockEntity -> {
+                        <InteractionResult>map(logPileBlockEntity -> {
                             if (!level.isClientSide())
                             {
                                 long currentTick = Calendars.get().getTicks();
@@ -292,7 +292,7 @@ public final class InteractionManager
                     final BlockState state = TFCBlocks.SCRAPING.get().defaultBlockState();
                     level.setBlockAndUpdate(abovePos, state);
                     return level.getBlockEntity(abovePos, TFCBlockEntities.SCRAPING.get())
-                        .map(entity -> {
+                        .<InteractionResult>map(entity -> {
                             final ItemStack insertStack = stack.split(1);
                             stack.setCount(stack.getCount() + entity.getInventory().insertItem(0, insertStack, false).getCount());
                             entity.updateDisplayCache();
@@ -331,7 +331,7 @@ public final class InteractionManager
                     if (player instanceof ServerPlayer serverPlayer)
                     {
                         final ItemStackContainerProvider provider = new ItemStackContainerProvider((stack1, hand, slot, playerInventory, windowId) -> KnappingContainer.create(stack1, type, hand, slot, playerInventory, windowId), Component.translatable("tfc.screen.knapping"));
-                        provider.openScreen(serverPlayer, context.getHand(), buffer -> buffer.writeResourceLocation(KnappingType.MANAGER.getIdOrThrow(type)));
+                        provider.openScreen(serverPlayer, context.getHand(), buffer -> buffer.writeIdentifier(KnappingType.MANAGER.getIdOrThrow(type)));
                     }
                 }
                 return InteractionResult.SUCCESS;
@@ -405,7 +405,7 @@ public final class InteractionManager
             if (StartFireEvent.startFireWithSound(context.getLevel(), context.getClickedPos(), context.getLevel().getBlockState(context.getClickedPos()), context.getClickedFace(), player, stack))
             {
                 if (player != null && !player.isCreative())
-                    stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(context.getHand()));
+                    stack.hurtAndBreak(1, player, context.getHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
                 return InteractionResult.SUCCESS;
             }
 
@@ -416,7 +416,7 @@ public final class InteractionManager
             if (DouseFireEvent.douse(context.getLevel(), context.getClickedPos(), player))
             {
                 if (player != null && !player.isCreative())
-                    stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(context.getHand()));
+                    stack.hurtAndBreak(1, player, context.getHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
                 return InteractionResult.SUCCESS;
             }
             return InteractionResult.PASS;
