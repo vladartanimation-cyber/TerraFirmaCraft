@@ -7,18 +7,16 @@
 package net.dries007.tfc.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
  * Using two different methods to obtain a {@link VertexConsumer} require two different forms to manage the {@code end()}
  * <ul>
- *     <li>When using a {@link Tesselator}, the {@code getBuilder().begin(...)} is replaced with {@code begin(...)}, and the {@code end()}
+ *     <li>When using a {@code Tesselator}, the {@code getBuilder().begin(...)} is replaced with {@code begin(...)}, and the {@code end()}
  *     is replaced with {@code BufferUploader.drawWithShader(buffer.buildOrThrow())}</li>
- *     <li>When using a {@link MultiBufferSource}, the vertexes are ended and handled automatically</li>
+ *     <li>When using a {@code MultiBufferSource}, the vertexes are ended and handled automatically</li>
  * </ul>
  */
 @SuppressWarnings("unused")
