@@ -517,7 +517,7 @@ public final class ClientEventHandler
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.TRAPPED_CHEST.holder(), TFCChestBlockEntityRenderer::new);
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.LOOM.holder(), ctx -> new LoomBlockEntityRenderer());
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.POWER_LOOM.holder(), ctx -> new PowerLoomBlockEntityRenderer());
-        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.SLUICE.holder(), ctx -> new SluiceBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.SLUICE.holder(), SluiceBlockEntityRenderer::new);
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.BELLOWS.holder(), ctx -> new BellowsBlockEntityRenderer());
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.TOOL_RACK.holder(), ctx -> new ToolRackBlockEntityRenderer());
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.SIGN.holder(), TFCSignBlockEntityRenderer::new);
