@@ -6,42 +6,51 @@
 
 package net.dries007.tfc.client.render.entity;
 
-import com.mojang.datafixers.util.Pair;
-import net.minecraft.client.model.BoatModel;
-import net.minecraft.client.model.ListModel;
-import net.minecraft.client.model.RaftModel;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.renderer.entity.BoatRenderer;
+import net.minecraft.client.model.object.boat.BoatModel;
+import net.minecraft.client.model.object.boat.RaftModel;
+import net.minecraft.client.renderer.entity.AbstractBoatRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.client.renderer.entity.state.BoatRenderState;
+import net.minecraft.resources.Identifier;
 
 import net.dries007.tfc.client.RenderHelpers;
 import net.dries007.tfc.util.Helpers;
 
-public class TFCBoatRenderer extends BoatRenderer
+public class TFCBoatRenderer extends AbstractBoatRenderer
 {
+    private final EntityModel<BoatRenderState> model;
+
     public static ModelLayerLocation boatName(String name)
     {
         return RenderHelpers.layerId("boat/" + name);
     }
 
-    private final Pair<ResourceLocation, ListModel<Boat>> location;
+    protected static ModelLayerLocation chestBoatName(String name)
+    {
+        return RenderHelpers.layerId("chest_boat/" + name);
+    }
 
     public TFCBoatRenderer(EntityRendererProvider.Context context, String name)
     {
-        this(context, Pair.of(Helpers.identifier("textures/entity/boat/" + name + ".png"), name.equals("palm") ? new RaftModel(context.bakeLayer(boatName(name))) : new BoatModel(context.bakeLayer(boatName(name)))));
+        this(context,
+            Helpers.identifier("textures/entity/boat/" + name + ".png"),
+            name.equals("palm")
+                ? new RaftModel(context.bakeLayer(boatName(name)))
+                : new BoatModel(context.bakeLayer(boatName(name)))
+        );
     }
 
-    public TFCBoatRenderer(EntityRendererProvider.Context context, Pair<ResourceLocation, ListModel<Boat>> pair)
+    protected TFCBoatRenderer(EntityRendererProvider.Context context, Identifier texture, EntityModel<BoatRenderState> model)
     {
-        super(context, false);
-        this.location = pair;
+        super(context, texture);
+        this.model = model;
     }
 
     @Override
-    public Pair<ResourceLocation, ListModel<Boat>> getModelWithLocation(Boat boat)
+    protected EntityModel<BoatRenderState> model()
     {
-        return location;
+        return model;
     }
 }
