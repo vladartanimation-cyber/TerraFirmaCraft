@@ -11,7 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.dries007.tfc.common.capabilities.InventoryItemHandler;
 
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.capabilities.PartialItemHandler;
@@ -20,7 +20,7 @@ import net.dries007.tfc.util.Helpers;
 
 import static net.dries007.tfc.TerraFirmaCraft.*;
 
-public class BowlBlockEntity extends InventoryBlockEntity<ItemStackHandler>
+public class BowlBlockEntity extends InventoryBlockEntity<InventoryItemHandler>
 {
     public static final int MAX_POWDER = 16;
 

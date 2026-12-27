@@ -27,7 +27,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec2;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+
 
 import net.dries007.tfc.client.particle.TFCParticles;
 import net.dries007.tfc.common.blocks.LobsterTrapBlock;
@@ -275,7 +275,7 @@ public class BuoyBlockEntity extends TFCBlockEntity
             return;
         for (ItemStack stack : ropeStacks(count))
         {
-            ItemHandlerHelper.giveItemToPlayer(player, stack);
+            Helpers.giveItemToPlayer(player, stack);
         }
     }
 

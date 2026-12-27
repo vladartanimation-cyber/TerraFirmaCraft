@@ -26,7 +26,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.dries007.tfc.common.capabilities.InventoryItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.TFCTags;
@@ -38,7 +38,7 @@ import net.dries007.tfc.util.data.Deposit;
 
 import static net.dries007.tfc.TerraFirmaCraft.*;
 
-public class SluiceBlockEntity extends TickableInventoryBlockEntity<ItemStackHandler>
+public class SluiceBlockEntity extends TickableInventoryBlockEntity<InventoryItemHandler>
 {
     public static final int MAX_SOIL = 32;
 

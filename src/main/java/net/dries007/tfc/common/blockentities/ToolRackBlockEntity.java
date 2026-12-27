@@ -9,12 +9,12 @@ package net.dries007.tfc.common.blockentities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.dries007.tfc.common.capabilities.InventoryItemHandler;
 
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.util.Helpers;
 
-public class ToolRackBlockEntity extends InventoryBlockEntity<ItemStackHandler>
+public class ToolRackBlockEntity extends InventoryBlockEntity<InventoryItemHandler>
 {
     public ToolRackBlockEntity(BlockPos pos, BlockState state)
     {

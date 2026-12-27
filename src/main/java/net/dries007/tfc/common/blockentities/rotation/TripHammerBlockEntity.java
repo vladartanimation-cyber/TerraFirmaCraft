@@ -15,7 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.dries007.tfc.common.capabilities.InventoryItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.client.TFCSounds;
@@ -29,7 +29,7 @@ import net.dries007.tfc.common.component.forge.ForgeStep;
 import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.util.rotation.Rotation;
 
-public class TripHammerBlockEntity extends TickableInventoryBlockEntity<ItemStackHandler>
+public class TripHammerBlockEntity extends TickableInventoryBlockEntity<InventoryItemHandler>
 {
     public static void serverTick(Level level, BlockPos pos, BlockState state, TripHammerBlockEntity hammer)
     {

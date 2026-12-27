@@ -13,9 +13,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+
 
 import net.dries007.tfc.common.component.item.ItemComponent;
+import net.dries007.tfc.util.Helpers;
 
 
 public final class Bowl
@@ -48,7 +49,7 @@ public final class Bowl
         {
             // In non-creative, we still need to give the player an empty bowl, but we must also return the result here, as it is non-empty
             // The super() call to finishUsingItem will handle decrementing the stack - only in non-creative - for us already.
-            ItemHandlerHelper.giveItemToPlayer(player, bowlStack);
+            Helpers.giveItemToPlayer(player, bowlStack);
         }
         return result;
     }

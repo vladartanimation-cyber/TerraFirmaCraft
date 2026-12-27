@@ -15,13 +15,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.dries007.tfc.common.capabilities.InventoryItemHandler;
 
 import net.dries007.tfc.util.Helpers;
 
 import static net.dries007.tfc.TerraFirmaCraft.*;
 
-public class ThatchBedBlockEntity extends InventoryBlockEntity<ItemStackHandler>
+public class ThatchBedBlockEntity extends InventoryBlockEntity<InventoryItemHandler>
 {
     private BlockState headState;
     private BlockState footState;

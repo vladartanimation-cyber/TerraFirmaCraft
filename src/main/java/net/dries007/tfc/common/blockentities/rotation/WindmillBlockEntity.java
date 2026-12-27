@@ -15,7 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.dries007.tfc.common.capabilities.InventoryItemHandler;
 
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.blockentities.TFCBlockEntities;
@@ -29,7 +29,7 @@ import net.dries007.tfc.util.rotation.Node;
 import net.dries007.tfc.util.rotation.Rotation;
 import net.dries007.tfc.util.rotation.SourceNode;
 
-public class WindmillBlockEntity extends TickableInventoryBlockEntity<ItemStackHandler> implements RotatingBlockEntity
+public class WindmillBlockEntity extends TickableInventoryBlockEntity<InventoryItemHandler> implements RotatingBlockEntity
 {
     public static final int SLOTS = 5;
     public static final float MIN_SPEED = Mth.TWO_PI / (20 * 20);
@@ -125,7 +125,7 @@ public class WindmillBlockEntity extends TickableInventoryBlockEntity<ItemStackH
         this(TFCBlockEntities.WINDMILL.get(), pos, state, defaultInventory(SLOTS));
     }
 
-    public WindmillBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, InventoryFactory<ItemStackHandler> inventory)
+    public WindmillBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, InventoryFactory<InventoryItemHandler> inventory)
     {
         super(type, pos, state, inventory);
 

@@ -22,8 +22,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
-import net.neoforged.neoforge.items.ItemStackHandler;
+
+import net.dries007.tfc.common.capabilities.InventoryItemHandler;
 
 import net.dries007.tfc.common.blocks.TFCBlocks;
 import net.dries007.tfc.common.blocks.devices.PitKilnBlock;
@@ -34,7 +34,7 @@ import net.dries007.tfc.common.component.size.Size;
 import net.dries007.tfc.config.TFCConfig;
 import net.dries007.tfc.util.Helpers;
 
-public class PlacedItemBlockEntity extends InventoryBlockEntity<ItemStackHandler>
+public class PlacedItemBlockEntity extends InventoryBlockEntity<InventoryItemHandler>
 {
     public static void convertPlacedItemToPitKiln(Level level, BlockPos pos, ItemStack strawStack)
     {
@@ -117,7 +117,7 @@ public class PlacedItemBlockEntity extends InventoryBlockEntity<ItemStackHandler
             // Try and grab the item
             if (!current.isEmpty())
             {
-                ItemHandlerHelper.giveItemToPlayer(player, current.copy());
+                Helpers.giveItemToPlayer(player, current.copy());
                 inventory.setStackInSlot(isHoldingLargeItem ? SLOT_LARGE_ITEM : slot, ItemStack.EMPTY);
 
                 // This is set to false no matter what happens earlier

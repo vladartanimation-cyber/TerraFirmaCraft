@@ -11,7 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -19,8 +19,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
-import net.neoforged.neoforge.items.ItemStackHandler;
+
+import net.dries007.tfc.common.capabilities.InventoryItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.client.TFCSounds;
@@ -29,7 +29,7 @@ import net.dries007.tfc.common.recipes.LoomRecipe;
 import net.dries007.tfc.config.TFCConfig;
 import net.dries007.tfc.util.Helpers;
 
-public class LoomBlockEntity extends TickableInventoryBlockEntity<ItemStackHandler>
+public class LoomBlockEntity extends TickableInventoryBlockEntity<InventoryItemHandler>
 {
     protected static final int SLOT_RECIPE = 0;
     protected static final int SLOT_OUTPUT = 1;
@@ -82,7 +82,7 @@ public class LoomBlockEntity extends TickableInventoryBlockEntity<ItemStackHandl
     }
 
     @Nullable protected LoomRecipe recipe = null;
-    @Nullable private ResourceLocation lastTexture;
+    @Nullable private Identifier lastTexture;
 
     protected int progress = 0; // an integer that counts up to the number of steps
     protected long lastPushed = 0L;
@@ -116,7 +116,7 @@ public class LoomBlockEntity extends TickableInventoryBlockEntity<ItemStackHandl
         {
             if (!inventory.getStackInSlot(SLOT_RECIPE).isEmpty())
             {
-                ItemHandlerHelper.giveItemToPlayer(player, inventory.extractItem(SLOT_RECIPE, Integer.MAX_VALUE, false));
+                Helpers.giveItemToPlayer(player, inventory.extractItem(SLOT_RECIPE, Integer.MAX_VALUE, false));
                 clearRecipe();
                 markForSync();
                 return ItemInteractionResult.sidedSuccess(level.isClientSide);
@@ -126,7 +126,7 @@ public class LoomBlockEntity extends TickableInventoryBlockEntity<ItemStackHandl
         // loom is complete
         if (!inventory.getStackInSlot(SLOT_OUTPUT).isEmpty())
         {
-            ItemHandlerHelper.giveItemToPlayer(player, inventory.getStackInSlot(SLOT_OUTPUT).copy());
+            Helpers.giveItemToPlayer(player, inventory.getStackInSlot(SLOT_OUTPUT).copy());
             inventory.setStackInSlot(SLOT_OUTPUT, ItemStack.EMPTY);
             markForSync();
             clearRecipe();
@@ -273,7 +273,7 @@ public class LoomBlockEntity extends TickableInventoryBlockEntity<ItemStackHandl
     }
 
     @Nullable
-    public ResourceLocation getLastTexture()
+    public Identifier getLastTexture()
     {
         return lastTexture;
     }

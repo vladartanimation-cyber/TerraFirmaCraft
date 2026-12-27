@@ -20,8 +20,8 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
-import net.neoforged.neoforge.items.ItemStackHandler;
+
+import net.dries007.tfc.common.capabilities.InventoryItemHandler;
 
 import net.dries007.tfc.client.particle.TFCParticles;
 import net.dries007.tfc.common.TFCDamageTypes;
@@ -30,7 +30,7 @@ import net.dries007.tfc.common.blocks.LobsterTrapBlock;
 import net.dries007.tfc.common.blocks.LobsterTrapBlock.TrapState;
 import net.dries007.tfc.util.Helpers;
 
-public class LobsterTrapBlockEntity extends InventoryBlockEntity<ItemStackHandler>
+public class LobsterTrapBlockEntity extends InventoryBlockEntity<InventoryItemHandler>
 {
     public static final int CATCH_SLOTS = 6;
     public static final int BAIT_PER_ITEM = 3;
@@ -70,7 +70,7 @@ public class LobsterTrapBlockEntity extends InventoryBlockEntity<ItemStackHandle
             final ItemStack stack = Helpers.removeStack(inventory, slot);
             if (!stack.isEmpty())
             {
-                ItemHandlerHelper.giveItemToPlayer(player, stack);
+                Helpers.giveItemToPlayer(player, stack);
                 tookAny = true;
             }
         }
