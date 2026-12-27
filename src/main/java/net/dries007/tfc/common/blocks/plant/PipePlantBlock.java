@@ -6,7 +6,6 @@
 
 package net.dries007.tfc.common.blocks.plant;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -24,6 +23,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 
 import net.dries007.tfc.common.blocks.DirectionPropertyBlock;
 import net.dries007.tfc.common.blocks.ExtendedProperties;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.dries007.tfc.common.blocks.IForgeBlockExtension;
 
 public abstract class PipePlantBlock extends PipeBlock implements IForgeBlockExtension
@@ -49,11 +49,11 @@ public abstract class PipePlantBlock extends PipeBlock implements IForgeBlockExt
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos)
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random)
     {
         if (!state.canSurvive(level, currentPos))
         {
-            level.scheduleTick(currentPos, this, 1);
+            ticks.scheduleTick(currentPos, this, 1);
             return state;
         }
         else
@@ -149,9 +149,4 @@ public abstract class PipePlantBlock extends PipeBlock implements IForgeBlockExt
         }
     }
 
-    @Override
-    protected MapCodec<? extends PipeBlock> codec()
-    {
-        return fakeBlockCodec();
-    }
 }

@@ -62,7 +62,7 @@ public class CreepingOceanPlantFeature extends TFCFeature<CreepingPlantConfig>
                             if (!newState.isAir())
                             {
                                 final Fluid fluidAt = level.getFluidState(cursor).getType();
-                                final boolean isOpen = fluidAt.isSame(TFCFluids.SALT_WATER.getSource());
+                                final boolean isOpen = fluidAt == TFCFluids.SALT_WATER.getSource();
                                 final BlockState waterloggedState = FluidHelpers.fillWithFluid(newState, fluidAt);
                                 if (waterloggedState != null)
                                 {

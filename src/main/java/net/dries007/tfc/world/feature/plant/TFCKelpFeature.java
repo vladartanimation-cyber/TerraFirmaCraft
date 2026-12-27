@@ -53,7 +53,7 @@ public class TFCKelpFeature extends TFCFeature<ColumnPlantConfig>
 
             final BlockState state = level.getBlockState(mutablePos);
             final Fluid fluid = state.getFluidState().getType();
-            if (fluid.getFluidType().isAir())
+            if (state.getFluidState().isEmpty())
             {
                 continue;
             }

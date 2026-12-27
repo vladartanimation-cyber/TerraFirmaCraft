@@ -38,7 +38,7 @@ public class SubmergedTallPlantFeature extends TFCFeature<BlockConfig<TallWaterP
 
         final Fluid fluidBottom = level.getFluidState(pos).getType();
         final Fluid fluidTop = level.getFluidState(pos.above()).getType();
-        if (fluidTop.isSame(fluidBottom) && EnvironmentHelpers.isWorldgenReplaceable(level, pos) && EnvironmentHelpers.isWorldgenReplaceable(level, pos.above()))
+        if (fluidTop == fluidBottom && EnvironmentHelpers.isWorldgenReplaceable(level, pos) && EnvironmentHelpers.isWorldgenReplaceable(level, pos.above()))
         {
             context.config().block().placeTwoHalves(level, pos, 2, context.random());
         }

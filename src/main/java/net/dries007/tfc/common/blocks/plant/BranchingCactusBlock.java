@@ -12,6 +12,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.dries007.tfc.common.blocks.ExtendedProperties;
 
 public class BranchingCactusBlock extends PipePlantBlock
@@ -46,7 +47,7 @@ public class BranchingCactusBlock extends PipePlantBlock
     }
 
     @Override
-    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity)
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise)
     {
         entity.hurt(entity.damageSources().cactus(), 1f);
     }
