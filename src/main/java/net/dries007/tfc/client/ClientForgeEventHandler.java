@@ -11,6 +11,9 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.QuadInstance;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import org.joml.Matrix4f;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -21,6 +24,10 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.client.renderer.block.BlockModelRenderState;
+import net.minecraft.client.renderer.block.model.BlockDisplayContext;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.resources.sounds.AmbientSoundHandler;
 import net.minecraft.core.BlockPos;
@@ -35,6 +42,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -524,20 +532,37 @@ public class ClientForgeEventHandler
         final Block blockAt = stateAt.getBlock();
 
         ChiselRecipe.computeResult(player, stateAt, hit, false).ifLeft(chiseled ->
-            addCustomOutline(event, pos, chiseled.getShape(level, pos), cameraPosition, 0x66FF0000));
+            addCustomOutline(event, pos, chiseled.getShape(level, pos), cameraPosition, 0x66FF0000, true));
 
         if (blockAt instanceof IHighlightHandler handler)
         {
             final VoxelShape shape = handler.getHighlightShape(level, pos, player, hit);
             if (shape != null)
             {
-                addCustomOutline(event, pos, shape, cameraPosition, 0x66FF0000);
+                addCustomOutline(event, pos, shape, cameraPosition, 0x66FF0000, true);
             }
         }
         else if (blockAt instanceof IGhostBlockHandler handler)
         {
-            // Ghost block submission is handled separately by the custom block-model migration.
-            // Keep vanilla's normal outline until the ghost model has been submitted.
+            final ItemStack heldItem = player.getMainHandItem();
+            final Vec3 hitLocation = hit.getLocation();
+            final BlockState ghostState = handler.getStateToDraw(
+                level, player, stateAt, hit.getDirection(), pos,
+                hitLocation.x - pos.getX(), hitLocation.y - pos.getY(), hitLocation.z - pos.getZ(), heldItem
+            );
+            if (ghostState != null && level.isClientSide)
+            {
+                final BlockModelRenderState modelState = new BlockModelRenderState();
+                Minecraft.getInstance().getBlockModelResolver().update(modelState, ghostState, BlockDisplayContext.create());
+                if (!modelState.isEmpty())
+                {
+                    final List<BlockStateModelPart> modelParts = List.copyOf(modelState.setupModel(new Matrix4f(), true));
+                    if (!modelParts.isEmpty())
+                    {
+                        addGhostBlockRenderer(event, pos, cameraPosition, modelParts, Mth.floor(handler.alpha() * 255f), handler.shouldGrowSlightly());
+                    }
+                }
+            }
         }
         else if (blockAt instanceof SluiceBlock && level.getBlockEntity(pos) instanceof SluiceBlockEntity sluice)
         {
@@ -548,25 +573,66 @@ public class ClientForgeEventHandler
             }
             if (!level.getBlockState(waterPos).canBeReplaced())
             {
-                addCustomOutline(event, waterPos, Shapes.block(), cameraPosition, 0x660000FF);
+                addCustomOutline(event, waterPos, Shapes.block(), cameraPosition, 0x660000FF, false);
             }
 
             final BlockPos posAbove = pos.above();
             final BlockState stateAbove = level.getBlockState(posAbove);
             if (!stateAbove.getFluidState().isEmpty())
             {
-                addCustomOutline(event, posAbove, stateAbove.getFluidState().getShape(level, posAbove), cameraPosition, 0x66FF0000);
+                addCustomOutline(event, posAbove, stateAbove.getFluidState().getShape(level, posAbove), cameraPosition, 0x66FF0000, false);
             }
         }
     }
 
-    private static void addCustomOutline(ExtractBlockOutlineRenderStateEvent event, BlockPos pos, VoxelShape shape, Vec3 cameraPosition, int color)
+    private static void addCustomOutline(ExtractBlockOutlineRenderStateEvent event, BlockPos pos, VoxelShape shape, Vec3 cameraPosition, int color, boolean cancelVanillaOutline)
     {
         final BlockPos immutablePos = pos.immutable();
         event.addCustomRenderer((renderState, submitNodeCollector, poseStack, levelRenderState) -> {
             poseStack.pushPose();
             poseStack.translate(immutablePos.getX() - cameraPosition.x, immutablePos.getY() - cameraPosition.y, immutablePos.getZ() - cameraPosition.z);
             submitNodeCollector.submitShapeOutline(poseStack, shape, RenderTypes.LINES_TRANSLUCENT, color, 1.0F, false);
+            poseStack.popPose();
+            return cancelVanillaOutline;
+        });
+    }
+
+    private static void addGhostBlockRenderer(ExtractBlockOutlineRenderStateEvent event, BlockPos pos, Vec3 cameraPosition, List<BlockStateModelPart> modelParts, int alpha, boolean growSlightly)
+    {
+        final BlockPos immutablePos = pos.immutable();
+        event.addCustomRenderer((renderState, submitNodeCollector, poseStack, levelRenderState) -> {
+            poseStack.pushPose();
+            poseStack.translate(immutablePos.getX() - cameraPosition.x, immutablePos.getY() - cameraPosition.y, immutablePos.getZ() - cameraPosition.z);
+            if (growSlightly)
+            {
+                poseStack.translate(-0.005F, -0.005F, -0.005F);
+                poseStack.scale(1.01F, 1.01F, 1.01F);
+            }
+
+            submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.translucentMovingBlock(), (pose, buffer) -> {
+                final VertexConsumer translucentBuffer = new IGhostBlockHandler.ForcedAlphaVertexConsumer(buffer, alpha);
+                final QuadInstance quadInstance = new QuadInstance();
+                quadInstance.setColor(0xFFFFFFFF);
+                quadInstance.setLightCoords(LightCoordsUtil.FULL_BRIGHT);
+                quadInstance.setOverlayCoords(0);
+                quadInstance.setBrightness((short) 0xFFFF);
+
+                for (BlockStateModelPart part : modelParts)
+                {
+                    for (Direction direction : Direction.values())
+                    {
+                        for (BakedQuad quad : part.getQuads(direction))
+                        {
+                            translucentBuffer.putBakedQuad(pose, quad, quadInstance);
+                        }
+                    }
+                    for (BakedQuad quad : part.getQuads(null))
+                    {
+                        translucentBuffer.putBakedQuad(pose, quad, quadInstance);
+                    }
+                }
+            });
+
             poseStack.popPose();
             return true;
         });
