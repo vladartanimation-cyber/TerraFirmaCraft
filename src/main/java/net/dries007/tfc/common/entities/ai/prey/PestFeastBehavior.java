@@ -15,7 +15,10 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.entities.ai.TFCBrain;
@@ -35,14 +38,24 @@ public class PestFeastBehavior extends MoveOntoBlockBehavior<Pest>
     {
         final Level level = mob.level();
         final BlockPos pos = mob.blockPosition();
-        final @Nullable IItemHandler itemHandler = Helpers.getCapability(Capabilities.ItemHandler.BLOCK, level, pos);
+        final @Nullable ResourceHandler<ItemResource> itemHandler = Helpers.getCapability(Capabilities.Item.BLOCK, level, pos);
         if (itemHandler != null)
         {
-            for (int slot = 0; slot < itemHandler.getSlots(); slot++)
+            for (int slot = 0; slot < itemHandler.size(); slot++)
             {
-                if (Helpers.isItem(itemHandler.getStackInSlot(slot), Tags.Items.FOODS))
+                final ItemResource resource = itemHandler.getResource(slot);
+                final ItemStack stack = resource.toStack(itemHandler.getAmountAsInt(slot));
+                if (Helpers.isItem(stack, Tags.Items.FOODS))
                 {
-                    mob.setItemSlot(EquipmentSlot.MAINHAND, itemHandler.extractItem(slot, 1, false));
+                    final ItemStack extracted;
+                    try (Transaction transaction = Transaction.openRoot())
+                    {
+                        final int amount = itemHandler.extract(slot, resource, 1, transaction);
+                        extracted = resource.toStack(amount);
+                        if (amount > 0) transaction.commit();
+                    }
+                    if (extracted.isEmpty()) continue;
+                    mob.setItemSlot(EquipmentSlot.MAINHAND, extracted);
                     for (int i = 1; i < 6; i++)
                     {
                         // the infestation is getting worse
