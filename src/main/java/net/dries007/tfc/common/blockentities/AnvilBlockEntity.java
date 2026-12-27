@@ -8,11 +8,13 @@ package net.dries007.tfc.common.blockentities;
 
 import java.util.Collection;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.NonNullList;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -167,22 +169,19 @@ public class AnvilBlockEntity extends InventoryBlockEntity<AnvilBlockEntity.Anvi
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        super.loadAdditional(nbt, provider);
-        if (nbt.contains("lastRecipe", CompoundTag.TAG_STRING))
-        {
-            lastRecipe = Identifier.tryParse(nbt.getString("lastRecipe"));
-        }
+        super.loadAdditional(input);
+        lastRecipe = Identifier.tryParse(input.getStringOr("lastRecipe", ""));
     }
 
     @Override
-    public void saveAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        super.saveAdditional(nbt, provider);
+        super.saveAdditional(output);
         if (lastRecipe != null)
         {
-            nbt.putString("lastRecipe", lastRecipe.toString());
+            output.putString("lastRecipe", lastRecipe.toString());
         }
     }
 
@@ -199,7 +198,7 @@ public class AnvilBlockEntity extends InventoryBlockEntity<AnvilBlockEntity.Anvi
             if (recipe == null)
             {
                 // Select a default recipe if we only find a single recipe for this item
-                if (!level.isClientSide)
+                if (!level.isClientSide())
                 {
                     final Collection<RecipeHolder<AnvilRecipe>> all = AnvilRecipe.getAll(level, stack, getTier());
                     if (all.size() == 1)
@@ -210,7 +209,7 @@ public class AnvilBlockEntity extends InventoryBlockEntity<AnvilBlockEntity.Anvi
                     else if (lastRecipe != null)
                     {
                         // set a remembered recipe
-                        all.stream().filter(r -> r.id().equals(lastRecipe)).findAny().ifPresent(r -> forge.setRecipe(r, inventory));
+                        all.stream().filter(r -> r.id().identifier().equals(lastRecipe)).findAny().ifPresent(r -> forge.setRecipe(r, inventory));
                     }
                 }
             }
@@ -233,7 +232,7 @@ public class AnvilBlockEntity extends InventoryBlockEntity<AnvilBlockEntity.Anvi
         final ItemStack stack = inventory.getStackInSlot(SLOT_INPUT_MAIN);
         if (!stack.isEmpty() && recipe != null)
         {
-            ForgingCapability.get(stack).setRecipe(new RecipeHolder<>(recipeId, recipe), inventory);
+            ForgingCapability.get(stack).setRecipe(new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, recipeId), recipe), inventory);
             lastRecipe = recipeId;
         }
     }
@@ -265,7 +264,7 @@ public class AnvilBlockEntity extends InventoryBlockEntity<AnvilBlockEntity.Anvi
         }
         if (hammer.isEmpty())
         {
-            player.displayClientMessage(Component.translatable("tfc.tooltip.hammer_required_to_work"), false);
+            player.sendSystemMessage(Component.translatable("tfc.tooltip.hammer_required_to_work"), false);
             return;
         }
 
@@ -280,14 +279,14 @@ public class AnvilBlockEntity extends InventoryBlockEntity<AnvilBlockEntity.Anvi
         {
             if (!recipe.matches(inventory, level))
             {
-                player.displayClientMessage(Component.translatable("tfc.tooltip.anvil_is_too_low_tier_to_work"), false);
+                player.sendSystemMessage(Component.translatable("tfc.tooltip.anvil_is_too_low_tier_to_work"), false);
                 return;
             }
 
             final @Nullable IHeat heat = HeatCapability.get(stack);
             if (heat != null && !heat.canWork())
             {
-                player.displayClientMessage(Component.translatable("tfc.tooltip.not_hot_enough_to_work"), false);
+                player.sendSystemMessage(Component.translatable("tfc.tooltip.not_hot_enough_to_work"), false);
                 return;
             }
 
@@ -345,7 +344,7 @@ public class AnvilBlockEntity extends InventoryBlockEntity<AnvilBlockEntity.Anvi
     {
         assert level != null;
 
-        if (level.isClientSide)
+        if (level.isClientSide())
         {
             return false;
         }
@@ -426,9 +425,9 @@ public class AnvilBlockEntity extends InventoryBlockEntity<AnvilBlockEntity.Anvi
         level.playSound(null, worldPosition, TFCSounds.ANVIL_HIT.get(), SoundSource.PLAYERS, 0.4f, 1.0f);
         if (level instanceof ServerLevel server)
         {
-            final double x = worldPosition.getX() + Mth.nextDouble(level.random, 0.2, 0.8);
-            final double z = worldPosition.getZ() + Mth.nextDouble(level.random, 0.2, 0.8);
-            final double y = worldPosition.getY() + Mth.nextDouble(level.random, 0.8, 1.0);
+            final double x = worldPosition.getX() + Mth.nextDouble(level.getRandom(), 0.2, 0.8);
+            final double z = worldPosition.getZ() + Mth.nextDouble(level.getRandom(), 0.2, 0.8);
+            final double y = worldPosition.getY() + Mth.nextDouble(level.getRandom(), 0.8, 1.0);
             server.sendParticles(TFCParticles.SPARK.get(), x, y, z, 5, 0, 0, 0, 0.2f);
         }
     }
@@ -451,7 +450,7 @@ public class AnvilBlockEntity extends InventoryBlockEntity<AnvilBlockEntity.Anvi
         {
             if (!recipe.isCorrectTier(getTier()))
             {
-                player.displayClientMessage(Component.translatable("tfc.tooltip.anvil_is_too_low_tier_to_weld"), false);
+                player.sendSystemMessage(Component.translatable("tfc.tooltip.anvil_is_too_low_tier_to_weld"), false);
                 return InteractionResult.FAIL;
             }
 
@@ -460,13 +459,13 @@ public class AnvilBlockEntity extends InventoryBlockEntity<AnvilBlockEntity.Anvi
 
             if ((leftHeat != null && !leftHeat.canWeld()) || (rightHeat != null && !rightHeat.canWeld()))
             {
-                player.displayClientMessage(Component.translatable("tfc.tooltip.not_hot_enough_to_weld"), false);
+                player.sendSystemMessage(Component.translatable("tfc.tooltip.not_hot_enough_to_weld"), false);
                 return InteractionResult.FAIL;
             }
 
             if (inventory.getStackInSlot(SLOT_CATALYST).isEmpty())
             {
-                player.displayClientMessage(Component.translatable("tfc.tooltip.no_flux_to_weld"), false);
+                player.sendSystemMessage(Component.translatable("tfc.tooltip.no_flux_to_weld"), false);
                 return InteractionResult.FAIL;
             }
 
@@ -485,7 +484,7 @@ public class AnvilBlockEntity extends InventoryBlockEntity<AnvilBlockEntity.Anvi
             }
 
             markForSync();
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return InteractionResult.sidedSuccess(level.isClientSide());
         }
         return InteractionResult.PASS;
     }
