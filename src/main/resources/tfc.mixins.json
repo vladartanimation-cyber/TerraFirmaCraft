@@ -62,7 +62,6 @@
     "client.ItemColorsMixin",
     "client.LiquidBlockRendererMixin",
     "client.MinecraftMixin",
-    "client.PlayerItemInHandLayerMixin",
     "client.SkeletonModelMixin",
     "client.SoundEngineMixin",
     "client.WaterDropParticleMixin",
