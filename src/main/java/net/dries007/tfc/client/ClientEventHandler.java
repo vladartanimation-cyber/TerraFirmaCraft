@@ -36,6 +36,8 @@ import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.blockentity.BellRenderer;
 import net.minecraft.client.renderer.blockentity.LecternRenderer;
 import net.minecraft.client.renderer.entity.ArmadilloRenderer;
@@ -51,6 +53,7 @@ import net.minecraft.client.renderer.entity.PandaRenderer;
 import net.minecraft.client.renderer.entity.RabbitRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.resources.model.ModelIdentifier;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -63,10 +66,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.CustomBlockOutlineRenderer;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
 import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
@@ -322,6 +329,7 @@ public final class ClientEventHandler
     public static void init(ModContainer mod, IEventBus bus)
     {
         bus.addListener(ClientEventHandler::clientSetup);
+        bus.addListener(ClientEventHandler::extractBlockOutlineRenderState);
         bus.addListener(ClientEventHandler::registerModelLoaders);
         bus.addListener(ClientEventHandler::registerSpecialModels);
         bus.addListener(ClientEventHandler::registerColorHandlerBlocks);
@@ -346,6 +354,37 @@ public final class ClientEventHandler
         bus.addListener(IngameOverlays::registerOverlays);
 
         mod.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+    }
+
+
+    /**
+     * Extract custom multi-part block outlines before the render state is submitted.
+     * Only immutable render data is captured by the callback; the live level is never retained.
+     */
+    private static void extractBlockOutlineRenderState(ExtractBlockOutlineRenderStateEvent event)
+    {
+        final Player player = Minecraft.getInstance().player;
+        if (player == null || !(event.getBlockState().getBlock() instanceof IHighlightHandler handler))
+        {
+            return;
+        }
+
+        final VoxelShape shape = handler.getHighlightShape(event.getLevel(), event.getBlockPos(), player, event.getHitResult());
+        if (shape == null)
+        {
+            return;
+        }
+
+        final BlockPos pos = event.getBlockPos().immutable();
+        final Vec3 cameraPosition = event.getCamera().getPosition();
+        final CustomBlockOutlineRenderer renderer = (renderState, submitNodeCollector, poseStack, levelRenderState) -> {
+            poseStack.pushPose();
+            poseStack.translate(pos.getX() - cameraPosition.x, pos.getY() - cameraPosition.y, pos.getZ() - cameraPosition.z);
+            submitNodeCollector.submitShapeOutline(poseStack, shape, RenderTypes.LINES_TRANSLUCENT, 0x66FF0000, 1.0F, false);
+            poseStack.popPose();
+            return true;
+        };
+        event.addCustomRenderer(renderer);
     }
 
     @SuppressWarnings("deprecation")
