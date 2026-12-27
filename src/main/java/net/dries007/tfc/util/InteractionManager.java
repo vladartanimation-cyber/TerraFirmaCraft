@@ -334,7 +334,7 @@ public final class InteractionManager
                         provider.openScreen(serverPlayer, context.getHand(), buffer -> buffer.writeResourceLocation(KnappingType.MANAGER.getIdOrThrow(type)));
                     }
                 }
-                return InteractionResult.SUCCESS.isClientSide());
+                return InteractionResult.SUCCESS;
             }
             return InteractionResult.PASS;
         });
@@ -359,7 +359,7 @@ public final class InteractionManager
                 if (moldTable.isPresent())
                 {
                     moldTable.get().onRightClick(player);
-                    return InteractionResult.SUCCESS.isClientSide());
+                    return InteractionResult.SUCCESS;
                 }
             }
             return InteractionResult.PASS;
@@ -377,7 +377,7 @@ public final class InteractionManager
                     {
                         player.openMenu(TFCContainerProviders.SALAD);
                     }
-                    return InteractionResult.SUCCESS.isClientSide());
+                    return InteractionResult.SUCCESS;
                 }
                 else
                 {
@@ -406,7 +406,7 @@ public final class InteractionManager
             {
                 if (player != null && !player.isCreative())
                     stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(context.getHand()));
-                return InteractionResult.SUCCESS.isClientSide());
+                return InteractionResult.SUCCESS;
             }
 
             return InteractionResult.PASS;
@@ -417,7 +417,7 @@ public final class InteractionManager
             {
                 if (player != null && !player.isCreative())
                     stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(context.getHand()));
-                return InteractionResult.SUCCESS.isClientSide());
+                return InteractionResult.SUCCESS;
             }
             return InteractionResult.PASS;
         });
