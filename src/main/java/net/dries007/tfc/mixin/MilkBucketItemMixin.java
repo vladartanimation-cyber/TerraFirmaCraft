@@ -1,20 +1,16 @@
 /*
  * Licensed under the EUPL, Version 1.2.
+ * You may not use this file except in compliance with the Licence.
  * You may obtain a copy of the Licence at:
  * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  */
 
 package net.dries007.tfc.mixin;
 
-import net.minecraft.advancements.triggers.CriteriaTriggers;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.stats.Stats;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.MilkBucketItem;
+import net.minecraft.world.item.consume_effects.ClearAllStatusEffectsConsumeEffect;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -25,35 +21,23 @@ import net.dries007.tfc.common.component.food.FoodData;
 import net.dries007.tfc.common.player.IPlayerInfo;
 import net.dries007.tfc.config.TFCConfig;
 
-@Mixin(MilkBucketItem.class)
-public abstract class MilkBucketItemMixin extends Item
+/**
+ * Milk is a consumable component in 26.4; suppress only its clear-effects consume effect
+ * when the server option is disabled, without replacing the normal item remainder flow.
+ */
+@Mixin(ClearAllStatusEffectsConsumeEffect.class)
+public abstract class MilkBucketItemMixin
 {
-    private MilkBucketItemMixin(Properties properties)
+    @Inject(method = "apply", at = @At("HEAD"), cancellable = true)
+    private void changeBehaviorOfDrinkingMilk(Level level, ItemStack stack, LivingEntity user, CallbackInfoReturnable<Boolean> cir)
     {
-        super(properties);
-    }
-
-    @Inject(method = "finishUsingItem", at = @At("HEAD"), cancellable = true)
-    private void changeBehaviorOfDrinkingMilk(ItemStack stack, Level level, LivingEntity entity, CallbackInfoReturnable<ItemStack> cir)
-    {
-        if (!TFCConfig.SERVER.enableVanillaDrinkingMilkClearsPotionEffects.get())
+        if (stack.is(Items.MILK_BUCKET) && !TFCConfig.SERVER.enableVanillaDrinkingMilkClearsPotionEffects.get())
         {
-            if (entity instanceof Player player)
+            if (user instanceof net.minecraft.world.entity.player.Player player)
             {
                 IPlayerInfo.get(player).eat(FoodData.MILK);
             }
-            if (entity instanceof ServerPlayer player)
-            {
-                CriteriaTriggers.CONSUME_ITEM.trigger(player, stack);
-                player.awardStat(Stats.ITEM_USED.get(this));
-            }
-
-            if (entity instanceof Player player && !player.getAbilities().instabuild)
-            {
-                stack.shrink(1);
-            }
-
-            cir.setReturnValue(stack.isEmpty() ? new ItemStack(Items.BUCKET) : stack);
+            cir.setReturnValue(false);
         }
     }
 }

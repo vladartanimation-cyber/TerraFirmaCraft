@@ -7,7 +7,6 @@
 package net.dries007.tfc.world.noise;
 
 import java.util.function.DoubleUnaryOperator;
-import net.minecraft.util.Mth;
 
 /**
  * Wrapper for a 2D noise layer
@@ -160,7 +159,7 @@ public interface Noise2D
      */
     default Noise2D clamped(double min, double max)
     {
-        return (x, y) -> Mth.clamp(Noise2D.this.noise(x, y), min, max);
+        return (x, y) -> Math.clamp(Noise2D.this.noise(x, y), min, max);
     }
 
     /**

@@ -197,8 +197,8 @@ public final class SelfTests
     {
         final Collection<Identifier> lootTables = server
             .reloadableRegistries()
-            .get()
-            .registryOrThrow(Registries.LOOT_TABLE)
+            .lookup()
+            .lookupOrThrow(Registries.LOOT_TABLE)
             .keySet();
         final List<Block> missingLootTables = blocks.stream()
             .filter(b -> !lootTables.contains(b.getLootTable().identifier()))

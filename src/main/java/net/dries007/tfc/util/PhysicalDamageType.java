@@ -16,6 +16,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
@@ -73,7 +74,9 @@ public enum PhysicalDamageType implements StringRepresentable
 
         if (entityUnderAttack instanceof LivingEntity livingEntity)
         {
-            for (ItemStack stack : livingEntity.getArmorSlots())
+            for (EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET))
+            {
+                final ItemStack stack = livingEntity.getItemBySlot(slot);
             {
                 final PhysicalDamageType.Multiplier armorMultiplier = getResistanceForItem(stack);
                 if (armorMultiplier != null)

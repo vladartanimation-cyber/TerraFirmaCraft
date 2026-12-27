@@ -217,7 +217,7 @@ public class SurfaceBuilderContext
 
     public void setBlockState(int y, BlockState state)
     {
-        chunk.setBlockState(cursor.setY(y), state, false);
+        chunk.setBlockState(cursor.setY(y), state, 0);
     }
 
     public LevelAccessor level()
@@ -275,13 +275,13 @@ public class SurfaceBuilderContext
      */
     public int calculateAltitudeSlopeSurfaceDepth(int y, int minimumReturnValue, int maxDepth)
     {
-        final double slopeFactor = 1 - Mth.clamp(slope / 15d, 0, 1); // Large = low slope
+        final double slopeFactor = 1 - Math.clamp(slope / 15d, 0, 1); // Large = low slope
         final double seaLevelFactor = y < seaLevel ?
             Mth.clampedMap((seaLevel - y) / 15d, 0, 0.4, 1, 1.4) : 1; // Altitudes below sea level have larger depth
         final int maxElevationDepth = y < seaLevel + 7 ? maxDepth :
             (int) Mth.clampedMap(y, seaLevel + 7, seaLevel + 67, maxDepth, 2);
 
-        return Mth.clamp((int) Mth.lerp(slopeFactor * seaLevelFactor, minimumReturnValue, maxElevationDepth), minimumReturnValue, maxElevationDepth);
+        return Math.clamp((int) Mth.lerp(slopeFactor * seaLevelFactor, minimumReturnValue, maxElevationDepth), minimumReturnValue, maxElevationDepth);
     }
 
     public int calculateAltitudeSlopeSurfaceDepth(int y, int minimumReturnValue)
