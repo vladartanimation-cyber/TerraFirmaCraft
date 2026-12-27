@@ -173,8 +173,8 @@ public enum IngameOverlays
 
             stack.pushMatrix();
             stack.translate(x + 10, y + 4);
-            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, 0, 0, 0, 19, 81, 5);
-            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, 0, 0, 0, 24, (int) (81 * percentFood), 5);
+            blit(graphics, TEXTURE, 0, 0, 0, 19, 81, 5);
+            blit(graphics, TEXTURE, 0, 0, 0, 24, (int) (81 * percentFood), 5);
             stack.popMatrix();
 
             gui.rightHeight += 6;
@@ -200,12 +200,12 @@ public enum IngameOverlays
 
             stack.pushMatrix();
             stack.translate(x + 10, y + 4);
-            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, 0, 0, 90, 19, 81, 5);
-            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, 0, 0, 90, 24, (int) (81 * percentThirst), 5);
+            blit(graphics, TEXTURE, 0, 0, 90, 19, 81, 5);
+            blit(graphics, TEXTURE, 0, 0, 90, 24, (int) (81 * percentThirst), 5);
             if (overheat > 0)
             {
                 final int alpha = Mth.floor(Mth.clamp(overheat / PlayerInfo.MAX_TEMPERATURE_THIRST_DECAY, 0f, 1f) * 255f);
-                graphics.blit(GuiPipeline.TEXTURED, TEXTURE, 0, 0, 90, 29, 81, 5, 256, 256, (alpha << 24) | 0xFFFFFF);
+                blit(graphics, TEXTURE, 0, 0, 90, 29, 81, 5, (alpha << 24) | 0xFFFFFF);
             }
             stack.popMatrix();
 
@@ -225,12 +225,12 @@ public enum IngameOverlays
                 stack.pushMatrix();
                 if (!Helpers.isItem(player.getItemInHand(InteractionHand.OFF_HAND), TFCTags.Items.TOOLS_HAMMER))
                 {
-                    graphics.blit(GuiPipeline.TEXTURED, TEXTURE, graphics.guiWidth() / 2 + 100, graphics.guiHeight() - 21, 60, 58, 20, 20);
+                    blit(graphics, TEXTURE, graphics.guiWidth() / 2 + 100, graphics.guiHeight() - 21, 60, 58, 20, 20);
                 }
                 else
                 {
                     // Delegate to the chisel mode
-                    IPlayerInfo.get(player).chiselMode().createHotbarIcon((texture, u, v) -> graphics.blit(GuiPipeline.TEXTURED, texture, graphics.guiWidth() / 2 + 100, graphics.guiHeight() - 21, u, v, 20, 20));
+                    IPlayerInfo.get(player).chiselMode().createHotbarIcon((texture, u, v) -> blit(graphics, texture, graphics.guiWidth() / 2 + 100, graphics.guiHeight() - 21, u, v, 20, 20));
                 }
                 stack.popMatrix();
             }
@@ -264,10 +264,10 @@ public enum IngameOverlays
                 final int y = graphics.guiHeight() - barHeight;
                 final int texturePos = 36 + barHeight;
                 final int amount = Mth.ceil(Mth.clampedMap(hook.pullExhaustion, 0, 100, 0, barHeight + 1));
-                graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, uOffset, 36, 5, barHeight);
+                blit(graphics, TEXTURE, x, y, uOffset, 36, 5, barHeight);
                 if (amount > 0)
                 {
-                    graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, graphics.guiHeight() - amount, uOffset + 5, texturePos - amount, 5, amount);
+                    blit(graphics, TEXTURE, x, graphics.guiHeight() - amount, uOffset + 5, texturePos - amount, 5, amount);
                 }
             }
             else
@@ -275,10 +275,10 @@ public enum IngameOverlays
                 final int x = graphics.guiWidth() / 2 - 91;
                 final int y = graphics.guiHeight() - 29;
                 final int amount = Mth.ceil(Mth.clampedMap(hook.pullExhaustion, 0, 100, 0, 183));
-                graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 0, 111, 182, 5);
+                blit(graphics, TEXTURE, x, y, 0, 111, 182, 5);
                 if (amount > 0)
                 {
-                    graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 0, 116, amount, 5);
+                    blit(graphics, TEXTURE, x, y, 0, 116, amount, 5);
                 }
             }
         }
@@ -312,10 +312,10 @@ public enum IngameOverlays
             final int y = graphics.guiHeight() - barHeight;
             final int texturePos = 36 + barHeight;
             final int charge = (int) (localPlayer.getJumpRidingScale() * (float) (barHeight + 1));
-            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, uOffset, 36, 5, barHeight);
+            blit(graphics, TEXTURE, x, y, uOffset, 36, 5, barHeight);
             if (charge > 0)
             {
-                graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, graphics.guiHeight() - charge, uOffset + 5, texturePos - charge, 5, charge);
+                blit(graphics, TEXTURE, x, graphics.guiHeight() - charge, uOffset + 5, texturePos - charge, 5, charge);
             }
         }
     }
@@ -350,7 +350,7 @@ public enum IngameOverlays
 
         stack.pushMatrix();
         stack.translate(centerX - 91, y);
-        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, 0, 0, 0, 0, 81, 9);
+        blit(graphics, TEXTURE, 0, 0, 0, 0, 81, 9);
 
         float absorption = entity.getAbsorptionAmount();
         absorption = Float.isNaN(absorption) ? 0 : absorption;
@@ -358,13 +358,13 @@ public enum IngameOverlays
         float currentHealth = percentHealth * maxHealth;
         percentHealth = Mth.clamp(percentHealth, 0, 1);
 
-        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, 0, 0, 0, 9, (int) (81 * percentHealth), 9);
+        blit(graphics, TEXTURE, 0, 0, 0, 9, (int) (81 * percentHealth), 9);
 
         boolean isHurt = entity.getHealth() > 0.0F && entity.getHealth() < entity.getMaxHealth();
         boolean playerHasSaturation = entity instanceof Player player && player.getFoodData().getSaturationLevel() > 0;
         if ((playerHasSaturation && isHurt) || entity.hurtTime > 0 || entity.hasEffect(MobEffects.REGENERATION))
         {
-            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, 0, 0, 0, 29, 81, 9);
+            blit(graphics, TEXTURE, 0, 0, 0, 29, 81, 9);
         }
 
         float surplusPercent = Mth.clamp(percentHealth + (absorption / 20f) - 1, 0, 1);
@@ -372,7 +372,7 @@ public enum IngameOverlays
         {
             // fill up the yellow bar until you get a second full bar, then just fill it up
             float percent = Math.min(surplusPercent, 1);
-            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, 0, 0, 90, 9, (int) (81 * percent), 9);
+            blit(graphics, TEXTURE, 0, 0, 90, 9, (int) (81 * percent), 9);
         }
         stack.popMatrix();
 
@@ -439,10 +439,10 @@ public enum IngameOverlays
                     }
                     else
                     {
-                        graphics.blit(GuiPipeline.TEXTURED, IngameOverlays.TEXTURE, -8, 0, u, 40, 16, 16);
+                        blit(graphics, IngameOverlays.TEXTURE, -8, 0, u, 40, 16, 16);
 
                         stack.translate(0F, 0F);
-                        graphics.blit(GuiPipeline.TEXTURED, IngameOverlays.TEXTURE, -6, 14 - (int) (12 * familiarity), familiarity == 1.0F ? 114 : 94, 74 - (int) (12 * familiarity), 12, (int) (12 * familiarity));
+                        blit(graphics, IngameOverlays.TEXTURE, -6, 14 - (int) (12 * familiarity), familiarity == 1.0F ? 114 : 94, 74 - (int) (12 * familiarity), 12, (int) (12 * familiarity));
                     }
                     if (animal instanceof MammalProperties mammal && mammal.getPregnantTime() > 0 && mammal.isFertilized())
                     {
