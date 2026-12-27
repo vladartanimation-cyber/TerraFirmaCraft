@@ -67,7 +67,7 @@ public interface IFluidLoggable extends SimpleWaterloggedBlock, LiquidBlockConta
         if (containedFluid != Fluids.EMPTY)
         {
             level.setBlock(pos, state.setValue(getFluidProperty(), getFluidProperty().keyFor(Fluids.EMPTY)), 3);
-            return containedFluid.getFluidType().getBucket(new FluidStack(containedFluid, FluidHelpers.BUCKET_VOLUME));
+            return containedFluid.getBucket(new FluidStack(containedFluid, FluidHelpers.BUCKET_VOLUME));
         }
         return ItemStack.EMPTY;
     }
@@ -81,7 +81,7 @@ public interface IFluidLoggable extends SimpleWaterloggedBlock, LiquidBlockConta
         final Fluid containedFluid = state.getValue(getFluidProperty()).getFluid();
         if (containedFluid instanceof FlowingFluid flowingFluid)
         {
-            return flowingFluid.getSource(false);
+            return flowingFluid.getSource();
         }
         return containedFluid.defaultFluidState();
     }
