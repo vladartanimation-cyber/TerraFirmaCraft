@@ -18,6 +18,8 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -96,7 +98,7 @@ public class AqueductBlock extends HorizontalDirectionalBlock implements IFluidL
         return !state.isAir() && (state.getFluidState().isSource() || (state.getFluidState().hasProperty(FlowingFluid.LEVEL) && state.getFluidState().getValue(FlowingFluid.LEVEL) == 8));
     }
 
-    private static BlockState updateOpenSides(LevelAccessor level, BlockPos pos, BlockState state)
+    private static BlockState updateOpenSides(LevelReader level, BlockPos pos, BlockState state)
     {
         int openSides = 0;
         @Nullable Direction openDirection = null;
@@ -167,16 +169,18 @@ public class AqueductBlock extends HorizontalDirectionalBlock implements IFluidL
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving)
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston)
     {
-        if (newState.getBlock() != this && // When replacing with another block, aka air
-            state.getValue(getFluidProperty()).getFluid() != Fluids.EMPTY && // And the aqueduct currently has fluid
-            newState.getFluidState().getType().isSame(state.getValue(getFluidProperty()).getFluid())) // And we're replacing with the same fluid currently in the block
+        final BlockState newState = level.getBlockState(pos);
+        final Fluid containedFluid = state.getValue(getFluidProperty()).getFluid();
+        if (newState.getBlock() != this && containedFluid != Fluids.EMPTY && newState.getFluidState().getType().isSame(containedFluid))
         {
-            // Then, replace with a non-source block of the new fluid, if we can, or air if we can't.
-            final BlockState newFluidState = newState.getFluidState().getType() instanceof FlowingFluid fluid ? fluid.getFlowing(1, false).createLegacyBlock() : Blocks.AIR.defaultBlockState();
+            final BlockState newFluidState = newState.getFluidState().getType() instanceof FlowingFluid fluid
+                ? fluid.getFlowing(1, false).createLegacyBlock()
+                : Blocks.AIR.defaultBlockState();
             level.setBlock(pos, newFluidState, Block.UPDATE_CLIENTS);
         }
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
 
     @Override
@@ -189,13 +193,15 @@ public class AqueductBlock extends HorizontalDirectionalBlock implements IFluidL
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction direction, BlockState adjacentState, LevelAccessor level, BlockPos pos, BlockPos adjacentPos)
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction directionToNeighbour, BlockPos neighbourPos, BlockState neighbourState, RandomSource random)
     {
-        FluidHelpers.tickFluid(level, pos, state);
+        FluidHelpers.tickFluid(ticks, level, pos, state);
         final BlockState newState = updateOpenSides(level, pos, state);
-        if (state != newState || (state.getValue(getFluidProperty()).getFluid() == Fluids.EMPTY ? direction.getAxis().getPlane() == Direction.Plane.HORIZONTAL && state.getValue(DirectionPropertyBlock.getProperty(direction)) : direction == state.getValue(FACING)))
+        if (state != newState || (state.getValue(getFluidProperty()).getFluid() == Fluids.EMPTY
+            ? directionToNeighbour.getAxis().getPlane() == Direction.Plane.HORIZONTAL && state.getValue(DirectionPropertyBlock.getProperty(directionToNeighbour))
+            : directionToNeighbour == state.getValue(FACING)))
         {
-            level.scheduleTick(pos, this, LONG_TICK_DELAY);
+            ticks.scheduleTick(pos, this, LONG_TICK_DELAY);
         }
         return newState;
     }

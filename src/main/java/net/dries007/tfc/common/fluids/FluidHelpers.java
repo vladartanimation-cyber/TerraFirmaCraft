@@ -23,6 +23,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BucketPickup;
@@ -771,6 +773,25 @@ public final class FluidHelpers
         else if (tickWhenEmpty)
         {
             level.scheduleTick(pos, state.getBlock(), 1);
+        }
+    }
+
+    public static void tickFluid(ScheduledTickAccess ticks, LevelReader level, BlockPos pos, BlockState state)
+    {
+        tickFluid(ticks, level, pos, state, false);
+    }
+
+    public static void tickFluid(ScheduledTickAccess ticks, LevelReader level, BlockPos pos, BlockState state, boolean tickWhenEmpty)
+    {
+        final FluidState fluidState = state.getFluidState();
+        if (!fluidState.isEmpty())
+        {
+            final Fluid fluid = fluidState.getType();
+            ticks.scheduleTick(pos, fluid, fluid.getTickDelay(level));
+        }
+        else if (tickWhenEmpty)
+        {
+            ticks.scheduleTick(pos, state.getBlock(), 1);
         }
     }
 

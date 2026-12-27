@@ -213,12 +213,12 @@ public class ThatchBedBlock extends BedBlock implements EntityBlockExtension, IF
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving)
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston)
     {
-        if (state.getValue(PART) == BedPart.HEAD && !Helpers.isBlock(state, newState.getBlock()))
+        if (state.getValue(PART) == BedPart.HEAD)
         {
             level.getBlockEntity(pos, TFCBlockEntities.THATCH_BED.get()).ifPresent(ThatchBedBlockEntity::destroyBed);
         }
-        super.onRemove(state, level, pos, newState, isMoving);
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
 }
