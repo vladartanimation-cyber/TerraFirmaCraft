@@ -55,9 +55,8 @@
   "client": [
     "client.BreakingItemParticleMixin",
     "client.CameraMixin",
-    "client.ClientLevelMixin",
+    "client.EnvironmentAttributeProbeMixin",
     "client.CreateWorldScreenMixin",
-    "client.FogRendererMixin",
     "client.HangingSignEditScreenMixin",
     "client.ItemBlockRenderTypesMixin",
     "client.ItemColorsMixin",
