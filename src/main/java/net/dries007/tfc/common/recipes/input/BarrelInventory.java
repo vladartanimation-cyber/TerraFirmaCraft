@@ -7,12 +7,19 @@
 package net.dries007.tfc.common.recipes.input;
 
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeInput;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.dries007.tfc.common.capabilities.TFCFluidHandler;
 import net.dries007.tfc.common.capabilities.TFCItemHandler;
 
-public interface BarrelInventory extends TFCItemHandler, NonEmptyInput
+public interface BarrelInventory extends TFCItemHandler, RecipeInput
 {
+    @Override
+    default ItemStack getItem(int index)
+    {
+        return getStackInSlot(index);
+    }
+
     /**
      * Run an action while forcing the barrel's underlying state to be mutable, despite the sealed status. This should
      * only be used for updating the outputs on recipe completion, not for interacting with the barrel inventory via
