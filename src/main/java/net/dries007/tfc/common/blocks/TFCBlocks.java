@@ -46,6 +46,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.jetbrains.annotations.Nullable;
@@ -587,6 +588,16 @@ public final class TFCBlocks
     }
 
     public static boolean never(BlockState state, BlockGetter level, BlockPos pos)
+    {
+        return false;
+    }
+
+    public static boolean always(BlockState state, BlockGetter level, BlockPos pos, AABB bounds)
+    {
+        return true;
+    }
+
+    public static boolean never(BlockState state, BlockGetter level, BlockPos pos, AABB bounds)
     {
         return false;
     }

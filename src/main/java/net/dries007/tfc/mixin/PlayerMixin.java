@@ -65,7 +65,7 @@ public abstract class PlayerMixin extends Entity implements PlayerBridge
     @Inject(method = "tickRegeneration", at = @At("HEAD"), cancellable = true)
     private void onlyDoNaturalRegenerationOnServer(CallbackInfo ci)
     {
-        if (level().isClientSide)
+        if (level().isClientSide())
         {
             ci.cancel();
         }

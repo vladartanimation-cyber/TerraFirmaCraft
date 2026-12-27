@@ -216,7 +216,7 @@ public final class PlayerInfo extends net.minecraft.world.food.FoodData implemen
         }
 
         // Add nutrients and update the hunger value in NutritionData
-        if (!player.level().isClientSide)
+        if (!player.level().isClientSide())
         {
             nutrition.setHungerAndUpdate(getFoodLevel());
         }

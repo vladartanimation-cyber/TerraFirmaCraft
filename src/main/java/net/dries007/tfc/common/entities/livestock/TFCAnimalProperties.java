@@ -284,7 +284,7 @@ public interface TFCAnimalProperties extends GenderedRenderAnimal, BrainAnimalBe
 
     default void setGeneticSize(int size)
     {
-        getEntityData().set(animalData().geneticSize(), (byte) Mth.clamp(size, 1, 32));
+        getEntityData().set(animalData().geneticSize(), (byte) Math.clamp(size, 1, 32));
         final var instance = getEntity().getAttribute(Attributes.SCALE);
         if (instance != null)
         {
