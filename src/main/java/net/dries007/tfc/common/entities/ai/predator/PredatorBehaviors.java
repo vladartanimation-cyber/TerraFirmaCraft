@@ -114,7 +114,7 @@ public final class PredatorBehaviors
             instance.absent(MemoryModuleType.ATTACK_TARGET)
         ).apply(instance, attack -> (level, predator, time) -> {
             Optional<Activity> before = predator.getBrain().getActiveNonCoreActivity();
-            predator.getBrain().updateActivityFromSchedule(level.getDayTime(), level.getGameTime());
+            PredatorAi.updateDayNightActivity(predator);
             Optional<Activity> after = predator.getBrain().getActiveNonCoreActivity();
             if (before.isPresent() && after.isPresent() && before.get() == Activity.REST && after.get() != Activity.REST)
             {

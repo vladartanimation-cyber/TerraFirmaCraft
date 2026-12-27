@@ -55,13 +55,24 @@ public class PredatorAi
         initRestActivity(brain);
         initFightActivity(brain);
 
-        brain.setSchedule(predator.diurnal ? TFCBrain.DIURNAL.get() : TFCBrain.NOCTURNAL.get());
         brain.setCoreActivities(ImmutableSet.of(Activity.CORE));
         brain.setDefaultActivity(TFCBrain.HUNT.get());
         brain.setActiveActivityIfPossible(TFCBrain.HUNT.get());
-        brain.updateActivityFromSchedule(predator.level().getDayTime(), predator.level().getGameTime());
+        updateDayNightActivity(predator);
 
         return brain;
+    }
+
+    /**
+     * Replaces the removed Schedule/ScheduleBuilder API while retaining TFC's original
+     * 11,000-tick day/night split for diurnal and nocturnal predators.
+     */
+    public static void updateDayNightActivity(Predator predator)
+    {
+        final long dayTime = Math.floorMod(predator.level().getDayTime(), 24000L);
+        final boolean isDay = dayTime < 11000L;
+        final boolean shouldHunt = predator.diurnal == isDay;
+        predator.getBrain().setActiveActivityIfPossible(shouldHunt ? TFCBrain.HUNT.get() : Activity.REST);
     }
 
     public static void updateActivity(Predator predator)
@@ -73,7 +84,7 @@ public class PredatorAi
             Activity current = brain.getActiveNonCoreActivity().get();
             if (current == Activity.FIGHT && !brain.hasMemoryValue(MemoryModuleType.ATTACK_TARGET))
             {
-                brain.updateActivityFromSchedule(predator.level().getDayTime(), predator.level().getGameTime());
+                updateDayNightActivity(predator);
             }
             else if (current == Activity.AVOID && !brain.hasMemoryValue(MemoryModuleType.PACIFIED))
             {

@@ -212,8 +212,7 @@ public final class TerraFirmaCraft
             TFCFluids.registerFluidInteractions();
             IBellowsConsumer.registerDefaultOffsets();
             Wood.registerBlockSetTypes();
-            TFCBrain.initializeScheduleContents();
-            MetalItem.init();
+                MetalItem.init();
 
             TFCBlocks.registerFlowerPotFlowers();
             TFCBlocks.editBlockRequiredTools();

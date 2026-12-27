@@ -38,7 +38,6 @@ import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.client.TFCSounds;
 import net.dries007.tfc.client.particle.TFCParticles;
-import net.dries007.tfc.common.entities.ai.TFCBrain;
 import net.dries007.tfc.common.entities.ai.predator.PredatorAi;
 import net.dries007.tfc.common.entities.prey.WildAnimal;
 
@@ -73,7 +72,6 @@ public class Predator extends WildAnimal
     {
         super(type, level, sounds);
         this.diurnal = diurnal;
-        getBrain().setSchedule(diurnal ? TFCBrain.DIURNAL.get() : TFCBrain.NOCTURNAL.get());
         this.attack = sounds.attack().orElseThrow();
         this.sleeping = sounds.sleep().orElseThrow();
     }

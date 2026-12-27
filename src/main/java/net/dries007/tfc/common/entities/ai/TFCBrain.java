@@ -19,8 +19,6 @@ import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.schedule.Activity;
-import net.minecraft.world.entity.schedule.Schedule;
-import net.minecraft.world.entity.schedule.ScheduleBuilder;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -38,7 +36,6 @@ public class TFCBrain
 {
     public static final DeferredRegister<Activity> ACTIVITIES = DeferredRegister.create(Registries.ACTIVITY, TerraFirmaCraft.MOD_ID);
     public static final DeferredRegister<MemoryModuleType<?>> MEMORY_TYPES = DeferredRegister.create(Registries.MEMORY_MODULE_TYPE, TerraFirmaCraft.MOD_ID);
-    public static final DeferredRegister<Schedule> SCHEDULES = DeferredRegister.create(Registries.SCHEDULE, TerraFirmaCraft.MOD_ID);
     public static final DeferredRegister<SensorType<?>> SENSOR_TYPES = DeferredRegister.create(Registries.SENSOR_TYPE, TerraFirmaCraft.MOD_ID);
     public static final DeferredRegister<PoiType> POI_TYPES = DeferredRegister.create(Registries.POINT_OF_INTEREST_TYPE, TerraFirmaCraft.MOD_ID);
 
@@ -54,8 +51,6 @@ public class TFCBrain
     public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<PackPredator>> ALPHA = registerMemory("alpha");
     public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Integer>> WAKEUP_TICKS = registerMemory("wakeup_ticks", Codec.INT);
 
-    public static final DeferredHolder<Schedule, Schedule> DIURNAL = registerSchedule("diurnal");
-    public static final DeferredHolder<Schedule, Schedule> NOCTURNAL = registerSchedule("nocturnal");
 
     public static final DeferredHolder<SensorType<?>, SensorType<DelegatingTemptingSensor>> TEMPTATION_SENSOR = registerSensorType("tempt", DelegatingTemptingSensor::new);
     public static final DeferredHolder<SensorType<?>, SensorType<NearestNestBoxSensor>> NEST_BOX_SENSOR = registerSensorType("nearest_nest_box", NearestNestBoxSensor::new);
@@ -95,14 +90,4 @@ public class TFCBrain
         return MEMORY_TYPES.register(name, () -> new MemoryModuleType<>(Optional.of(codec)));
     }
 
-    public static DeferredHolder<Schedule, Schedule> registerSchedule(String name)
-    {
-        return SCHEDULES.register(name, Schedule::new);
-    }
-
-    public static void initializeScheduleContents()
-    {
-        new ScheduleBuilder(DIURNAL.get()).changeActivityAt(0, HUNT.get()).changeActivityAt(11000, Activity.REST).build();
-        new ScheduleBuilder(NOCTURNAL.get()).changeActivityAt(0, Activity.REST).changeActivityAt(11000, HUNT.get()).build();
-    }
 }
