@@ -122,7 +122,7 @@ public abstract class DoubleCropBlock extends CropBlock
     }
 
     @Override
-    public void playerDestroy(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state, @Nullable BlockEntity tile, ItemStack stack)
+    public void playerDestroy(ServerLevel level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity tile, ItemStack stack)
     {
         super.playerDestroy(level, player, pos, Blocks.AIR.defaultBlockState(), tile, stack);
     }
