@@ -47,7 +47,7 @@ public record KnappingType(
 ) implements IRecipePredicate<ItemStack>
 {
     public static final Codec<KnappingType> CODEC = RecordCodecBuilder.create(i -> i.group(
-        SizedIngredient.FLAT_CODEC.fieldOf("input").forGetter(c -> c.inputItem),
+        SizedIngredient.NESTED_CODEC.fieldOf("input").forGetter(c -> c.inputItem),
         Codec.INT.optionalFieldOf("amount_to_consume").forGetter(c -> c.amountToConsume == c.inputItem.count() ? Optional.empty() : Optional.of(c.amountToConsume)),
         SoundEvent.CODEC.fieldOf("click_sound").forGetter(c -> c.clickSound),
         Codec.BOOL.fieldOf("consume_after_complete").forGetter(c -> c.consumeAfterComplete),
