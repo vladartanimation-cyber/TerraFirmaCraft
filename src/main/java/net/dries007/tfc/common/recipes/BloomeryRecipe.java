@@ -27,7 +27,7 @@ public class BloomeryRecipe implements INoopInputRecipe
 {
     public static final MapCodec<BloomeryRecipe> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
         SizedFluidIngredient.CODEC.fieldOf("fluid").forGetter(c -> c.inputFluid),
-        SizedIngredient.FLAT_CODEC.fieldOf("catalyst").forGetter(c -> c.catalyst),
+        SizedIngredient.NESTED_CODEC.fieldOf("catalyst").forGetter(c -> c.catalyst),
         ItemStackProvider.CODEC.fieldOf("result").forGetter(c -> c.result),
         Codec.INT.fieldOf("duration").forGetter(c -> c.duration)
     ).apply(i, BloomeryRecipe::new));
