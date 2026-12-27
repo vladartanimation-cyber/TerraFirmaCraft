@@ -39,6 +39,8 @@ import net.dries007.tfc.common.blocks.TFCBlockStateProperties;
 import net.dries007.tfc.common.fluids.FluidProperty;
 import net.dries007.tfc.common.fluids.TFCFluids;
 import net.dries007.tfc.util.Helpers;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.redstone.Orientation;
 import net.dries007.tfc.util.registry.RegistryPlant;
 
 public abstract class RotatableWaterPlantBlock extends WaterPlantBlock
@@ -81,7 +83,7 @@ public abstract class RotatableWaterPlantBlock extends WaterPlantBlock
     }
 
     @Override
-    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block blockIn, BlockPos fromPos, boolean isMoving)
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, @Nullable Orientation orientation, boolean movedByPiston)
     {
         if (!canSurvive(state, level, pos))
         {
@@ -90,7 +92,7 @@ public abstract class RotatableWaterPlantBlock extends WaterPlantBlock
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction direction, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos)
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos currentPos, Direction direction, BlockPos facingPos, BlockState facingState, RandomSource random)
     {
         if (direction.getOpposite() == state.getValue(FACING) && !Helpers.isBlock(facingState, TFCTags.Blocks.ANEMONE_PLANTABLE_ON))
         {
@@ -152,7 +154,7 @@ public abstract class RotatableWaterPlantBlock extends WaterPlantBlock
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random)
     {
-        if (!level.isClientSide && level.getFluidState(pos).getType().isSame(TFCFluids.SALT_WATER.getSource()))
+        if (!level.isClientSide && level.getFluidState(pos).getType() == TFCFluids.SALT_WATER.getSource())
         {
             if (level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(pos.getCenter(), 1, 1, 1)).isEmpty())
             {

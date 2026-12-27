@@ -38,7 +38,7 @@ public class EmergentPlantFeature extends TFCFeature<BlockConfig<TallWaterPlantB
         final BlockPos pos = context.origin();
 
         final Fluid fluidTop = level.getFluidState(pos.above()).getType();
-        if (fluidTop.isSame(Fluids.EMPTY) && EnvironmentHelpers.isWorldgenReplaceable(level, pos) && EnvironmentHelpers.isWorldgenReplaceable(level, pos.above()))
+        if (fluidTop == Fluids.EMPTY && EnvironmentHelpers.isWorldgenReplaceable(level, pos) && EnvironmentHelpers.isWorldgenReplaceable(level, pos.above()))
         {
             context.config().block().placeTwoHalves(level, pos, 2, context.random());
         }

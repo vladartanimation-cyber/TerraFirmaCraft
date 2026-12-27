@@ -51,7 +51,7 @@ public class RotatableWaterPlantFeature extends TFCFeature<BlockConfig<Rotatable
             if (state.canSurvive(level, pos))
             {
                 final Fluid fluidAt = level.getFluidState(pos).getType();
-                final boolean isOpen = fluidAt.isSame(TFCFluids.SALT_WATER.getSource());
+                final boolean isOpen = fluidAt == TFCFluids.SALT_WATER.getSource();
                 final BlockState waterloggedState = FluidHelpers.fillWithFluid(state, fluidAt);
                 if (waterloggedState != null)
                 {

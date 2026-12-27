@@ -32,6 +32,7 @@ import net.dries007.tfc.common.fluids.FluidHelpers;
 import net.dries007.tfc.common.fluids.FluidProperty;
 import net.dries007.tfc.common.fluids.IFluidLoggable;
 import net.dries007.tfc.util.Helpers;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.dries007.tfc.util.registry.RegistryPlant;
 
 public abstract class TallWaterPlantBlock extends TFCTallGrassBlock implements IFluidLoggable
@@ -64,10 +65,10 @@ public abstract class TallWaterPlantBlock extends TFCTallGrassBlock implements I
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos)
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random)
     {
-        FluidHelpers.tickFluid(level, currentPos, state);
-        return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+        FluidHelpers.tickFluid(ticks, level, currentPos, state);
+        return super.updateShape(state, level, ticks, currentPos, facing, facingPos, facingState, random);
     }
 
     @Override
@@ -76,7 +77,7 @@ public abstract class TallWaterPlantBlock extends TFCTallGrassBlock implements I
         BlockState belowState = level.getBlockState(pos.below());
         if (state.getValue(PART) == Part.LOWER)
         {
-            if (state.getValue(getFluidProperty()).getFluid().getFluidType().isAir())
+            if (state.getValue(getFluidProperty()).getFluid() == Fluids.EMPTY)
                 return false;
             if (Helpers.isBlock(state, TFCTags.Blocks.HALOPHYTE))
             {
@@ -120,7 +121,7 @@ public abstract class TallWaterPlantBlock extends TFCTallGrassBlock implements I
             return null;
         }
 
-        return pos.getY() < context.getLevel().getMaxBuildHeight() - 1 && context.getLevel().getBlockState(pos.above()).canBeReplaced(context) ? state : null;
+        return pos.getY() < context.getLevel().getMaxY() - 1 && context.getLevel().getBlockState(pos.above()).canBeReplaced(context) ? state : null;
     }
 
     @Override
@@ -167,7 +168,7 @@ public abstract class TallWaterPlantBlock extends TFCTallGrassBlock implements I
         final BlockPos posAbove = pos.above();
         final Fluid fluidBottom = level.getFluidState(pos).getType();
         final Fluid fluidTop = level.getFluidState(posAbove).getType();
-        if (!fluidBottom.isSame(Fluids.EMPTY))
+        if (!fluidBottom != Fluids.EMPTY)
         {
             final BlockState state = FluidHelpers.fillWithFluid(defaultBlockState().setValue(PART, Part.LOWER), fluidBottom);
             final BlockState stateUp = FluidHelpers.fillWithFluid(defaultBlockState().setValue(PART, Part.UPPER), fluidTop);
