@@ -198,6 +198,12 @@ public final class RecipeHelpers
     }
 
     @Nullable
+    public static <R extends Recipe<?> & IRecipePredicate<C>, C> RecipeHolder<R> getHolder(RecipeMap recipes, Supplier<RecipeType<R>> recipeType, C input)
+    {
+        return getHolder(getRecipes(recipes, recipeType), input);
+    }
+
+    @Nullable
     private static <R extends Recipe<?> & IRecipePredicate<C>, C> RecipeHolder<R> getHolder(Collection<RecipeHolder<R>> recipes, C input)
     {
         for (RecipeHolder<R> recipe : recipes)
