@@ -2,7 +2,13 @@
   "__comment__": "This file was automatically created by mcresources",
   "variants": {
     "": {
-      "model": "tfc:block/plant/allium_dynamic"
+      "type": "tfc:plant",
+      "dormant": "tfc:block/plant/allium_3",
+      "sprouting": "tfc:block/plant/allium_4",
+      "budding": "tfc:block/plant/allium_5",
+      "blooming": "tfc:block/plant/allium_0",
+      "seeding": "tfc:block/plant/allium_1",
+      "dying": "tfc:block/plant/allium_2"
     }
   }
 }
