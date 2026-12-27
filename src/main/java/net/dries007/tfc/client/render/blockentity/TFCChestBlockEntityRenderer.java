@@ -6,14 +6,14 @@
 
 package net.dries007.tfc.client.render.blockentity;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.ChestRenderer;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.renderer.blockentity.state.ChestRenderState;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.properties.ChestType;
+import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.blockentities.TFCChestBlockEntity;
 import net.dries007.tfc.common.blockentities.TFCTrappedChestBlockEntity;
@@ -31,34 +31,26 @@ public class TFCChestBlockEntityRenderer extends ChestRenderer<TFCChestBlockEnti
     private static String chooseForType(ChestType type, String single, String left, String right)
     {
         return switch (type)
-            {
-                case LEFT -> left;
-                case RIGHT -> right;
-                case SINGLE -> single;
-            };
+        {
+            case LEFT -> left;
+            case RIGHT -> right;
+            case SINGLE -> single;
+        };
     }
-
-    private String wood;
 
     public TFCChestBlockEntityRenderer(BlockEntityRendererProvider.Context context)
     {
         super(context);
-        wood = "oak";
     }
 
     @Override
-    public void render(TFCChestBlockEntity be, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int combinedLight, int combinedOverlay)
+    protected @Nullable SpriteId getCustomSprite(TFCChestBlockEntity blockEntity, ChestRenderState renderState)
     {
-        if (be.getBlockState().getBlock() instanceof TFCChestBlock chestBlock)
+        if (blockEntity.getBlockState().getBlock() instanceof TFCChestBlock chestBlock)
         {
-            wood = chestBlock.getTextureLocation();
+            final String texture = "entity/chest/" + getFolder(blockEntity, renderState.type) + "/" + chestBlock.getTextureLocation();
+            return new SpriteId(Sheets.CHEST_SHEET, Helpers.identifier(texture));
         }
-        super.render(be, partialTicks, poseStack, buffer, combinedLight, combinedOverlay);
-    }
-
-    @Override
-    protected Material getMaterial(TFCChestBlockEntity blockEntity, ChestType chestType)
-    {
-        return new Material(Sheets.CHEST_SHEET, Helpers.identifier("entity/chest/" + getFolder(blockEntity, chestType) + "/" + wood));
+        return null;
     }
 }
