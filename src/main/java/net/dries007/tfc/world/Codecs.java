@@ -29,7 +29,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfiguration;
+
 import net.minecraft.world.level.material.Fluid;
 
 import net.dries007.tfc.util.collections.IWeighted;
@@ -64,7 +64,7 @@ public final class Codecs extends ExtraCodecs
         Codecs.weightedCodec(Codecs.BLOCK_STATE, "block").fieldOf("with")
     ).codec());
 
-    public static final Codec<BlockStateConfiguration> BLOCK_STATE_CONFIG = BLOCK_STATE.fieldOf("state").xmap(BlockStateConfiguration::new, c -> c.state).codec();
+    public static final Codec<net.dries007.tfc.world.feature.TFCBlockStateConfig> BLOCK_STATE_CONFIG = net.dries007.tfc.world.feature.TFCBlockStateConfig.CODEC;
 
     /**
      * Creates a codec for a given registry which does not default

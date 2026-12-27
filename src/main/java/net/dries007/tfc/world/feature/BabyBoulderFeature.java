@@ -7,7 +7,7 @@
 package net.dries007.tfc.world.feature;
 
 import java.util.function.Supplier;
-import com.mojang.serialization.Codec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -18,9 +18,9 @@ import net.dries007.tfc.util.Helpers;
 
 public class BabyBoulderFeature extends BouldersFeature
 {
-    public BabyBoulderFeature(Codec<BoulderConfig> codec)
+    public BabyBoulderFeature(BoulderConfig config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override

@@ -11,12 +11,12 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
+
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.world.Codecs;
 
-public record BlockStateMapConfig(Map<Block, BlockState> states) implements FeatureConfiguration
+public record BlockStateMapConfig(Map<Block, BlockState> states)
 {
     public static final Codec<BlockStateMapConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 
