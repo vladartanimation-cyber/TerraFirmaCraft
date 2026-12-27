@@ -198,12 +198,12 @@ public final class FruitBlocks
 
         public Block createBranch()
         {
-            return new FruitTreeBranchBlock(ExtendedProperties.of(MapColor.WOOD).sound(BlockSoundSets.SCAFFOLDING).randomTicks().strength(1.0f).pushReaction(PushReaction.DESTROY).flammableLikeLogs(), ClimateRanges.FRUIT_TREES.get(this));
+            return new FruitTreeBranchBlock(ExtendedProperties.of(MapColor.WOOD).sound(BlockSoundSets.SCAFFOLDING).randomTicks().strength(1.0f).pushReaction(PushReaction.POPPED).flammableLikeLogs(), ClimateRanges.FRUIT_TREES.get(this));
         }
 
         public Block createGrowingBranch()
         {
-            return new GrowingFruitTreeBranchBlock(ExtendedProperties.of(MapColor.WOOD).sound(BlockSoundSets.SCAFFOLDING).randomTicks().strength(1.0f).pushReaction(PushReaction.DESTROY).blockEntity(TFCBlockEntities.TICK_COUNTING_PLANT).flammableLikeLogs().cloneEmpty(), TFCBlocks.FRUIT_TREE_BRANCHES.get(this), TFCBlocks.FRUIT_TREE_LEAVES.get(this), ClimateRanges.FRUIT_TREES.get(this));
+            return new GrowingFruitTreeBranchBlock(ExtendedProperties.of(MapColor.WOOD).sound(BlockSoundSets.SCAFFOLDING).randomTicks().strength(1.0f).pushReaction(PushReaction.POPPED).blockEntity(TFCBlockEntities.TICK_COUNTING_PLANT).flammableLikeLogs().cloneEmpty(), TFCBlocks.FRUIT_TREE_BRANCHES.get(this), TFCBlocks.FRUIT_TREE_LEAVES.get(this), ClimateRanges.FRUIT_TREES.get(this));
         }
 
         public BlockItem createSaplingItem(Block block)
