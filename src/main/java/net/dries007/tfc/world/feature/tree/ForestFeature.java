@@ -23,7 +23,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 
 import org.jetbrains.annotations.Nullable;
@@ -107,7 +106,7 @@ public class ForestFeature extends TFCFeature<ForestConfig>
                 }
                 mutablePos.setY(level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, mutablePos.getX(), mutablePos.getZ()) + random.nextInt(2));
             }
-            ConfiguredFeature<?, ?> feature;
+            Feature feature;
             final int oldChance = entry.oldGrowthChance();
             final int deadChance = entry.deadChance();
             final float blockTemp = EnvironmentHelpers.adjustAvgTempForElev(mutablePos.getY(), data.getAverageSeaLevelTemp(mutablePos));
@@ -380,7 +379,7 @@ public class ForestFeature extends TFCFeature<ForestConfig>
         final int elevation = pos.getY();
         final float averageTemperature = EnvironmentHelpers.adjustAvgTempForElev(elevation, chunkData.getAverageSeaLevelTemp(pos));
 
-        return config.entries().stream().map(configuredFeature -> configuredFeature.value().config()).map(cfg -> (ForestConfig.Entry) cfg)
+        return config.entries().stream().map(holder -> holder.value()).map(ForestFeature.Entry.class::cast).map(ForestFeature.Entry::config)
             .filter(entry -> entry.isValid(averageTemperature, groundwater, rainVariance, elevation))
             .sorted(Comparator.comparingDouble(entry -> entry.distanceFromMean(averageTemperature, groundwater, rainVariance, elevation)))
             .collect(Collectors.toList());
