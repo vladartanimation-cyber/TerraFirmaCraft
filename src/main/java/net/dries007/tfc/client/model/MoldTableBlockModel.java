@@ -45,7 +45,7 @@ public final class MoldTableBlockModel extends DelegateBlockStateModel
 {
     private static final Map<Identifier, StandaloneModelKey<BlockStateModel>> MOLD_MODEL_KEYS = new HashMap<>();
 
-    private MoldTableBlockStateModel(BlockStateModel delegate)
+    private MoldTableBlockModel(BlockStateModel delegate)
     {
         super(delegate);
     }
