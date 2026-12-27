@@ -6,7 +6,8 @@
 
 package net.dries007.tfc.client.screen.button;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 
@@ -34,8 +35,8 @@ public class NextPageButton extends Button
     }
 
     @Override
-    public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick)
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics)
     {
-        graphics.blit(AnvilPlanScreen.BACKGROUND, getX(), getY(), left ? 201 : 212, 3, 9, 13, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, AnvilPlanScreen.BACKGROUND, getX(), getY(), left ? 201 : 212, 3, 9, 13, 256, 256);
     }
 }
