@@ -10,6 +10,7 @@ import com.mojang.logging.LogUtils;
 import net.dries007.tfc.common.component.glass.GlassOperation;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -97,6 +98,7 @@ public final class TerraFirmaCraft
     public static final boolean THE_ONE_PROBE = ModList.get().isLoaded("theoneprobe");
 
     public static final ResourceKey<WorldPreset> PRESET = ResourceKey.create(Registries.WORLD_PRESET, Helpers.identifier("overworld"));
+    public static final ResourceKey<DimensionType> OVERWORLD_DIMENSION_TYPE = ResourceKey.create(Registries.DIMENSION_TYPE, Helpers.identifier("overworld"));
 
     private @Nullable Throwable syncLoadError;
 
