@@ -668,11 +668,10 @@ public final class RenderHelpers
     /**
      * Renders a solid rectangle over the region {@code [x, y] x [x + width, y + height]}, composed of the given sprite. The sprite is assumed to have a regular width and height of {@code spriteWidth x spriteHeight}. This will tile the given texture as many times as necessary to cover the region.
      */
-    public static void fillAreaWithSprite(GuiGraphicsExtractor graphics, TextureAtlasSprite sprite, int x, int y, int regionWidth, int regionHeight, int spriteWidth, int spriteHeight)
+    public static void fillAreaWithSprite(GuiGraphicsExtractor graphics, TextureAtlasSprite sprite, int x, int y, int regionWidth, int regionHeight, int spriteWidth, int spriteHeight, int color)
     {
         final int tileWidth = Helpers.ceilDiv(regionWidth, spriteWidth);
         final int tileHeight = Helpers.ceilDiv(regionHeight, spriteHeight);
-        final int color = getFluidColorFromSprite(sprite);
 
         for (int tileX = 0; tileX < tileWidth; tileX++)
         {
