@@ -142,9 +142,9 @@ public interface IFarmland
 
     default void loadNutrients(CompoundTag nbt)
     {
-        setNutrient(NITROGEN, nbt.getFloat("n"));
-        setNutrient(PHOSPHOROUS, nbt.getFloat("p"));
-        setNutrient(POTASSIUM, nbt.getFloat("k"));
+        setNutrient(NITROGEN, nbt.getFloatOr("n", 0f));
+        setNutrient(PHOSPHOROUS, nbt.getFloatOr("p", 0f));
+        setNutrient(POTASSIUM, nbt.getFloatOr("k", 0f));
     }
 
     default void loadNutrientsWithoutSync(CompoundTag nbt)
@@ -156,7 +156,7 @@ public interface IFarmland
 
     default void loadAdditionalWaterWithoutSync(CompoundTag nbt)
     {
-        setAdditionalWaterWithoutSync(nbt.getFloat("water"));
+        setAdditionalWaterWithoutSync(nbt.getFloatOr("water", 0f));
     }
 
     default void saveAdditionalWater(CompoundTag nbt)
