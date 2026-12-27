@@ -544,7 +544,7 @@ public final class ClientEventHandler
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.CHANNEL.holder(), ctx -> new ChannelBlockEntityRenderer());
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.MOLD_TABLE.holder(), ctx -> new MoldBlockEntityRenderer());
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.CALENDAR_CLOCK.holder(), CalendarClockBlockEntityRenderer::new);
-        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.POWDERKEG.holder(), ctx -> new PowderkegBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.POWDERKEG.holder(), PowderkegBlockEntityRenderer::new);
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.BUOY.holder(), ctx -> new BuoyBlockEntityRenderer());
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.LOBSTER_TRAP.holder(), ctx -> new LobsterTrapBlockEntityRenderer());
     }
