@@ -22,20 +22,17 @@ public class MongooseRenderer extends SimpleMobRenderer<Pest, MongooseModel>
     }
 
     @Override
-    protected void setupRotations(Pest entity, PoseStack poseStack, float bob, float yBodyRot, float partialTick, float scale)
+    @Override
+    protected void setupRotations(TFCAnimalRenderState state, PoseStack poseStack, float bodyRot, float entityScale)
     {
-        super.setupRotations(entity, poseStack, bob, yBodyRot, partialTick, scale);
-        if (entity.isClimbing())
+        super.setupRotations(state, poseStack, bodyRot, entityScale);
+        if (state.isClimbing)
         {
-            poseStack.pushPose();
             poseStack.mulPose(Axis.ZP.rotationDegrees(90f));
-            poseStack.popPose();
         }
-        if (entity.draggingAnimation.isStarted())
+        if (state.draggingAnimation.isStarted())
         {
-            poseStack.pushPose();
             poseStack.mulPose(Axis.YP.rotationDegrees(180f));
-            poseStack.popPose();
         }
     }
 }

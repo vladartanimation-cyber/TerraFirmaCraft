@@ -119,6 +119,7 @@ public class SimpleMobRenderer<T extends Mob, M extends EntityModel<? super TFCA
             state.searchingAnimation.copyFrom(pest.searchingAnimation);
             state.sniffingAnimation.copyFrom(pest.sniffingAnimation);
             state.draggingAnimation.copyFrom(pest.draggingAnimation);
+            state.isClimbing = pest.isClimbing();
         }
         if (entity instanceof Manatee manatee)
         {
