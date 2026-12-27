@@ -93,12 +93,6 @@ public class HoldingMinecart extends AbstractMinecart
     }
 
     @Override
-    public Type getMinecartType()
-    {
-        return Type.CHEST;
-    }
-
-    @Override
     protected void addAdditionalSaveData(CompoundTag tag)
     {
         super.addAdditionalSaveData(tag);
