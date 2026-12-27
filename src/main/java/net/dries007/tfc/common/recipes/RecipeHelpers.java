@@ -13,6 +13,7 @@ import java.util.function.BiPredicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.Holder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -131,7 +132,7 @@ public final class RecipeHelpers
 
     public static Stream<Item> stream(Ingredient ingredient)
     {
-        return Arrays.stream(ingredient.getItems()).map(ItemStack::getItem);
+        return ingredient.items().map(Holder::value);
     }
 
     public static Collection<Fluid> fluidKeys(FluidIngredient ingredient)
@@ -146,7 +147,7 @@ public final class RecipeHelpers
 
     public static Stream<Fluid> stream(FluidIngredient ingredient)
     {
-        return Arrays.stream(ingredient.getStacks()).map(FluidStack::getFluid);
+        return ingredient.fluids().stream().map(Holder::value);
     }
 
     @Nullable
