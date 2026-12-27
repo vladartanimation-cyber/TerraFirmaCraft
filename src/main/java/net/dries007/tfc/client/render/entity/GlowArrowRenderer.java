@@ -9,14 +9,15 @@ package net.dries007.tfc.client.render.entity;
 import net.minecraft.client.renderer.entity.ArrowRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.client.renderer.entity.state.ArrowRenderState;
 
 import net.dries007.tfc.common.entities.misc.GlowArrow;
 import net.dries007.tfc.util.Helpers;
 
-public class GlowArrowRenderer extends ArrowRenderer<GlowArrow>
+public class GlowArrowRenderer extends ArrowRenderer<GlowArrow, ArrowRenderState>
 {
-    public static final ResourceLocation LOCATION = Helpers.identifier("textures/entity/projectiles/glow_arrow.png");
+    public static final Identifier LOCATION = Helpers.identifier("textures/entity/projectiles/glow_arrow.png");
 
     public GlowArrowRenderer(EntityRendererProvider.Context context)
     {
@@ -24,7 +25,7 @@ public class GlowArrowRenderer extends ArrowRenderer<GlowArrow>
     }
 
     @Override
-    public ResourceLocation getTextureLocation(GlowArrow arrow)
+    protected Identifier getTextureLocation(ArrowRenderState state)
     {
         return LOCATION;
     }

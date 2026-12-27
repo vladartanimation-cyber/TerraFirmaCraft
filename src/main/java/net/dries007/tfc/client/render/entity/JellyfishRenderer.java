@@ -7,35 +7,33 @@
 package net.dries007.tfc.client.render.entity;
 
 import java.util.Map;
+import java.util.EnumMap;
 
-import com.google.common.collect.Maps;
 
 import net.dries007.tfc.client.RenderHelpers;
 import net.dries007.tfc.client.model.entity.JellyfishModel;
 import net.dries007.tfc.common.entities.aquatic.Jellyfish;
 import net.dries007.tfc.common.entities.aquatic.Jellyfish.Type;
-import net.minecraft.Util;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class JellyfishRenderer extends SimpleMobRenderer<Jellyfish, JellyfishModel>
 {
-    private static final Map<Type, ResourceLocation> LOCATION_BY_TYPE = Util.make(Maps.newEnumMap(Type.class), (map) -> {
-        map.put(Type.BLUE, RenderHelpers.animalTexture("jellyfish_blue"));
-        map.put(Type.RED, RenderHelpers.animalTexture("jellyfish_red"));
-        map.put(Type.YELLOW, RenderHelpers.animalTexture("jellyfish_yellow"));
-        map.put(Type.PURPLE, RenderHelpers.animalTexture("jellyfish_purple"));
-        map.put(Type.ORANGE, RenderHelpers.animalTexture("jellyfish_orange"));
-    });
+    private static final Map<Type, Identifier> LOCATION_BY_TYPE = new EnumMap<>(Type.class);
+
+    static
+    {
+        LOCATION_BY_TYPE.put(Type.BLUE, RenderHelpers.animalTexture("jellyfish_blue"));
+        LOCATION_BY_TYPE.put(Type.RED, RenderHelpers.animalTexture("jellyfish_red"));
+        LOCATION_BY_TYPE.put(Type.YELLOW, RenderHelpers.animalTexture("jellyfish_yellow"));
+        LOCATION_BY_TYPE.put(Type.PURPLE, RenderHelpers.animalTexture("jellyfish_purple"));
+        LOCATION_BY_TYPE.put(Type.ORANGE, RenderHelpers.animalTexture("jellyfish_orange"));
+    }
 
     public JellyfishRenderer(EntityRendererProvider.Context ctx)
     {
-        super(ctx, new JellyfishModel(RenderHelpers.bakeSimple(ctx, "jellyfish")), "jellyfish", 0.3f, false, 1f, false, false, null);
+        super(ctx, new JellyfishModel(RenderHelpers.bakeSimple(ctx, "jellyfish")), "jellyfish", 0.3f, false, 1f, false, false, entity -> LOCATION_BY_TYPE.get(entity.getVariant()));
     }
 
-    @Override
-    public ResourceLocation getTextureLocation(Jellyfish jellyfish)
-    {
-        return LOCATION_BY_TYPE.get(jellyfish.getVariant());
-    }
+
 }
