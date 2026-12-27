@@ -312,6 +312,8 @@ public final class ClientEventHandler
 
     public static void init(ModContainer mod, IEventBus bus)
     {
+        TFCClimateDebugEntry.REGISTRY.register(bus);
+        bus.addListener(TFCClimateDebugEntry::appendToProfiles);
         bus.addListener(ClientEventHandler::clientSetup);
         bus.addListener(ClientEventHandler::registerModelLoaders);
         bus.addListener(ClientEventHandler::registerSpecialModels);
