@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "tfc:item/plant/white_cedar_krummholz",
+    "tints": [
+      {
+        "type": "tfc:foliage"
+      }
+    ]
+  }
+}

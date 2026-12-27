@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "tfc:item/wild_crop/lentil",
+    "tints": [
+      {
+        "type": "tfc:grass"
+      }
+    ]
+  }
+}

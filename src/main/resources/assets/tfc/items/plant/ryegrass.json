@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "tfc:item/plant/ryegrass",
+    "tints": [
+      {
+        "type": "tfc:grass"
+      }
+    ]
+  }
+}

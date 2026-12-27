@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "tfc:item/wood/fallen_leaves/willow",
+    "tints": [
+      {
+        "type": "tfc:foliage"
+      }
+    ]
+  }
+}

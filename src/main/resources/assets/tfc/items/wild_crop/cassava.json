@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "tfc:item/wild_crop/cassava",
+    "tints": [
+      {
+        "type": "tfc:grass"
+      }
+    ]
+  }
+}

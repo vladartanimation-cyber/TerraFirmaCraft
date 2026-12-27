@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "tfc:item/wood/fallen_leaves/sequoia",
+    "tints": [
+      {
+        "type": "tfc:foliage"
+      }
+    ]
+  }
+}

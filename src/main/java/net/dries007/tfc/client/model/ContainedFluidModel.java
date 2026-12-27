@@ -53,9 +53,6 @@ import net.neoforged.neoforge.client.model.ExtraFaceData;
 import net.neoforged.neoforge.client.model.UnbakedElementsHelper;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.client.fluid.FluidTintSource;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.dries007.tfc.common.fluids.FluidHelpers;
@@ -96,13 +93,6 @@ public class ContainedFluidModel implements ItemModel {
             NeoForgeRenderTypes.getItemTranslucentUnlit(TextureAtlas.LOCATION_ITEMS),
             NeoForgeRenderTypes.getItemGlintTranslucentUnlit(TextureAtlas.LOCATION_ITEMS),
             NeoForgeRenderTypes.getItemGlintSpecialTranslucentUnlit(TextureAtlas.LOCATION_ITEMS));
-
-    public static final ItemColor COLOR = (stack, tintIndex) -> {
-        if (tintIndex != 1) return 0xFFFFFFFF;
-        final FluidStack fluid = FluidHelpers.getContainedFluidInTank(stack);
-        if (fluid.isEmpty()) return 0xFFFFFFFF;
-        return IClientFluidTypeExtensions.of(fluid.getFluid()).getTintColor(fluid);
-    };
 
     private final Unbaked unbakedModel;
     private final BakingContext bakingContext;

@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "tfc:item/wild_crop/yellow_bell_pepper",
+    "tints": [
+      {
+        "type": "tfc:grass"
+      }
+    ]
+  }
+}

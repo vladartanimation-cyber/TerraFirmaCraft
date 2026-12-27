@@ -1,0 +1,10 @@
+{
+  "model": {
+    "type": "tfc:fluid_container",
+    "fluid": "minecraft:empty",
+    "textures": {
+      "base": "tfc:item/bucket/silica_glass_bottle",
+      "fluid": "tfc:item/bucket/glass_bottle_overlay"
+    }
+  }
+}

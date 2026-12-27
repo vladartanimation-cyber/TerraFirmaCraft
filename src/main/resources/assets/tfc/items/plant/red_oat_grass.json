@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "tfc:item/plant/red_oat_grass",
+    "tints": [
+      {
+        "type": "tfc:grass"
+      }
+    ]
+  }
+}

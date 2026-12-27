@@ -1388,6 +1388,7 @@ def generate(rm: ResourceManager):
             block = rm.block(('wild_crop', crop)).with_lang(lang('Wild %s', crop))
             block.with_block_model(textures={'crop': 'tfc:block/crop/%s_wild' % crop}, parent='tfc:block/wild_crop/crop')
             rm.item_model(('wild_crop', crop), parent='tfc:block/wild_crop/%s' % crop, no_textures=True)
+            item_model_tint(rm, ('wild_crop', crop), 'grass')
 
             if crop_data.type == 'spreading':
                 block.with_block_loot({'name': 'tfc:seeds/%s' % crop})
@@ -1517,6 +1518,7 @@ def generate(rm: ResourceManager):
                 'part=bottom,mature=false': {'model': 'tfc:block/dead_crop/%s_bottom' % crop}
             })
             rm.item_model(('wild_crop', crop), parent='tfc:block/wild_crop/%s_bottom' % crop, no_textures=True)
+            item_model_tint(rm, ('wild_crop', crop), 'grass')
             block.with_lang(lang('wild %s', crop))
             rm.block_model(('wild_crop', '%s_top' % crop), {'crop': 'tfc:block/crop/%s_wild_top' % crop}, parent='block/crop')
             rm.block_model(('wild_crop', '%s_bottom' % crop), {'crop': 'tfc:block/crop/%s_wild_bottom' % crop}, parent='tfc:block/wild_crop/crop')
@@ -1541,6 +1543,8 @@ def generate(rm: ResourceManager):
             plant_lang = lang(parts[1] + '_' + parts[0])
         rm.lang('block.tfc.plant.%s' % plant, plant_lang)
         p = 'tfc:plant/%s' % plant
+        if plant in ('bluegrass', 'bromegrass', 'fountain_grass', 'orchard_grass', 'ryegrass', 'scutch_grass', 'timothy_grass', 'raddia_grass', 'king_fern', 'moss', 'sago', 'switchgrass', 'tall_fescue_grass', 'ivy', 'jungle_vines', 'hanging_vines', 'gutweed', 'red_oat_grass'):
+            item_model_tint(rm, ('plant', plant), 'foliage' if plant == 'jungle_vines' else 'grass')
         lower_only = loot_tables.block_state_property(p + '[part=lower]')
         if plant_data.type == 'short_grass' or plant_data.type == 'beach_grass':
             rm.block_loot(p, ({
@@ -1903,6 +1907,7 @@ def generate(rm: ResourceManager):
         for i in range(1, 8):
             rm.block_model(('wood', 'fallen_leaves', '%s_height%s' % (wood, i * 2)), tex, parent='tfc:block/groundcover/fallen_leaves_height%s' % (i * 2))
         rm.item_model(('wood', 'fallen_leaves', wood), 'tfc:item/groundcover/fallen_leaves')
+        item_model_tint(rm, ('wood', 'fallen_leaves', wood), 'foliage')
         block.with_block_loot(*[{'name': 'tfc:wood/fallen_leaves/%s' % wood, 'conditions': [loot_tables.block_state_property('tfc:wood/fallen_leaves/%s[layers=%s]' % (wood, i))], 'functions': [loot_tables.set_count(i)]} for i in range(1, 9)])
 
         # Krummholz
@@ -1971,6 +1976,7 @@ def generate(rm: ResourceManager):
                 '1-3 minecraft:stick'
             ))
             rm.item_model('plant/%s_krummholz' % wood, parent='tfc:block/plant/krummholz/%s_tip_1' % wood, no_textures=True)
+            item_model_tint(rm, ('plant', '%s_krummholz' % wood), 'foliage')
             block = rm.blockstate('plant/potted/%s_krummholz' % wood, model='tfc:block/plant/flowerpot/%s_krummholz' % wood)
             rm.block_model('plant/flowerpot/%s_krummholz' % wood, {'0': 'tfc:block/wood/log/%s' % wood, '1': 'tfc:block/wood/leaves/dense_leaves/%s' % wood}, parent='tfc:block/plant/flowerpot/template_potted_krummholz')
             block.with_lang(lang('potted %s krummholz', wood)).with_block_loot('tfc:plant/%s_krummholz' % wood, 'minecraft:flower_pot')
@@ -2099,6 +2105,7 @@ def generate(rm: ResourceManager):
                 }, parent='tfc:block/side_blooming_leaves')
         
         block.with_item_model()
+        item_model_tint(rm, ('wood', 'leaves', wood), 'foliage')
 
         block.with_block_loot(
             when_sheared('tfc:wood/leaves/%s' % wood),
@@ -2657,10 +2664,7 @@ def generate(rm: ResourceManager):
         rm.blockstate(('fluid', 'metal', metal)).with_block_model({'particle': 'block/lava_still'}, parent=None).with_lang(lang('Molten %s', metal))
         rm.lang('fluid.tfc.metal.%s' % metal, lang('%s', metal))
 
-        item = rm.custom_item_model(('bucket', 'metal', metal), 'neoforge:fluid_container', {
-            'parent': 'neoforge:item/bucket',
-            'fluid': 'tfc:metal/%s' % metal
-        })
+        item = fluid_container_item(rm, ('bucket', 'metal', metal), 'tfc:metal/%s' % metal)
         item.with_lang(lang('molten %s bucket', metal))
 
     # Thin Spikes: Calcite + Icicles
@@ -2765,10 +2769,7 @@ def flower_pot_cross(rm: ResourceManager, simple_name: str, name: str, model: st
 def water_based_fluid(rm: ResourceManager, name: str):
     rm.blockstate(('fluid', name)).with_block_model({'particle': 'minecraft:block/water_still'}, parent=None).with_lang(lang(name))
 
-    item = rm.custom_item_model(('bucket', name), 'neoforge:fluid_container', {
-        'parent': 'neoforge:item/bucket',
-        'fluid': 'tfc:%s' % name
-    })
+    item = fluid_container_item(rm, ('bucket', name), 'tfc:%s' % name)
     item.with_lang(lang('%s bucket', name))
     rm.lang('fluid.tfc.%s' % name, lang(name))
 
@@ -2849,13 +2850,45 @@ def make_javelin(rm: ResourceManager, name_parts: str, texture: str) -> 'ItemCon
 
 
 def contained_fluid(rm: ResourceManager, name_parts: utils.ResourceIdentifier, base: str, overlay: str) -> 'ItemContext':
-    return rm.custom_item_model(name_parts, 'tfc:fluid_container', {
-        'parent': 'neoforge:item/default',
-        'textures': {
-            'base': base,
-            'fluid': overlay
-        },
+    res = utils.resource_location(rm.domain, name_parts)
+    rm.write(('assets', res.domain, 'items', res.path), {
+        'model': {
+            'type': 'tfc:fluid_container',
+            'fluid': 'minecraft:empty',
+            'textures': {
+                'base': base,
+                'fluid': overlay
+            }
+        }
     })
+    return rm.item(name_parts)
+
+
+def item_model_tint(rm: ResourceManager, name_parts: utils.ResourceIdentifier, tint: str) -> 'ItemContext':
+    res = utils.resource_location(rm.domain, name_parts)
+    rm.write(('assets', res.domain, 'items', res.path), {
+        'model': {
+            'type': 'minecraft:model',
+            'model': '%s:item/%s' % (res.domain, res.path),
+            'tints': [{'type': 'tfc:%s' % tint}]
+        }
+    })
+    return rm.item(name_parts)
+
+
+def fluid_container_item(rm: ResourceManager, name_parts: utils.ResourceIdentifier, fluid: str) -> 'ItemContext':
+    res = utils.resource_location(rm.domain, name_parts)
+    rm.write(('assets', res.domain, 'items', res.path), {
+        'model': {
+            'type': 'neoforge:fluid_container',
+            'fluid': fluid,
+            'textures': {
+                'base': 'minecraft:item/bucket',
+                'fluid': 'neoforge:item/mask/bucket_fluid'
+            }
+        }
+    })
+    return rm.item(name_parts)
 
 def trim_model(rm: ResourceManager, name_parts: utils.ResourceIdentifier, base: str, trim: str, overlay: str = None) -> 'ItemContext':
     return rm.custom_item_model(name_parts, 'tfc:trim', {

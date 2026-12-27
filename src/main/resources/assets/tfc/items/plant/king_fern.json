@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "tfc:item/plant/king_fern",
+    "tints": [
+      {
+        "type": "tfc:grass"
+      }
+    ]
+  }
+}

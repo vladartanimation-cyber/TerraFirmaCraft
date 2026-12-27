@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "tfc:item/plant/pine_krummholz",
+    "tints": [
+      {
+        "type": "tfc:foliage"
+      }
+    ]
+  }
+}

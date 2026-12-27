@@ -87,7 +87,6 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
-import net.neoforged.neoforge.client.model.item.DynamicFluidContainerModel;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.TerraFirmaCraft;
@@ -331,7 +330,7 @@ public final class ClientEventHandler
         bus.addListener(ClientEventHandler::registerSpecialModels);
         bus.addListener(MoldTableBlockModel::registerStandaloneModels);
         bus.addListener(ClientEventHandler::registerColorHandlerBlocks);
-        bus.addListener(ClientEventHandler::registerColorHandlerItems);
+        bus.addListener(TFCItemTintSources::register);
         bus.addListener(ClientEventHandler::registerColorResolvers);
         bus.addListener(ClientEventHandler::registerClientReloadListeners);
         bus.addListener(ClientEventHandler::registerTooltipFactories);
@@ -1046,46 +1045,6 @@ public final class ClientEventHandler
         event.register(TFCColors.FRESH_WATER);
     }
 
-    public static void registerColorHandlerItems(RegisterColorHandlersEvent.Item event)
-    {
-        final ItemColor grassColor = (stack, tintIndex) -> TFCColors.getGrassColor(null, tintIndex);
-        final ItemColor seasonalFoliageColor = (stack, tintIndex) -> TFCColors.getFoliageColor(null, tintIndex);
-
-        TFCBlocks.PLANTS.forEach((plant, reg) -> {
-            if (plant.isItemTinted())
-                event.register(plant.isSeasonal() ? seasonalFoliageColor : grassColor, reg.get());
-        });
-        TFCBlocks.WOODS.forEach((key, value) -> event.register(seasonalFoliageColor, value.get(Wood.BlockType.FALLEN_LEAVES).get(), value.get(LEAVES).get()));
-        TFCBlocks.WILD_CROPS.forEach((key, value) -> event.register(grassColor, value.get().asItem()));
-        event.register(seasonalFoliageColor, TFCBlocks.PINE_KRUMMHOLZ.get().asItem());
-        event.register(seasonalFoliageColor, TFCBlocks.DOUGLAS_FIR_KRUMMHOLZ.get().asItem());
-        event.register(seasonalFoliageColor, TFCBlocks.WHITE_CEDAR_KRUMMHOLZ.get().asItem());
-        event.register(seasonalFoliageColor, TFCBlocks.SPRUCE_KRUMMHOLZ.get().asItem());
-        event.register(seasonalFoliageColor, TFCBlocks.ASPEN_KRUMMHOLZ.get().asItem());
-
-        for (Fluid fluid : BuiltInRegistries.FLUID)
-        {
-            if (Objects.requireNonNull(BuiltInRegistries.FLUID.getKey(fluid)).getNamespace().equals(TerraFirmaCraft.MOD_ID))
-            {
-                event.register(new DynamicFluidContainerModel.Colors(), fluid.getBucket());
-            }
-        }
-
-        TFCItems.MOLDS.values().forEach(reg -> event.register(ContainedFluidModel.COLOR, reg.get()));
-        event.register(
-            ContainedFluidModel.COLOR,
-            TFCItems.WOODEN_BUCKET.get(),
-            TFCItems.RED_STEEL_BUCKET.get(),
-            TFCItems.BLUE_STEEL_BUCKET.get(),
-            TFCItems.BELL_MOLD.get(),
-            TFCItems.FIRE_INGOT_MOLD.get(),
-            TFCItems.JUG.get(),
-            TFCItems.SILICA_GLASS_BOTTLE.get(),
-            TFCItems.HEMATITIC_GLASS_BOTTLE.get(),
-            TFCItems.VOLCANIC_GLASS_BOTTLE.get(),
-            TFCItems.OLIVINE_GLASS_BOTTLE.get()
-        );
-    }
 
     public static void registerClientReloadListeners(AddClientReloadListenersEvent event)
     {

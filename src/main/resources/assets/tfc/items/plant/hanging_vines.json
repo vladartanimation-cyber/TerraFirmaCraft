@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "tfc:item/plant/hanging_vines",
+    "tints": [
+      {
+        "type": "tfc:grass"
+      }
+    ]
+  }
+}
