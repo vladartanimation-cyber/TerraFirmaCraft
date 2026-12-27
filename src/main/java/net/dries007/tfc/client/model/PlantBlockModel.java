@@ -8,39 +8,31 @@ package net.dries007.tfc.client.model;
 
 import java.util.List;
 import java.util.Random;
-import java.util.function.Function;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.block.model.BlockModel;
-import net.minecraft.client.renderer.block.model.ItemOverrides;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.Material;
+
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.ModelState;
-import net.minecraft.client.resources.model.UnbakedModel;
+import net.minecraft.client.resources.model.SimpleModelWrapper;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.IDynamicBakedModel;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.client.model.data.ModelProperty;
-import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
-import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
-import net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
+
+import net.neoforged.neoforge.client.model.DynamicBlockStateModel;
+import net.neoforged.neoforge.client.model.block.CustomUnbakedBlockStateModel;
+
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.client.ClientHelpers;
-import net.dries007.tfc.client.RenderHelpers;
 import net.dries007.tfc.client.overworld.ClientSolarCalculatorBridge;
 import net.dries007.tfc.common.blocks.plant.BodyPlantBlock;
 import net.dries007.tfc.common.blocks.plant.PlantBlock;
@@ -51,39 +43,19 @@ import net.dries007.tfc.util.calendar.ICalendar;
 import net.dries007.tfc.util.climate.Climate;
 import net.dries007.tfc.util.registry.RegistryPlant;
 
-public class PlantBlockModel implements IDynamicBakedModel, IUnbakedGeometry<PlantBlockModel>
+/**
+ * Selects the appropriate plant model for the current season and climate.
+ */
+public record PlantBlockModel(
+    BlockStateModelPart dormant,
+    BlockStateModelPart sprouting,
+    BlockStateModelPart budding,
+    BlockStateModelPart blooming,
+    BlockStateModelPart seeding,
+    BlockStateModelPart dying
+) implements DynamicBlockStateModel
 {
-    private final BlockModel dormant;
-    private final BlockModel sprouting;
-    private final BlockModel budding;
-    private final BlockModel blooming;
-    private final BlockModel seeding;
-    private final BlockModel dying;
-
-    @Nullable private BakedModel dormantBakedModel;
-    @Nullable private BakedModel sproutingBakedModel;
-    @Nullable private BakedModel buddingBakedModel;
-    @Nullable private BakedModel bloomingBakedModel;
-    @Nullable private BakedModel seedingBakedModel;
-    @Nullable private BakedModel dyingBakedModel;
-
-    public PlantBlockModel(BlockModel dormant, BlockModel sprouting, BlockModel budding, BlockModel blooming, BlockModel seeding, BlockModel dying)
-    {
-        this.dormant = dormant;
-        this.sprouting = sprouting;
-        this.budding = budding;
-        this.blooming = blooming;
-        this.seeding = seeding;
-        this.dying = dying;
-    }
-
-    @Override
-    public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData data)
-    {
-        return data.derive().with(BakedModelData.PROPERTY, new BakedModelData(getModelFromBlockState(state, pos), pos)).build();
-    }
-
-    private BakedModel getModelFromBlockState(@Nullable BlockState state, @Nullable BlockPos pos)
+    private BlockStateModelPart getModelFromBlockState(@Nullable BlockState state, @Nullable BlockPos pos)
     {
         if (pos == null)
         {
@@ -93,6 +65,7 @@ public class PlantBlockModel implements IDynamicBakedModel, IUnbakedGeometry<Pla
         {
             return getModelFromCalendar();
         }
+
         final Block block = state.getBlock();
         final RegistryPlant plant;
         switch (block)
@@ -105,14 +78,18 @@ public class PlantBlockModel implements IDynamicBakedModel, IUnbakedGeometry<Pla
                 return getModelFromCalendar();
             }
         }
+
         float start = plant.getBloomOffset();
         final Random random = new Random();
         final Level level = ClientHelpers.getLevel();
+        if (level == null)
+        {
+            return getModelFromCalendar();
+        }
+
         final BlockPos posXZ = new BlockPos(pos.getX(), 0, pos.getZ());
         final float randomScale;
-
         random.setSeed(Helpers.hash(836494186029734123L, posXZ));
-        assert level != null;
         if (plant.isWetSeasonBlooming())
         {
             final float rainVariance = Climate.getRainfallVariance(level, pos);
@@ -123,7 +100,6 @@ public class PlantBlockModel implements IDynamicBakedModel, IUnbakedGeometry<Pla
         {
             randomScale = Mth.clampedMap(Climate.getAverageTemperature(level, pos), 16f, 26f, 0.03f, 0.5f);
 
-            // This handles differences between hemispheres
             if (ClientHelpers.inNorthernHemisphere())
             {
                 start = start + 1.5f;
@@ -133,17 +109,18 @@ public class PlantBlockModel implements IDynamicBakedModel, IUnbakedGeometry<Pla
                 start = start + 1f;
             }
         }
+
         start = (start + random.nextFloat(-randomScale, randomScale)) % 1;
         return getModelFromCalendar(start, start + plant.getBloomingEnd(), start + plant.getSeedingEnd(), start + plant.getDyingEnd(),
             start + plant.getDormantEnd(), start + plant.getSproutingEnd(), plant.getStartTime(), plant.getEndTime(), randomScale > 0.25f);
     }
 
-    private BakedModel getModelFromCalendar()
+    private BlockStateModelPart getModelFromCalendar()
     {
         return getModelFromCalendar(0.4f, 0.6f, 0.75f, 0.9f, 1.1f, 1.25f, 0, 0, false);
     }
 
-    private BakedModel getModelFromCalendar(float bloomingStart, float bloomingEnd, float seedingEnd, float dyingEnd, float dormantEnd, float sproutingEnd, int startTime, int endTime, boolean nonDormant)
+    private BlockStateModelPart getModelFromCalendar(float bloomingStart, float bloomingEnd, float seedingEnd, float dyingEnd, float dormantEnd, float sproutingEnd, int startTime, int endTime, boolean nonDormant)
     {
         final float timeOfYear = Calendars.CLIENT.getCalendarFractionOfYear();
         final float adjustedTimeOfYear = timeOfYear < bloomingStart ? timeOfYear + 1f : timeOfYear;
@@ -154,56 +131,35 @@ public class PlantBlockModel implements IDynamicBakedModel, IUnbakedGeometry<Pla
             {
                 return getModelByDayTime(startTime, endTime);
             }
-            assert bloomingBakedModel != null;
-            return bloomingBakedModel;
+            return blooming;
         }
         else if (adjustedTimeOfYear < seedingEnd)
         {
-            assert seedingBakedModel != null;
-            return seedingBakedModel;
+            return seeding;
         }
         else if (adjustedTimeOfYear < dyingEnd)
         {
-            if (nonDormant)
-            {
-                assert buddingBakedModel != null;
-                return buddingBakedModel;
-            }
-            assert dyingBakedModel != null;
-            return dyingBakedModel;
+            return nonDormant ? budding : dying;
         }
-        if (adjustedTimeOfYear < dormantEnd)
+        else if (adjustedTimeOfYear < dormantEnd)
         {
             if (nonDormant)
             {
-                if (startTime != endTime)
-                {
-                    return getModelByDayTime(startTime, endTime);
-                }
-                assert bloomingBakedModel != null;
-                return bloomingBakedModel;
+                return startTime != endTime ? getModelByDayTime(startTime, endTime) : blooming;
             }
-            assert dormantBakedModel != null;
-            return dormantBakedModel;
+            return dormant;
         }
         else if (adjustedTimeOfYear < sproutingEnd)
         {
-            if (nonDormant)
-            {
-                assert seedingBakedModel != null;
-                return seedingBakedModel;
-            }
-            assert sproutingBakedModel != null;
-            return sproutingBakedModel;
+            return nonDormant ? seeding : sprouting;
         }
         else
         {
-            assert buddingBakedModel != null;
-            return buddingBakedModel;
+            return budding;
         }
     }
 
-    public BakedModel getModelByDayTime(int startTime, int endTime)
+    private BlockStateModelPart getModelByDayTime(int startTime, int endTime)
     {
         final Level level = ClientHelpers.getLevel();
         if (level != null)
@@ -211,121 +167,94 @@ public class PlantBlockModel implements IDynamicBakedModel, IUnbakedGeometry<Pla
             final long dayTime = ClientSolarCalculatorBridge.getDayTime(level) % ICalendar.CALENDAR_TICKS_IN_DAY;
             if ((endTime < dayTime && dayTime < startTime) || (startTime < endTime && (dayTime < startTime || endTime < dayTime)))
             {
-                assert buddingBakedModel != null;
-                return buddingBakedModel;
+                return budding;
             }
         }
-        assert bloomingBakedModel != null;
-        return bloomingBakedModel;
+        return blooming;
     }
 
     @Override
-    public BakedModel bake(IGeometryBakingContext context, ModelBaker baker, Function<Material, TextureAtlasSprite> atlas, ModelState modelState, ItemOverrides overrides)
+    public Material.Baked particleMaterial()
     {
-        PlantBlockModel modelInstance = new PlantBlockModel(dormant, sprouting, budding, blooming, seeding, dying);
-
-        modelInstance.dormantBakedModel = dormant.bake(baker, atlas, modelState);
-        modelInstance.sproutingBakedModel = sprouting.bake(baker, atlas, modelState);
-        modelInstance.buddingBakedModel = budding.bake(baker, atlas, modelState);
-        modelInstance.bloomingBakedModel = blooming.bake(baker, atlas, modelState);
-        modelInstance.seedingBakedModel = seeding.bake(baker, atlas, modelState);
-        modelInstance.dyingBakedModel = dying.bake(baker, atlas, modelState);
-
-        return modelInstance;
+        return blooming.particleMaterial();
     }
 
     @Override
-    public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction direction, RandomSource random, ModelData modelData, @Nullable RenderType renderType)
+    public int materialFlags()
     {
-        final BakedModelData bakedData = modelData.get(BakedModelData.PROPERTY);
-        if (bakedData == null)
-        {
-            // For out-of-world renders, no level/model data means no climate or growth stage to derive,
-            // Always show the blooming model (because Patchouli previews using ModelData.EMPTY)
-            assert bloomingBakedModel != null;
-            return bloomingBakedModel.getQuads(state, direction, random, modelData, renderType);
-        }
-
-        return getModelFromBlockState(state, bakedData.pos).getQuads(state, direction, random, modelData, renderType);
+        return blooming.materialFlags();
     }
 
     @Override
-    public void resolveParents(Function<Identifier, UnbakedModel> modelGetter, IGeometryBakingContext context)
+    public Object createGeometryKey(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random)
     {
-        dormant.resolveParents(modelGetter);
-        sprouting.resolveParents(modelGetter);
-        budding.resolveParents(modelGetter);
-        blooming.resolveParents(modelGetter);
-        seeding.resolveParents(modelGetter);
-        dying.resolveParents(modelGetter);
+        return getModelFromBlockState(state, pos);
     }
 
     @Override
-    public boolean useAmbientOcclusion()
+    public void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, List<BlockStateModelPart> parts)
     {
-        return true;
+        parts.add(getModelFromBlockState(state, pos));
     }
 
     @Override
-    public boolean isGui3d()
+    public Material.Baked particleMaterial(BlockAndTintGetter level, BlockPos pos, BlockState state)
     {
-        return false;
+        return getModelFromBlockState(state, pos).particleMaterial();
     }
 
     @Override
-    public boolean usesBlockLight()
+    public int materialFlags(BlockAndTintGetter level, BlockPos pos, BlockState state)
     {
-        return true;
+        return getModelFromBlockState(state, pos).materialFlags();
     }
 
-    @Override
-    public boolean isCustomRenderer()
+    public record Unbaked(
+        Identifier dormant,
+        Identifier sprouting,
+        Identifier budding,
+        Identifier blooming,
+        Identifier seeding,
+        Identifier dying
+    ) implements CustomUnbakedBlockStateModel
     {
-        return false;
-    }
-
-    @Override
-    @SuppressWarnings("deprecation")
-    public TextureAtlasSprite getParticleIcon()
-    {
-        return bloomingBakedModel != null ? bloomingBakedModel.getParticleIcon() : RenderHelpers.missingTexture();
-    }
-
-    @Override
-    public TextureAtlasSprite getParticleIcon(ModelData data)
-    {
-        final BakedModelData bakedData = data.get(BakedModelData.PROPERTY);
-        return bakedData != null ? bakedData.toRender.getParticleIcon(data) : RenderHelpers.missingTexture();
-    }
-
-    @Override
-    public ItemOverrides getOverrides()
-    {
-        return ItemOverrides.EMPTY;
-    }
-
-    record BakedModelData(BakedModel toRender, BlockPos pos)
-    {
-        public static final ModelProperty<BakedModelData> PROPERTY = new ModelProperty<>();
-    }
-
-    public static class Loader implements IGeometryLoader<PlantBlockModel>
-    {
-        public static final Loader INSTANCE = new Loader();
-
-        private Loader() {}
+        public static final MapCodec<Unbaked> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            Identifier.CODEC.fieldOf("dormant").forGetter(Unbaked::dormant),
+            Identifier.CODEC.fieldOf("sprouting").forGetter(Unbaked::sprouting),
+            Identifier.CODEC.fieldOf("budding").forGetter(Unbaked::budding),
+            Identifier.CODEC.fieldOf("blooming").forGetter(Unbaked::blooming),
+            Identifier.CODEC.fieldOf("seeding").forGetter(Unbaked::seeding),
+            Identifier.CODEC.fieldOf("dying").forGetter(Unbaked::dying)
+        ).apply(instance, Unbaked::new));
 
         @Override
-        public PlantBlockModel read(JsonObject json, JsonDeserializationContext context) throws JsonParseException
+        public void resolveDependencies(Resolver resolver)
+        {
+            resolver.markDependency(dormant);
+            resolver.markDependency(sprouting);
+            resolver.markDependency(budding);
+            resolver.markDependency(blooming);
+            resolver.markDependency(seeding);
+            resolver.markDependency(dying);
+        }
+
+        @Override
+        public BlockStateModel bake(ModelBaker baker)
         {
             return new PlantBlockModel(
-                context.deserialize(json.get("dormant"), BlockModel.class),
-                context.deserialize(json.get("sprouting"), BlockModel.class),
-                context.deserialize(json.get("budding"), BlockModel.class),
-                context.deserialize(json.get("blooming"), BlockModel.class),
-                context.deserialize(json.get("seeding"), BlockModel.class),
-                context.deserialize(json.get("dying"), BlockModel.class)
+                SimpleModelWrapper.bake(baker, dormant, BlockModelRotation.IDENTITY),
+                SimpleModelWrapper.bake(baker, sprouting, BlockModelRotation.IDENTITY),
+                SimpleModelWrapper.bake(baker, budding, BlockModelRotation.IDENTITY),
+                SimpleModelWrapper.bake(baker, blooming, BlockModelRotation.IDENTITY),
+                SimpleModelWrapper.bake(baker, seeding, BlockModelRotation.IDENTITY),
+                SimpleModelWrapper.bake(baker, dying, BlockModelRotation.IDENTITY)
             );
+        }
+
+        @Override
+        public MapCodec<? extends CustomUnbakedBlockStateModel> codec()
+        {
+            return CODEC;
         }
     }
 }
