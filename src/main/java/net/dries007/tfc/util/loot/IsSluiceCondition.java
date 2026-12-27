@@ -8,11 +8,13 @@ package net.dries007.tfc.util.loot;
 
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import net.minecraft.util.context.ContextKey;
+import java.util.Set;
 import com.mojang.serialization.MapCodec;
 
 import org.jetbrains.annotations.Contract;
 
-public enum IsSluiceCondition implements LootItemCondition
+public enum IsSluiceCondition implements LootItemCondition.ContextUser
 {
     INSTANCE;
 
@@ -22,6 +24,12 @@ public enum IsSluiceCondition implements LootItemCondition
     public MapCodec<IsSluiceCondition> codec()
     {
         return CODEC;
+    }
+
+    @Override
+    public Set<ContextKey<?>> requiredContextParams()
+    {
+        return Set.of(TFCLoot.SLUICE);
     }
 
     @Override
