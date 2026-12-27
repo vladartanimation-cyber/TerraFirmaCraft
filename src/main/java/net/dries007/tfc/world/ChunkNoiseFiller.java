@@ -18,6 +18,7 @@ import net.minecraft.world.level.chunk.CarvingMask;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.levelgen.Beardifier;
+import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.FluidState;
@@ -81,7 +82,6 @@ public class ChunkNoiseFiller extends ChunkHeightFiller
 
     // Rivers
     private final Beardifier beardifier;
-    private final MutableDensityFunctionContext mutableDensityFunctionContext;
     private final FluidState riverWater;
     private final @Nullable RiverInfo[] riverData; // 16 x 16 river info. May be null.
     private final Flow[] riverFlows; // 5 x 5 quart position sampled, pre-interpolated river flows. Not null.
@@ -141,7 +141,6 @@ public class ChunkNoiseFiller extends ChunkHeightFiller
         this.airCarvingMask = airCarvingMask;
 
         this.beardifier = beardifier;
-        this.mutableDensityFunctionContext = new MutableDensityFunctionContext(new BlockPos.MutableBlockPos());
         this.riverWater = TFCFluids.RIVER_WATER.get().defaultFluidState();
         this.riverData = new RiverInfo[16 * 16];
         this.riverFlows = new Flow[5 * 5];
@@ -636,8 +635,7 @@ public class ChunkNoiseFiller extends ChunkHeightFiller
         }
 
         terrainAndCaveNoise = Math.min(terrainAndCaveNoise, noiseCaves.sample());
-        mutableDensityFunctionContext.cursor().set(blockX, y, blockZ);
-        terrainAndCaveNoise += beardifier.compute(mutableDensityFunctionContext);
+        terrainAndCaveNoise += beardifier.sampleValue(SamplerContext.EMPTY_UNCACHED, blockX, y, blockZ);
 
         if (airCarvingMask.getColumn(blockX, blockZ).isCarved(y))
         {
