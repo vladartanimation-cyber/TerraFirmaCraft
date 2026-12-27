@@ -402,6 +402,7 @@ public class TFCChunkGenerator extends ChunkGenerator implements ChunkGeneratorE
         final LevelHeightAccessor heightAccessor = chunk.getHeightAccessorForGeneration();
         final CarvingMask carvingMask = new CarvingMask(heightAccessor.getMinBuildHeight(), heightAccessor.getMaxBuildHeight());
         applyCarvers(carverBiomeRegion, randomState, chunk, carvingMask);
+        chunk.setData(TFCAttachments.CARVING_MASK.get(), carvingMask);
 
         // Initialization
         final ChunkNoiseSamplingSettings settings = createNoiseSamplingSettingsForChunk(chunk);
