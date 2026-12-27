@@ -6,11 +6,9 @@
 
 package net.dries007.tfc.client.screen;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -59,22 +57,25 @@ public class PetCommandScreen extends Screen
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick)
+    public void extractBackground(GuiGraphicsExtractor graphics)
     {
         graphics.fillGradient(0, 0, width, height, -1072689136, -804253680);
-        super.render(graphics, mouseX, mouseY, partialTick);
-        PoseStack poseStack = graphics.pose();
-        poseStack.pushPose();
-        poseStack.scale(2.0F, 2.0F, 2.0F);
-        graphics.drawCenteredString(font, title, width / 2 / 2, 30, 16777215);
-        poseStack.popPose();
+    }
 
-        for (Renderable widget : renderables)
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics)
+    {
+        super.extractRenderState(graphics);
+        graphics.centeredText(font, title, width / 2, 30, 0xFFFFFFFF);
+
+        final int mouseX = graphics.mouseX();
+        final int mouseY = graphics.mouseY();
+        for (var child : children())
         {
-            if (widget instanceof Button button && button.isHoveredOrFocused())
+            if (child instanceof Button button && button.isHoveredOrFocused())
             {
-                graphics.renderTooltip(font, button.getMessage(), mouseX, mouseY);
-                return;
+                graphics.setTooltipForNextFrame(font, button.getMessage(), mouseX, mouseY);
+                break;
             }
         }
     }

@@ -7,12 +7,13 @@
 package net.dries007.tfc.client.screen;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -30,7 +31,7 @@ import net.dries007.tfc.util.Helpers;
 
 public class NutritionScreen extends TFCContainerScreen<Container>
 {
-    public static final ResourceLocation TEXTURE = Helpers.identifier("textures/gui/player_nutrition.png");
+    public static final Identifier TEXTURE = Helpers.identifier("textures/gui/player_nutrition.png");
 
     public NutritionScreen(Container container, Inventory playerInventory, Component name)
     {
@@ -61,9 +62,9 @@ public class NutritionScreen extends TFCContainerScreen<Container>
     }
 
     @Override
-    protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY)
+    public void extractBackground(GuiGraphicsExtractor graphics)
     {
-        super.renderBg(graphics, partialTicks, mouseX, mouseY);
+        super.extractBackground(graphics);
 
         final Player player = ClientHelpers.getPlayer();
         if (player != null)
@@ -72,15 +73,15 @@ public class NutritionScreen extends TFCContainerScreen<Container>
             for (Nutrient nutrient : Nutrient.VALUES)
             {
                 final int width = (int) (nutrition.getNutrient(nutrient) * 93);
-                graphics.blit(texture, leftPos + 76, topPos + 18 + 11 * nutrient.ordinal(), 0, 166, width, 5);
+                graphics.blit(GuiPipeline.TEXTURED, texture, leftPos + 76, topPos + 18 + 11 * nutrient.ordinal(), 0, 166, width, 5, 256, 256);
             }
         }
     }
 
     @Override
-    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY)
+    protected void extractLabels(GuiGraphicsExtractor graphics)
     {
-        super.renderLabels(graphics, mouseX, mouseY);
+        super.extractLabels(graphics);
 
         for (Nutrient nutrient : Nutrient.VALUES)
         {
