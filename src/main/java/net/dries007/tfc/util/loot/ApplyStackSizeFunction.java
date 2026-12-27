@@ -6,7 +6,9 @@
 
 package net.dries007.tfc.util.loot;
 
-import java.util.List;
+import java.util.Optional;
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.world.item.ItemStack;
@@ -20,7 +22,7 @@ public class ApplyStackSizeFunction extends LootItemConditionalFunction
 {
     public static final MapCodec<ApplyStackSizeFunction> CODEC = RecordCodecBuilder.mapCodec(i -> commonFields(i).apply(i, ApplyStackSizeFunction::new));
 
-    public ApplyStackSizeFunction(List<LootItemCondition> predicates)
+    public ApplyStackSizeFunction(Optional<Holder<LootItemCondition>> condition)
     {
         super(predicates);
     }
@@ -30,6 +32,9 @@ public class ApplyStackSizeFunction extends LootItemConditionalFunction
     {
         return CODEC;
     }
+
+    @Override
+    protected void validateCustom(ValidationContext context) {}
 
     @Override
     protected ItemStack run(ItemStack stack, LootContext context)
