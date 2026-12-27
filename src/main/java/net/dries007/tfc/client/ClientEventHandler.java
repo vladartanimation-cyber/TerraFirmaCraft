@@ -48,8 +48,8 @@ import net.minecraft.client.renderer.entity.PandaRenderer;
 import net.minecraft.client.renderer.entity.RabbitRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
-import net.minecraft.client.resources.model.standalone.SimpleUnbakedStandaloneModel;
-import net.minecraft.client.resources.model.standalone.StandaloneModelKey;
+import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
+import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -683,9 +683,10 @@ public final class ClientEventHandler
         TFCConfig.CLIENT.additionalSpecialModels.get().forEach(s -> register(event, Helpers.resourceLocation(s)));
     }
 
-    private static void register(ModelEvent.RegisterAdditional event, Identifier id)
+    private static void register(ModelEvent.RegisterStandalone event, Identifier id)
     {
-        event.register(ModelIdentifier.standalone(id)); // This event will assert this is the case, piss poor API design here
+        final StandaloneModelKey<BlockStateModelPart> key = new StandaloneModelKey<>(id::toString);
+        event.register(key, SimpleUnbakedStandaloneModel.simpleModelWrapper(id));
     }
 
     public static void registerModelLoaders(RegisterEvent event)
