@@ -6,9 +6,10 @@
 
 package net.dries007.tfc.client.screen;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
 import net.dries007.tfc.client.RenderHelpers;
@@ -21,9 +22,9 @@ import net.dries007.tfc.util.calendar.Calendars;
 
 public class FireboxScreen extends BlockEntityScreen<FireboxBlockEntity, FireboxContainer>
 {
-    private static final ResourceLocation TEXTURE = Helpers.identifier("textures/gui/firebox.png");
-    private static final ResourceLocation THERMOMETER = Helpers.identifier("container/thermometer");
-    private static final ResourceLocation THERMOMETER_INDICATOR = Helpers.identifier("container/thermometer_indicator");
+    private static final Identifier TEXTURE = Helpers.identifier("textures/gui/firebox.png");
+    private static final Identifier THERMOMETER = Helpers.identifier("container/thermometer");
+    private static final Identifier THERMOMETER_INDICATOR = Helpers.identifier("container/thermometer_indicator");
 
     public FireboxScreen(FireboxContainer container, Inventory playerInventory, Component name)
     {
@@ -34,42 +35,44 @@ public class FireboxScreen extends BlockEntityScreen<FireboxBlockEntity, Firebox
     }
 
     @Override
-    protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY)
+    public void extractBackground(GuiGraphicsExtractor graphics)
     {
-        super.renderBg(graphics, partialTicks, mouseX, mouseY);
+        super.extractBackground(graphics);
 
-        graphics.blitSprite(THERMOMETER, leftPos + 7, topPos + 16, 17, 74);
+        graphics.blitSprite(GuiPipeline.TEXTURED, THERMOMETER, leftPos + 7, topPos + 16, 17, 74);
         final int temperature = Heat.scaleTemperatureForGui(blockEntity.getTemperature());
         if (temperature > 0)
         {
-            graphics.blitSprite(THERMOMETER_INDICATOR, leftPos + 8, topPos + 76 - temperature, 15, 5);
+            graphics.blitSprite(GuiPipeline.TEXTURED, THERMOMETER_INDICATOR, leftPos + 8, topPos + 76 - temperature, 15, 5);
             final long left = blockEntity.getTimeLeft();
             if (left == -1 || blockEntity.getHeatingCount() == 0)
             {
-                graphics.drawString(font, Component.translatable("tfc.tooltip.firebox.no_heat"), leftPos + 20, topPos + 95, 0x404040, false);
+                graphics.text(font, Component.translatable("tfc.tooltip.firebox.no_heat"), leftPos + 20, topPos + 95, 0xFF404040, false);
                 return;
             }
             if (left > 0)
             {
-                graphics.drawString(font, Component.translatable("tfc.tooltip.firebox.time_to_heat", blockEntity.getHeatingCount(), Calendars.CLIENT.getTimeDelta(left)), leftPos + 20, topPos + 95, 0x404040, false);
+                graphics.text(font, Component.translatable("tfc.tooltip.firebox.time_to_heat", blockEntity.getHeatingCount(), Calendars.CLIENT.getTimeDelta(left)), leftPos + 20, topPos + 95, 0xFF404040, false);
             }
             else
             {
-                graphics.drawString(font, Component.translatable("tfc.tooltip.firebox.heated", blockEntity.getHeatingCount()), leftPos + 20, topPos + 95, 0x404040, false);
+                graphics.text(font, Component.translatable("tfc.tooltip.firebox.heated", blockEntity.getHeatingCount()), leftPos + 20, topPos + 95, 0xFF404040, false);
             }
         }
     }
 
     @Override
-    protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY)
+    public void extractRenderState(GuiGraphicsExtractor graphics)
     {
-        super.renderTooltip(graphics, mouseX, mouseY);
+        super.extractRenderState(graphics);
+        final int mouseX = graphics.mouseX();
+        final int mouseY = graphics.mouseY();
         final var text = TFCConfig.CLIENT.heatTooltipStyle.get().formatColored(blockEntity.getTemperature());
         if (text != null)
         {
             if (RenderHelpers.isInside(mouseX, mouseY, leftPos + 8, topPos + 76 - 51, 15, 51))
             {
-                graphics.renderTooltip(font, text, mouseX, mouseY);
+                graphics.setTooltipForNextFrame(font, text, mouseX, mouseY);
             }
         }
 
