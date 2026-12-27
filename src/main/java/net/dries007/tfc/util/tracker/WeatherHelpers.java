@@ -436,7 +436,7 @@ public final class WeatherHelpers
     @Nullable
     private static Set<PoiRecord> getPoiRecords(SectionStorageAccessor<PoiSection> poi, ChunkPos chunkPos, int sectionY)
     {
-        final long sectionKey = SectionPos.asLong(chunkPos.x()(), sectionY, chunkPos.z()());
+        final long sectionKey = SectionPos.asLong(chunkPos.x(), sectionY, chunkPos.z());
         final Optional<PoiSection> section = poi.invoke$getOrLoad(sectionKey);
         return section.isPresent()
             ? ((PoiSectionAccessor) section.get()).accessor$byType().get(CLIMATE)
