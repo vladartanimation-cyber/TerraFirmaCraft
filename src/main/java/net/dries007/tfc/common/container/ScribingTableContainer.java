@@ -16,6 +16,7 @@ import net.minecraft.world.inventory.ItemCombinerMenuSlotDefinition;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.dries007.tfc.common.capabilities.TFCFluidHandler;
 import net.dries007.tfc.common.capabilities.TFCFluidHandlerItem;
 import org.apache.commons.lang3.StringUtils;
@@ -74,7 +75,7 @@ public class ScribingTableContainer extends ItemCombinerMenu
 
     public ScribingTableContainer(Inventory playerInv, int windowId, ContainerLevelAccess access)
     {
-        super(TFCContainerTypes.SCRIBING_TABLE.get(), windowId, playerInv, access);
+        super(TFCContainerTypes.SCRIBING_TABLE.get(), windowId, playerInv, access, createInputSlotDefinitions());
     }
 
     @Override
@@ -148,8 +149,7 @@ public class ScribingTableContainer extends ItemCombinerMenu
         this.broadcastChanges();
     }
 
-    @Override
-    protected ItemCombinerMenuSlotDefinition createInputSlotDefinitions()
+    private static ItemCombinerMenuSlotDefinition createInputSlotDefinitions()
     {
         return ItemCombinerMenuSlotDefinition.create()
             .withSlot(0, 27, 47, (s) -> true)
