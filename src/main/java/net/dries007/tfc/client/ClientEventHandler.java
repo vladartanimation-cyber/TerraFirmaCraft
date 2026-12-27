@@ -160,8 +160,9 @@ import net.dries007.tfc.client.model.entity.WindmillBladeLatticeModel;
 import net.dries007.tfc.client.model.entity.WindmillBladeModel;
 import net.dries007.tfc.client.model.entity.WindmillBladeRusticModel;
 import net.dries007.tfc.client.model.entity.YakModel;
-import net.dries007.tfc.client.overworld.LevelRendererExtension;
 import net.dries007.tfc.client.overworld.StarsReloadListener;
+import net.dries007.tfc.client.overworld.TFCSkyboxRenderer;
+import net.dries007.tfc.client.overworld.TFCWeatherEffectRenderer;
 import net.dries007.tfc.client.particle.AnimatedParticle;
 import net.dries007.tfc.client.particle.BubbleColumnDownParticle;
 import net.dries007.tfc.client.particle.BubbleColumnUpParticle;
@@ -707,6 +708,10 @@ public final class ClientEventHandler
             helper.register(Helpers.identifier("krummholz"), KrummholzBlockModel.Unbaked.CODEC);
             helper.register(Helpers.identifier("dynamic_block_entity"), DynamicBlockEntityModel.Unbaked.CODEC);
         });
+        event.register(NeoForgeClientRegistries.Keys.CUSTOM_SKYBOX_RENDERER, helper ->
+            helper.register(Helpers.identifier("overworld"), TFCSkyboxRenderer.INSTANCE));
+        event.register(NeoForgeClientRegistries.Keys.CUSTOM_WEATHER_EFFECT_RENDERER, helper ->
+            helper.register(Helpers.identifier("overworld"), TFCWeatherEffectRenderer.INSTANCE));
     }
 
     @FunctionalInterface
