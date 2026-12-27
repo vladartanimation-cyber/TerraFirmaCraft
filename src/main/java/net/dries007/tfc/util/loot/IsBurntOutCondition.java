@@ -27,7 +27,13 @@ public enum IsBurntOutCondition implements LootItemCondition
     @Override
     public boolean test(LootContext context)
     {
-        return context.hasParam(TFCLoot.BURNT_OUT);
+        return context.hasParameter(TFCLoot.BURNT_OUT);
+    }
+
+    @Override
+    public @org.jetbrains.annotations.Nullable Boolean constantValue(LootItemCondition.ConstantConditionEvaluationContext context)
+    {
+        return null;
     }
 
     @Contract(pure = true)
