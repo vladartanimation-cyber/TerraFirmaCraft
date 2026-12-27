@@ -77,7 +77,7 @@ public record MetalItem(
             values.clear();
 
             BuiltInRegistries.ITEM.getTags().forEach(pair -> {
-                final Identifier id = pair.key().identifier();
+                final Identifier id = pair.key().location();
                 if (id.getNamespace().equals("c"))
                 {
                     final String[] path = id.getPath().split("/");
