@@ -900,8 +900,10 @@ public final class ClientEventHandler
         // 26.4 moved model loader registration from ModelEvent to the client loader registry.
         event.register(NeoForgeClientRegistries.Keys.UNBAKED_MODEL_LOADER, helper ->
             helper.register(Helpers.identifier("mold"), new MoldsModelLoader()));
-        event.register(NeoForgeClientRegistries.Keys.BLOCK_STATE_MODEL_TYPE, helper ->
-            helper.register(Helpers.identifier("mold_table"), MoldTableBlockModel.Unbaked.CODEC));
+        event.register(NeoForgeClientRegistries.Keys.BLOCK_STATE_MODEL_TYPE, helper -> {
+            helper.register(Helpers.identifier("mold_table"), MoldTableBlockModel.Unbaked.CODEC);
+            helper.register(Helpers.identifier("plant"), PlantBlockModel.Unbaked.CODEC);
+        });
     }
 
     @FunctionalInterface
