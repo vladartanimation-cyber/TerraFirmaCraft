@@ -144,12 +144,11 @@ public class AnvilRecipe implements ISimpleRecipe<AnvilRecipe.Inventory>
     }
 
     @Override
-    public ItemStack assemble(Inventory input, HolderLookup.Provider registries)
+    public ItemStack assemble(Inventory input)
     {
         return output.getStack(input.getItem());
     }
 
-    @Override
     public ItemStack getResultItem(@Nullable HolderLookup.Provider registries)
     {
         return output.getEmptyStack();
