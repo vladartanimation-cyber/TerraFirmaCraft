@@ -6,20 +6,10 @@
 
 package net.dries007.tfc.mixin;
 
-import java.util.concurrent.Executor;
-import java.util.function.Supplier;
-import com.mojang.datafixers.DataFixer;
 import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.progress.ChunkProgressListener;
-import net.minecraft.util.thread.BlockableEventLoop;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.chunk.LightChunkGetter;
 import net.minecraft.world.level.chunk.status.WorldGenContext;
-import net.minecraft.world.level.entity.ChunkStatusUpdateListener;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
-import net.minecraft.world.level.storage.DimensionDataStorage;
-import net.minecraft.world.level.storage.LevelStorageSource;
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -38,11 +28,12 @@ public abstract class ChunkMapMixin implements ChunkMapBridge
     @Mutable @Shadow @Final private WorldGenContext worldGenContext;
 
     @Inject(method = "<init>", at = @At("RETURN"))
-    private void createRandomStateExtension(ServerLevel level, LevelStorageSource.LevelStorageAccess levelStorageAccess, DataFixer fixerUpper, StructureTemplateManager structureManager, Executor dispatcher, BlockableEventLoop<Runnable> mainThreadExecutor, LightChunkGetter lightChunk, ChunkGenerator generator, ChunkProgressListener progressListener, ChunkStatusUpdateListener chunkStatusListener, Supplier<DimensionDataStorage> overworldDataStorage, int viewDistance, boolean sync, CallbackInfo ci)
+    private void createRandomStateExtension(CallbackInfo ci)
     {
-        if (generator instanceof ChunkGeneratorExtension ex)
+        final WorldGenContext context = worldGenContext;
+        if (context.generator() instanceof ChunkGeneratorExtension ex)
         {
-            ex.initRandomState((ChunkMap) (Object) this, level);
+            ex.initRandomState((ChunkMap) (Object) this, context.level());
         }
     }
 
@@ -54,7 +45,8 @@ public abstract class ChunkMapMixin implements ChunkMapBridge
             generator,
             worldGenContext.structureManager(),
             worldGenContext.lightEngine(),
-            worldGenContext.mainThreadMailBox()
+            worldGenContext.mainThreadExecutor(),
+            worldGenContext.unsavedListener()
         );
     }
 }

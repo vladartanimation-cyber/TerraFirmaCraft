@@ -95,7 +95,8 @@ public final class FluidHelpers
      */
     public static boolean isInWaterLikeFluid(Entity entity)
     {
-        return entity.getFluidHeight(TFCFluids.SALT_WATER.getSource()) > 0 || entity.getFluidHeight(TFCFluids.SPRING_WATER.getSource()) > 0;
+        return entity.getFluidInteraction().getFluidHeight(TFCFluids.SALT_WATER.getSource()) > 0
+            || entity.getFluidInteraction().getFluidHeight(TFCFluids.SPRING_WATER.getSource()) > 0;
     }
 
     /**
@@ -103,7 +104,8 @@ public final class FluidHelpers
      */
     public static boolean isEyeInWaterLikeFluid(Entity entity)
     {
-        return entity.isEyeInFluid(TFCFluids.SALT_WATER.getSource()) || entity.isEyeInFluid(TFCFluids.SPRING_WATER.getSource());
+        final Fluid eyeInFluid = entity.getFluidInteraction().getFirstEyeInFluid();
+        return eyeInFluid == TFCFluids.SALT_WATER.getSource() || eyeInFluid == TFCFluids.SPRING_WATER.getSource();
     }
 
 

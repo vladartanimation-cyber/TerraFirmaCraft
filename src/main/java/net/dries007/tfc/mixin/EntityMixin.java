@@ -11,9 +11,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.fluids.FluidType;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -27,8 +25,6 @@ import net.dries007.tfc.util.Helpers;
 @Mixin(Entity.class)
 public abstract class EntityMixin
 {
-    @Shadow public abstract FluidType getEyeInFluidType();
-
     @Inject(method = "updateFluidHeightAndDoFluidPushing(Lnet/minecraft/tags/TagKey;D)Z", at = @At("RETURN"), cancellable = true)
     private void fixUpdateFluidPushingToTreatWaterLikeFluidsAsWater(TagKey<Fluid> fluidTag, double motionScale, CallbackInfoReturnable<Boolean> cir)
     {
@@ -64,8 +60,8 @@ public abstract class EntityMixin
     {
         if (fluidTagKey == FluidTags.WATER)
         {
-            final FluidType eyeInFluidType = getEyeInFluidType();
-            if (eyeInFluidType == TFCFluids.SALT_WATER.getType() || eyeInFluidType == TFCFluids.SPRING_WATER.getType())
+            final Fluid eyeInFluid = ((Entity) (Object) this).getFirstEyeInFluid();
+            if (eyeInFluid == TFCFluids.SALT_WATER.getSource() || eyeInFluid == TFCFluids.SPRING_WATER.getSource())
             {
                 cir.setReturnValue(true);
             }
