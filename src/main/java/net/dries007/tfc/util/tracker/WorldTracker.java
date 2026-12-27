@@ -240,16 +240,16 @@ public final class WorldTracker
             ListTag landslideNbt = nbt.getListOrEmpty("landslideTicks");
             for (int i = 0; i < landslideNbt.size(); i++)
             {
-                landslideTicks.add(new TickEntry(landslideNbt.getCompound(i)));
+                landslideTicks.add(new TickEntry(landslideNbt.getCompoundOrEmpty(i)));
             }
 
-            long[] isolatedNbt = nbt.getLongArray("isolatedPositions").orElseGet(() -> new long[0]);
+            long[] isolatedNbt = nbt.getLongArray("isolatedPositions").orElseGet(() -> new long[0]).orElseGet(() -> new long[0]);
             Arrays.stream(isolatedNbt).mapToObj(BlockPos::of).forEach(isolatedPositions::add);
 
             ListTag collapseNbt = nbt.getListOrEmpty("collapsesInProgress");
             for (int i = 0; i < collapseNbt.size(); i++)
             {
-                collapsesInProgress.add(new Collapse(collapseNbt.getCompound(i)));
+                collapsesInProgress.add(new Collapse(collapseNbt.getCompoundOrEmpty(i)));
             }
 
             weatherEnabled = nbt.getBooleanOr("weatherEnabled", true);
