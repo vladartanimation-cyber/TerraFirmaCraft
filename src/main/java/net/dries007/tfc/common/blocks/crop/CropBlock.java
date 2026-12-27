@@ -136,14 +136,14 @@ public abstract class CropBlock extends net.minecraft.world.level.block.CropBloc
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
     {
         return CropHelpers.useFertilizer(level, player, hand, pos.below())
-            ? (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER)
+            ? (level.isClientSide()() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER)
             : super.useItemOn(stack, state, level, pos, player, hand, hitResult);
     }
 
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource rand)
     {
-        if (!level.isClientSide())
+        if (!level.isClientSide()())
         {
             if (canSurvive(state, level, pos))
             {
@@ -200,7 +200,7 @@ public abstract class CropBlock extends net.minecraft.world.level.block.CropBloc
     public void growthTick(Level level, BlockPos pos, BlockState state, CropBlockEntity crop)
     {
         // Only perform growth ticks on server.
-        if (!level.isClientSide() && CropHelpers.growthTick(level, pos, state, crop))
+        if (!level.isClientSide()() && CropHelpers.growthTick(level, pos, state, crop))
         {
             postGrowthTick(level, pos, state, crop);
         }
