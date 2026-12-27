@@ -343,8 +343,8 @@ public final class PlayerInfo extends net.minecraft.world.food.FoodData implemen
             }
             else if (thirst < 20f)
             {
-                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 160, 0, false, false));
-                player.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 160, 0, false, false));
+                player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 160, 0, false, false));
+                player.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, 160, 0, false, false));
             }
         }
 
@@ -419,7 +419,7 @@ public final class PlayerInfo extends net.minecraft.world.food.FoodData implemen
         return food.getFoodLevel();
     }
 
-""    @Override
+    @Override
     public boolean needsFood()
     {
         return food.needsFood();
@@ -429,7 +429,9 @@ public final class PlayerInfo extends net.minecraft.world.food.FoodData implemen
     public void addExhaustion(float exhaustion)
     {
         // Exhaustion from all vanilla sources is reduced
-        food.addExhaustion(EXHAUSTION_MULTIPLIER * exhaustion);
+        final float scaledExhaustion = EXHAUSTION_MULTIPLIER * exhaustion;
+        food.addExhaustion(scaledExhaustion);
+        trackedExhaustionLevel = Math.min(40f, trackedExhaustionLevel + scaledExhaustion);
     }
 
     public float getExhaustionLevel()
@@ -465,7 +467,7 @@ public final class PlayerInfo extends net.minecraft.world.food.FoodData implemen
         food.setSaturation(saturationLevel);
     }
 
-""    // ===== Private Implementation Details ===== //
+    // ===== Private Implementation Details ===== //
 
     private ICalendar calendar()
     {
