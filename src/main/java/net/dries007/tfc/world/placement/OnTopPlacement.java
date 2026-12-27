@@ -32,7 +32,7 @@ public class OnTopPlacement extends StreamPlacementModifier
     @Override
     public Stream<BlockPos> getPositions(PlacementContext context, RandomSource random, BlockPos pos)
     {
-        return predicate.test(context.getLevel(), pos.below()) ? Stream.of(pos) : Stream.empty();
+        return predicate.test(context.level(), pos.below()) ? Stream.of(pos) : Stream.empty();
     }
 
     @Override

@@ -62,7 +62,7 @@ public class IntertidalPlacement extends StreamPlacementModifier
     @Override
     public Stream<BlockPos> getPositions(PlacementContext context, RandomSource random, BlockPos pos)
     {
-        final Seed seed = Seed.of(context.getLevel().getSeed());
+        final Seed seed = Seed.of(context.level().getSeed());
         Noise2D highTideHeightNoise = BiomeNoise.shoreTideLevelNoise(seed);
         if (isValid(highTideHeightNoise, pos))
         {

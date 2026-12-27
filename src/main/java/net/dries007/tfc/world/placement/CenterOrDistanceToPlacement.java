@@ -58,7 +58,7 @@ public abstract class CenterOrDistanceToPlacement<T extends CenteredFeatureNoise
     @Override
     public Stream<BlockPos> getPositions(PlacementContext context, RandomSource random, BlockPos pos)
     {
-        final WorldGenLevel level = context.getLevel();
+        final WorldGenLevel level = context.level();
         final long seed = level.getSeed();
 
         LocalContext<T> local = localContext.get();

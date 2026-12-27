@@ -194,7 +194,7 @@ public class ClimatePlacement extends StreamPlacementModifier
     @Override
     public Stream<BlockPos> getPositions(PlacementContext context, RandomSource random, BlockPos pos)
     {
-        final WorldGenLevel level = context.getLevel();
+        final WorldGenLevel level = context.level();
         final ChunkData data = ChunkData.get(level, pos);
         if (isValid(data, pos, random, SolarCalculator.getInNorthernHemisphere(pos, level.getLevel())))
         {

@@ -37,7 +37,7 @@ public class OceanRidgePlacement extends StreamPlacementModifier
     @Override
     public Stream<BlockPos> getPositions(PlacementContext context, RandomSource random, BlockPos pos)
     {
-        return isValid(pos, context.getLevel().getSeed()) ? Stream.of(pos) : Stream.empty();
+        return isValid(pos, context.level().getSeed()) ? Stream.of(pos) : Stream.empty();
     }
 
     @Override
