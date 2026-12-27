@@ -22,10 +22,11 @@ public class PenguinRenderer extends SimpleMobRenderer<Penguin, PenguinModel>
     }
 
     @Override
-    protected void setupRotations(Penguin entity, PoseStack stack, float bob, float yBodyRot, float partialTick, float scale)
+    @Override
+    protected void setupRotations(TFCAnimalRenderState state, PoseStack stack, float bodyRot, float entityScale)
     {
-        super.setupRotations(entity, stack, bob, yBodyRot, partialTick, scale);
-        if (entity.isInWater())
+        super.setupRotations(state, stack, bodyRot, entityScale);
+        if (state.isInWater)
         {
             stack.translate(0.0D, 0.4D, 0.0D);
             stack.mulPose(Axis.XP.rotationDegrees(270.0F));
