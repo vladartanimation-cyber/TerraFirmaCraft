@@ -15,9 +15,13 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.core.Holder;
 import net.minecraft.world.entity.animal.pig.PigSoundVariants;
+import net.minecraft.world.entity.animal.pig.PigSoundVariant;
 import net.minecraft.world.entity.animal.cow.CowSoundVariants;
+import net.minecraft.world.entity.animal.cow.CowSoundVariant;
 import net.minecraft.world.entity.animal.chicken.ChickenSoundVariants;
+import net.minecraft.world.entity.animal.chicken.ChickenSoundVariant;
 import net.minecraft.world.entity.animal.feline.CatSoundVariants;
+import net.minecraft.world.entity.animal.feline.CatSoundVariant;
 import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -94,10 +98,10 @@ public final class TFCSounds
         return () -> sound.orElseThrow().value();
     }
 
-    private static final var PIG_SOUND_SET = SoundEvents.PIG_SOUNDS.get(PigSoundVariants.SoundSet.CLASSIC).adultSounds();
-    private static final var COW_SOUND_SET = SoundEvents.COW_SOUNDS.get(CowSoundVariants.SoundSet.CLASSIC);
-    private static final var CHICKEN_SOUND_SET = SoundEvents.CHICKEN_SOUNDS.get(ChickenSoundVariants.SoundSet.CLASSIC).adultSounds();
-    private static final var CAT_SOUND_SET = SoundEvents.CAT_SOUNDS.get(CatSoundVariants.SoundSet.CLASSIC).adultSounds();
+    private static final PigSoundVariant.PigSoundSet PIG_SOUND_SET = SoundEvents.PIG_SOUNDS.get(PigSoundVariants.SoundSet.CLASSIC).adultSounds();
+    private static final CowSoundVariant COW_SOUND_SET = SoundEvents.COW_SOUNDS.get(CowSoundVariants.SoundSet.CLASSIC);
+    private static final ChickenSoundVariant.ChickenSoundSet CHICKEN_SOUND_SET = SoundEvents.CHICKEN_SOUNDS.get(ChickenSoundVariants.SoundSet.CLASSIC).adultSounds();
+    private static final CatSoundVariant.CatSoundSet CAT_SOUND_SET = SoundEvents.CAT_SOUNDS.get(CatSoundVariants.SoundSet.CLASSIC).adultSounds();
 
     public static final EntityId PIG = new EntityId(sound(PIG_SOUND_SET.ambientSound()), sound(PIG_SOUND_SET.deathSound()), sound(PIG_SOUND_SET.hurtSound()), sound(PIG_SOUND_SET.stepSound()), Optional.empty(), Optional.empty());
     public static final EntityId COW = new EntityId(sound(COW_SOUND_SET.ambientSound()), sound(COW_SOUND_SET.deathSound()), sound(COW_SOUND_SET.hurtSound()), sound(COW_SOUND_SET.stepSound()), Optional.empty(), Optional.empty());
