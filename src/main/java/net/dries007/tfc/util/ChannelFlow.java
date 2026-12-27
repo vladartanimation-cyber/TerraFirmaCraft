@@ -112,7 +112,7 @@ public class ChannelFlow
                     return true;
                 if (!moldEnt.get().getOutputStack().isEmpty())
                     return true;
-                final FluidStack outputDrop = iFldHandler.get().drain(1, IFluidHandler.FluidAction.SIMULATE);
+                final FluidStack outputDrop = iFldHandler.get().drain(1, TFCFluidHandler.FluidAction.SIMULATE);
                 return !couldBeFilled(moldEnt.get().getInventory(), outputDrop, MoldTableBlockEntity.MOLD_SLOT);
             });
 
@@ -353,7 +353,7 @@ public class ChannelFlow
             final @Nullable TFCFluidHandlerItem fluidCap = FluidHelpers.getItemFluidHandler(stack);
             if (fluidCap != null)
             {
-                int filled = fluidCap.fill(fluidStack, IFluidHandler.FluidAction.SIMULATE);
+                int filled = fluidCap.fill(fluidStack, TFCFluidHandler.FluidAction.SIMULATE);
                 return filled > 0;
             }
         }
