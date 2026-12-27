@@ -6,6 +6,7 @@
 
 package net.dries007.tfc.common.recipes.outputs;
 
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.ItemStack;
 
 public enum CraftingRemainderModifier implements ItemStackModifier
@@ -15,7 +16,8 @@ public enum CraftingRemainderModifier implements ItemStackModifier
     @Override
     public ItemStack apply(ItemStack stack, ItemStack input, Context context)
     {
-        return input.hasCraftingRemainingItem() ? input.getCraftingRemainingItem() : ItemStack.EMPTY;
+        final ItemStackTemplate remainder = input.getCraftingRemainder();
+        return remainder == null ? ItemStack.EMPTY : remainder.create();
     }
 
     @Override

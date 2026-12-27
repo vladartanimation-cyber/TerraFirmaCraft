@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.component.food.FoodCapability;
+import net.minecraft.util.Prediction;
 import net.dries007.tfc.common.recipes.RecipeHelpers;
 
 /**
@@ -40,7 +41,7 @@ public record ExtraProductModifier(ItemStack stack) implements ItemStackModifier
             final ItemStack extra = stack().copy();
             if (!player.getInventory().add(extra) && !extra.isEmpty())
             {
-                player.drop(extra, false);
+                player.drop(extra, false, Prediction.PREDICTED);
             }
         }
         return stack;

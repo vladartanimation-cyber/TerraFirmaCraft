@@ -11,7 +11,6 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
 
@@ -31,7 +30,7 @@ public record DyeLeatherModifier(DyeColor color) implements ItemStackModifier
     @Override
     public ItemStack apply(ItemStack stack, ItemStack input, Context context)
     {
-        return DyedItemColor.applyDyes(stack, List.of(DyeItem.byColor(color)));
+        return DyedItemColor.applyDyes(stack, List.of(color));
     }
 
     @Override

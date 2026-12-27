@@ -42,13 +42,11 @@ public enum FlowerCuttingModifier implements ItemStackModifier
             return List.of(input);
         }
         // Cuttings are only ever obtained with a plant attached, from shearing a flower, so display one cutting per flower
-        return BuiltInRegistries.BLOCK.getTag(BlockTags.FLOWERS)
-            .map(flowers -> flowers.stream()
-                .map(Holder::value)
-                .filter(block -> block instanceof PlantBlock)
-                .map(block -> FlowerCuttingItem.of(new ItemStack(block)))
-                .toList())
-            .orElse(List.of());
+        return BuiltInRegistries.BLOCK.getTagOrEmpty(BlockTags.FLOWERS).stream()
+            .map(Holder::value)
+            .filter(block -> block instanceof PlantBlock)
+            .map(block -> FlowerCuttingItem.of(new ItemStack(block)))
+            .toList();
     }
 
     @Override

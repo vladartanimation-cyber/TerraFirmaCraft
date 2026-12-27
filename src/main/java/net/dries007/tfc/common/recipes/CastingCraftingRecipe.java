@@ -6,11 +6,9 @@
 
 package net.dries007.tfc.common.recipes;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -26,7 +24,7 @@ public class CastingCraftingRecipe extends CustomRecipe
 
     private CastingCraftingRecipe()
     {
-        super(CraftingBookCategory.MISC);
+        super();
     }
 
     @Override
@@ -37,7 +35,7 @@ public class CastingCraftingRecipe extends CustomRecipe
     }
 
     @Override
-    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries)
+    public ItemStack assemble(CraftingInput input)
     {
         final IMold mold = getMold(input);
         if (mold != null)
@@ -51,11 +49,6 @@ public class CastingCraftingRecipe extends CustomRecipe
         return ItemStack.EMPTY;
     }
 
-    @Override
-    public boolean canCraftInDimensions(int width, int height)
-    {
-        return true;
-    }
 
     @Override
     public NonNullList<ItemStack> getRemainingItems(CraftingInput input)
@@ -85,7 +78,7 @@ public class CastingCraftingRecipe extends CustomRecipe
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer()
+    public RecipeSerializer<? extends CustomRecipe> getSerializer()
     {
         return TFCRecipeSerializers.CASTING_CRAFTING.get();
     }

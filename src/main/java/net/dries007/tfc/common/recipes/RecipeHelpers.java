@@ -38,6 +38,7 @@ import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.recipes.outputs.ItemStackProvider;
 import net.dries007.tfc.util.Helpers;
+import net.minecraft.world.level.ItemLike;
 import net.dries007.tfc.util.collections.IndirectHashCollection;
 
 /**
@@ -45,6 +46,8 @@ import net.dries007.tfc.util.collections.IndirectHashCollection;
  */
 public final class RecipeHelpers
 {
+    private static final Ingredient EMPTY_INGREDIENT = Ingredient.of(Stream.<ItemLike>empty());
+
     private static final ThreadLocal<Iterable<ItemStack>> CRAFTING_INPUT = ThreadLocal.withInitial(() -> Collections::emptyIterator);
 
     /**
@@ -117,16 +120,6 @@ public final class RecipeHelpers
             }
         }
         return results;
-    }
-
-    /**
-     * Tries to access the {@code result} field, by providing a {@code null} registry access. Only use this if you are sure of the
-     * concrete type of the recipe, that this will not crash!
-     */
-    @SuppressWarnings("ConstantConditions")
-    public static ItemStack getResultUnsafe(CraftingRecipe recipe)
-    {
-        return recipe.getResultItem(null);
     }
 
     public static Collection<Item> itemKeys(Ingredient ingredient)
@@ -242,10 +235,10 @@ public final class RecipeHelpers
 
     public static int translateMatch(ShapedRecipe recipe, int targetIndex, CraftingInput inventory)
     {
-        return translateMatch(recipe.getIngredients(), inventory, recipe.getWidth(), recipe.getHeight(), targetIndex);
+        return translateMatch(recipe.getIngredients().stream().map(ingredient -> ingredient.orElse(EMPTY_INGREDIENT)).toList(), inventory, recipe.getWidth(), recipe.getHeight(), targetIndex);
     }
 
-    public static int translateMatch(NonNullList<Ingredient> recipeItems, CraftingInput input, int width, int height, int targetIndex)
+    public static int translateMatch(List<Ingredient> recipeItems, CraftingInput input, int width, int height, int targetIndex)
     {
         for (int startCol = 0; startCol <= input.width() - width; ++startCol)
         {
@@ -282,14 +275,14 @@ public final class RecipeHelpers
         return -1;
     }
 
-    private static boolean matches(NonNullList<Ingredient> recipeItems, CraftingInput input, int startCol, int startRow, boolean mirrored, int width, int height)
+    private static boolean matches(List<Ingredient> recipeItems, CraftingInput input, int startCol, int startRow, boolean mirrored, int width, int height)
     {
         for (int invCol = 0; invCol < input.width(); ++invCol)
         {
             for (int invRow = 0; invRow < input.height(); ++invRow)
             {
                 final int col = invCol - startCol, row = invRow - startRow;
-                Ingredient ingredient = Ingredient.EMPTY;
+                Ingredient ingredient = EMPTY_INGREDIENT;
                 if (col >= 0 && row >= 0 && col < width && row < height)
                 {
                     if (mirrored)
