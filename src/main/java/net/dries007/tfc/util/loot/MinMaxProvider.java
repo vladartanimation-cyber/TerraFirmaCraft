@@ -18,7 +18,7 @@ public abstract class MinMaxProvider implements ContextFloatProvider
     {
         return RecordCodecBuilder.<T>mapCodec(i -> i.group(
             ContextFloatProviders.DIRECT_CODEC.fieldOf("min").forGetter(c -> c.min),
-            NumberProviders.CODEC.fieldOf("max").forGetter(c -> c.max)
+            ContextFloatProviders.DIRECT_CODEC.fieldOf("max").forGetter(c -> c.max)
         ).apply(i, factory));
     }
 
