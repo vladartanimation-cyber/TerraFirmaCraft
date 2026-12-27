@@ -42,7 +42,7 @@ public record BlockIngredient(Either<ImmutableSet<Block>, TagKey<Block>> either)
 
     public static final StreamCodec<RegistryFriendlyByteBuf, BlockIngredient> STREAM_CODEC = ByteBufCodecs.either(
         StreamCodecs.BLOCK.apply(ByteBufCodecs.list()).map(ImmutableSet::copyOf, List::copyOf),
-        Identifier.STREAM_CODEC.map(k -> TagKey.create(Registries.BLOCK, k), TagKey::identifier)
+        Identifier.STREAM_CODEC.map(k -> TagKey.create(Registries.BLOCK, k), TagKey::location)
     ).map(BlockIngredient::new, BlockIngredient::either);
 
     public static BlockIngredient of(TagKey<Block> tag)
