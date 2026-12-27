@@ -122,7 +122,7 @@ public class JadeIntegration implements IWailaPlugin
             final CompoundTag data = access.getServerData();
             if (data.contains(TEMPERATURES))
             {
-                final ListTag list = data.getList(TEMPERATURES);
+                final ListTag list = data.getListOrEmpty(TEMPERATURES);
                 temperatures = new float[list.size()];
                 for (int i = 0; i < temperatures.length; i++)
                 {
