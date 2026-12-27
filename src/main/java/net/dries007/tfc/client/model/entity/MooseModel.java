@@ -21,6 +21,8 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
+
 import net.dries007.tfc.common.entities.prey.RammingPrey;
 
 public class MooseModel extends HierarchicalAnimatedModel<RammingPrey>
@@ -341,12 +343,13 @@ public class MooseModel extends HierarchicalAnimatedModel<RammingPrey>
     }
 
     @Override
-    public void setupAnim(RammingPrey entity, float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw, float headPitch)
+    public void setupAnim(TFCAnimalRenderState state)
     {
-        super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, headYaw, headPitch);
-        final boolean antlers = entity.displayMaleCharacteristics();
-        Stream.concat(antler1.getAllParts(), antler2.getAllParts()).forEach(p -> p.visible = antlers);
-        final float speed = getAdjustedLandSpeed(entity);
+        super.setupAnim(state);
+        Stream.concat(antler1.getAllParts(), antler2.getAllParts()).forEach(p -> p.visible = state.displayMaleCharacteristics);
+        final float limbSwing = state.walkAnimationPos;
+        final float limbSwingAmount = state.walkAnimationSpeed;
+        final float speed = Math.min(state.landSpeed, 8f);
         if (speed > 1f)
         {
             this.animateWalk(MOOSE_RUN, limbSwing, limbSwingAmount, 1f, 2.5f);
@@ -359,19 +362,17 @@ public class MooseModel extends HierarchicalAnimatedModel<RammingPrey>
             leftFrontLeg.xRot = Mth.cos(limbSwing * 0.6662F) * 1.4F * limbSwingAmount;
         }
 
-        if (entity.isTelegraphingAttack())
+        if (state.isTelegraphingAttack)
         {
-            //Note for re-use: telegraph animations should be 1 second long, or the float here should be multiplied by their length
-            //animate(entity.telegraphAnimation, BOAR_PREPARE_CHARGE, entity.getTelegraphAnimationProgress());
-            this.head.xRot = entity.getTelegraphAttackTick() * Constants.DEG_TO_RAD * -1;
-            this.neck.xRot = entity.getTelegraphAttackTick() * Constants.DEG_TO_RAD * -1;
+            this.head.xRot = state.telegraphAttackTick * Constants.DEG_TO_RAD * -1;
+            this.neck.xRot = state.telegraphAttackTick * Constants.DEG_TO_RAD * -1;
         }
         else
         {
-            this.head.xRot = headPitch * Constants.DEG_TO_RAD * 0.6f;
-            this.neck.xRot = headPitch * Constants.DEG_TO_RAD * 0.4f;
-            this.head.yRot = headYaw * Constants.DEG_TO_RAD * 0.6f;
-            this.neck.yRot = headYaw * Constants.DEG_TO_RAD * 0.4f;
+            this.head.xRot = state.xRot * Constants.DEG_TO_RAD * 0.6f;
+            this.neck.xRot = state.xRot * Constants.DEG_TO_RAD * 0.4f;
+            this.head.yRot = state.yRot * Constants.DEG_TO_RAD * 0.6f;
+            this.neck.yRot = state.yRot * Constants.DEG_TO_RAD * 0.4f;
         }
     }
 }

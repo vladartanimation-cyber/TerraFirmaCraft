@@ -18,6 +18,8 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
+
 import net.dries007.tfc.common.entities.aquatic.TFCTurtle;
 
 public class PondTurtleModel extends HierarchicalAnimatedModel<TFCTurtle>
@@ -55,20 +57,20 @@ public class PondTurtleModel extends HierarchicalAnimatedModel<TFCTurtle>
     }
 
     @Override
-    public void setupAnim(TFCTurtle turtle, float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw, float headPitch)
+    public void setupAnim(TFCAnimalRenderState state)
     {
-        super.setupAnim(turtle, limbSwing, limbSwingAmount, ageInTicks, headYaw, headPitch);
-        if (turtle.hidingAnimation.isStarted())
+        super.setupAnim(state);
+        if (state.hidingAnimation.isStarted())
         {
-            animate(turtle.hidingAnimation, HIDE, ageInTicks);
+            animate(state.hidingAnimation, HIDE, state.ageInTicks);
         }
-        else if (!turtle.isInWater() && turtle.onGround())
+        else if (!state.isInWater && state.isOnGround)
         {
-            animateWalk(CRAWL, limbSwing, limbSwingAmount, 3, 3);
+            animateWalk(CRAWL, state.walkAnimationPos, state.walkAnimationSpeed, 3, 3);
         }
         else
         {
-            animateWalk(SWIM, limbSwing, limbSwingAmount, 1, 1);
+            animateWalk(SWIM, state.walkAnimationPos, state.walkAnimationSpeed, 1, 1);
         }
     }
 

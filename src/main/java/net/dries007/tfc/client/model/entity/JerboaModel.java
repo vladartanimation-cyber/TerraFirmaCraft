@@ -19,6 +19,8 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
+
 import net.dries007.tfc.common.entities.prey.Pest;
 
 public class JerboaModel extends HierarchicalAnimatedModel<Pest>
@@ -127,21 +129,21 @@ public class JerboaModel extends HierarchicalAnimatedModel<Pest>
     }
 
     @Override
-    public void setupAnim(Pest entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netheadYaw, float headPitch)
+    public void setupAnim(TFCAnimalRenderState state)
     {
-        super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netheadYaw, headPitch);
+        super.setupAnim(state);
 
         // TODO: Full anim set?
-        this.animate(entity.walkingAnimation, JERBOA_RUNNING, ageInTicks, getAdjustedLandSpeed(entity));
-        this.animate(entity.eatingAnimation, JERBOA_EAT, ageInTicks);
-        this.animate(entity.searchingAnimation, JERBOA_SNIFF, ageInTicks);
-        this.animate(entity.sniffingAnimation, JERBOA_SNIFF, ageInTicks);
-        this.animate(entity.draggingAnimation, JERBOA_RUNNING, ageInTicks);
+        this.animate(state.walkingAnimation, JERBOA_RUNNING, state.ageInTicks, Math.min(state.landSpeed, 8f));
+        this.animate(state.eatingAnimation, JERBOA_EAT, state.ageInTicks);
+        this.animate(state.searchingAnimation, JERBOA_SNIFF, state.ageInTicks);
+        this.animate(state.sniffingAnimation, JERBOA_SNIFF, state.ageInTicks);
+        this.animate(state.draggingAnimation, JERBOA_RUNNING, state.ageInTicks);
 
-        if (!entity.searchingAnimation.isStarted() && !entity.sniffingAnimation.isStarted() && !entity.draggingAnimation.isStarted() && !entity.eatingAnimation.isStarted())
+        if (!state.searchingAnimation.isStarted() && !state.sniffingAnimation.isStarted() && !state.draggingAnimation.isStarted() && !state.eatingAnimation.isStarted())
         {
-            this.head.xRot = headPitch * Constants.DEG_TO_RAD;
-            this.head.yRot = netheadYaw * Constants.DEG_TO_RAD;
+            this.head.xRot = state.xRot * Constants.DEG_TO_RAD;
+            this.head.yRot = state.yRot * Constants.DEG_TO_RAD;
         }
     }
 

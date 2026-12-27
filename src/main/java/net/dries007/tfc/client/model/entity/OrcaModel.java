@@ -22,6 +22,8 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
+
 import net.dries007.tfc.common.entities.aquatic.TFCDolphin;
 
 public class OrcaModel extends HierarchicalAnimatedModel<TFCDolphin>
@@ -89,28 +91,28 @@ public class OrcaModel extends HierarchicalAnimatedModel<TFCDolphin>
     }
 
     @Override
-    public void setupAnim(TFCDolphin entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch)
+    public void setupAnim(TFCAnimalRenderState state)
     {
-        super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+        super.setupAnim(state);
 
-        final float time = ageInTicks / 20f;
-        if (entity.isAggressive())
+        final float time = state.ageInTicks / 20f;
+        if (state.isAggressive)
         {
             final float wave = cos(time, 343.8f);
-            body.xRot += rad(headPitch - 2.865f - 2.865f * wave);
-            body.yRot += rad(netHeadYaw);
+            body.xRot += rad(state.xRot - 2.865f - 2.865f * wave);
+            body.yRot += rad(state.yRot);
             setFins(17.19f * cos(time, 229.2f) + 22.92f);
             wholetail.xRot += rad(-5.73f * wave);
             tail.xRot += rad(-5.73f * wave);
             fins3.xRot += rad(-11.46f * wave);
-            jaw1.xRot += rad(6.635f + headPitch - 2.865f * wave);
-            jaw1.yRot += rad(netHeadYaw);
+            jaw1.xRot += rad(6.635f + state.xRot - 2.865f * wave);
+            jaw1.yRot += rad(state.yRot);
         }
         else
         {
             final float wave = cos(time, 100.8f);
-            body.xRot += rad(headPitch - 0.365f - 2.865f * cos(time, 110.8f));
-            body.yRot += rad(netHeadYaw);
+            body.xRot += rad(state.xRot - 0.365f - 2.865f * cos(time, 110.8f));
+            body.yRot += rad(state.yRot);
             setFins(17.19f * cos(time, 120.2f) + 22.92f);
             wholetail.xRot += rad(-5.73f * wave);
             tail.xRot += rad(-11.46f * wave);
@@ -118,7 +120,7 @@ public class OrcaModel extends HierarchicalAnimatedModel<TFCDolphin>
             jaw1.xRot += rad(5f - 5.73f * wave);
         }
 
-        animate(entity.attackingAnimation, ORCA_ATTACK, ageInTicks);
+        animate(state.attackingAnimation, ORCA_ATTACK, state.ageInTicks);
     }
 
     private void setFins(float degrees)

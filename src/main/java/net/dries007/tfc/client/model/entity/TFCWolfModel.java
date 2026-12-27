@@ -19,7 +19,8 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
-import net.dries007.tfc.common.entities.EntityHelpers;
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
+
 import net.dries007.tfc.common.entities.ai.predator.PackPredator;
 
 public class TFCWolfModel extends HierarchicalAnimatedModel<PackPredator>
@@ -76,35 +77,37 @@ public class TFCWolfModel extends HierarchicalAnimatedModel<PackPredator>
     }
 
     @Override
-    public void setupAnim(PackPredator entity, float limbSwing, float limbSwingAmount, float ageInTicks, float yaw, float pitch)
+    public void setupAnim(TFCAnimalRenderState state)
     {
-        super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, yaw, pitch);
+        super.setupAnim(state);
 
-        if (entity.isSleeping() && entity.sleepingAnimation.isStarted())
+        final float limbSwing = state.walkAnimationPos;
+        final float limbSwingAmount = state.walkAnimationSpeed;
+        if (state.isSleeping && state.sleepingAnimation.isStarted())
         {
-            this.animate(entity.sleepingAnimation, WOLF_SLEEPING, ageInTicks);
+            this.animate(state.sleepingAnimation, WOLF_SLEEPING, state.ageInTicks);
         }
         else
         {
-            if (entity.isInWaterOrBubble())
+            if (state.isInWaterOrBubble)
             {
                 this.animateWalk(WOLF_SWIM, limbSwing, limbSwingAmount, 4f, 2.5f);
             }
             else
             {
-                if (entity.isAggressive() && EntityHelpers.isMovingOnLand(entity))
+                if (state.isAggressive && state.isMovingOnLand)
                 {
-                    animateWalk(WOLF_RUN, limbSwing, limbSwingAmount, 1f, 2.5f);
+                    this.animateWalk(WOLF_RUN, limbSwing, limbSwingAmount, 1f, 2.5f);
                 }
                 else
                 {
-                    animateWalk(WOLF_WALK, limbSwing, limbSwingAmount, 2.5f, 2.5f);
+                    this.animateWalk(WOLF_WALK, limbSwing, limbSwingAmount, 2.5f, 2.5f);
                 }
-                this.animate(entity.attackingAnimation, WOLF_ATTACK, ageInTicks);
+                this.animate(state.attackingAnimation, WOLF_ATTACK, state.ageInTicks);
             }
 
-            this.head.xRot = pitch * Constants.DEG_TO_RAD;
-            this.head.yRot = yaw * Constants.DEG_TO_RAD;
+            this.head.xRot = state.xRot * Constants.DEG_TO_RAD;
+            this.head.yRot = state.yRot * Constants.DEG_TO_RAD;
         }
     }
 

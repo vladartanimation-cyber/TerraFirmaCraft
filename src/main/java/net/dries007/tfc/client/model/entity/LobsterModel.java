@@ -18,6 +18,8 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
+
 import net.dries007.tfc.common.entities.aquatic.AquaticCritter;
 
 
@@ -151,16 +153,16 @@ public class LobsterModel extends HierarchicalAnimatedModel<AquaticCritter>
     }
 
     @Override
-    public void setupAnim(AquaticCritter entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch)
+    public void setupAnim(TFCAnimalRenderState state)
     {
-        super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-        if (!entity.onGround())
+        super.setupAnim(state);
+        if (!state.isOnGround)
         {
-            this.animateWalk(LOBSTER_SWIM, limbSwing, limbSwingAmount, 3f, 5f);
+            this.animateWalk(LOBSTER_SWIM, state.walkAnimationPos, state.walkAnimationSpeed, 3f, 5f);
         }
         else
         {
-            this.animateWalk(LOBSTER_CRAWL, limbSwing, limbSwingAmount, 2f, 5f);
+            this.animateWalk(LOBSTER_CRAWL, state.walkAnimationPos, state.walkAnimationSpeed, 2f, 5f);
         }
     }
 

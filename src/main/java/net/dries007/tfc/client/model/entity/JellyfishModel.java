@@ -18,6 +18,8 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
+
 import net.dries007.tfc.common.entities.aquatic.Jellyfish;
 
 public class JellyfishModel extends HierarchicalAnimatedModel<Jellyfish>
@@ -64,12 +66,12 @@ public class JellyfishModel extends HierarchicalAnimatedModel<Jellyfish>
     }
 
     @Override
-    public void setupAnim(Jellyfish entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch)
+    public void setupAnim(TFCAnimalRenderState state)
     {
-        super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-        animate(entity.thrownAnimation, THROWN, ageInTicks);
-        animate(entity.swimmingAnimation, SWIM, ageInTicks);
-        animate(entity.idleAnimation, IDLE, ageInTicks);
+        super.setupAnim(state);
+        animate(state.thrownAnimation, THROWN, state.ageInTicks);
+        animate(state.swimmingAnimation, SWIM, state.ageInTicks);
+        animate(state.idleAnimation, IDLE, state.ageInTicks);
     }
 
     public static final AnimationDefinition SWIM = AnimationDefinition.Builder.withLength(2.4071F).looping()

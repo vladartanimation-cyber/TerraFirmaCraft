@@ -18,6 +18,8 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
+
 import net.dries007.tfc.common.entities.aquatic.AmphibiousAnimal;
 
 public class TFCTurtleModel extends HierarchicalAnimatedModel<AmphibiousAnimal>
@@ -269,22 +271,22 @@ public class TFCTurtleModel extends HierarchicalAnimatedModel<AmphibiousAnimal>
     }
 
     @Override
-    public void setupAnim(AmphibiousAnimal animal, float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw, float headPitch)
+    public void setupAnim(TFCAnimalRenderState state)
     {
-        super.setupAnim(animal, limbSwing, limbSwingAmount, ageInTicks, headYaw, headPitch);
-        final boolean extraPartsVisible = !animal.isPlayingDead();
+        super.setupAnim(state);
+        final boolean extraPartsVisible = !state.isPlayingDead;
         head.visible = extraPartsVisible;
         rightFrontLeg.visible = extraPartsVisible;
         rightHindLeg.visible = extraPartsVisible;
         leftFrontLeg.visible = extraPartsVisible;
         leftHindLeg.visible = extraPartsVisible;
-        if (!animal.isInWater() && animal.onGround())
+        if (!state.isInWater && state.isOnGround)
         {
-            this.animateWalk(CRAWL, limbSwing, limbSwingAmount, 3, 3);
+            this.animateWalk(CRAWL, state.walkAnimationPos, state.walkAnimationSpeed, 3, 3);
         }
         else
         {
-            this.animateWalk(SWIM, limbSwing, limbSwingAmount, 1, 1);
+            this.animateWalk(SWIM, state.walkAnimationPos, state.walkAnimationSpeed, 1, 1);
         }
     }
 }

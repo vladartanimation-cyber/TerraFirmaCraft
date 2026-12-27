@@ -28,10 +28,10 @@ import net.dries007.tfc.client.RenderHelpers;
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.entities.GenderedRenderAnimal;
 import net.dries007.tfc.common.entities.EntityHelpers;
+import net.dries007.tfc.common.entities.aquatic.AmphibiousAnimal;
 import net.dries007.tfc.common.entities.aquatic.AquaticCritter;
 import net.dries007.tfc.common.entities.aquatic.Jellyfish;
 import net.dries007.tfc.common.entities.aquatic.Manatee;
-import net.dries007.tfc.common.entities.aquatic.Penguin;
 import net.dries007.tfc.common.entities.aquatic.TFCDolphin;
 import net.dries007.tfc.common.entities.aquatic.TFCTurtle;
 import net.dries007.tfc.common.entities.prey.Pest;
@@ -85,7 +85,7 @@ public class SimpleMobRenderer<T extends Mob, M extends EntityModel<? super TFCA
             state.displayMaleCharacteristics = gendered.displayMaleCharacteristics();
             state.displayFemaleCharacteristics = gendered.displayFemaleCharacteristics();
         }
-        if (entity instanceof Penguin penguin) state.isPlayingDead = penguin.isPlayingDead();
+        if (entity instanceof AmphibiousAnimal amphibiousAnimal) state.isPlayingDead = amphibiousAnimal.isPlayingDead();
         state.isSitting = entity.getPose() == Pose.SITTING;
         state.landSpeed = (float) entity.getDeltaMovement().lengthSqr() * 80f;
 

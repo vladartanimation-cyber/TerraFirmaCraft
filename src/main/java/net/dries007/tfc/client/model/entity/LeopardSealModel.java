@@ -18,6 +18,8 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
+
 import net.dries007.tfc.common.entities.aquatic.LeopardSeal;
 
 public class LeopardSealModel extends HierarchicalAnimatedModel<LeopardSeal>
@@ -280,16 +282,16 @@ public class LeopardSealModel extends HierarchicalAnimatedModel<LeopardSeal>
     }
 
     @Override
-    public void setupAnim(LeopardSeal animal, float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw, float headPitch)
+    public void setupAnim(TFCAnimalRenderState state)
     {
-        super.setupAnim(animal, limbSwing, limbSwingAmount, ageInTicks, headYaw, headPitch);
-        if (!animal.isInWater() && animal.onGround())
+        super.setupAnim(state);
+        if (!state.isInWater && state.isOnGround)
         {
-            this.animateWalk(FLOP, limbSwing, limbSwingAmount, 3, 3);
+            this.animateWalk(FLOP, state.walkAnimationPos, state.walkAnimationSpeed, 3, 3);
         }
         else
         {
-            this.animateWalk(SWIM, limbSwing, limbSwingAmount, 1, 1);
+            this.animateWalk(SWIM, state.walkAnimationPos, state.walkAnimationSpeed, 1, 1);
         }
     }
 
