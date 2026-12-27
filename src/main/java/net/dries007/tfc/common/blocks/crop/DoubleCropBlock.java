@@ -154,7 +154,7 @@ public abstract class DoubleCropBlock extends CropBlock
     {
         final BlockPos posAbove = pos.above();
         final BlockState stateAbove = level.getBlockState(posAbove);
-        final int age = Mth.clamp((int) (crop.getGrowth() * getMaxAge()), 0, getMaxAge());
+        final int age = Math.clamp((int) (crop.getGrowth() * getMaxAge()), 0, getMaxAge());
 
         level.setBlock(pos, state.setValue(getAgeProperty(), age), Block.UPDATE_CLIENTS);
         if (age > maxSingleAge && (stateAbove.isAir() || stateAbove.getBlock() == this))
