@@ -90,7 +90,7 @@ public class JugItem extends FluidContainerItem
         if (player.isShiftKeyDown())
         {
             level.playSound(player, player.blockPosition(), SoundEvents.BUCKET_EMPTY, SoundSource.PLAYERS, 0.5f, 1.2f);
-            handler.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE);
+            handler.drain(Integer.MAX_VALUE, TFCFluidHandler.FluidAction.EXECUTE);
             return InteractionResult.CONSUME.heldItemTransformedTo(stack);
         }
         final Drinkable drinkable = Drinkable.get(handler.getFluidInTank(0).getFluid());

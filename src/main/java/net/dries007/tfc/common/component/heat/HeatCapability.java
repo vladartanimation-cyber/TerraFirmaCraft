@@ -13,7 +13,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.dries007.tfc.common.capabilities.TFCItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.capabilities.BlockCapabilities;
@@ -249,7 +249,7 @@ public final class HeatCapability
      * @param slotEnd         Index of the last fuel slot
      * @return The remainder after consuming fuel, along with an amount (possibly > 0) of ticks that haven't been accounted for.
      */
-    public static Remainder consumeFuelForTicks(long ticks, IItemHandlerModifiable inventory, int burnTicks, float burnTemperature, int slotStart, int slotEnd)
+    public static Remainder consumeFuelForTicks(long ticks, TFCItemHandler inventory, int burnTicks, float burnTemperature, int slotStart, int slotEnd)
     {
         return consumeFuelForTicks(ticks, burnTicks, burnTemperature, Helpers.iterate(inventory, slotStart, 1 + slotEnd));
     }

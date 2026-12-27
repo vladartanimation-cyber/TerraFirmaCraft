@@ -26,7 +26,7 @@ import org.jetbrains.annotations.Nullable;
 import net.dries007.tfc.common.component.TFCComponents;
 import net.dries007.tfc.common.component.fluid.FluidComponent;
 import net.dries007.tfc.common.component.fluid.FluidContainerInfo;
-import net.dries007.tfc.common.capabilities.TFCFluidHandler;
+
 import net.dries007.tfc.common.capabilities.TFCFluidHandlerItem;
 import net.dries007.tfc.common.fluids.FluidHelpers;
 import net.dries007.tfc.util.DispenserBehaviors;
@@ -150,6 +150,6 @@ public class FluidContainerItem extends Item
 
     protected InteractionResult afterEmptyFailed(TFCFluidHandlerItem handler, Level level, Player player, ItemStack stack, InteractionHand hand)
     {
-        return InteractionResultHolder.pass(stack);
+        return InteractionResult.PASS;
     }
 }
