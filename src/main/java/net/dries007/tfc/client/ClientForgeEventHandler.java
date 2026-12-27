@@ -16,14 +16,14 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import org.joml.Matrix4f;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.toasts.TutorialToast;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.block.model.BlockDisplayContext;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
@@ -47,7 +47,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.boat.Boat;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -65,16 +65,15 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.client.event.RecipesUpdatedEvent;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
+import net.neoforged.neoforge.client.event.RenderHudLayerEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.ToastAddEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -133,7 +132,6 @@ public class ClientForgeEventHandler
     {
         final IEventBus bus = NeoForge.EVENT_BUS;
 
-        bus.addListener(ClientForgeEventHandler::onRenderGameOverlayText);
         bus.addListener(ClientForgeEventHandler::onRenderGameOverlayPost);
         bus.addListener(ClientForgeEventHandler::onItemTooltip);
         bus.addListener(ClientForgeEventHandler::onInitGuiPost);
@@ -147,89 +145,26 @@ public class ClientForgeEventHandler
         bus.addListener(ClientForgeEventHandler::onHandRender);
         bus.addListener(ClientForgeEventHandler::onToast);
         bus.addListener(ClientForgeEventHandler::onEffectRender);
-        bus.addListener(ClientForgeEventHandler::onRecipesUpdated);
+        bus.addListener(ClientForgeEventHandler::onRecipesReceived);
         bus.addListener(IngameOverlays::checkGuiOverlays);
         bus.addListener(ClientForgeEventHandler::onScreenOpen);
     }
 
 
-    public static void onRenderGameOverlayText(CustomizeGuiOverlayEvent.DebugText event)
-    {
-        final Minecraft mc = Minecraft.getInstance();
-        if (mc.level != null && TFCConfig.CLIENT.enableDebug.get())
-        {
-            final Entity camera = mc.getCameraEntity();
-            assert camera != null;
-            final BlockPos pos = BlockPos.containing(camera.getX(), camera.getBoundingBox().minY, camera.getZ());
-            if (mc.level.hasChunk(pos.getX() >> 4, pos.getZ() >> 4))
-            {
-                final List<String> tooltip = event.getLeft();
-
-                tooltip.add("");
-                tooltip.add(AQUA + TerraFirmaCraft.MOD_NAME);
-                tooltip.add("Date: %s Tick: %d Calendar: %d".formatted(
-                    Calendars.CLIENT.getTimeAndDate().getString(),
-                    Calendars.CLIENT.getTicks(),
-                    Calendars.CLIENT.getCalendarTicks()
-                ));
-                tooltip.add("Temperature: Sea Level Avg: %.3f Avg: %.3f Now: %.3f".formatted(
-                    ClimateRenderCache.INSTANCE.getAverageSeaLevelTemperature(),
-                    ClimateRenderCache.INSTANCE.getAverageTemperature(),
-                    ClimateRenderCache.INSTANCE.getInstantTemperature()
-                ));
-                tooltip.add("Rain: Avg: %.3f Var: %.3f Now: %.3f".formatted(
-                    ClimateRenderCache.INSTANCE.getAverageRainfall(),
-                    ClimateRenderCache.INSTANCE.getRainVariance(),
-                    ClimateRenderCache.INSTANCE.getInstantRainfall()
-                ));
-                tooltip.add("Water: Avg: %.3f Base: %.3f Now: %.3f".formatted(
-                    ClimateRenderCache.INSTANCE.getAverageGroundwater(),
-                    ClimateRenderCache.INSTANCE.getBaseGroundwater(),
-                    ClimateRenderCache.INSTANCE.getInstantGroundwater()
-                ));
-                final Vec2 wind = ClimateRenderCache.INSTANCE.getWind();
-                tooltip.add(Component.translatable("tfc.tooltip.wind_speed",
-                        Mth.floor(windKMH(wind)),
-                        String.format("%.0f", Mth.abs(wind.x * 100)),
-                        Helpers.translateEnum(wind.x > 0 ? Direction.EAST : Direction.WEST),
-                        String.format("%.0f", Mth.abs(wind.y * 100)),
-                        Helpers.translateEnum(wind.y > 0 ? Direction.SOUTH : Direction.NORTH))
-                    .getString());
-
-                final ChunkData data = ChunkData.get(mc.level, pos);
-                if (data.status() == ChunkData.Status.CLIENT)
-                {
-                    tooltip.add("F: %s".formatted(data.getForestType().getSerializedName()));
-                }
-                else
-                {
-                    tooltip.add("[Waiting for chunk data]");
-                }
-
-                final MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-                if (server != null && server.overworld().getChunkSource().getGenerator() instanceof ChunkGeneratorExtension ex)
-                {
-                    final int approxSurfaceY = mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ());
-                    ex.chunkDataGenerator().displayDebugInfo(tooltip, pos, approxSurfaceY);
-                }
-            }
-        }
-    }
-
     /**
      * Render overlays for looking at particular block / item combinations
      */
-    public static void onRenderGameOverlayPost(RenderGuiLayerEvent.Post event)
+    public static void onRenderGameOverlayPost(RenderHudLayerEvent.Post event)
     {
         // todo this should probably be a forge ingame gui
-        final GuiGraphics graphics = event.getGuiGraphics();
+        final GuiGraphicsExtractor graphics = event.getGuiGraphics();
         final Minecraft minecraft = Minecraft.getInstance();
         final Player player = minecraft.player;
         if (player != null)
         {
             // todo 1.21 hoe tag broken?
             final boolean holdingHoe = Helpers.isItem(player.getMainHandItem().getItem(), ItemTags.HOES) || Helpers.isItem(player.getOffhandItem().getItem(), ItemTags.HOES);
-            if (event.getName() == VanillaGuiLayers.CROSSHAIR && holdingHoe && (!TFCConfig.CLIENT.showHoeOverlaysOnlyWhenShifting.get() || player.isShiftKeyDown()))
+            if (VanillaHudLayers.CROSSHAIR.equals(event.getName()) && holdingHoe && (!TFCConfig.CLIENT.showHoeOverlaysOnlyWhenShifting.get() || player.isShiftKeyDown()))
             {
                 HoeOverlays.render(minecraft, graphics);
             }
@@ -722,9 +657,9 @@ public class ClientForgeEventHandler
         event.addHorizontalOffset(TFCConfig.CLIENT.effectHorizontalAdjustment.get());
     }
 
-    public static void onRecipesUpdated(RecipesUpdatedEvent event)
+    public static void onRecipesReceived(RecipesReceivedEvent event)
     {
-        Helpers.updateReloadableData(ClientHelpers.getLevelOrThrow().registryAccess(), event.getRecipeManager());
+        Helpers.updateReloadableData(ClientHelpers.getLevelOrThrow().registryAccess(), ClientHelpers.getLevelOrThrow().getRecipeManager());
     }
 
     private static void onScreenOpen(ScreenEvent.Opening event)
