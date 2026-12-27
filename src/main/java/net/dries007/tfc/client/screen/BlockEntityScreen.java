@@ -6,8 +6,7 @@
 
 package net.dries007.tfc.client.screen;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -25,17 +24,11 @@ public class BlockEntityScreen<T extends InventoryBlockEntity<?>, C extends Bloc
         this.blockEntity = container.getBlockEntity();
     }
 
-    public void resetToBackgroundSprite()
+    public void drawDisabled(GuiGraphicsExtractor graphics, int start, int end)
     {
-        RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
-        RenderSystem.setShaderTexture(0, texture);
-    }
-
-    public void drawDisabled(GuiGraphics graphics, int start, int end)
-    {
-        // draw disabled texture over the slots
+        // Dim slots which cannot be interacted with while the inventory is sealed.
         menu.slots.stream()
             .filter(slot -> slot.index <= end && slot.index >= start)
-            .forEach(slot -> renderSlotHighlight(graphics, slot.x, slot.y, 1));
+            .forEach(slot -> graphics.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, 0x80000000));
     }
 }
