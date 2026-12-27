@@ -28,7 +28,7 @@ public record BlastFurnaceRecipe(
 ) implements INoopInputRecipe, IRecipePredicate<FluidStack>
 {
     public static final MapCodec<BlastFurnaceRecipe> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-        SizedFluidIngredient.FLAT_CODEC.fieldOf("fluid").forGetter(c -> c.inputFluid),
+        SizedFluidIngredient.CODEC.fieldOf("fluid").forGetter(c -> c.inputFluid),
         Ingredient.CODEC.fieldOf("catalyst").forGetter(c -> c.catalyst),
         FluidStack.CODEC.fieldOf("result").forGetter(c -> c.outputFluid)
     ).apply(i, BlastFurnaceRecipe::new));
