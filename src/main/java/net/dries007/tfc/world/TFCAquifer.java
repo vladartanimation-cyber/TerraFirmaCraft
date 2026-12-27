@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Aquifer;
 import net.minecraft.world.level.levelgen.PositionalRandomFactory;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
-import net.minecraft.world.level.levelgen.synth.NormalNoise;
+import net.minecraft.world.level.levelgen.synth.Noise;
 import org.apache.commons.lang3.mutable.MutableDouble;
 import org.jetbrains.annotations.Nullable;
 
@@ -62,7 +62,7 @@ public class TFCAquifer implements Aquifer
 
     private final ChunkBaseBlockSource baseBlockSource;
 
-    private final NormalNoise barrierNoise;
+    private final Noise barrierNoise;
     private final long fluidCellSeed;
     private final Cellular3D fluidCellNoise;
 
@@ -75,7 +75,7 @@ public class TFCAquifer implements Aquifer
     private int[] surfaceHeights;
     private boolean shouldScheduleFluidUpdate;
 
-    public TFCAquifer(ChunkPos chunkPos, ChunkNoiseSamplingSettings settings, ChunkBaseBlockSource baseBlockSource, int seaLevel, PositionalRandomFactory fork, NormalNoise barrierNoise)
+    public TFCAquifer(ChunkPos chunkPos, ChunkNoiseSamplingSettings settings, ChunkBaseBlockSource baseBlockSource, int seaLevel, PositionalRandomFactory fork, Noise barrierNoise)
     {
         final int maxGridX = gridXZ(chunkPos.getMaxBlockX()) + 1;
         final int maxGridY = gridY((settings.firstCellY() + settings.cellCountY()) * settings.cellHeight()) + 1;
@@ -328,7 +328,7 @@ public class TFCAquifer implements Aquifer
         if (Double.isNaN(cachedBarrierNoise))
         {
             // Avoids calculating the barrier noise for every invocation of calculatePressure, or if it's not needed at all
-            final double barrierNoiseValue = this.barrierNoise.getValue(x, y * 0.5, z);
+            final double barrierNoiseValue = this.barrierNoise.get(x, y * 0.5, z);
             barrierNoise.setValue(barrierNoiseValue);
             return barrierNoiseValue + pressure;
         }
