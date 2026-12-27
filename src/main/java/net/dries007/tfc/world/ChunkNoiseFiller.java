@@ -21,6 +21,7 @@ import net.minecraft.world.level.levelgen.Beardifier;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import org.jetbrains.annotations.Nullable;
@@ -123,6 +124,7 @@ public class ChunkNoiseFiller extends ChunkHeightFiller
         Map<ShoreBlendType, ShoreNoiseSampler> shoreSamplers,
         Map<CenteredFeatureBlendType, CenteredFeatureNoiseSampler> volcanoSamplers,
         NoiseSampler sampler,
+        RandomState randomState,
         ChunkBaseBlockSource baseBlockSource,
         ChunkNoiseSamplingSettings settings,
         int seaLevel,
@@ -148,7 +150,7 @@ public class ChunkNoiseFiller extends ChunkHeightFiller
         sampleRiverData();
 
         this.settings = settings;
-        this.interpolator = TrilinearInterpolatorList.create(settings);
+        this.interpolator = TrilinearInterpolatorList.create(settings, randomState);
         this.baseBlockSource = baseBlockSource;
 
         // Noise Caves
