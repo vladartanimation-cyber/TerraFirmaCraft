@@ -228,7 +228,7 @@ public class SewingTableContainer extends Container implements ISlotCallback, Bu
                 if (getWoolCount() <= 0)
                     return;
                 usedWool.set(usedWool.get() + 1);
-                access.execute((level, pos) -> Helpers.playSound(level, pos, SoundEvents.WOOL_PLACE));
+                access.execute((level, pos) -> Helpers.playSound(level, pos, SoundEvents.WOOL.placeSound().orElseThrow().value()));
             }
             else
             {

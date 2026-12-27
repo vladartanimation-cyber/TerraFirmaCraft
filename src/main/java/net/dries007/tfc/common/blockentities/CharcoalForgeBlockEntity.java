@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.dries007.tfc.common.capabilities.InventoryItemHandler;
 import org.jetbrains.annotations.Nullable;
 
@@ -314,7 +315,9 @@ public class CharcoalForgeBlockEntity extends TickableInventoryBlockEntity<Inven
         }
         else
         {
-            if (!Helpers.mightHaveCapability(stack, Capabilities.Fluid.ITEM)) return false;
+            if (stack.isEmpty()) return false;
+            final ItemStack singleStack = stack.copyWithCount(1);
+            if (ItemAccess.forStack(singleStack).getCapability(Capabilities.Fluid.ITEM) == null) return false;
             return HeatCapability.has(stack);
         }
     }
