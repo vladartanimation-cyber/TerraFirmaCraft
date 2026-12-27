@@ -96,7 +96,7 @@ public class CopyFluidFunction extends LootItemConditionalFunction
 
     public CopyFluidFunction(Optional<Holder<LootItemCondition>> condition)
     {
-        super(conditions);
+        super(condition);
     }
 
     @Override
