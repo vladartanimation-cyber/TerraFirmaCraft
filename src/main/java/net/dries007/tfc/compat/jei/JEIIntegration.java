@@ -18,7 +18,8 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.ingredients.IIngredientType;
 import mezz.jei.api.ingredients.IIngredientTypeWithSubtypes;
 import mezz.jei.api.neoforge.NeoForgeTypes;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
+import mezz.jei.api.recipe.types.IRecipeHolderType;
 import mezz.jei.api.recipe.transfer.IRecipeTransferHandlerHelper;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
@@ -122,38 +123,38 @@ public final class JEIIntegration implements IModPlugin
     public static final IIngredientTypeWithSubtypes<Item, ItemStack> ITEM_STACK = VanillaTypes.ITEM_STACK;
     public static final IIngredientType<FluidStack> FLUID_STACK = NeoForgeTypes.FLUID_STACK;
 
-    public static final RecipeType<RecipeHolder<HeatingRecipe>> HEATING = type("heating", HeatingRecipe.class);
-    public static final RecipeType<RecipeHolder<ScrapingRecipe>> SCRAPING = type("scraping", ScrapingRecipe.class);
-    public static final RecipeType<RecipeHolder<QuernRecipe>> QUERN = type("quern", QuernRecipe.class);
-    public static final RecipeType<RecipeHolder<PotRecipe>> SOUP_POT = type("soup_pot", PotRecipe.class);
-    public static final RecipeType<RecipeHolder<PotRecipe>> SIMPLE_POT = type("simple_pot", PotRecipe.class);
-    public static final RecipeType<RecipeHolder<PotRecipe>> JAM_POT = type("jam_pot", PotRecipe.class);
-    public static final RecipeType<RecipeHolder<CastingRecipe>> CASTING = type("casting", CastingRecipe.class);
-    public static final RecipeType<RecipeHolder<LoomRecipe>> LOOM = type("loom", LoomRecipe.class);
-    public static final RecipeType<RecipeHolder<AlloyRecipe>> ALLOYING = type("alloying", AlloyRecipe.class);
-    public static final RecipeType<RecipeHolder<SealedBarrelRecipe>> SEALED_BARREL = type("sealed_barrel", SealedBarrelRecipe.class);
-    public static final RecipeType<RecipeHolder<InstantBarrelRecipe>> INSTANT_BARREL = type("instant_barrel", InstantBarrelRecipe.class);
-    public static final RecipeType<RecipeHolder<InstantFluidBarrelRecipe>> INSTANT_FLUID_BARREL = type("instant_fluid_barrel", InstantFluidBarrelRecipe.class);
-    public static final RecipeType<RecipeHolder<BloomeryRecipe>> BLOOMERY = type("bloomery", BloomeryRecipe.class);
-    public static final RecipeType<RecipeHolder<WeldingRecipe>> WELDING = type("welding", WeldingRecipe.class);
-    public static final RecipeType<RecipeHolder<AnvilRecipe>> ANVIL = type("anvil", AnvilRecipe.class);
-    public static final RecipeType<RecipeHolder<ChiselRecipe>> CHISEL = type("chisel", ChiselRecipe.class);
-    public static final RecipeType<RecipeHolder<GlassworkingRecipe>> GLASSWORKING = type("glassworking", GlassworkingRecipe.class);
-    public static final RecipeType<RecipeHolder<BlastFurnaceRecipe>> BLAST_FURNACE = type("blast_furnace", BlastFurnaceRecipe.class);
-    public static final RecipeType<RecipeHolder<SewingRecipe>> SEWING = type("sewing", SewingRecipe.class);
+    public static final IRecipeHolderType<HeatingRecipe> HEATING = type("heating", HeatingRecipe.class);
+    public static final IRecipeHolderType<ScrapingRecipe> SCRAPING = type("scraping", ScrapingRecipe.class);
+    public static final IRecipeHolderType<QuernRecipe> QUERN = type("quern", QuernRecipe.class);
+    public static final IRecipeHolderType<PotRecipe> SOUP_POT = type("soup_pot", PotRecipe.class);
+    public static final IRecipeHolderType<PotRecipe> SIMPLE_POT = type("simple_pot", PotRecipe.class);
+    public static final IRecipeHolderType<PotRecipe> JAM_POT = type("jam_pot", PotRecipe.class);
+    public static final IRecipeHolderType<CastingRecipe> CASTING = type("casting", CastingRecipe.class);
+    public static final IRecipeHolderType<LoomRecipe> LOOM = type("loom", LoomRecipe.class);
+    public static final IRecipeHolderType<AlloyRecipe> ALLOYING = type("alloying", AlloyRecipe.class);
+    public static final IRecipeHolderType<SealedBarrelRecipe> SEALED_BARREL = type("sealed_barrel", SealedBarrelRecipe.class);
+    public static final IRecipeHolderType<InstantBarrelRecipe> INSTANT_BARREL = type("instant_barrel", InstantBarrelRecipe.class);
+    public static final IRecipeHolderType<InstantFluidBarrelRecipe> INSTANT_FLUID_BARREL = type("instant_fluid_barrel", InstantFluidBarrelRecipe.class);
+    public static final IRecipeHolderType<BloomeryRecipe> BLOOMERY = type("bloomery", BloomeryRecipe.class);
+    public static final IRecipeHolderType<WeldingRecipe> WELDING = type("welding", WeldingRecipe.class);
+    public static final IRecipeHolderType<AnvilRecipe> ANVIL = type("anvil", AnvilRecipe.class);
+    public static final IRecipeHolderType<ChiselRecipe> CHISEL = type("chisel", ChiselRecipe.class);
+    public static final IRecipeHolderType<GlassworkingRecipe> GLASSWORKING = type("glassworking", GlassworkingRecipe.class);
+    public static final IRecipeHolderType<BlastFurnaceRecipe> BLAST_FURNACE = type("blast_furnace", BlastFurnaceRecipe.class);
+    public static final IRecipeHolderType<SewingRecipe> SEWING = type("sewing", SewingRecipe.class);
 
-    public static final RecipeType<LampFuel> LAMP_FUEL = RecipeType.create(TerraFirmaCraft.MOD_ID, "lamp_fuel", LampFuel.class);
+    public static final IRecipeType<LampFuel> LAMP_FUEL = IRecipeType.create(TerraFirmaCraft.MOD_ID, "lamp_fuel", LampFuel.class);
 
-    private static final Map<KnappingType, RecipeType<RecipeHolder<KnappingRecipe>>> KNAPPING_TYPES = new HashMap<>();
+    private static final Map<KnappingType, IRecipeHolderType<KnappingRecipe>> KNAPPING_TYPES = new HashMap<>();
 
-    public static RecipeType<RecipeHolder<KnappingRecipe>> getKnappingType(Map.Entry<Identifier, KnappingType> entry)
+    public static IRecipeHolderType<KnappingRecipe> getKnappingType(Map.Entry<Identifier, KnappingType> entry)
     {
         return KNAPPING_TYPES.computeIfAbsent(entry.getValue(), key -> type(entry.getKey().getPath() + "_knapping", KnappingRecipe.class));
     }
 
-    private static <T extends Recipe<?>> RecipeType<RecipeHolder<T>> type(String name, Class<T> kind)
+    private static <T extends Recipe<?>> IRecipeHolderType<T> type(String name, Class<T> kind)
     {
-        return RecipeType.createRecipeHolderType(Helpers.resourceLocation(TerraFirmaCraft.MOD_ID, name));
+        return IRecipeHolderType.create(Helpers.resourceLocation(TerraFirmaCraft.MOD_ID, name));
     }
 
     private static <C extends RecipeInput, T extends Recipe<C>> List<RecipeHolder<T>> recipes(Supplier<net.minecraft.world.item.crafting.RecipeType<T>> type)
@@ -169,12 +170,12 @@ public final class JEIIntegration implements IModPlugin
             .toList();
     }
 
-    private static void addRecipeCatalyst(IRecipeCatalystRegistration registry, TagKey<Item> tag, RecipeType<?> recipeType)
+    private static void addRecipeCatalyst(IRecipeCatalystRegistration registry, TagKey<Item> tag, IRecipeType<?> recipeType)
     {
         Helpers.allItems(tag).forEach(item -> registry.addRecipeCatalyst(new ItemStack(item), recipeType));
     }
 
-    private static void addRecipeCatalyst(IRecipeCatalystRegistration registry, Wood.BlockType wood, RecipeType<?> recipeType)
+    private static void addRecipeCatalyst(IRecipeCatalystRegistration registry, Wood.BlockType wood, IRecipeType<?> recipeType)
     {
         TFCBlocks.WOODS.values().stream().map(map -> map.get(wood)).forEach(item -> registry.addRecipeCatalyst(new ItemStack(item), recipeType));
     }
@@ -296,7 +297,7 @@ public final class JEIIntegration implements IModPlugin
 
         for (var entry : KnappingType.MANAGER.getElements().entrySet())
         {
-            final RecipeType<RecipeHolder<KnappingRecipe>> recipeType = getKnappingType(entry);
+            final IRecipeHolderType<KnappingRecipe> recipeType = getKnappingType(entry);
             for (ItemStack item : BaseRecipeCategory.itemStacks(entry.getValue().inputItem().ingredient()))
             {
                 registry.addRecipeCatalyst(item, recipeType);
@@ -307,7 +308,7 @@ public final class JEIIntegration implements IModPlugin
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration registry)
     {
-        registry.addRecipeClickArea(KnappingScreen.class, 97, 44, 22, 15, KNAPPING_TYPES.values().toArray(RecipeType[]::new));
+        registry.addRecipeClickArea(KnappingScreen.class, 97, 44, 22, 15, KNAPPING_TYPES.values().toArray(IRecipeHolderType[]::new));
         registry.addRecipeClickArea(AnvilScreen.class, 140, 40, 9, 14, ANVIL, WELDING);
         registry.addRecipeClickArea(BarrelScreen.class, 92, 21, 9, 14, SEALED_BARREL, INSTANT_BARREL, INSTANT_FLUID_BARREL);
         registry.addRecipeClickArea(CrucibleScreen.class, 82, 100, 10, 15, HEATING);
