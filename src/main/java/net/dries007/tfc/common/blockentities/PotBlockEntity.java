@@ -19,6 +19,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -160,7 +161,8 @@ public class PotBlockEntity extends AbstractFirepitBlockEntity<PotBlockEntity.Po
                 for (int slot = inventory.inputStart(); slot <= inventory.inputEnd(); slot++)
                 {
                     // Consume items, but set container items if they exist
-                    inventory.setStackInSlot(slot, inventory.getStackInSlot(slot).getCraftingRemainder());
+                    final @Nullable ItemStackTemplate remainder = inventory.getStackInSlot(slot).getCraftingRemainder();
+                    inventory.setStackInSlot(slot, remainder == null ? ItemStack.EMPTY : remainder.create());
                 }
 
                 output.onFinish(inventory); // Let the output handle filling into the empty pot
