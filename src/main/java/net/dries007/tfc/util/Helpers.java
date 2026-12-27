@@ -23,6 +23,7 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Iterators;
@@ -521,7 +522,7 @@ public final class Helpers
      */
     public static void damageItem(ItemStack stack, int amount, LivingEntity entity, InteractionHand hand)
     {
-        stack.hurtAndBreak(amount, entity, LivingEntity.getSlotForHand(hand));
+        stack.hurtAndBreak(amount, entity, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
     }
 
     /**
@@ -529,7 +530,7 @@ public final class Helpers
      */
     public static void damageItem(ItemStack stack, LivingEntity entity, InteractionHand hand)
     {
-        stack.hurtAndBreak(1, entity, LivingEntity.getSlotForHand(hand));
+        stack.hurtAndBreak(1, entity, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
     }
 
     /**
@@ -1810,7 +1811,7 @@ public final class Helpers
 
     public static Stream<Item> allItems(TagKey<Item> tag)
     {
-        return BuiltInRegistries.ITEM.getTagOrEmpty(tag).stream().map(Holder::value);
+        return StreamSupport.stream(BuiltInRegistries.ITEM.getTagOrEmpty(tag).spliterator(), false).map(Holder::value);
     }
 
     public static boolean isBlock(BlockState block, Block other)
@@ -1836,7 +1837,7 @@ public final class Helpers
 
     public static Stream<Block> allBlocks(TagKey<Block> tag)
     {
-        return BuiltInRegistries.BLOCK.getTagOrEmpty(tag).stream().map(Holder::value);
+        return StreamSupport.stream(BuiltInRegistries.BLOCK.getTagOrEmpty(tag).spliterator(), false).map(Holder::value);
     }
 
     public static boolean isFluid(FluidState state, TagKey<Fluid> tag)
@@ -1857,7 +1858,7 @@ public final class Helpers
 
     public static Stream<Fluid> allFluids(TagKey<Fluid> tag)
     {
-        return BuiltInRegistries.FLUID.getTagOrEmpty(tag).stream().map(Holder::value);
+        return StreamSupport.stream(BuiltInRegistries.FLUID.getTagOrEmpty(tag).spliterator(), false).map(Holder::value);
     }
 
     public static boolean isEntity(Entity entity, TagKey<EntityType<?>> tag)
@@ -1882,7 +1883,8 @@ public final class Helpers
 
     private static <T> Optional<T> getRandomElement(Registry<T> registry, TagKey<T> tag, RandomSource random)
     {
-        return registry.getTagOrEmpty(tag).getRandomElement(random).map(Holder::value);
+        final List<Holder<T>> elements = StreamSupport.stream(registry.getTagOrEmpty(tag).spliterator(), false).toList();
+        return elements.isEmpty() ? Optional.empty() : Optional.of(elements.get(random.nextInt(elements.size())).value());
     }
 
     /**
