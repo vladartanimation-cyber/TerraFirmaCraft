@@ -50,7 +50,6 @@ import net.dries007.tfc.client.particle.FluidParticleOption;
 import net.dries007.tfc.client.particle.TFCParticles;
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.blocks.devices.BarrelBlock;
-import net.dries007.tfc.common.capabilities.DelegateFluidHandler;
 import net.dries007.tfc.common.capabilities.DelegateItemHandler;
 import net.dries007.tfc.common.capabilities.FluidTankCallback;
 import net.dries007.tfc.common.capabilities.InventoryFluidTank;
@@ -199,7 +198,7 @@ public class BarrelBlockEntity extends TickableInventoryBlockEntity<BarrelBlockE
     {
         super(TFCBlockEntities.BARREL.get(), pos, state, BarrelBlockEntity.BarrelInventory::new);
 
-        sidedFluidInventory = new SidedHandler<>(inventory);
+        sidedFluidInventory = new SidedHandler<>(inventory.getFluidHandler());
 
         if (TFCConfig.SERVER.barrelEnableAutomation.get())
         {
@@ -608,7 +607,7 @@ public class BarrelBlockEntity extends TickableInventoryBlockEntity<BarrelBlockE
             : 0;
     }
 
-    public static class BarrelInventory implements DelegateItemHandler, DelegateFluidHandler, NonEmptyInput, FluidTankCallback, net.dries007.tfc.common.recipes.input.BarrelInventory
+    public static class BarrelInventory implements DelegateItemHandler, FluidTankCallback, net.dries007.tfc.common.recipes.input.BarrelInventory
     {
         public static final FluidContainerInfo INFO = new FluidContainerInfo()
         {
