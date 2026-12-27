@@ -6,6 +6,7 @@
 
 package net.dries007.tfc.client;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
