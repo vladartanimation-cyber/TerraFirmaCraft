@@ -7,31 +7,30 @@
 package net.dries007.tfc.client;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.items.ItemStackHandler;
 
 import net.dries007.tfc.common.blockentities.CrateBlockEntity;
-import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.util.tooltip.Tooltips;
 
 public class CrateOverlays
 {
-    public static boolean render(Minecraft minecraft, GuiGraphics graphics)
+    public static boolean render(Minecraft minecraft, GuiGraphicsExtractor graphics)
     {
         final Level level = minecraft.level;
         final BlockPos targetedPos = ClientHelpers.getTargetedPos();
         if (level != null && targetedPos != null && level.getBlockEntity(targetedPos) instanceof CrateBlockEntity crate)
         {
-            final ItemStackHandler inv = crate.getInventory();
+            final var inv = crate.getInventory();
 
             ItemStack contained = ItemStack.EMPTY;
             int total = 0;
-            for (ItemStack stack : Helpers.iterate(inv))
+            for (int slot = 0; slot < inv.getSlots(); slot++)
             {
+                final ItemStack stack = inv.getStackInSlot(slot);
                 if (!stack.isEmpty())
                 {
                     if (contained.isEmpty())
@@ -61,9 +60,9 @@ public class CrateOverlays
         return false;
     }
 
-    private static void drawCenteredText(Minecraft minecraft, GuiGraphics graphics, Component text, int x, int y)
+    private static void drawCenteredText(Minecraft minecraft, GuiGraphicsExtractor graphics, Component text, int x, int y)
     {
         final int textWidth = minecraft.font.width(text) / 2;
-        graphics.drawString(minecraft.font, text, x - textWidth, y, 0xFFFFFF, true);
+        graphics.text(minecraft.font, text, x - textWidth, y, 0xFFFFFFFF, true);
     }
 }
