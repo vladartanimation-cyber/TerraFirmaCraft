@@ -7,6 +7,7 @@
 package net.dries007.tfc.util.loot;
 
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.util.context.ContextKey;
 import java.util.Set;
@@ -19,6 +20,9 @@ public enum IsSluiceCondition implements LootItemCondition.ContextUser
     INSTANCE;
 
     public static final MapCodec<IsSluiceCondition> CODEC = MapCodec.unit(INSTANCE);
+
+    @Override
+    public void validate(ValidationContext context) {}
 
     @Override
     public MapCodec<IsSluiceCondition> codec()
