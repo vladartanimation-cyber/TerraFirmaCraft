@@ -9,8 +9,9 @@ package net.dries007.tfc.mixin.client;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.particle.TextureSheetParticle;
+import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.particle.WaterDropParticle;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
@@ -22,11 +23,11 @@ import org.spongepowered.asm.mixin.injection.At;
 import net.dries007.tfc.common.blocks.IBlockRain;
 
 @Mixin(WaterDropParticle.class)
-public abstract class WaterDropParticleMixin extends TextureSheetParticle
+public abstract class WaterDropParticleMixin extends SingleQuadParticle
 {
-    protected WaterDropParticleMixin(ClientLevel level, double x, double y, double z)
+    protected WaterDropParticleMixin(ClientLevel level, double x, double y, double z, TextureAtlasSprite sprite)
     {
-        super(level, x, y, z);
+        super(level, x, y, z, sprite);
     }
 
     @WrapOperation(
