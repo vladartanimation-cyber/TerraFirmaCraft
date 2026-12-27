@@ -20,7 +20,7 @@ import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.level.portal.TeleportTransition;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.effect.TFCEffects;
@@ -71,7 +71,7 @@ public class GlowArrow extends AbstractArrow implements IGlow
 
     @Nullable
     @Override
-    public Entity changeDimension(DimensionTransition transition)
+    public Entity changeDimension(TeleportTransition transition)
     {
         tryRemoveLight();
         return super.changeDimension(transition);
