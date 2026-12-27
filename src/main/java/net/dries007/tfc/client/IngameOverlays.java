@@ -8,24 +8,25 @@ package net.dries007.tfc.client;
 
 import java.awt.Color;
 import java.util.Locale;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.function.BiConsumer;
+import org.joml.Matrix3x2fStack;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.LayeredDraw;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
+import net.neoforged.neoforge.client.event.RenderHudLayerEvent;
+import net.neoforged.neoforge.client.gui.HudLayer;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import org.jetbrains.annotations.Nullable;
 
@@ -56,28 +57,28 @@ public enum IngameOverlays
     FAMILIARITY(IngameOverlays::renderFamiliarity),
     ;
 
-    private final ResourceLocation id;
-    final LayeredDraw.Layer overlay;
+    private final Identifier id;
+    final HudLayer overlay;
 
-    IngameOverlays(LayeredDraw.Layer overlay)
+    IngameOverlays(BiConsumer<GuiGraphicsExtractor, DeltaTracker> renderer)
     {
-        this.id = Helpers.resourceLocation(name().toLowerCase(Locale.ROOT));
-        this.overlay = overlay;
+        this.id = Helpers.identifier(name().toLowerCase(Locale.ROOT));
+        this.overlay = graphics -> renderer.accept(graphics, graphics.deltaTracker());
     }
 
-    public static final ResourceLocation TEXTURE = Helpers.identifier("textures/gui/icons/overlay.png");
-    public static final ResourceLocation INK_TEXTURE = Helpers.identifier("textures/misc/ink_splatter.png");
-    public static final ResourceLocation GLOW_INK_TEXTURE = Helpers.identifier("textures/misc/glow_ink_splatter.png");
+    public static final Identifier TEXTURE = Helpers.identifier("textures/gui/icons/overlay.png");
+    public static final Identifier INK_TEXTURE = Helpers.identifier("textures/misc/ink_splatter.png");
+    public static final Identifier GLOW_INK_TEXTURE = Helpers.identifier("textures/misc/glow_ink_splatter.png");
     final static int HEALTH_TEXT_SHADOW_COLOR = new Color(104,0,0).getRGB();
 
-    private static final ResourceLocation VANILLA_HEALTH = VanillaGuiLayers.PLAYER_HEALTH;
-    private static final ResourceLocation VANILLA_MOUNT_HEALTH = VanillaGuiLayers.VEHICLE_HEALTH;
-    private static final ResourceLocation VANILLA_FOOD = VanillaGuiLayers.FOOD_LEVEL;
-    private static final ResourceLocation VANILLA_EXP = VanillaGuiLayers.EXPERIENCE_BAR;
-    private static final ResourceLocation VANILLA_EXP_LEVEL = VanillaGuiLayers.EXPERIENCE_LEVEL;
-    private static final ResourceLocation VANILLA_JUMP = VanillaGuiLayers.JUMP_METER;
+    private static final Identifier VANILLA_HEALTH = VanillaGuiLayers.PLAYER_HEALTH;
+    private static final Identifier VANILLA_MOUNT_HEALTH = VanillaGuiLayers.VEHICLE_HEALTH;
+    private static final Identifier VANILLA_FOOD = VanillaGuiLayers.FOOD_LEVEL;
+    private static final Identifier VANILLA_EXP = VanillaGuiLayers.EXPERIENCE_BAR;
+    private static final Identifier VANILLA_EXP_LEVEL = VanillaGuiLayers.EXPERIENCE_LEVEL;
+    private static final Identifier VANILLA_JUMP = VanillaGuiLayers.JUMP_METER;
 
-    public static void registerOverlays(RegisterGuiLayersEvent event)
+    public static void registerOverlays(RegisterHudLayersEvent event)
     {
         above(event, VanillaGuiLayers.PLAYER_HEALTH, HEALTH);
         above(event, VanillaGuiLayers.VEHICLE_HEALTH, MOUNT_HEALTH);
@@ -92,19 +93,19 @@ public enum IngameOverlays
         top(event, CHISEL);
     }
 
-    private static void above(RegisterGuiLayersEvent event, ResourceLocation vanilla, IngameOverlays overlay)
+    private static void above(RegisterHudLayersEvent event, Identifier vanilla, IngameOverlays overlay)
     {
         event.registerAbove(vanilla, overlay.id, overlay.overlay);
     }
 
-    private static void top(RegisterGuiLayersEvent event, IngameOverlays overlay)
+    private static void top(RegisterHudLayersEvent event, IngameOverlays overlay)
     {
         event.registerAboveAll(overlay.id, overlay.overlay);
     }
 
-    public static void checkGuiOverlays(RenderGuiLayerEvent.Pre event)
+    public static void checkGuiOverlays(RenderHudLayerEvent.Pre event)
     {
-        final ResourceLocation id = event.getName();
+        final Identifier id = event.getName();
         if (enableThisOrThat(id, TFCConfig.CLIENT.enableHungerBar.get(), FOOD.id, VANILLA_FOOD) || enableThisOrThat(id, TFCConfig.CLIENT.enableHealthBar.get(), HEALTH.id, VANILLA_HEALTH) || enableThisOrThat(id, TFCConfig.CLIENT.enableHealthBar.get(), MOUNT_HEALTH.id, VANILLA_MOUNT_HEALTH))
         {
             event.setCanceled(true);
@@ -119,17 +120,17 @@ public enum IngameOverlays
         }
     }
 
-    private static boolean enableThisOrThat(ResourceLocation id, boolean config, ResourceLocation myOverlay, ResourceLocation vanillaOverlay)
+    private static boolean enableThisOrThat(Identifier id, boolean config, Identifier myOverlay, Identifier vanillaOverlay)
     {
         return (config && id.equals(vanillaOverlay)) || (!config && id.equals(myOverlay));
     }
 
-    private static boolean disableIfFalse(ResourceLocation id, boolean config, ResourceLocation myOverlay)
+    private static boolean disableIfFalse(Identifier id, boolean config, Identifier myOverlay)
     {
         return id.equals(myOverlay) && !config;
     }
 
-    public static void renderHealth(GuiGraphics graphics, DeltaTracker delta)
+    public static void renderHealth(GuiGraphicsExtractor graphics, DeltaTracker delta)
     {
         final Minecraft minecraft = Minecraft.getInstance();
         if (setupForSurvival(graphics, minecraft))
@@ -141,7 +142,7 @@ public enum IngameOverlays
         }
     }
 
-    public static void renderMountHealth(GuiGraphics graphics, DeltaTracker delta)
+    public static void renderMountHealth(GuiGraphicsExtractor graphics, DeltaTracker delta)
     {
         final Minecraft minecraft = Minecraft.getInstance();
         if (setupForSurvival(graphics, minecraft))
@@ -156,10 +157,10 @@ public enum IngameOverlays
         }
     }
 
-    public static void renderFood(GuiGraphics graphics, DeltaTracker delta)
+    public static void renderFood(GuiGraphicsExtractor graphics, DeltaTracker delta)
     {
         final Gui gui = Minecraft.getInstance().gui;
-        final PoseStack stack = graphics.pose();
+        final Matrix3x2fStack stack = graphics.pose();
         final Minecraft minecraft = Minecraft.getInstance();
         if (setupForSurvival(graphics, minecraft))
         {
@@ -170,20 +171,20 @@ public enum IngameOverlays
             int y = graphics.guiHeight() - gui.rightHeight;
             float percentFood = (float) player.getFoodData().getFoodLevel() / PlayerInfo.MAX_HUNGER;
 
-            stack.pushPose();
-            stack.translate(x + 10, y + 4, 0);
-            graphics.blit(TEXTURE, 0, 0, 0, 19, 81, 5);
-            graphics.blit(TEXTURE, 0, 0, 0, 24, (int) (81 * percentFood), 5);
-            stack.popPose();
+            stack.pushMatrix();
+            stack.translate(x + 10, y + 4);
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, 0, 0, 0, 19, 81, 5);
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, 0, 0, 0, 24, (int) (81 * percentFood), 5);
+            stack.popMatrix();
 
             gui.rightHeight += 6;
         }
     }
 
-    public static void renderThirst(GuiGraphics graphics, DeltaTracker delta)
+    public static void renderThirst(GuiGraphicsExtractor graphics, DeltaTracker delta)
     {
         final Gui gui = Minecraft.getInstance().gui;
-        final PoseStack stack = graphics.pose();
+        final Matrix3x2fStack stack = graphics.pose();
         final Minecraft minecraft = Minecraft.getInstance();
         if (setupForSurvival(graphics, minecraft))
         {
@@ -197,47 +198,46 @@ public enum IngameOverlays
             float percentThirst = info.getThirst() / PlayerInfo.MAX_THIRST;
             float overheat = info.getThirstContributionFromTemperature();
 
-            stack.pushPose();
-            stack.translate(x + 10, y + 4, 0);
-            graphics.blit(TEXTURE, 0, 0, 90, 19, 81, 5);
-            graphics.blit(TEXTURE, 0, 0, 90, 24, (int) (81 * percentThirst), 5);
+            stack.pushMatrix();
+            stack.translate(x + 10, y + 4);
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, 0, 0, 90, 19, 81, 5);
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, 0, 0, 90, 24, (int) (81 * percentThirst), 5);
             if (overheat > 0)
             {
-                RenderSystem.setShaderColor(1f, 1f, 1f, overheat / PlayerInfo.MAX_TEMPERATURE_THIRST_DECAY);
-                graphics.blit(TEXTURE, 0, 0, 90, 29, 81, 5);
-                RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+                final int alpha = Mth.floor(Mth.clamp(overheat / PlayerInfo.MAX_TEMPERATURE_THIRST_DECAY, 0f, 1f) * 255f);
+                graphics.blit(GuiPipeline.TEXTURED, TEXTURE, 0, 0, 90, 29, 81, 5, 256, 256, (alpha << 24) | 0xFFFFFF);
             }
-            stack.popPose();
+            stack.popMatrix();
 
             gui.rightHeight += 6;
         }
     }
 
-    private static void renderChiselMode(GuiGraphics graphics, DeltaTracker delta)
+    private static void renderChiselMode(GuiGraphicsExtractor graphics, DeltaTracker delta)
     {
-        final PoseStack stack = graphics.pose();
+        final Matrix3x2fStack stack = graphics.pose();
         final Minecraft mc = Minecraft.getInstance();
         if (setup(graphics, mc))
         {
             final Player player = ClientHelpers.getPlayer();
             if (player != null && Helpers.isItem(player.getItemInHand(InteractionHand.MAIN_HAND), TFCTags.Items.TOOLS_CHISEL))
             {
-                stack.pushPose();
+                stack.pushMatrix();
                 if (!Helpers.isItem(player.getItemInHand(InteractionHand.OFF_HAND), TFCTags.Items.TOOLS_HAMMER))
                 {
-                    graphics.blit(TEXTURE, graphics.guiWidth() / 2 + 100, graphics.guiHeight() - 21, 60, 58, 20, 20);
+                    graphics.blit(GuiPipeline.TEXTURED, TEXTURE, graphics.guiWidth() / 2 + 100, graphics.guiHeight() - 21, 60, 58, 20, 20);
                 }
                 else
                 {
                     // Delegate to the chisel mode
-                    IPlayerInfo.get(player).chiselMode().createHotbarIcon((texture, u, v) -> graphics.blit(texture, graphics.guiWidth() / 2 + 100, graphics.guiHeight() - 21, u, v, 20, 20));
+                    IPlayerInfo.get(player).chiselMode().createHotbarIcon((texture, u, v) -> graphics.blit(GuiPipeline.TEXTURED, texture, graphics.guiWidth() / 2 + 100, graphics.guiHeight() - 21, u, v, 20, 20));
                 }
-                stack.popPose();
+                stack.popMatrix();
             }
         }
     }
 
-    private static void renderExperience(GuiGraphics graphics, DeltaTracker delta)
+    private static void renderExperience(GuiGraphicsExtractor graphics, DeltaTracker delta)
     {
         final Minecraft mc = Minecraft.getInstance();
         final @Nullable LocalPlayer localPlayer = mc.player;
@@ -245,8 +245,6 @@ public enum IngameOverlays
         final boolean isStyleLeftHotbar = (TFCConfig.CLIENT.disabledExperienceBarStyle.get() == DisabledExperienceBarStyle.LEFT_HOTBAR);
         if (localPlayer != null && localPlayer.fishing instanceof TFCFishingHook hook && setup(graphics, mc))
         {
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            RenderSystem.disableBlend();
 
             if (!isShowingExperience && isStyleLeftHotbar)
             {
@@ -266,10 +264,10 @@ public enum IngameOverlays
                 final int y = graphics.guiHeight() - barHeight;
                 final int texturePos = 36 + barHeight;
                 final int amount = Mth.ceil(Mth.clampedMap(hook.pullExhaustion, 0, 100, 0, barHeight + 1));
-                graphics.blit(TEXTURE, x, y, uOffset, 36, 5, barHeight);
+                graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, uOffset, 36, 5, barHeight);
                 if (amount > 0)
                 {
-                    graphics.blit(TEXTURE, x, graphics.guiHeight() - amount, uOffset + 5, texturePos - amount, 5, amount);
+                    graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, graphics.guiHeight() - amount, uOffset + 5, texturePos - amount, 5, amount);
                 }
             }
             else
@@ -277,21 +275,18 @@ public enum IngameOverlays
                 final int x = graphics.guiWidth() / 2 - 91;
                 final int y = graphics.guiHeight() - 29;
                 final int amount = Mth.ceil(Mth.clampedMap(hook.pullExhaustion, 0, 100, 0, 183));
-                graphics.blit(TEXTURE, x, y, 0, 111, 182, 5);
+                graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 0, 111, 182, 5);
                 if (amount > 0)
                 {
-                    graphics.blit(TEXTURE, x, y, 0, 116, amount, 5);
+                    graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 0, 116, amount, 5);
                 }
             }
-
-            RenderSystem.enableBlend();
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         }
     }
 
-    private static void renderJumpBar(GuiGraphics graphics, DeltaTracker delta)
+    private static void renderJumpBar(GuiGraphicsExtractor graphics, DeltaTracker delta)
     {
-        final PoseStack stack = graphics.pose();
+        final Matrix3x2fStack stack = graphics.pose();
         final Minecraft mc = Minecraft.getInstance();
         final LocalPlayer localPlayer = mc.player;
         final boolean isShowingExperience = TFCConfig.CLIENT.enableExperienceBar.get();
@@ -300,8 +295,6 @@ public enum IngameOverlays
             return;
         if (localPlayer != null && localPlayer.jumpableVehicle() != null && setup(graphics, mc))
         {
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            RenderSystem.disableBlend();
 
             int barHeight;
             int uOffset;
@@ -319,18 +312,15 @@ public enum IngameOverlays
             final int y = graphics.guiHeight() - barHeight;
             final int texturePos = 36 + barHeight;
             final int charge = (int) (localPlayer.getJumpRidingScale() * (float) (barHeight + 1));
-            graphics.blit(TEXTURE, x, y, uOffset, 36, 5, barHeight);
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, uOffset, 36, 5, barHeight);
             if (charge > 0)
             {
-                graphics.blit(TEXTURE, x, graphics.guiHeight() - charge, uOffset + 5, texturePos - charge, 5, charge);
+                graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, graphics.guiHeight() - charge, uOffset + 5, texturePos - charge, 5, charge);
             }
-
-            RenderSystem.enableBlend();
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         }
     }
 
-    private static void renderInk(GuiGraphics graphics, DeltaTracker delta)
+    private static void renderInk(GuiGraphicsExtractor graphics, DeltaTracker delta)
     {
         if (Minecraft.getInstance().options.getCameraType().isFirstPerson())
         {
@@ -349,18 +339,18 @@ public enum IngameOverlays
         }
     }
 
-    private static void renderHealthBar(LivingEntity entity, Gui gui, GuiGraphics graphics, int width, int height)
+    private static void renderHealthBar(LivingEntity entity, Gui gui, GuiGraphicsExtractor graphics, int width, int height)
     {
-        final PoseStack stack = graphics.pose();
+        final Matrix3x2fStack stack = graphics.pose();
         HealthDisplayStyle style = TFCConfig.CLIENT.healthDisplayStyle.get();
         float maxHealth = entity.getMaxHealth();
 
         int centerX = graphics.guiWidth() / 2;
         int y = height - gui.leftHeight;
 
-        stack.pushPose();
-        stack.translate(centerX - 91, y, 0);
-        graphics.blit(TEXTURE, 0, 0, 0, 0, 81, 9);
+        stack.pushMatrix();
+        stack.translate(centerX - 91, y);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, 0, 0, 0, 0, 81, 9);
 
         float absorption = entity.getAbsorptionAmount();
         absorption = Float.isNaN(absorption) ? 0 : absorption;
@@ -368,13 +358,13 @@ public enum IngameOverlays
         float currentHealth = percentHealth * maxHealth;
         percentHealth = Mth.clamp(percentHealth, 0, 1);
 
-        graphics.blit(TEXTURE, 0, 0, 0, 9, (int) (81 * percentHealth), 9);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, 0, 0, 0, 9, (int) (81 * percentHealth), 9);
 
         boolean isHurt = entity.getHealth() > 0.0F && entity.getHealth() < entity.getMaxHealth();
         boolean playerHasSaturation = entity instanceof Player player && player.getFoodData().getSaturationLevel() > 0;
         if ((playerHasSaturation && isHurt) || entity.hurtTime > 0 || entity.hasEffect(MobEffects.REGENERATION))
         {
-            graphics.blit(TEXTURE, 0, 0, 0, 29, 81, 9);
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, 0, 0, 0, 29, 81, 9);
         }
 
         float surplusPercent = Mth.clamp(percentHealth + (absorption / 20f) - 1, 0, 1);
@@ -382,27 +372,27 @@ public enum IngameOverlays
         {
             // fill up the yellow bar until you get a second full bar, then just fill it up
             float percent = Math.min(surplusPercent, 1);
-            graphics.blit(TEXTURE, 0, 0, 90, 9, (int) (81 * percent), 9);
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, 0, 0, 90, 9, (int) (81 * percent), 9);
         }
-        stack.popPose();
+        stack.popMatrix();
 
         // Health modifier affects both max and current health equally. All we do is draw different numbers as a result.
         final float healthModifier = entity instanceof Player player ? IPlayerInfo.get(player).getHealthModifier() : 1f;
 
         String text = style.format(currentHealth * healthModifier, maxHealth * healthModifier);
-        stack.pushPose();
-        stack.translate(centerX - 50, y, 0);
-        stack.scale(1f, 1f, 1.0f);
+        stack.pushMatrix();
+        stack.translate(centerX - 50, y);
+        stack.scale(1f, 1f);
 
-        graphics.drawString(gui.getFont(), text, (-1 * gui.getFont().width(text) / 2) + 1, 1, HEALTH_TEXT_SHADOW_COLOR, false);
-        graphics.drawString(gui.getFont(), text, -1 * gui.getFont().width(text) / 2, 1, Color.WHITE.getRGB(), false);
+        graphics.text(gui.getFont(), text, (-1 * gui.getFont().width(text) / 2) + 1, 1, HEALTH_TEXT_SHADOW_COLOR, false);
+        graphics.text(gui.getFont(), text, -1 * gui.getFont().width(text) / 2, 1, Color.WHITE.getRGB(), false);
 
-        stack.popPose();
+        stack.popMatrix();
 
         gui.leftHeight += 10;
     }
 
-    private static void renderFamiliarity(GuiGraphics graphics, DeltaTracker delta)
+    private static void renderFamiliarity(GuiGraphicsExtractor graphics, DeltaTracker delta)
     {
         final Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
@@ -415,11 +405,11 @@ public enum IngameOverlays
             {
                 if (player.closerThan(entity, 5.0F))
                 {
-                    PoseStack stack = graphics.pose();
-                    stack.pushPose();
+                    Matrix3x2fStack stack = graphics.pose();
+                    stack.pushMatrix();
 
-                    stack.translate(graphics.guiWidth() / 2f, graphics.guiHeight() / 2f - 45, 0);
-                    stack.scale(1.5f, 1.5f, 1.5f);
+                    stack.translate(graphics.guiWidth() / 2f, graphics.guiHeight() / 2f - 45);
+                    stack.scale(1.5f, 1.5f);
 
                     float familiarity = Math.max(0.0F, Math.min(1.0F, animal.getFamiliarity()));
                     int u;
@@ -444,58 +434,53 @@ public enum IngameOverlays
                     {
                         String string = String.format("%.2f", familiarity * 100);
 
-                        graphics.drawString(mc.font, string, -mc.font.width(string) / 2, 0, fontColor, false);
+                        graphics.text(mc.font, string, -mc.font.width(string) / 2, 0, fontColor, false);
 
                     }
                     else
                     {
-                        graphics.blit(IngameOverlays.TEXTURE, -8, 0, u, 40, 16, 16);
+                        graphics.blit(GuiPipeline.TEXTURED, IngameOverlays.TEXTURE, -8, 0, u, 40, 16, 16);
 
-                        stack.translate(0F, 0F, 0.001F);
-                        graphics.blit(IngameOverlays.TEXTURE, -6, 14 - (int) (12 * familiarity), familiarity == 1.0F ? 114 : 94, 74 - (int) (12 * familiarity), 12, (int) (12 * familiarity));
+                        stack.translate(0F, 0F);
+                        graphics.blit(GuiPipeline.TEXTURED, IngameOverlays.TEXTURE, -6, 14 - (int) (12 * familiarity), familiarity == 1.0F ? 114 : 94, 74 - (int) (12 * familiarity), 12, (int) (12 * familiarity));
                     }
                     if (animal instanceof MammalProperties mammal && mammal.getPregnantTime() > 0 && mammal.isFertilized())
                     {
-                        stack.translate(0, -15F, 0F);
+                        stack.translate(0, -15F);
                         String string = Component.translatable("tfc.tooltip.animal.pregnant", entity.getName().getString()).getString();
-                        graphics.drawString(mc.font, string, -mc.font.width(string) / 2, 0, Color.WHITE.getRGB(), false);
+                        graphics.text(mc.font, string, -mc.font.width(string) / 2, 0, Color.WHITE.getRGB(), false);
                     }
 
-                    stack.popPose();
+                    stack.popMatrix();
                 }
             }
         }
     }
 
-    private static void renderTextureOverlay(GuiGraphics graphics, ResourceLocation location, float alpha)
+    private static void renderTextureOverlay(GuiGraphicsExtractor graphics, Identifier location, float alpha)
     {
         final Minecraft mc = Minecraft.getInstance();
         final int screenWidth = mc.getWindow().getGuiScaledWidth();
         final int screenHeight = mc.getWindow().getGuiScaledHeight();
 
-        RenderSystem.disableDepthTest();
-        RenderSystem.depthMask(false);
-        graphics.setColor(1.0F, 1.0F, 1.0F, alpha);
-        graphics.blit(location, 0, 0, -90, 0.0F, 0.0F, screenWidth, screenHeight, screenWidth, screenHeight);
-        RenderSystem.depthMask(true);
-        RenderSystem.enableDepthTest();
-        graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+        final int color = (Mth.floor(Mth.clamp(alpha, 0f, 1f) * 255f) << 24) | 0xFFFFFF;
+        graphics.blit(GuiPipeline.TEXTURED, location, 0, 0, 0.0F, 0.0F, screenWidth, screenHeight, screenWidth, screenHeight, color);
     }
 
-    private static void moveLeftAndRightHeights(GuiGraphics graphics, DeltaTracker delta)
+    private static void moveLeftAndRightHeights(GuiGraphicsExtractor graphics, DeltaTracker delta)
     {
         final Gui gui = Minecraft.getInstance().gui;
         gui.rightHeight -= considerExperienceConfigs();
         gui.leftHeight -= considerExperienceConfigs();
     }
 
-    private static boolean setupForSurvival(GuiGraphics gui, Minecraft minecraft)
+    private static boolean setupForSurvival(GuiGraphicsExtractor gui, Minecraft minecraft)
     {
         final var gm = Minecraft.getInstance().gameMode;
         return gm != null && gm.canHurtPlayer() && setup(gui, minecraft);
     }
 
-    public static boolean setup(GuiGraphics gui, Minecraft minecraft)
+    public static boolean setup(GuiGraphicsExtractor gui, Minecraft minecraft)
     {
         if (!minecraft.options.hideGui && minecraft.getCameraEntity() instanceof Player)
         {
