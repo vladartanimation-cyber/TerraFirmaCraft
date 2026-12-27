@@ -16,7 +16,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.dries007.tfc.common.capabilities.TFCItemHandler;
+import net.dries007.tfc.common.capabilities.InventoryItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.capabilities.PartialItemHandler;
@@ -29,7 +29,7 @@ import net.dries007.tfc.common.entities.misc.Seat;
 import net.dries007.tfc.config.TFCConfig;
 import net.dries007.tfc.util.Helpers;
 
-public class NestBoxBlockEntity extends TickableInventoryBlockEntity<TFCItemHandler>
+public class NestBoxBlockEntity extends TickableInventoryBlockEntity<InventoryItemHandler>
 {
     public static final int SLOTS = 4;
 
