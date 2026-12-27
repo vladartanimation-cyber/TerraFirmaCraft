@@ -12,9 +12,11 @@ import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -122,7 +124,7 @@ public abstract class DoubleCropBlock extends CropBlock
     }
 
     @Override
-    public void playerDestroy(ServerLevel level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity tile, ItemStack stack)
+    public void playerDestroy(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state, @Nullable BlockEntity tile, ItemStack stack)
     {
         super.playerDestroy(level, player, pos, Blocks.AIR.defaultBlockState(), tile, stack);
     }
