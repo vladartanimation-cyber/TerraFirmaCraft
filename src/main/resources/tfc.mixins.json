@@ -58,7 +58,6 @@
     "client.EnvironmentAttributeProbeMixin",
     "client.CreateWorldScreenMixin",
     "client.HangingSignEditScreenMixin",
-    "client.ItemBlockRenderTypesMixin",
     "client.ItemColorsMixin",
     "client.LiquidBlockRendererMixin",
     "client.MinecraftMixin",
