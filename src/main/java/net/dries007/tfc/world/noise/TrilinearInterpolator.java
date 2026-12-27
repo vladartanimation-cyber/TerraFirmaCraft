@@ -6,12 +6,11 @@
 
 package net.dries007.tfc.world.noise;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
+import net.minecraft.world.level.levelgen.densityfunction.DensitySampler;
+import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.NoiseChunk;
 
-import net.dries007.tfc.world.MutableDensityFunctionContext;
 
 /**
  * An abstraction for trilinear interpolation. Source coordinates are full resolution but only sampled at values
@@ -27,8 +26,7 @@ import net.dries007.tfc.world.MutableDensityFunctionContext;
 public final class TrilinearInterpolator
 {
     private final ChunkNoiseSamplingSettings settings;
-    private final DensityFunction function;
-    private final MutableDensityFunctionContext point;
+    private final DensitySampler function;
 
     private double[][] slice0;
     private double[][] slice1;
@@ -36,12 +34,10 @@ public final class TrilinearInterpolator
     private double valueX0Z, valueX1Z;
     private double valueXYZ;
 
-    public TrilinearInterpolator(ChunkNoiseSamplingSettings settings, DensityFunction function)
+    public TrilinearInterpolator(ChunkNoiseSamplingSettings settings, DensitySampler function)
     {
         this.settings = settings;
         this.function = function;
-        this.point = new MutableDensityFunctionContext(new BlockPos.MutableBlockPos());
-
         this.slice0 = allocateSlice(settings.cellCountY(), settings.cellCountXZ());
         this.slice1 = allocateSlice(settings.cellCountY(), settings.cellCountXZ());
     }
@@ -107,8 +103,7 @@ public final class TrilinearInterpolator
             {
                 final int cellY = dy + settings.firstCellY();
 
-                point.cursor().set(cellX * cellWidth, cellY * cellHeight, cellZ * cellWidth);
-                slice[dz][dy] = function.compute(point);
+                slice[dz][dy] = function.sampleValue(SamplerContext.EMPTY_UNCACHED, cellX * cellWidth, cellY * cellHeight, cellZ * cellWidth);
             }
         }
     }
