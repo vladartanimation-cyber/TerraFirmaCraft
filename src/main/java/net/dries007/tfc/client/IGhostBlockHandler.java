@@ -6,12 +6,9 @@
 
 package net.dries007.tfc.client;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -20,21 +17,16 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.model.pipeline.VertexConsumerWrapper;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Supplies a block state to be rendered as a translucent placement preview.
+ *
+ * The state is extracted while the client level and player are available. The render-state
+ * callback only retains immutable model data and never accesses the live level.
+ */
 public interface IGhostBlockHandler
 {
     /**
-     * @return true to cancel the normal block highlighting
-     */
-    default boolean draw(Level level, Player player, BlockState lookState, BlockPos lookPos, Vec3 location, Direction lookDirection, PoseStack stack, MultiBufferSource buffer, ItemStack item)
-    {
-        final BlockState state = getStateToDraw(level, player, lookState, lookDirection, lookPos, location.x - lookPos.getX(), location.y - lookPos.getY(), location.z - lookPos.getZ(), item);
-        if (state == null || !level.isClientSide) return false;
-
-        return RenderHelpers.renderGhostBlock(level, state, lookPos, stack, buffer, shouldGrowSlightly(), Mth.floor(alpha() * 255));
-    }
-
-    /**
-     * Controls if the model should be grown slightly to avoid clipping issues
+     * Controls whether the model should be grown slightly to avoid clipping issues.
      */
     default boolean shouldGrowSlightly()
     {
@@ -42,7 +34,7 @@ public interface IGhostBlockHandler
     }
 
     /**
-     * The transparency of the ghost block
+     * The transparency of the ghost block.
      */
     default float alpha()
     {
@@ -50,20 +42,24 @@ public interface IGhostBlockHandler
     }
 
     /**
-     * @param player     The player.
-     * @param lookState  The block 'highlighted' by the player
-     * @param direction  The direction of the raytrace.
-     * @param pos        The block position of the highilighted block
-     * @param x          [0-1] The relative position of the hit in the x direction
-     * @param y          [0-1] The relative position of the hit in the y direction
-     * @param z          [0-1] The relative position of the hit in the z direction
-     * @param item       The item held in the main hand.
-     * @return The BlockState to be rendered as a ghost block, or null if nothing extra should be rendered.
+     * @param level The client level.
+     * @param player The player.
+     * @param lookState The block currently targeted by the player.
+     * @param direction The direction of the ray trace.
+     * @param pos The position of the targeted block.
+     * @param x Relative hit position on the X axis, in [0, 1].
+     * @param y Relative hit position on the Y axis, in [0, 1].
+     * @param z Relative hit position on the Z axis, in [0, 1].
+     * @param item The item held in the main hand.
+     * @return The block state to preview, or {@code null} if no preview is needed.
      */
     @Nullable
     BlockState getStateToDraw(Level level, Player player, BlockState lookState, Direction direction, BlockPos pos, double x, double y, double z, ItemStack item);
 
-    class ForcedAlphaVertexConsumer extends VertexConsumerWrapper
+    /**
+     * Vertex pipeline element which multiplies the model's existing alpha by the preview alpha.
+     */
+    final class ForcedAlphaVertexConsumer extends VertexConsumerWrapper
     {
         private final int alpha;
 
@@ -74,9 +70,17 @@ public interface IGhostBlockHandler
         }
 
         @Override
+        public VertexConsumer setColor(int packedColor)
+        {
+            final int sourceAlpha = packedColor >>> 24;
+            final int forcedAlpha = sourceAlpha * alpha / 0xFF;
+            return parent.setColor((packedColor & 0x00FFFFFF) | (forcedAlpha << 24));
+        }
+
+        @Override
         public VertexConsumer setColor(int r, int g, int b, int a)
         {
-            return parent.setColor(r, g, b, (a * this.alpha) / 0xFF);
+            return parent.setColor(r, g, b, a * alpha / 0xFF);
         }
     }
 }
