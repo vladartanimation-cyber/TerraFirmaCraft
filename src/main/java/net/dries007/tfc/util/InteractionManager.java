@@ -141,7 +141,7 @@ public final class InteractionManager
                             level.setBlock(basePos, bed.setValue(ThatchBedBlock.PART, BedPart.FOOT).setValue(ThatchBedBlock.FACING, direction), 18);
                             level.setBlock(headPos, bed.setValue(ThatchBedBlock.PART, BedPart.HEAD).setValue(ThatchBedBlock.FACING, direction), 18);
                             level.getBlockEntity(headPos, TFCBlockEntities.THATCH_BED.get()).ifPresent(entity -> entity.setBed(headState, baseState, stack.split(1)));
-                            return InteractionResult.SUCCESS);
+                            return InteractionResult.SUCCESS;
                         }
 
                     }
@@ -173,7 +173,7 @@ public final class InteractionManager
                         stack.shrink(1);
                     }
 
-                    return InteractionResult.SUCCESS);
+                    return InteractionResult.SUCCESS;
                 }
 
                 // Default behavior
@@ -255,10 +255,10 @@ public final class InteractionManager
                                 LogPileBlock.insertAndPushUp(stack, stateClicked, level, posClicked, logPileBlockEntity, isDoubleClick);
                                 logPileBlockEntity.setLastClickTick(currentTick);
                                 logPileBlockEntity.setLastClickPlacement(true);
-                                return InteractionResult.SUCCESS);
+                                return InteractionResult.SUCCESS;
                             }
-                            return InteractionResult.SUCCESS);
-                        }).orElse(InteractionResult.PASS);
+                            return InteractionResult.SUCCESS;
+                        }).orElse(InteractionResult.PASS;
                 }
                 else if (level.getBlockState(relativePos.below()).isFaceSturdy(level, relativePos.below(), Direction.UP))
                 {
@@ -297,8 +297,8 @@ public final class InteractionManager
                             stack.setCount(stack.getCount() + entity.getInventory().insertItem(0, insertStack, false).getCount());
                             entity.updateDisplayCache();
                             level.sendBlockUpdated(abovePos, state, state, Block.UPDATE_CLIENTS);
-                            return InteractionResult.SUCCESS);
-                        }).orElse(InteractionResult.PASS);
+                            return InteractionResult.SUCCESS;
+                        }).orElse(InteractionResult.PASS;
                 }
             }
             return InteractionResult.PASS;
@@ -444,7 +444,7 @@ public final class InteractionManager
                     Helpers.playPlaceSound(player, level, posClicked, stateClicked);
                     level.setBlock(posClicked, stateClicked.setValue(countProperty, currentIngots + 1), Block.UPDATE_CLIENTS);
                     level.getBlockEntity(posClicked, TFCBlockEntities.INGOT_PILE.get()).ifPresent(pile -> pile.addIngot(insertStack));
-                    return InteractionResult.SUCCESS);
+                    return InteractionResult.SUCCESS;
                 }
                 else
                 {
@@ -466,7 +466,7 @@ public final class InteractionManager
                         Helpers.playPlaceSound(player, level, topPos, topState);
                         level.setBlock(topPos, topState.setValue(countProperty, topIngots + 1), Block.UPDATE_CLIENTS);
                         level.getBlockEntity(topPos, TFCBlockEntities.INGOT_PILE.get()).ifPresent(topPile -> topPile.addIngot(insertStack));
-                        return InteractionResult.SUCCESS);
+                        return InteractionResult.SUCCESS;
                     }
                     else if (topState.isAir())
                     {
@@ -481,7 +481,7 @@ public final class InteractionManager
                             // Shrinking is already handled by the placement onItemUse() call, we just need to insert the stack
                             stackBefore.setCount(1);
                             level.getBlockEntity(topPos, TFCBlockEntities.INGOT_PILE.get()).ifPresent(topPile -> topPile.addIngot(stackBefore));
-                            return InteractionResult.SUCCESS);
+                            return InteractionResult.SUCCESS;
                         }
                         return InteractionResult.FAIL;
                     }
