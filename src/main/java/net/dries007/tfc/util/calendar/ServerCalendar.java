@@ -158,9 +158,9 @@ public final class ServerCalendar extends Calendar
     {
         final LocalDate date = LocalDate.now();
         final LocalDate calendarDate = LocalDate.of(
-            Mth.clamp((int) getCalendarYear(), Year.MIN_VALUE, Year.MAX_VALUE),
+            Math.clamp((int) getCalendarYear(), Year.MIN_VALUE, Year.MAX_VALUE),
             getAbsoluteCalendarMonthOfYear().ordinal() + 1,
-            Mth.clamp(getCalendarDayOfMonth(), 1, 28)
+            Math.clamp(getCalendarDayOfMonth(), 1, 28)
         );
         if (date.isBefore(calendarDate))
         {
@@ -177,7 +177,7 @@ public final class ServerCalendar extends Calendar
     {
         // Just force day time (in vanilla) to be set to the same as our calendar, plus an offset so that vanilla can calculate % 24_000
         // values correctly. In this case, that means advancing so 0 calendar time (midnight) = 18_000 (vanilla midnight)
-        level.setDayTime(calendarTicks + 18_000L);
+        level.dimensionType().defaultClock().ifPresent(clock -> level.clockManager().setTotalTicks(clock, calendarTicks + 18_000L));
     }
 
     @SuppressWarnings("DataFlowIssue")
