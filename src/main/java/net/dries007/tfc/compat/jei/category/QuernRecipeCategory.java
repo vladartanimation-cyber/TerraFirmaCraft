@@ -7,7 +7,7 @@
 package net.dries007.tfc.compat.jei.category;
 
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -19,7 +19,7 @@ import net.dries007.tfc.common.recipes.QuernRecipe;
 
 public class QuernRecipeCategory extends SimpleItemRecipeCategory<QuernRecipe>
 {
-    public QuernRecipeCategory(RecipeType<RecipeHolder<QuernRecipe>> type, IGuiHelper helper)
+    public QuernRecipeCategory(IRecipeType<RecipeHolder<QuernRecipe>> type, IGuiHelper helper)
     {
         super(type, helper, new ItemStack(TFCBlocks.QUERN.get()));
     }

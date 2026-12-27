@@ -12,7 +12,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -22,7 +22,7 @@ import net.dries007.tfc.common.recipes.LoomRecipe;
 
 public class LoomRecipeCategory extends BaseRecipeCategory<LoomRecipe>
 {
-    public LoomRecipeCategory(RecipeType<RecipeHolder<LoomRecipe>> type, IGuiHelper helper)
+    public LoomRecipeCategory(IRecipeType<RecipeHolder<LoomRecipe>> type, IGuiHelper helper)
     {
         super(type, helper, 78, 26, new ItemStack(TFCItems.BURLAP_CLOTH.get()));
     }

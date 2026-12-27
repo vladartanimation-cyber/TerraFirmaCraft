@@ -13,7 +13,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -32,7 +32,7 @@ public class KnappingRecipeCategory<T extends KnappingRecipe> extends BaseRecipe
     private final KnappingType knappingType;
     private final IGuiHelper helper;
 
-    public KnappingRecipeCategory(RecipeType<RecipeHolder<T>> type, IGuiHelper helper, KnappingType knappingType)
+    public KnappingRecipeCategory(IRecipeType<RecipeHolder<T>> type, IGuiHelper helper, KnappingType knappingType)
     {
         super(type, helper, 155, 82, knappingType.icon());
 

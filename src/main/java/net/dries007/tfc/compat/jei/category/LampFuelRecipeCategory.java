@@ -14,7 +14,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -35,7 +35,7 @@ public class LampFuelRecipeCategory extends AbstractRecipeCategory<LampFuel>
     private final IDrawableStatic lampBg;
     private final IDrawableStatic lampFg;
 
-    public LampFuelRecipeCategory(RecipeType<LampFuel> type, IGuiHelper helper)
+    public LampFuelRecipeCategory(IRecipeType<LampFuel> type, IGuiHelper helper)
     {
         super(type, Component.translatable("tfc.jei.lamp_fuel"), helper.createDrawableIngredient(JEIIntegration.ITEM_STACK, new ItemStack(TFCBlocks.METALS.get(Metal.BLUE_STEEL).get(Metal.BlockType.LAMP).get())), 140, 38);
         this.slot = helper.getSlotDrawable();

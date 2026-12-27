@@ -9,7 +9,7 @@ package net.dries007.tfc.compat.jei.category;
 import java.util.List;
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -22,7 +22,7 @@ import net.dries007.tfc.util.Metal;
 
 public class ScrapingRecipeCategory extends SimpleItemRecipeCategory<ScrapingRecipe>
 {
-    public ScrapingRecipeCategory(RecipeType<RecipeHolder<ScrapingRecipe>> type, IGuiHelper helper)
+    public ScrapingRecipeCategory(IRecipeType<RecipeHolder<ScrapingRecipe>> type, IGuiHelper helper)
     {
         super(type, helper, new ItemStack(TFCItems.METAL_ITEMS.get(Metal.BLACK_BRONZE).get(Metal.ItemType.KNIFE).get()));
     }
