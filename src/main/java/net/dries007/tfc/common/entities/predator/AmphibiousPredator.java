@@ -26,7 +26,7 @@ import net.minecraft.world.level.pathfinder.AmphibiousNodeEvaluator;
 import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.fluids.FluidType;
+
 
 import net.dries007.tfc.client.TFCSounds;
 import net.dries007.tfc.common.entities.ai.predator.AmphibiousPredatorAi;
@@ -103,11 +103,11 @@ public class AmphibiousPredator extends Predator implements AquaticMob
     @Override
     public boolean canSpawnIn(Fluid fluid)
     {
-        return fluid.isSame(Fluids.WATER);
+        return fluid == Fluids.WATER;
     }
 
     @Override
-    public boolean isPushedByFluid(FluidType type)
+    public boolean isPushedByFluid(Fluid fluid)
     {
         return false;
     }
