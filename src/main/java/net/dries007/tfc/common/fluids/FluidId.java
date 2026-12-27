@@ -30,11 +30,34 @@ public record FluidId(String name, OptionalInt color, Supplier<? extends Fluid> 
     private static final List<FluidId> VALUES = Stream.of(
             Stream.of(SALT_WATER, SPRING_WATER),
             Arrays.stream(SimpleFluid.values()).map(fluid -> fromEnum(fluid, fluid.getColor(), fluid.getId(), TFCFluids.SIMPLE_FLUIDS.get(fluid).source())),
-            Arrays.stream(DyeColor.values()).map(dye -> fromEnum(dye, dye.getTextureDiffuseColor(), dye.getSerializedName() + "_dye", TFCFluids.COLORED_FLUIDS.get(dye).source())),
+            Arrays.stream(DyeColor.values()).map(dye -> fromEnum(dye, getDyeDiffuseColor(dye), dye.getSerializedName() + "_dye", TFCFluids.COLORED_FLUIDS.get(dye).source())),
             Arrays.stream(Metal.values()).map(metal -> fromEnum(metal, metal.getColor(), "metal/" + metal.getSerializedName(), TFCFluids.METALS.get(metal).source()))
         )
         .flatMap(Function.identity())
         .toList();
+
+    private static int getDyeDiffuseColor(DyeColor dye)
+    {
+        return switch (dye)
+        {
+            case WHITE -> 15790320;
+            case ORANGE -> 15435844;
+            case MAGENTA -> 12801229;
+            case LIGHT_BLUE -> 6719955;
+            case YELLOW -> 14602026;
+            case LIME -> 4312372;
+            case PINK -> 14188952;
+            case GRAY -> 4408131;
+            case LIGHT_GRAY -> 11250603;
+            case CYAN -> 2651799;
+            case PURPLE -> 8073150;
+            case BLUE -> 2437522;
+            case BROWN -> 5320730;
+            case GREEN -> 3887386;
+            case RED -> 11743532;
+            case BLACK -> 1973019;
+        };
+    }
 
     public static <R> Map<FluidId, R> mapOf(Function<? super FluidId, ? extends R> map)
     {
