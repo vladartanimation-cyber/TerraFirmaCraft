@@ -7,8 +7,8 @@
 package net.dries007.tfc.common.blockentities;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -165,30 +165,30 @@ public class CropBlockEntity extends TFCBlockEntity implements ICalendarTickable
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        growth = nbt.getFloat("growth");
-        yield = nbt.getFloat("yield");
-        expiry = nbt.getFloat("expiry");
-        nAbsorbed = nbt.getFloat("n");
-        pAbsorbed = nbt.getFloat("p");
-        kAbsorbed = nbt.getFloat("k");
-        lastUpdateTick = nbt.getLong("tick");
-        lastGrowthTick = nbt.getLong("lastGrowthTick");
-        super.loadAdditional(nbt, provider);
+        super.loadAdditional(input);
+        growth = input.getFloatOr("growth", 0f);
+        yield = input.getFloatOr("yield", 0f);
+        expiry = input.getFloatOr("expiry", 0f);
+        nAbsorbed = input.getFloatOr("n", 0f);
+        pAbsorbed = input.getFloatOr("p", 0f);
+        kAbsorbed = input.getFloatOr("k", 0f);
+        lastUpdateTick = input.getLongOr("tick", Integer.MIN_VALUE);
+        lastGrowthTick = input.getLongOr("lastGrowthTick", 0L);
     }
 
     @Override
-    public void saveAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        nbt.putFloat("growth", growth);
-        nbt.putFloat("yield", yield);
-        nbt.putFloat("expiry", expiry);
-        nbt.putFloat("n", nAbsorbed);
-        nbt.putFloat("p", pAbsorbed);
-        nbt.putFloat("k", kAbsorbed);
-        nbt.putLong("tick", lastUpdateTick);
-        nbt.putLong("lastGrowthTick", lastGrowthTick);
-        super.saveAdditional(nbt, provider);
+        super.saveAdditional(output);
+        output.putFloat("growth", growth);
+        output.putFloat("yield", yield);
+        output.putFloat("expiry", expiry);
+        output.putFloat("n", nAbsorbed);
+        output.putFloat("p", pAbsorbed);
+        output.putFloat("k", kAbsorbed);
+        output.putLong("tick", lastUpdateTick);
+        output.putLong("lastGrowthTick", lastGrowthTick);
     }
 }
