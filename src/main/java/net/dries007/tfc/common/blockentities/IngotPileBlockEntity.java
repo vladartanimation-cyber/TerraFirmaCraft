@@ -18,6 +18,8 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.model.data.ModelData;
 import net.neoforged.neoforge.model.data.ModelProperty;
 import net.minecraft.world.level.block.state.BlockState;
@@ -40,6 +42,17 @@ public class IngotPileBlockEntity extends TFCBlockEntity
         super(TFCBlockEntities.INGOT_PILE.get(), pos, state);
 
         entries = new ArrayList<>();
+    }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state)
+    {
+        super.preRemoveSideEffects(pos, state);
+        if (level != null)
+        {
+            final Level currentLevel = level;
+            removeAllIngots(stack -> currentLevel.addFreshEntity(new ItemEntity(currentLevel, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stack)));
+        }
     }
 
     @Override
