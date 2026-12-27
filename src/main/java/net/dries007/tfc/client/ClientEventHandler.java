@@ -315,6 +315,7 @@ public final class ClientEventHandler
         bus.addListener(ClientEventHandler::registerModelLoaders);
         bus.addListener(ClientEventHandler::registerSpecialModels);
         bus.addListener(MoldTableBlockModel::registerStandaloneModels);
+        bus.addListener(CrankshaftBlockEntityRenderer::registerStandaloneModels);
         bus.addListener(ClientEventHandler::registerColorHandlerBlocks);
         bus.addListener(TFCItemTintSources::register);
         bus.addListener(ClientEventHandler::registerColorResolvers);
@@ -539,7 +540,7 @@ public final class ClientEventHandler
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.WINDMILL.holder(), WindmillBlockEntityRenderer::new);
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.VANE.holder(), VaneBlockEntityRenderer::new);
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.ANEMOMETER.holder(), AnemometerBlockEntityRenderer::new);
-        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.CRANKSHAFT.holder(), ctx -> new CrankshaftBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.CRANKSHAFT.holder(), CrankshaftBlockEntityRenderer::new);
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.BELL.holder(), TFCBellBlockEntityRenderer::new);
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.CHANNEL.holder(), ctx -> new ChannelBlockEntityRenderer());
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.MOLD_TABLE.holder(), ctx -> new MoldBlockEntityRenderer());
