@@ -6,7 +6,9 @@
 
 package net.dries007.tfc.util.loot;
 
-import java.util.List;
+import java.util.Optional;
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.world.item.ItemStack;
@@ -92,7 +94,7 @@ public class CopyFluidFunction extends LootItemConditionalFunction
         }
     }
 
-    public CopyFluidFunction(List<LootItemCondition> conditions)
+    public CopyFluidFunction(Optional<Holder<LootItemCondition>> condition)
     {
         super(conditions);
     }
@@ -104,11 +106,14 @@ public class CopyFluidFunction extends LootItemConditionalFunction
     }
 
     @Override
+    protected void validateCustom(ValidationContext context) {}
+
+    @Override
     protected ItemStack run(ItemStack stack, LootContext context)
     {
-        if (context.hasParam(LootContextParams.BLOCK_ENTITY))
+        if (context.getOptional(LootContextParams.BLOCK_ENTITY) instanceof BlockEntity entity)
         {
-            return copyToItem(stack, context.getParam(LootContextParams.BLOCK_ENTITY));
+            return copyToItem(stack, entity);
         }
         return stack;
     }
