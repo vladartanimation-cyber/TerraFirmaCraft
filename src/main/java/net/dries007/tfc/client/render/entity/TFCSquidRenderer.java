@@ -16,7 +16,7 @@ import net.dries007.tfc.common.entities.aquatic.TFCSquid;
 
 public class TFCSquidRenderer<T extends TFCSquid> extends SquidRenderer<T>
 {
-    public TFCSquidRenderer(EntityRendererProvider.Context context, SquidModel<T> model)
+    public TFCSquidRenderer(EntityRendererProvider.Context context, SquidModel model)
     {
         super(context, model, model);
     }
