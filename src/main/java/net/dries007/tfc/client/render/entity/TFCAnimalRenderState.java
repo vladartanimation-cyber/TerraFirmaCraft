@@ -40,6 +40,12 @@ public class TFCAnimalRenderState extends LivingEntityRenderState
     public boolean hasDogOwner;
     public int dogCollarColor;
 
+    public final AnimationState sitAnimationState = new AnimationState();
+    public final AnimationState sitPoseAnimationState = new AnimationState();
+    public final AnimationState sitUpAnimationState = new AnimationState();
+    public final AnimationState idleAnimationState = new AnimationState();
+    public final AnimationState dashAnimationState = new AnimationState();
+
     public final AnimationState sleepingAnimation = new AnimationState();
     public final AnimationState attackingAnimation = new AnimationState();
     public final AnimationState hurtAnimation = new AnimationState();
