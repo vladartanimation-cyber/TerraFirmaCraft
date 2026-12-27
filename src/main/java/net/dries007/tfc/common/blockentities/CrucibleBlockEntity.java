@@ -31,7 +31,6 @@ import net.dries007.tfc.common.capabilities.TFCItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.capabilities.DelegateItemHandler;
-import net.dries007.tfc.common.capabilities.DelegateFluidHandler;
 import net.dries007.tfc.common.capabilities.FluidAlloyResourceHandler;
 import net.dries007.tfc.common.capabilities.InventoryItemHandler;
 import net.dries007.tfc.common.capabilities.PartialFluidHandler;
@@ -39,7 +38,6 @@ import net.dries007.tfc.common.capabilities.PartialItemHandler;
 import net.dries007.tfc.common.capabilities.SidedHandler;
 import net.dries007.tfc.common.component.TFCComponents;
 import net.dries007.tfc.common.component.block.CrucibleComponent;
-import net.dries007.tfc.common.component.fluid.FluidContainer;
 import net.dries007.tfc.common.component.fluid.FluidContainerInfo;
 import net.dries007.tfc.common.component.food.FoodCapability;
 import net.dries007.tfc.common.component.food.FoodTraits;
@@ -117,7 +115,7 @@ public class CrucibleBlockEntity extends TickableInventoryBlockEntity<CrucibleBl
 
                         // Add output to crucible
                         crucible.inventory.setStackInSlot(slot, outputItem);
-                        crucible.inventory.fill(outputFluid, TFCFluidHandler.FluidAction.EXECUTE);
+                        crucible.inventory.getFluidHandler().fill(outputFluid, TFCFluidHandler.FluidAction.EXECUTE);
                         crucible.markForSync();
                     }
                 }
@@ -132,7 +130,7 @@ public class CrucibleBlockEntity extends TickableInventoryBlockEntity<CrucibleBl
                 if (mold != null && mold.isMolten())
                 {
                     // Drain contents into the crucible
-                    if (FluidHelpers.transferExact(mold, crucible.inventory, 1))
+                    if (FluidHelpers.transferExact(mold, crucible.inventory.getFluidHandler(), 1))
                     {
                         if (crucible.fastPourTicks >= 0 && crucible.fastPourSlot == slot)
                         {
@@ -157,12 +155,12 @@ public class CrucibleBlockEntity extends TickableInventoryBlockEntity<CrucibleBl
         // Fill output
         if (crucible.inventory.isMolten())
         {
-            final FluidStack outputDrop = crucible.inventory.drain(1, TFCFluidHandler.FluidAction.SIMULATE);
-            final FluidStack outputRemainder = Helpers.mergeOutputFluidIntoSlot(crucible.inventory, outputDrop, crucible.temperature, SLOT_OUTPUT);
+            final FluidStack outputDrop = crucible.inventory.getFluidHandler().drain(1, TFCFluidHandler.FluidAction.SIMULATE);
+            final FluidStack outputRemainder = Helpers.mergeOutputFluidIntoSlot(crucible.inventory.getFluidHandler(), outputDrop, crucible.temperature, SLOT_OUTPUT);
             if (outputRemainder.isEmpty())
             {
                 // Remainder was emptied, so do the extraction for real
-                crucible.inventory.drain(1, TFCFluidHandler.FluidAction.EXECUTE);
+                crucible.inventory.getFluidHandler().drain(1, TFCFluidHandler.FluidAction.EXECUTE);
             }
             crucible.markForSync();
         }
@@ -196,7 +194,7 @@ public class CrucibleBlockEntity extends TickableInventoryBlockEntity<CrucibleBl
         lastFillTicks = fastPourTicks = fastPourSlot = 0;
         lastUpdateTick = Integer.MIN_VALUE;
 
-        sidedFluidInventory = new SidedHandler<>(inventory);
+        sidedFluidInventory = new SidedHandler<>(inventory.getFluidHandler());
 
         // Inputs in top, the output slot is accessed via the sides
         if (TFCConfig.SERVER.crucibleEnableAutomation.get())
@@ -363,7 +361,7 @@ public class CrucibleBlockEntity extends TickableInventoryBlockEntity<CrucibleBl
         }
     }
 
-    public static class CrucibleInventory implements DelegateItemHandler, FluidContainer, IHeatConsumer
+    public static class CrucibleInventory implements DelegateItemHandler, IHeatConsumer
     {
         private static final FluidContainerInfo INFO = new FluidContainerInfo() {
             @Override
@@ -392,7 +390,6 @@ public class CrucibleBlockEntity extends TickableInventoryBlockEntity<CrucibleBl
             this.fluidHandler = new FluidAlloyResourceHandler(() -> alloy, alloy::copyFrom, INFO, crucible::getLevel, this::isMolten, crucible::markForSync);
         }
 
-        @Override
         public FluidContainerInfo containerInfo()
         {
             return INFO;
@@ -411,6 +408,21 @@ public class CrucibleBlockEntity extends TickableInventoryBlockEntity<CrucibleBl
             return inventory;
         }
 
+        public int fill(FluidStack resource, TFCFluidHandler.FluidAction action)
+        {
+            return fluidHandler.fill(resource, action);
+        }
+
+        public FluidStack drain(int amount, TFCFluidHandler.FluidAction action)
+        {
+            return fluidHandler.drain(amount, action);
+        }
+
+        public FluidStack getFluidInTank(int tank)
+        {
+            return fluidHandler.getFluidInTank(tank);
+        }
+
         @Override
         public void serialize(ValueOutput output)
         {
@@ -425,7 +437,6 @@ public class CrucibleBlockEntity extends TickableInventoryBlockEntity<CrucibleBl
             input.read("alloy", FluidAlloy.CODEC).ifPresent(alloy::copyFrom);
         }
 
-        @Override
         public TFCFluidHandler getFluidHandler()
         {
             return fluidHandler;
