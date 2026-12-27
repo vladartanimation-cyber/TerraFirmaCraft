@@ -71,7 +71,6 @@
     "client.compat.jade.NextEntityDropProviderMixin",
     "client.compat.patchouli.GuiBookMixin",
     "client.compat.sodium.DefaultFluidRendererMixin",
-    "client.compat.sodium.ItemColorsMixin"
   ],
   "injectors": {
     "defaultRequire": 1
