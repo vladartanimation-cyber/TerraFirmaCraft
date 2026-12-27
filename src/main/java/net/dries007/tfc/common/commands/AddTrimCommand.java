@@ -53,13 +53,13 @@ public class AddTrimCommand
         return Commands.literal("trim").requires(Commands.hasPermission(new PermissionCheck.Require(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS))))
             .then(Commands.argument("material", ItemArgument.item())
                 .then(Commands.argument("pattern", ItemArgument.item())
-                    .executes(context -> addTrim(context.getSource(), context.getArgument("material", ItemInput.class).getItem(), context.getArgument("pattern", ItemInput.class).getItem(), context.getSource().getPlayerOrException().getMainHandItem()))
+                    .executes(context -> addTrim(context.getSource(), context.getArgument("material", ItemInput.class).item().value(), context.getArgument("pattern", ItemInput.class).item().value(), context.getSource().getPlayerOrException().getMainHandItem()))
                     .then(Commands.argument("metal", StringArgument.word())
                         .suggests((context, builder) -> {
                             for (Metal metal : Metal.values()) builder.suggest(metal.getSerializedName());
                             return builder.buildFuture();
                         })
-                        .executes(context -> spawnSet(context.getSource(), context.getArgument("material", ItemInput.class).getItem(), context.getArgument("pattern", ItemInput.class).getItem(), Metal.valueOf(StringArgument.getString(context, "metal").toUpperCase(Locale.ROOT))))
+                        .executes(context -> spawnSet(context.getSource(), context.getArgument("material", ItemInput.class).item().value(), context.getArgument("pattern", ItemInput.class).item().value(), Metal.valueOf(StringArgument.getString(context, "metal").toUpperCase(Locale.ROOT))))
                     )
                 )
             );
