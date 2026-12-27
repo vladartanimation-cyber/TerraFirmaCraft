@@ -6,24 +6,17 @@
 
 package net.dries007.tfc.world.feature.coral;
 
-import com.mojang.serialization.Codec;
-import net.minecraft.core.BlockPos;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.CoralMushroomFeature;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.dries007.tfc.world.feature.TFCEmptyFeatureConfig;
 
-public class TFCCoralMushroomFeature extends CoralMushroomFeature
+/**
+ * Compatibility alias retained for source compatibility.
+ * Worldgen now uses the 26.4 vanilla coral feature record and the TFC coral-block placed feature.
+ */
+@Deprecated(forRemoval = true)
+public class TFCCoralMushroomFeature extends TFCCoralBlockFeature
 {
-    public TFCCoralMushroomFeature(Codec<NoneFeatureConfiguration> codec)
+    public TFCCoralMushroomFeature(TFCEmptyFeatureConfig config)
     {
-        super(codec);
-    }
-
-    @Override
-    protected boolean placeCoralBlock(LevelAccessor level, RandomSource random, BlockPos blockPos, BlockState state)
-    {
-        return CoralHelpers.placeCoralBlock(level, random, blockPos, state);
+        super(config);
     }
 }

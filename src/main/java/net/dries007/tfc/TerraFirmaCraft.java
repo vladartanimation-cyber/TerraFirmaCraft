@@ -160,7 +160,7 @@ public final class TerraFirmaCraft
         // World Generation (vanilla)
         TFCBlockPredicates.BLOCK_PREDICATES.register(bus);
         TFCPlacements.PLACEMENT_MODIFIERS.register(bus);
-        TFCFeatures.FEATURES.register(bus);
+        TFCFeatures.FEATURE_TYPES.register(bus);
         TFCCarvers.CARVERS.register(bus);
         TFCWorldGen.CHUNK_GENERATOR.register(bus);
         TFCWorldGen.BIOME_SOURCE.register(bus);

@@ -6,17 +6,24 @@
 
 package net.dries007.tfc.world.feature;
 
+import net.dries007.tfc.world.feature.coral.TFCCoralBlockFeature;
+
+import net.minecraft.world.level.levelgen.feature.SimpleRandomSelectorFeature;
+
+import net.minecraft.world.level.levelgen.feature.SimpleBlockFeature;
+
+import net.minecraft.world.level.levelgen.feature.OverlayFeature;
+
+import net.minecraft.world.level.levelgen.feature.CoralTreeFeature;
+
+import net.minecraft.world.level.levelgen.feature.CoralClawFeature;
+
 import java.util.function.Function;
+import java.util.concurrent.atomic.AtomicReference;
 import com.mojang.serialization.Codec;
-import net.minecraft.core.registries.Registries;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfiguration;
-import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
-import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration;
-import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
-import net.minecraft.world.level.levelgen.feature.configurations.SimpleRandomFeatureConfiguration;
-import net.minecraft.world.level.levelgen.feature.configurations.SpringConfiguration;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -79,15 +86,15 @@ import static net.dries007.tfc.TerraFirmaCraft.*;
 @SuppressWarnings("unused")
 public class TFCFeatures
 {
-    public static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, MOD_ID);
+    public static final DeferredRegister<MapCodec<? extends Feature>> FEATURE_TYPES = DeferredRegister.create(BuiltInRegistries.FEATURE_TYPE, MOD_ID);
 
-    public static final Id<CaveSpikesFeature> CAVE_SPIKE = register("cave_spike", CaveSpikesFeature::new, NoneFeatureConfiguration.CODEC);
-    public static final Id<LargeCaveSpikesFeature> LARGE_CAVE_SPIKE = register("large_cave_spike", LargeCaveSpikesFeature::new, NoneFeatureConfiguration.CODEC);
+    public static final Id<CaveSpikesFeature> CAVE_SPIKE = register("cave_spike", CaveSpikesFeature::new, TFCEmptyFeatureConfig.CODEC);
+    public static final Id<LargeCaveSpikesFeature> LARGE_CAVE_SPIKE = register("large_cave_spike", LargeCaveSpikesFeature::new, TFCEmptyFeatureConfig.CODEC);
     public static final Id<ThinSpikeFeature> THIN_SPIKE = register("thin_spike", ThinSpikeFeature::new, ThinSpikeConfig.CODEC);
     public static final Id<RivuletFeature> RIVULET = register("rivulet", RivuletFeature::new, BlockStateMapConfig.CODEC);
     public static final Id<FissureFeature> FISSURE = register("fissure", FissureFeature::new, FissureConfig.CODEC);
     public static final Id<HotSpringFeature> HOT_SPRING = register("hot_spring", HotSpringFeature::new, HotSpringConfig.CODEC);
-    public static final Id<CaveColumnFeature> CAVE_COLUMN = register("cave_column", CaveColumnFeature::new, NoneFeatureConfiguration.CODEC);
+    public static final Id<CaveColumnFeature> CAVE_COLUMN = register("cave_column", CaveColumnFeature::new, TFCEmptyFeatureConfig.CODEC);
 
     public static final Id<ClusterVeinFeature> CLUSTER_VEIN = register("cluster_vein", ClusterVeinFeature::new, ClusterVeinConfig.CODEC);
     public static final Id<DiscVeinFeature> DISC_VEIN = register("disc_vein", DiscVeinFeature::new, DiscVeinConfig.CODEC);
@@ -96,8 +103,8 @@ public class TFCFeatures
 
     public static final Id<BouldersFeature> BOULDER = register("boulder", BouldersFeature::new, BoulderConfig.CODEC);
     public static final Id<BabyBoulderFeature> BABY_BOULDER = register("baby_boulder", BabyBoulderFeature::new, BoulderConfig.CODEC);
-    public static final Id<LooseRockFeature> LOOSE_ROCK = register("loose_rock", LooseRockFeature::new, NoneFeatureConfiguration.CODEC);
-    public static final Id<SeaStacksFeature> SEA_STACKS = register("sea_stacks", SeaStacksFeature::new, NoneFeatureConfiguration.CODEC);
+    public static final Id<LooseRockFeature> LOOSE_ROCK = register("loose_rock", LooseRockFeature::new, TFCEmptyFeatureConfig.CODEC);
+    public static final Id<SeaStacksFeature> SEA_STACKS = register("sea_stacks", SeaStacksFeature::new, TFCEmptyFeatureConfig.CODEC);
 
     public static final Id<TFCWeepingVinesFeature> HANGING_VINES = register("weeping_vines", TFCWeepingVinesFeature::new, ColumnPlantConfig.CODEC);
     public static final Id<TFCTwistingVinesFeature> TWISTING_VINES = register("twisting_vines", TFCTwistingVinesFeature::new, ColumnPlantConfig.CODEC);
@@ -111,22 +118,23 @@ public class TFCFeatures
     public static final Id<TallWildCropFeature> TALL_WILD_CROP = register("tall_wild_crop", TallWildCropFeature::new, TallWildCropFeature.CODEC);
     public static final Id<SpreadingCropFeature> SPREADING_CROP = register("spreading_crop", SpreadingCropFeature::new, SpreadingCropFeature.CODEC);
     public static final Id<SpreadingBushFeature> SPREADING_BUSH = register("spreading_bush", SpreadingBushFeature::new, SpreadingBushFeature.CODEC);
-    public static final Id<BlockWithFluidFeature> BLOCK_WITH_FLUID = register("block_with_fluid", BlockWithFluidFeature::new, SimpleBlockConfiguration.CODEC);
+    public static final Id<BlockWithFluidFeature> BLOCK_WITH_FLUID = register("block_with_fluid", BlockWithFluidFeature::new, SimpleBlockFeature.CODEC);
     public static final Id<BranchingCactusFeature> BRANCHING_CACTUS = register("branching_cactus", BranchingCactusFeature::new, BranchingCactusFeature.CODEC);
     public static final Id<CreepingOceanPlantFeature> CREEPING_OCEAN_PLANT = register("creeping_ocean_plant", CreepingOceanPlantFeature::new, CreepingPlantConfig.CODEC);
     public static final Id<RotatableWaterPlantFeature> ROTATABLE_WATER_PLANT = register("rotatable_water_plant", RotatableWaterPlantFeature::new, RotatableWaterPlantFeature.CODEC);
 
-    public static final Id<TFCCoralClawFeature> CORAL_CLAW = register("coral_claw", TFCCoralClawFeature::new, NoneFeatureConfiguration.CODEC);
-    public static final Id<TFCCoralMushroomFeature> CORAL_MUSHROOM = register("coral_mushroom", TFCCoralMushroomFeature::new, NoneFeatureConfiguration.CODEC);
-    public static final Id<TFCCoralTreeFeature> CORAL_TREE = register("coral_tree", TFCCoralTreeFeature::new, NoneFeatureConfiguration.CODEC);
+    public static final Id<TFCCoralClawFeature> CORAL_CLAW = register("coral_claw", CoralClawFeature.CODEC);
+    public static final Id<TFCCoralMushroomFeature> CORAL_MUSHROOM = register("coral_mushroom", OverlayFeature.CODEC);
+    public static final Id<TFCCoralTreeFeature> CORAL_TREE = register("coral_tree", CoralTreeFeature.CODEC);
 
     public static final Id<CaveVegetationFeature> CAVE_VEGETATION = register("cave_vegetation", CaveVegetationFeature::new, CaveVegetationConfig.CODEC);
-    public static final Id<TFCVinesFeature> VINES = register("vines", TFCVinesFeature::new, BlockStateConfiguration.CODEC);
-    public static final Id<IceCaveFeature> ICE_CAVE = register("ice_cave", IceCaveFeature::new, NoneFeatureConfiguration.CODEC);
-    public static final Id<TidePoolFeature> TIDE_POOL = register("tide_pool", TidePoolFeature::new, NoneFeatureConfiguration.CODEC);
+    public static final Id<TFCVinesFeature> VINES = register("vines", TFCVinesFeature::new, TFCBlockStateConfig.CODEC);
+    public static final Id<IceCaveFeature> ICE_CAVE = register("ice_cave", IceCaveFeature::new, TFCEmptyFeatureConfig.CODEC);
+    public static final Id<TidePoolFeature> TIDE_POOL = register("tide_pool", TidePoolFeature::new, TFCEmptyFeatureConfig.CODEC);
     public static final Id<FruitTreeFeature> FRUIT_TREES = register("fruit_trees", FruitTreeFeature::new, Codecs.BLOCK_STATE_CONFIG);
     public static final Id<BananaFeature> BANANAS = register("bananas", BananaFeature::new, Codecs.BLOCK_STATE_CONFIG);
     public static final Id<TFCBambooFeature> BAMBOO = register("bamboo", TFCBambooFeature::new, TFCBambooConfig.CODEC);
+    public static final Id<TFCCoralBlockFeature> CORAL_BLOCK = register("coral_block", TFCCoralBlockFeature::new, TFCEmptyFeatureConfig.CODEC);
 
     public static final Id<ForestFeature> FOREST = register("forest", ForestFeature::new, ForestConfig.CODEC);
     public static final Id<ForestFeature.Entry> FOREST_ENTRY = register("forest_entry", ForestFeature.Entry::new, ForestConfig.Entry.CODEC);
@@ -135,26 +143,38 @@ public class TFCFeatures
     public static final Id<StackedTreeFeature> STACKED_TREE = register("stacked_tree", StackedTreeFeature::new, StackedTreeConfig.CODEC);
     public static final Id<KrummholzFeature> KRUMMHOLZ = register("krummholz", KrummholzFeature::new, KrummholzConfig.CODEC);
 
-    public static final Id<ErosionFeature> EROSION = register("erosion", ErosionFeature::new, NoneFeatureConfiguration.CODEC);
-    public static final Id<IceAndSnowFeature> ICE_AND_SNOW = register("ice_and_snow", IceAndSnowFeature::new, NoneFeatureConfiguration.CODEC);
+    public static final Id<ErosionFeature> EROSION = register("erosion", ErosionFeature::new, TFCEmptyFeatureConfig.CODEC);
+    public static final Id<IceAndSnowFeature> ICE_AND_SNOW = register("ice_and_snow", IceAndSnowFeature::new, TFCEmptyFeatureConfig.CODEC);
 
     public static final Id<FloodFillLakeFeature> FLOOD_FILL_LAKE = register("flood_fill_lake", FloodFillLakeFeature::new, FloodFillLakeConfig.CODEC);
-    public static final Id<SpringFeature> SPRING = register("spring", SpringFeature::new, SpringConfiguration.CODEC);
+    public static final Id<SpringFeature> SPRING = register("spring", SpringFeature::new, net.minecraft.world.level.levelgen.feature.SpringFeature.CODEC);
 
     public static final Id<SoilDiscFeature> SOIL_DISC = register("soil_disc", SoilDiscFeature::new, SoilDiscConfig.CODEC);
     public static final Id<SoilForestAreaFeature> SOIL_FOREST_AREA = register("soil_forest_area", SoilForestAreaFeature::new, SoilForestAreaConfig.CODEC);
-    public static final Id<PowderSnowFeature> POWDER_SNOW = register("powder_snow", PowderSnowFeature::new, BlockStateConfiguration.CODEC);
+    public static final Id<PowderSnowFeature> POWDER_SNOW = register("powder_snow", PowderSnowFeature::new, TFCBlockStateConfig.CODEC);
 
     public static final Id<IfThenFeature> IF_THEN = register("if_then", IfThenFeature::new, IfThenConfig.CODEC);
-    public static final Id<MultipleFeature> MULTIPLE = register("multiple", MultipleFeature::new, SimpleRandomFeatureConfiguration.CODEC);
-    public static final Id<NoisyMultipleFeature> NOISY_MULTIPLE = register("noisy_multiple", NoisyMultipleFeature::new, SimpleRandomFeatureConfiguration.CODEC);
-    public static final Id<DynamicDensityRandomPatchFeature> DYNAMIC_RANDOM_PATCH = register("dynamic_random_patch", DynamicDensityRandomPatchFeature::new, RandomPatchConfiguration.CODEC);
+    public static final Id<MultipleFeature> MULTIPLE = register("multiple", MultipleFeature::new, SimpleRandomSelectorFeature.CODEC);
+    public static final Id<NoisyMultipleFeature> NOISY_MULTIPLE = register("noisy_multiple", NoisyMultipleFeature::new, SimpleRandomSelectorFeature.CODEC);
+    public static final Id<DynamicDensityRandomPatchFeature> DYNAMIC_RANDOM_PATCH = register("dynamic_random_patch", DynamicDensityRandomPatchFeature::new, TFCRandomPatchConfig.CODEC);
 
-    private static <C extends FeatureConfiguration, F extends Feature<C>> Id<F> register(String name, Function<Codec<C>, F> factory, Codec<C> codec)
+    private static <C, F extends TFCFeature<C>> Id<F> register(String name, Function<C, F> factory, Codec<C> configCodec)
     {
-        return new Id<>(FEATURES.register(name, () -> factory.apply(codec)));
+        final AtomicReference<MapCodec<F>> codecReference = new AtomicReference<>();
+        final MapCodec<F> mapCodec = configCodec.fieldOf("config").xmap(config -> {
+            final F feature = factory.apply(config);
+            feature.setFeatureCodec(codecReference.get());
+            return feature;
+        }, TFCFeature::config);
+        codecReference.set(mapCodec);
+        return new Id<>(FEATURE_TYPES.register(name, () -> mapCodec));
     }
-    
-    public record Id<T extends Feature<?>>(DeferredHolder<Feature<?>, T> holder)
-        implements RegistryHolder<Feature<?>, T> {}
+
+    private static <F extends Feature> Id<F> register(String name, MapCodec<F> mapCodec)
+    {
+        return new Id<>(FEATURE_TYPES.register(name, () -> mapCodec));
+    }
+
+    public record Id<T extends Feature>(DeferredHolder<MapCodec<? extends Feature>, MapCodec<T>> holder)
+        implements RegistryHolder<MapCodec<? extends Feature>, MapCodec<T>> {}
 }
