@@ -23,6 +23,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -168,14 +169,14 @@ public abstract class InventoryBlockEntity<C extends TFCItemHandler> extends TFC
     protected void loadAdditional(ValueInput input)
     {
         super.loadAdditional(input);
-        input.read("CustomName", Codec.STRING).ifPresent(json -> customName = parseCustomNameSafe(json, input.lookup()));
+        input.read("CustomName", ComponentSerialization.CODEC).ifPresent(component -> customName = component);
         lootTable = input.read(RandomizableContainer.LOOT_TABLE_TAG, Identifier.CODEC)
             .map(id -> ResourceKey.create(Registries.LOOT_TABLE, id))
             .orElse(null);
         lootTableSeed = input.read(RandomizableContainer.LOOT_TABLE_SEED_TAG, Codec.LONG).orElse(0L);
         if (lootTable == null)
         {
-            inventory.deserialize(input.child("inventory"));
+            inventory.deserialize(input.childOrEmpty("inventory"));
         }
     }
 
@@ -185,7 +186,7 @@ public abstract class InventoryBlockEntity<C extends TFCItemHandler> extends TFC
         super.saveAdditional(output);
         if (customName != null)
         {
-            output.store("CustomName", Codec.STRING, Component.Serializer.toJson(customName, output.lookup()));
+            output.store("CustomName", ComponentSerialization.CODEC, customName);
         }
         if (lootTable != null)
         {
