@@ -12,7 +12,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -34,7 +34,7 @@ import net.dries007.tfc.common.recipes.GlassworkingRecipe;
 public class GlassworkingRecipeCategory extends BaseRecipeCategory<GlassworkingRecipe>
 {
 
-    public GlassworkingRecipeCategory(RecipeType<RecipeHolder<GlassworkingRecipe>> type, IGuiHelper helper)
+    public GlassworkingRecipeCategory(IRecipeType<RecipeHolder<GlassworkingRecipe>> type, IGuiHelper helper)
     {
         super(type, helper, 175, 110, new ItemStack(TFCItems.BLOWPIPE_WITH_GLASS.get()));
     }

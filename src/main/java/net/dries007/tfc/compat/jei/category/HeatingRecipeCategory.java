@@ -14,7 +14,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -31,7 +31,7 @@ import net.dries007.tfc.config.TFCConfig;
 
 public class HeatingRecipeCategory extends BaseRecipeCategory<HeatingRecipe>
 {
-    public HeatingRecipeCategory(RecipeType<RecipeHolder<HeatingRecipe>> type, IGuiHelper helper)
+    public HeatingRecipeCategory(IRecipeType<RecipeHolder<HeatingRecipe>> type, IGuiHelper helper)
     {
         super(type, helper, 120, 38, new ItemStack(TFCBlocks.FIREPIT.get()));
     }

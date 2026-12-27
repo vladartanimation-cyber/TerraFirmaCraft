@@ -12,7 +12,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
@@ -20,7 +20,7 @@ import net.dries007.tfc.common.recipes.PotRecipe;
 
 public class JamPotRecipeCategory extends PotRecipeCategory<PotRecipe>
 {
-    public JamPotRecipeCategory(RecipeType<RecipeHolder<PotRecipe>> type, IGuiHelper helper)
+    public JamPotRecipeCategory(IRecipeType<RecipeHolder<PotRecipe>> type, IGuiHelper helper)
     {
         super(type, helper, 175, 50);
     }

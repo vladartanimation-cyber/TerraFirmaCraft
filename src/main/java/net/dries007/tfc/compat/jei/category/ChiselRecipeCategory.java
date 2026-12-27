@@ -14,7 +14,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -30,7 +30,7 @@ public class ChiselRecipeCategory extends BaseRecipeCategory<ChiselRecipe>
 {
     private final Map<ChiselMode, IDrawableStatic> modes;
 
-    public ChiselRecipeCategory(RecipeType<RecipeHolder<ChiselRecipe>> type, IGuiHelper helper)
+    public ChiselRecipeCategory(IRecipeType<RecipeHolder<ChiselRecipe>> type, IGuiHelper helper)
     {
         super(type, helper, 118, 26, new ItemStack(TFCItems.METAL_ITEMS.get(Metal.BLACK_BRONZE).get(Metal.ItemType.CHISEL).get()));
         modes = ChiselMode.REGISTRY.stream()
