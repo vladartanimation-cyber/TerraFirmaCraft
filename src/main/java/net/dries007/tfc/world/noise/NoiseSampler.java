@@ -12,6 +12,7 @@ import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
 import net.minecraft.world.level.levelgen.Noises;
 import net.minecraft.world.level.levelgen.PositionalRandomFactory;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
+import net.minecraft.world.level.levelgen.synth.Noise;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
 import net.dries007.tfc.world.density.TFCDensityFunctions;
@@ -26,7 +27,7 @@ public final class NoiseSampler
     public final DensityFunction noodleRidgeB;
 
     // Aquifers
-    public final NormalNoise barrierNoise;
+    public final Noise barrierNoise;
     public final PositionalRandomFactory positionalRandomFactory;
 
     public NoiseSampler(long seed, HolderGetter<NormalNoise> parameters, HolderGetter<DensityFunction> functions)
@@ -43,22 +44,6 @@ public final class NoiseSampler
 
     private DensityFunction create(HolderGetter<DensityFunction> functions, ResourceKey<DensityFunction> key)
     {
-        return functions.getOrThrow(key).value().mapAll(new NoiseWiringVisitor());
-    }
-
-    class NoiseWiringVisitor implements DensityFunction.Visitor
-    {
-        @Override
-        public DensityFunction apply(DensityFunction f)
-        {
-            return f;
-        }
-
-        @Override
-        public DensityFunction.NoiseHolder visitNoise(DensityFunction.NoiseHolder holder)
-        {
-            final NormalNoise noise = NormalNoise.create(positionalRandomFactory.fromHashOf(holder.noiseData().unwrapKey().orElseThrow().location()), holder.noiseData().value());
-            return new DensityFunction.NoiseHolder(holder.noiseData(), noise);
-        }
+        return functions.getOrThrow(key).value();
     }
 }
