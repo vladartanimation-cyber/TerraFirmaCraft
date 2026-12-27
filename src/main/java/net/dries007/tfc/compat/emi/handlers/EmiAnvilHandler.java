@@ -12,7 +12,7 @@ import dev.emi.emi.api.recipe.handler.EmiCraftContext;
 import dev.emi.emi.api.recipe.handler.StandardRecipeHandler;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.Slot;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 import net.dries007.tfc.common.blockentities.AnvilBlockEntity;
 import net.dries007.tfc.common.container.AnvilContainer;
@@ -49,7 +49,7 @@ public class EmiAnvilHandler implements StandardRecipeHandler<AnvilContainer>
             Identifier id = recipe.getId();
             if (id != null)
             {
-                PacketDistributor.sendToServer(new SelectAnvilPlanPacket(id));
+                ClientPacketDistributor.sendToServer(new SelectAnvilPlanPacket(id));
             }
             return true;
         }

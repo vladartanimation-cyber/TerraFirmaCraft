@@ -193,7 +193,7 @@ public final class EmiIntegration implements EmiPlugin
         {
             KnappingType type = knap.getKey();
             EmiRecipeCategory category = knap.getValue();
-            registry.addWorkstation(category, EmiIngredient.of(Arrays.stream(type.inputItem().getItems()).map(EmiStack::of).toList()));
+            registry.addWorkstation(category, EmiIngredient.of(type.inputItem().ingredient().items().map(holder -> EmiStack.of(holder.value())).toList()));
         }
     }
 

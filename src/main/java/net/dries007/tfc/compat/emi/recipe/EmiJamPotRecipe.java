@@ -19,7 +19,7 @@ public class EmiJamPotRecipe extends EmiBasePotRecipe<JamPotRecipe>
     {
         super(id, recipe, 113, 80);
         inputs.addAll(groupSimilar(recipe.getItemIngredients(), EmiIngredient::of, Object::equals));
-        outputs.add(EmiHelpers.nonDecayStack(recipe.getResultItem(EmiHelpers.registryAccess())));
+        outputs.add(EmiHelpers.nonDecayStack(recipe.getResultItem()));
     }
 
     @Override

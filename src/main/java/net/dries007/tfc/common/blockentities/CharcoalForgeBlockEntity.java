@@ -9,8 +9,8 @@ package net.dries007.tfc.common.blockentities;
 import java.util.Arrays;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.util.Mth;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -86,11 +86,11 @@ public class CharcoalForgeBlockEntity extends TickableInventoryBlockEntity<Inven
         boolean isRaining = level.isRainingAt(pos.above()) || level.isRainingAt(pos.above(2));
         if (state.getValue(CharcoalForgeBlock.HEAT) > 0)
         {
-            if (isRaining && level.random.nextFloat() < 0.15F)
+            if (isRaining && level.getRandom().nextFloat() < 0.15F)
             {
                 Helpers.playSound(level, pos, TFCSounds.ITEM_COOL.get());
             }
-            int heatLevel = Mth.clamp((int) (forge.temperature / Heat.maxVisibleTemperature() * 6) + 1, 1, 7); // scaled 1 through 7
+            int heatLevel = Math.clamp((int) (forge.temperature / Heat.maxVisibleTemperature() * 6) + 1, 1, 7); // scaled 1 through 7
             if (heatLevel != state.getValue(CharcoalForgeBlock.HEAT))
             {
                 level.setBlockAndUpdate(pos, state.setValue(CharcoalForgeBlock.HEAT, heatLevel));
@@ -266,25 +266,25 @@ public class CharcoalForgeBlockEntity extends TickableInventoryBlockEntity<Inven
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        temperature = nbt.getFloat("temperature");
-        burnTicks = nbt.getInt("burnTicks");
-        airTicks = nbt.getInt("airTicks");
-        burnTemperature = nbt.getFloat("burnTemperature");
-        lastPlayerTick = nbt.getLong("lastPlayerTick");
-        super.loadAdditional(nbt, provider);
+        super.loadAdditional(input);
+        temperature = input.getFloatOr("temperature", 0f);
+        burnTicks = input.getIntOr("burnTicks", 0);
+        airTicks = input.getIntOr("airTicks", 0);
+        burnTemperature = input.getFloatOr("burnTemperature", 0f);
+        lastPlayerTick = input.getLongOr("lastPlayerTick", 0L);
     }
 
     @Override
-    public void saveAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        nbt.putFloat("temperature", temperature);
-        nbt.putInt("burnTicks", burnTicks);
-        nbt.putInt("airTicks", airTicks);
-        nbt.putFloat("burnTemperature", burnTemperature);
-        nbt.putLong("lastPlayerTick", lastPlayerTick);
-        super.saveAdditional(nbt, provider);
+        super.saveAdditional(output);
+        output.putFloat("temperature", temperature);
+        output.putInt("burnTicks", burnTicks);
+        output.putInt("airTicks", airTicks);
+        output.putFloat("burnTemperature", burnTemperature);
+        output.putLong("lastPlayerTick", lastPlayerTick);
     }
 
     @Override
@@ -314,7 +314,7 @@ public class CharcoalForgeBlockEntity extends TickableInventoryBlockEntity<Inven
         }
         else
         {
-            if (!Helpers.mightHaveCapability(stack, Capabilities.FluidHandler.ITEM)) return false;
+            if (!Helpers.mightHaveCapability(stack, Capabilities.Fluid.ITEM)) return false;
             return HeatCapability.has(stack);
         }
     }

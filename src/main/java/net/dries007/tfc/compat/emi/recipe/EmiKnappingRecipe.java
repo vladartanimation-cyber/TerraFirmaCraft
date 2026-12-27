@@ -52,7 +52,7 @@ public class EmiKnappingRecipe extends BasicRecipe<KnappingRecipe>
 
         inputs.add(new EmiSizedIngredient(inputItem));
         outputs.add(EmiStack.of(recipe.getResultItem(EmiHelpers.registryAccess())));
-        pattern = new PatternWidget(recipe, recipe.getPattern(), inputItem.getItems(), 5, 5);
+        pattern = new PatternWidget(recipe, recipe.getPattern(), inputItem.ingredient().items().map(holder -> new ItemStack(holder.value())).toList(), 5, 5);
     }
 
     @Override
