@@ -7,11 +7,14 @@
 package net.dries007.tfc.common.commands;
 
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -31,7 +34,7 @@ public final class PlayerCommand
     public static LiteralArgumentBuilder<CommandSourceStack> create()
     {
         return Commands.literal("player")
-            .requires(source -> source.hasPermission(2))
+            .requires(Commands.hasPermission(new PermissionCheck.Require(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS))))
             .then(Commands.argument("target", EntityArgument.player())
                 .then(Commands.literal("query")
                     .then(Commands.literal("hunger")
@@ -49,18 +52,18 @@ public final class PlayerCommand
                 )
                 .then(Commands.literal("set")
                     .then(Commands.literal("hunger")
-                        .then(Commands.argument("value", IntegerArgumentType.integer(0, 20))
-                            .executes(context -> setHunger(EntityArgument.getPlayer(context, "target"), IntegerArgumentType.getInteger(context, "value"), false))
+                        .then(Commands.argument("value", IntegerArgument.integer(0, 20))
+                            .executes(context -> setHunger(EntityArgument.getPlayer(context, "target"), IntegerArgument.getInteger(context, "value"), false))
                         )
                     )
                     .then(Commands.literal("saturation")
-                        .then(Commands.argument("value", IntegerArgumentType.integer(0, 20))
-                            .executes(context -> setSaturation(EntityArgument.getPlayer(context, "target"), IntegerArgumentType.getInteger(context, "value"), false))
+                        .then(Commands.argument("value", IntegerArgument.integer(0, 20))
+                            .executes(context -> setSaturation(EntityArgument.getPlayer(context, "target"), IntegerArgument.getInteger(context, "value"), false))
                         )
                     )
                     .then(Commands.literal("water")
-                        .then(Commands.argument("value", IntegerArgumentType.integer(0, 100))
-                            .executes(context -> setWater(EntityArgument.getPlayer(context, "target"), IntegerArgumentType.getInteger(context, "value"), false))
+                        .then(Commands.argument("value", IntegerArgument.integer(0, 100))
+                            .executes(context -> setWater(EntityArgument.getPlayer(context, "target"), IntegerArgument.getInteger(context, "value"), false))
                         )
                     )
                 )
@@ -77,18 +80,18 @@ public final class PlayerCommand
                 )
                 .then(Commands.literal("add")
                     .then(Commands.literal("hunger")
-                        .then(Commands.argument("value", IntegerArgumentType.integer(-20, 20))
-                            .executes(context -> setHunger(EntityArgument.getPlayer(context, "target"), IntegerArgumentType.getInteger(context, "value"), true))
+                        .then(Commands.argument("value", IntegerArgument.integer(-20, 20))
+                            .executes(context -> setHunger(EntityArgument.getPlayer(context, "target"), IntegerArgument.getInteger(context, "value"), true))
                         )
                     )
                     .then(Commands.literal("saturation")
-                        .then(Commands.argument("value", IntegerArgumentType.integer(-20, 20))
-                            .executes(context -> setSaturation(EntityArgument.getPlayer(context, "target"), IntegerArgumentType.getInteger(context, "value"), true))
+                        .then(Commands.argument("value", IntegerArgument.integer(-20, 20))
+                            .executes(context -> setSaturation(EntityArgument.getPlayer(context, "target"), IntegerArgument.getInteger(context, "value"), true))
                         )
                     )
                     .then(Commands.literal("water")
-                        .then(Commands.argument("value", IntegerArgumentType.integer(0, 100))
-                            .executes(context -> setWater(EntityArgument.getPlayer(context, "target"), IntegerArgumentType.getInteger(context, "value"), true))
+                        .then(Commands.argument("value", IntegerArgument.integer(0, 100))
+                            .executes(context -> setWater(EntityArgument.getPlayer(context, "target"), IntegerArgument.getInteger(context, "value"), true))
                         )
                     )
                 )

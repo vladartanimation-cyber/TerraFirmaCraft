@@ -13,10 +13,13 @@ import java.util.function.Supplier;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.commands.arguments.item.ItemArgument;
 import net.minecraft.commands.arguments.item.ItemInput;
 import net.minecraft.core.component.DataComponents;
@@ -48,16 +51,16 @@ public class AddTrimCommand
 
     public static LiteralArgumentBuilder<CommandSourceStack> create(CommandBuildContext buildContext)
     {
-        return Commands.literal("trim").requires(source -> source.hasPermission(2))
+        return Commands.literal("trim").requires(Commands.hasPermission(new PermissionCheck.Require(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS))))
             .then(Commands.argument("material", ItemArgument.item(buildContext))
                 .then(Commands.argument("pattern", ItemArgument.item(buildContext))
                     .executes(context -> addTrim(context.getSource(), context.getArgument("material", ItemInput.class).getItem(), context.getArgument("pattern", ItemInput.class).getItem(), context.getSource().getPlayerOrException().getMainHandItem()))
-                    .then(Commands.argument("metal", StringArgumentType.word())
+                    .then(Commands.argument("metal", StringArgument.word())
                         .suggests((context, builder) -> {
                             for (Metal metal : Metal.values()) builder.suggest(metal.getSerializedName());
                             return builder.buildFuture();
                         })
-                        .executes(context -> spawnSet(context.getSource(), context.getArgument("material", ItemInput.class).getItem(), context.getArgument("pattern", ItemInput.class).getItem(), Metal.valueOf(StringArgumentType.getString(context, "metal").toUpperCase(Locale.ROOT))))
+                        .executes(context -> spawnSet(context.getSource(), context.getArgument("material", ItemInput.class).getItem(), context.getArgument("pattern", ItemInput.class).getItem(), Metal.valueOf(StringArgument.getString(context, "metal").toUpperCase(Locale.ROOT))))
                     )
                 )
             );

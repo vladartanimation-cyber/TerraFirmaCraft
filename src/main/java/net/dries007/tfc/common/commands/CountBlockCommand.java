@@ -12,6 +12,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.commands.arguments.blocks.BlockPredicateArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.ClickEvent;
@@ -24,7 +27,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 
 public final class CountBlockCommand
@@ -34,12 +37,12 @@ public final class CountBlockCommand
     public static LiteralArgumentBuilder<CommandSourceStack> create(CommandBuildContext cmdContext)
     {
         return Commands.literal("count")
-            .requires(source -> source.hasPermission(2))
-            .then(Commands.argument("radius", IntegerArgumentType.integer(1, 250))
+            .requires(Commands.hasPermission(new PermissionCheck.Require(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS))))
+            .then(Commands.argument("radius", IntegerArgument.integer(1, 250))
                 .then(Commands.argument("block", BlockPredicateArgument.blockPredicate(cmdContext))
                     .executes(context -> countBlock(
                         context.getSource(),
-                        IntegerArgumentType.getInteger(context, "radius"),
+                        IntegerArgument.getInteger(context, "radius"),
                         BlockPredicateArgument.getBlockPredicate(context, "block")
                     ))
                 )

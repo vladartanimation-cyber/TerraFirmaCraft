@@ -10,6 +10,9 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.network.chat.Component;
 
 import net.dries007.tfc.util.tracker.WorldTracker;
@@ -20,7 +23,7 @@ public class WeatherCommand
 
     public static LiteralArgumentBuilder<CommandSourceStack> create()
     {
-        return Commands.literal("weather").requires(source -> source.hasPermission(2))
+        return Commands.literal("weather").requires(Commands.hasPermission(new PermissionCheck.Require(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS))))
             .then(Commands.literal("enable")
                 .executes(context -> setEnabled(context.getSource(), true))
             )

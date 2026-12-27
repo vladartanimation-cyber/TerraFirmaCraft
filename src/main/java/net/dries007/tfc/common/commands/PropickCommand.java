@@ -11,6 +11,9 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -28,7 +31,7 @@ public class PropickCommand
     public static LiteralArgumentBuilder<CommandSourceStack> create()
     {
         return Commands.literal("propick")
-            .requires(source -> source.hasPermission(2))
+            .requires(Commands.hasPermission(new PermissionCheck.Require(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS))))
             .then(Commands.literal("scan")
                 .executes(cmd -> scan(cmd.getSource()))
             )

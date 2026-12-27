@@ -7,11 +7,14 @@
 package net.dries007.tfc.common.commands;
 
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 
@@ -27,22 +30,22 @@ public final class TimeCommand
     public static LiteralArgumentBuilder<CommandSourceStack> create()
     {
         return Commands.literal("time")
-            .requires(source -> source.hasPermission(2))
+            .requires(Commands.hasPermission(new PermissionCheck.Require(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS))))
             .then(Commands.literal("set")
                 .then(Commands.literal("dayLength")
                     .then(Commands.literal("vanilla").executes(c -> setDayLength(c, 20))) // Default Vanilla
                     .then(Commands.literal("default").executes(c -> setDayLength(c, 24))) // Default TFC
                     .then(Commands.literal("disabled").executes(c -> setDayLength(c, -1)))
                     .then(Commands.literal("realtime").executes(c -> setDayLength(c, 24 * 60)))
-                    .then(Commands.argument("minutes", IntegerArgumentType.integer(1))
-                        .executes(c -> setDayLength(c, IntegerArgumentType.getInteger(c, "minutes")))
+                    .then(Commands.argument("minutes", IntegerArgument.integer(1))
+                        .executes(c -> setDayLength(c, IntegerArgument.getInteger(c, "minutes")))
                     )
                 )
                 .then(Commands.literal("monthLength")
                     .then(Commands.literal("default").executes(c -> setMonthLength(c, Calendar.DEFAULT_MONTH_LENGTH)))
                     .then(Commands.literal("realtime").executes(c -> setMonthLength(c, 30)))
-                    .then(Commands.argument("days", IntegerArgumentType.integer(1, 1000))
-                        .executes(c -> setMonthLength(c, IntegerArgumentType.getInteger(c, "days")))
+                    .then(Commands.argument("days", IntegerArgument.integer(1, 1000))
+                        .executes(c -> setMonthLength(c, IntegerArgument.getInteger(c, "days")))
                     )
                 )
                 .then(Commands.literal("day").executes(c -> setTimeFromDayTime(c, 0.3f)))
@@ -50,8 +53,8 @@ public final class TimeCommand
                 .then(Commands.literal("night").executes(c -> setTimeFromDayTime(c, 0.8f)))
                 .then(Commands.literal("midnight").executes(c -> setTimeFromDayTime(c, 0f)))
                 .then(Commands.literal("hour")
-                    .then(Commands.argument("hour", IntegerArgumentType.integer(0, 24))
-                        .executes(c -> setTimeFromDayTime(c, IntegerArgumentType.getInteger(c, "hour") == 24 ? 0 : IntegerArgumentType.getInteger(c, "hour") * 0.041666f))
+                    .then(Commands.argument("hour", IntegerArgument.integer(0, 24))
+                        .executes(c -> setTimeFromDayTime(c, IntegerArgument.getInteger(c, "hour") == 24 ? 0 : IntegerArgument.getInteger(c, "hour") * 0.041666f))
                     )
                 )
                 .then(Commands.literal("rain").executes(c -> setTimeFromWeather(c, true)))
@@ -59,27 +62,27 @@ public final class TimeCommand
             )
             .then(Commands.literal("add")
                 .then(Commands.literal("years")
-                    .then(Commands.argument("years", IntegerArgumentType.integer(1))
-                        .executes(context -> addTime(context, IntegerArgumentType.getInteger(context, "years") * Calendars.SERVER.getCalendarTicksInYear()))
+                    .then(Commands.argument("years", IntegerArgument.integer(1))
+                        .executes(context -> addTime(context, IntegerArgument.getInteger(context, "years") * Calendars.SERVER.getCalendarTicksInYear()))
                     )
                 )
                 .then(Commands.literal("months")
-                    .then(Commands.argument("months", IntegerArgumentType.integer(1))
-                        .executes(context -> addTime(context, IntegerArgumentType.getInteger(context, "months") * Calendars.SERVER.getCalendarTicksInMonth()))
+                    .then(Commands.argument("months", IntegerArgument.integer(1))
+                        .executes(context -> addTime(context, IntegerArgument.getInteger(context, "months") * Calendars.SERVER.getCalendarTicksInMonth()))
                     )
                 )
                 .then(Commands.literal("days")
-                    .then(Commands.argument("days", IntegerArgumentType.integer(1))
-                        .executes(context -> addTime(context, IntegerArgumentType.getInteger(context, "days") * (long) ICalendar.CALENDAR_TICKS_IN_DAY))
+                    .then(Commands.argument("days", IntegerArgument.integer(1))
+                        .executes(context -> addTime(context, IntegerArgument.getInteger(context, "days") * (long) ICalendar.CALENDAR_TICKS_IN_DAY))
                     )
                 )
                 .then(Commands.literal("hours")
-                    .then(Commands.argument("hours", IntegerArgumentType.integer(1))
-                        .executes(context -> addTime(context, IntegerArgumentType.getInteger(context, "hours") * (long) ICalendar.CALENDAR_TICKS_IN_HOUR))
+                    .then(Commands.argument("hours", IntegerArgument.integer(1))
+                        .executes(context -> addTime(context, IntegerArgument.getInteger(context, "hours") * (long) ICalendar.CALENDAR_TICKS_IN_HOUR))
                     )
                 )
-                .then(Commands.argument("ticks", IntegerArgumentType.integer(1))
-                    .executes(context -> addTime(context, IntegerArgumentType.getInteger(context, "ticks")))
+                .then(Commands.argument("ticks", IntegerArgument.integer(1))
+                    .executes(context -> addTime(context, IntegerArgument.getInteger(context, "ticks")))
                 )
             );
     }

@@ -14,11 +14,14 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
@@ -47,16 +50,16 @@ public final class ClearWorldCommand
     public static LiteralArgumentBuilder<CommandSourceStack> create()
     {
         return Commands.literal("clearworld")
-            .requires(source -> source.hasPermission(2))
-            .then(Commands.argument("radius", IntegerArgumentType.integer(1, 250))
-                .then(Commands.argument("preset", StringArgumentType.word())
+            .requires(Commands.hasPermission(new PermissionCheck.Require(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS))))
+            .then(Commands.argument("radius", IntegerArgument.integer(1, 250))
+                .then(Commands.argument("preset", StringArgument.word())
                     .suggests((context, builder) -> {
                         for (Preset preset : Preset.values()) builder.suggest(preset.name().toLowerCase(Locale.ROOT));
                         return builder.buildFuture();
                     })
-                    .executes(cmd -> clearWorld(cmd.getSource(), IntegerArgumentType.getInteger(cmd, "radius"), Preset.valueOf(StringArgumentType.getString(cmd, "preset").toUpperCase(Locale.ROOT))))
+                    .executes(cmd -> clearWorld(cmd.getSource(), IntegerArgument.getInteger(cmd, "radius"), Preset.valueOf(StringArgument.getString(cmd, "preset").toUpperCase(Locale.ROOT))))
                 )
-                .executes(cmd -> clearWorld(cmd.getSource(), IntegerArgumentType.getInteger(cmd, "radius"), Preset.ALL))
+                .executes(cmd -> clearWorld(cmd.getSource(), IntegerArgument.getInteger(cmd, "radius"), Preset.ALL))
             );
     }
 
