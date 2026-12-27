@@ -7,7 +7,6 @@
 package net.dries007.tfc.client;
 
 import java.util.List;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
@@ -19,7 +18,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
-import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 import net.minecraft.client.model.BoatModel;
@@ -56,7 +54,6 @@ import net.minecraft.client.renderer.entity.RabbitRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.resources.model.ModelIdentifier;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -66,9 +63,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.item.ItemLike;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.bus.api.IEventBus;
@@ -927,6 +922,12 @@ public final class ClientEventHandler
             {
                 return function.color(state, pos);
             }
+
+            @Override
+            public int colorAsTerrainParticle(BlockState state, BlockAndTintGetter level, BlockPos pos)
+            {
+                return function.color(state, pos);
+            }
         };
     }
 
@@ -1000,12 +1001,6 @@ public final class ClientEventHandler
 
         event.register(waterColors, TFCBlocks.SALT_WATER.get(), TFCBlocks.SEA_ICE.get(), TFCBlocks.RIVER_WATER.get());
         event.register(List.of(blockColor(0x5FB5B8), blockColor(0x5FB5B8)), TFCBlocks.SPRING_WATER.get());
-    }
-
-    @FunctionalInterface
-    private interface BlockTintFunction
-    {
-        int color(BlockState state, @Nullable BlockPos pos);
     }
 
     private static BlockTintSource blockTintSource(BlockTintFunction tintFunction)
