@@ -6,6 +6,10 @@
 
 package net.dries007.tfc.world.feature.cave;
 
+import net.dries007.tfc.world.feature.TFCFeaturePlaceContext;
+
+import net.dries007.tfc.world.feature.TFCFeature;
+
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
@@ -13,21 +17,21 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+
 
 import net.dries007.tfc.common.blocks.ThinSpikeBlock;
 import net.dries007.tfc.common.fluids.FluidHelpers;
 import net.dries007.tfc.util.Helpers;
 
-public class ThinSpikeFeature extends Feature<ThinSpikeConfig>
+public class ThinSpikeFeature extends TFCFeature<ThinSpikeConfig>
 {
-    public ThinSpikeFeature(Codec<ThinSpikeConfig> codec)
+    public ThinSpikeFeature(ThinSpikeConfig config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<ThinSpikeConfig> context)
+    public boolean place(TFCFeaturePlaceContext<ThinSpikeConfig> context)
     {
         final WorldGenLevel level = context.level();
         final BlockPos pos = context.origin();

@@ -11,13 +11,13 @@ import com.mojang.serialization.Codec;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
+
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.util.collections.IWeighted;
 import net.dries007.tfc.world.Codecs;
 
-public record CaveVegetationConfig(Map<Block, IWeighted<BlockState>> states) implements FeatureConfiguration
+public record CaveVegetationConfig(Map<Block, IWeighted<BlockState>> states)
 {
     public static final Codec<CaveVegetationConfig> CODEC = Codecs.BLOCK_TO_WEIGHTED_BLOCKSTATE.fieldOf("blocks").codec().xmap(CaveVegetationConfig::new, c -> c.states);
 

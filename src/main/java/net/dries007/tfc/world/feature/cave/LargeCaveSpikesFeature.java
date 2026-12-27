@@ -6,19 +6,21 @@
 
 package net.dries007.tfc.world.feature.cave;
 
+import net.dries007.tfc.world.feature.TFCEmptyFeatureConfig;
+
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+
 
 public class LargeCaveSpikesFeature extends CaveSpikesFeature
 {
-    public LargeCaveSpikesFeature(Codec<NoneFeatureConfiguration> codec)
+    public LargeCaveSpikesFeature(TFCEmptyFeatureConfig config)
     {
-        super(codec);
+        super(config);
     }
 
     /**

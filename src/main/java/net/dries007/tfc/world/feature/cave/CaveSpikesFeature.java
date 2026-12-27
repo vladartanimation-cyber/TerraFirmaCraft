@@ -6,6 +6,12 @@
 
 package net.dries007.tfc.world.feature.cave;
 
+import net.dries007.tfc.world.feature.TFCEmptyFeatureConfig;
+
+import net.dries007.tfc.world.feature.TFCFeaturePlaceContext;
+
+import net.dries007.tfc.world.feature.TFCFeature;
+
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -16,8 +22,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+
+
 import net.minecraft.world.level.material.Fluids;
 
 import net.dries007.tfc.common.blocks.TFCBlocks;
@@ -28,15 +34,15 @@ import net.dries007.tfc.world.ChunkGeneratorExtension;
 import net.dries007.tfc.world.settings.RockLayerSettings;
 import net.dries007.tfc.world.settings.RockSettings;
 
-public class CaveSpikesFeature extends Feature<NoneFeatureConfiguration>
+public class CaveSpikesFeature extends TFCFeature<TFCEmptyFeatureConfig>
 {
-    public CaveSpikesFeature(Codec<NoneFeatureConfiguration> codec)
+    public CaveSpikesFeature(TFCEmptyFeatureConfig config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context)
+    public boolean place(TFCFeaturePlaceContext<TFCEmptyFeatureConfig> context)
     {
         final WorldGenLevel level = context.level();
         final BlockPos pos = context.origin();

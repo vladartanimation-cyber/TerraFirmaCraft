@@ -12,11 +12,11 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
+
 
 import net.dries007.tfc.world.Codecs;
 
-public record ThinSpikeConfig(BlockState state, int radius, int tries, int minHeight, int maxHeight, boolean allowUnderwater) implements FeatureConfiguration
+public record ThinSpikeConfig(BlockState state, int radius, int tries, int minHeight, int maxHeight, boolean allowUnderwater)
 {
     public static final Codec<ThinSpikeConfig> CODEC = RecordCodecBuilder.<ThinSpikeConfig>create(instance -> instance.group(
         Codecs.BLOCK_STATE.fieldOf("state").forGetter(c -> c.state),
