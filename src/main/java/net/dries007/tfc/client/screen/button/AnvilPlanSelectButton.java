@@ -7,7 +7,8 @@
 package net.dries007.tfc.client.screen.button;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.nbt.CompoundTag;
@@ -59,15 +60,15 @@ public class AnvilPlanSelectButton extends Button
     }
 
     @Override
-    public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick)
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics)
     {
         if (this.visible)
         {
             int x = getX();
             int y = getY();
-            graphics.blit(AnvilPlanScreen.BACKGROUND, x, y, 176, 0, width, height, 256, 256);
-            graphics.renderItem(result, x + 1, y + 1);
-            graphics.renderItemDecorations(Minecraft.getInstance().font, result, x + 1, y + 1);
+            graphics.blit(GuiPipeline.TEXTURED, AnvilPlanScreen.BACKGROUND, x, y, 176, 0, width, height, 256, 256);
+            graphics.item(result, x + 1, y + 1);
+            graphics.itemDecorations(Minecraft.getInstance().font, result, x + 1, y + 1);
         }
     }
 }
