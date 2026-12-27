@@ -456,7 +456,7 @@ public final class SelfTests
         final List<Item> errors = manager.getRecipes().stream()
             .filter(recipe -> recipe.value().getType() == TFCRecipeTypes.LOOM.get())
             .map(recipe -> (LoomRecipe) recipe.value())
-            .flatMap(recipe -> recipe.getItemStackIngredient().ingredient().items().map(Holder::value))
+            .flatMap(recipe -> recipe.getItemStackIngredient().ingredient().items().map(holder -> holder.value()))
             .map(ItemStack::getItem)
             .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
             .entrySet().stream().filter(m -> m.getValue() > 1)
@@ -470,7 +470,7 @@ public final class SelfTests
             .filter(recipe -> recipe.value().getType() == TFCRecipeTypes.CASTING.get())
             .map(recipe -> (CastingRecipe) recipe.value())
             .map(holder -> {
-                for (Holder<Item> item : holder.getIngredient().items())
+                for (Holder<Item> item : holder.getIngredient().items().toList())
                 {
                     ItemStack stack = new ItemStack(item.value());
                     final IMold mold = IMold.get(stack);
@@ -492,7 +492,7 @@ public final class SelfTests
         final List<ItemStack> errors = manager.getRecipes().stream()
             .filter(recipe -> recipe.value().getType() == TFCRecipeTypes.HEATING.get())
             .map(recipe -> (HeatingRecipe) recipe.value())
-            .flatMap(recipe -> recipe.getIngredient().items().map(Holder::value).map(ItemStack::new))
+            .flatMap(recipe -> recipe.getIngredient().items().map(holder -> new ItemStack(holder.value())))
             .filter(stack -> HeatCapability.getDefinition(stack) == null)
             .toList();
         return logErrors("{} items found as ingredients to heating recipes without a heat definition!", errors, LOGGER);
