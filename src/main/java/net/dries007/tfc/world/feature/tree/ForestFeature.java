@@ -6,6 +6,10 @@
 
 package net.dries007.tfc.world.feature.tree;
 
+import net.dries007.tfc.world.feature.TFCFeaturePlaceContext;
+
+import net.dries007.tfc.world.feature.TFCFeature;
+
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -21,7 +25,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.client.overworld.SolarCalculator;
@@ -37,15 +41,15 @@ import net.dries007.tfc.world.chunkdata.ForestType;
 
 import static net.dries007.tfc.world.TFCChunkGenerator.SEA_LEVEL_Y;
 
-public class ForestFeature extends Feature<ForestConfig>
+public class ForestFeature extends TFCFeature<ForestConfig>
 {
-    public ForestFeature(Codec<ForestConfig> codec)
+    public ForestFeature(ForestConfig config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<ForestConfig> context)
+    public boolean place(TFCFeaturePlaceContext<ForestConfig> context)
     {
         final WorldGenLevel level = context.level();
         final BlockPos pos = context.origin();
@@ -414,15 +418,15 @@ public class ForestFeature extends Feature<ForestConfig>
     /**
      * Holder for {@link ForestConfig.Entry} in order to hold all tree instances in a tag.
      */
-    public static class Entry extends Feature<ForestConfig.Entry>
+    public static class Entry extends TFCFeature<ForestConfig.Entry>
     {
-        public Entry(Codec<ForestConfig.Entry> codec)
+        public Entry(ForestConfig.Entry config)
         {
-            super(codec);
+            super(config);
         }
 
         @Override
-        public boolean place(FeaturePlaceContext<ForestConfig.Entry> context)
+        public boolean place(TFCFeaturePlaceContext<ForestConfig.Entry> context)
         {
             throw new IllegalArgumentException("This is not a real feature and should never be placed!");
         }

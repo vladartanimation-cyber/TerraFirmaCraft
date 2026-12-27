@@ -11,9 +11,9 @@ import java.util.Optional;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 
-public record RandomTreeConfig(List<Identifier> structureNames, Optional<TrunkConfig> trunk, TreePlacementConfig placement, Optional<RootConfig> rootSystem) implements FeatureConfiguration
+
+public record RandomTreeConfig(List<Identifier> structureNames, Optional<TrunkConfig> trunk, TreePlacementConfig placement, Optional<RootConfig> rootSystem)
 {
     public static final Codec<RandomTreeConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
         Identifier.CODEC.listOf().fieldOf("structures").forGetter(c -> c.structureNames),

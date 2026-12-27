@@ -6,6 +6,10 @@
 
 package net.dries007.tfc.world.feature.tree;
 
+import net.dries007.tfc.world.feature.TFCFeaturePlaceContext;
+
+import net.dries007.tfc.world.feature.TFCFeature;
+
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -13,22 +17,22 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
 import net.dries007.tfc.util.Helpers;
 
-public class StackedTreeFeature extends Feature<StackedTreeConfig>
+public class StackedTreeFeature extends TFCFeature<StackedTreeConfig>
 {
-    public StackedTreeFeature(Codec<StackedTreeConfig> codec)
+    public StackedTreeFeature(StackedTreeConfig config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<StackedTreeConfig> context)
+    public boolean place(TFCFeaturePlaceContext<StackedTreeConfig> context)
     {
         final WorldGenLevel level = context.level();
         final BlockPos pos = context.origin();

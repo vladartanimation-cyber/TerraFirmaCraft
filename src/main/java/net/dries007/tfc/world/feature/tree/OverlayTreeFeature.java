@@ -6,12 +6,16 @@
 
 package net.dries007.tfc.world.feature.tree;
 
+import net.dries007.tfc.world.feature.TFCFeaturePlaceContext;
+
+import net.dries007.tfc.world.feature.TFCFeature;
+
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockRotProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
@@ -19,15 +23,15 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 
 import net.dries007.tfc.util.Helpers;
 
-public class OverlayTreeFeature extends Feature<OverlayTreeConfig>
+public class OverlayTreeFeature extends TFCFeature<OverlayTreeConfig>
 {
-    public OverlayTreeFeature(Codec<OverlayTreeConfig> codec)
+    public OverlayTreeFeature(OverlayTreeConfig config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<OverlayTreeConfig> context)
+    public boolean place(TFCFeaturePlaceContext<OverlayTreeConfig> context)
     {
         final WorldGenLevel level = context.level();
         final BlockPos pos = context.origin();

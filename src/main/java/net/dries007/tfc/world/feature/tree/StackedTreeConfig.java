@@ -14,9 +14,9 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 
-public record StackedTreeConfig(List<Layer> layers, TrunkConfig trunk, TreePlacementConfig placement, Optional<RootConfig> rootSystem) implements FeatureConfiguration
+
+public record StackedTreeConfig(List<Layer> layers, TrunkConfig trunk, TreePlacementConfig placement, Optional<RootConfig> rootSystem)
 {
     public static final Codec<StackedTreeConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
         Layer.CODEC.listOf().fieldOf("layers").forGetter(c -> c.layers),

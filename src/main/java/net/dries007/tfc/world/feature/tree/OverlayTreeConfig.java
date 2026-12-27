@@ -10,10 +10,10 @@ import java.util.Optional;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 
 
-public record OverlayTreeConfig(Identifier base, Identifier overlay, Optional<TrunkConfig> trunk, float overlayIntegrity, TreePlacementConfig placement, Optional<RootConfig> rootSystem) implements FeatureConfiguration
+
+public record OverlayTreeConfig(Identifier base, Identifier overlay, Optional<TrunkConfig> trunk, float overlayIntegrity, TreePlacementConfig placement, Optional<RootConfig> rootSystem)
 {
     public static final Codec<OverlayTreeConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
         Identifier.CODEC.fieldOf("base").forGetter(c -> c.base),

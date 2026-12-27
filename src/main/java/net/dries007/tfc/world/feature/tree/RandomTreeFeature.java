@@ -6,6 +6,10 @@
 
 package net.dries007.tfc.world.feature.tree;
 
+import net.dries007.tfc.world.feature.TFCFeaturePlaceContext;
+
+import net.dries007.tfc.world.feature.TFCFeature;
+
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -13,7 +17,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
@@ -21,15 +25,15 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.dries007.tfc.mixin.accessor.StructureTemplateAccessor;
 import net.dries007.tfc.util.Helpers;
 
-public class RandomTreeFeature extends Feature<RandomTreeConfig>
+public class RandomTreeFeature extends TFCFeature<RandomTreeConfig>
 {
-    public RandomTreeFeature(Codec<RandomTreeConfig> codec)
+    public RandomTreeFeature(RandomTreeConfig config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<RandomTreeConfig> context)
+    public boolean place(TFCFeaturePlaceContext<RandomTreeConfig> context)
     {
         final WorldGenLevel level = context.level();
         final BlockPos pos = context.origin();
