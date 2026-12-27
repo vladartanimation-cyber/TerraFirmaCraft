@@ -6,28 +6,32 @@
 
 package net.dries007.tfc.client.model.entity;
 
-import net.minecraft.client.model.ChestedHorseModel;
+import net.minecraft.client.model.animal.equine.DonkeyModel;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.entity.state.DonkeyRenderState;
 
-import net.dries007.tfc.common.entities.livestock.horse.TFCChestedHorse;
-
-public class TFCChestedHorseModel<T extends TFCChestedHorse> extends ChestedHorseModel<T>
+/**
+ * Donkey-based model for TFC mules and donkeys.
+ */
+public class TFCChestedHorseModel extends DonkeyModel
 {
-    private final ModelPart leftChest = this.body.getChild("left_chest");
-    private final ModelPart rightChest = this.body.getChild("right_chest");
-    private final boolean isChestVisible;
+    private final ModelPart leftChest;
+    private final ModelPart rightChest;
+    private final boolean renderChest;
 
-    public TFCChestedHorseModel(ModelPart root, boolean isChestVisible)
+    public TFCChestedHorseModel(ModelPart root, boolean renderChest)
     {
         super(root);
-        this.isChestVisible = isChestVisible;
+        this.leftChest = body.getChild("left_chest");
+        this.rightChest = body.getChild("right_chest");
+        this.renderChest = renderChest;
     }
 
     @Override
-    public void setupAnim(T horse, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch)
+    public void setupAnim(DonkeyRenderState state)
     {
-        super.setupAnim(horse, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-        leftChest.visible = isChestVisible;
-        rightChest.visible = isChestVisible;
+        super.setupAnim(state);
+        leftChest.visible = renderChest && state.hasChest;
+        rightChest.visible = renderChest && state.hasChest;
     }
 }

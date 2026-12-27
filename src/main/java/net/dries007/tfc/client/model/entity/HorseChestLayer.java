@@ -8,58 +8,59 @@ package net.dries007.tfc.client.model.entity;
 
 import java.util.HashMap;
 import java.util.Map;
+
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
+
+import net.minecraft.client.model.animal.equine.DonkeyModel;
+import net.minecraft.client.model.animal.equine.BabyDonkeyModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 
-import net.dries007.tfc.common.entities.livestock.horse.TFCChestedHorse;
+import net.dries007.tfc.client.render.entity.TFCChestedHorseRenderState;
 import net.dries007.tfc.util.Helpers;
 
-public class HorseChestLayer<T extends TFCChestedHorse, M extends EntityModel<T>> extends RenderLayer<T, M>
+/**
+ * Submits the chest geometry using the texture belonging to the equipped chest item.
+ */
+public class HorseChestLayer extends RenderLayer<TFCChestedHorseRenderState, DonkeyModel>
 {
-    public static void registerChest(Item item, Identifier location)
-    {
-        MAP.put(item, location);
-    }
-
-    private static final Map<Item, Identifier> MAP = new HashMap<>();
+    private static final Map<Item, Identifier> TEXTURES = new HashMap<>();
     private static final Identifier DEFAULT_CHEST_TEXTURE = Helpers.identifier("textures/entity/chest/horse/oak.png");
 
-    private final M model;
+    private final DonkeyModel adultModel;
+    private final BabyDonkeyModel babyModel;
 
-    public HorseChestLayer(RenderLayerParent<T, M> parent, M model)
+    public static void registerChest(Item item, Identifier texture)
+    {
+        TEXTURES.put(item, texture);
+    }
+
+    public static Identifier getTexture(Item item)
+    {
+        return TEXTURES.getOrDefault(item, DEFAULT_CHEST_TEXTURE);
+    }
+
+    public HorseChestLayer(RenderLayerParent<TFCChestedHorseRenderState, DonkeyModel> parent, DonkeyModel adultModel, BabyDonkeyModel babyModel)
     {
         super(parent);
-        this.model = model;
+        this.adultModel = adultModel;
+        this.babyModel = babyModel;
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource buffer, int packedLight, T entity, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float yaw, float pitch)
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, TFCChestedHorseRenderState state, float yRot, float xRot)
     {
-        if (!entity.getChestItem().isEmpty())
+        if (!state.hasChest || state.chestTexture == null)
         {
-            this.getParentModel().copyPropertiesTo(this.model);
-            this.model.prepareMobModel(entity, limbSwing, limbSwingAmount, partialTick);
-            this.model.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, yaw, pitch);
-            VertexConsumer vertexconsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(getTexture(entity)));
-            this.model.renderToBuffer(poseStack, vertexconsumer, packedLight, OverlayTexture.NO_OVERLAY, -1);
+            return;
         }
-    }
 
-    private Identifier getTexture(T entity)
-    {
-        final Item item = entity.getChestItem().getItem();
-        if (MAP.containsKey(item))
-        {
-            return MAP.get(item);
-        }
-        return DEFAULT_CHEST_TEXTURE;
+        final DonkeyModel model = state.isBaby ? babyModel : adultModel;
+        model.setupAnim(state);
+        submitNodeCollector.submitModel(model, state, poseStack, state.chestTexture, lightCoords, OverlayTexture.NO_OVERLAY, 0);
     }
 }

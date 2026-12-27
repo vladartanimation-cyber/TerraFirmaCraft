@@ -641,8 +641,11 @@ public final class ClientEventHandler
         event.registerLayerDefinition(RenderHelpers.layerId("windmill_blade_lattice"), WindmillBladeLatticeModel::createBodyLayer);
         event.registerLayerDefinition(RenderHelpers.layerId("windmill_blade_rustic"), WindmillBladeRusticModel::createBodyLayer);
         event.registerLayerDefinition(RenderHelpers.layerId("horse_chest"), () -> DonkeyModel.createBodyLayer(DonkeyModel.DONKEY_SCALE));
-        event.registerLayerDefinition(RenderHelpers.layerId("mule"), ChestedHorseModel::createBodyLayer);
-        event.registerLayerDefinition(RenderHelpers.layerId("donkey"), ChestedHorseModel::createBodyLayer);
+        event.registerLayerDefinition(RenderHelpers.layerId("horse_chest_baby"), BabyDonkeyModel::createBabyLayer);
+        event.registerLayerDefinition(RenderHelpers.layerId("mule"), () -> DonkeyModel.createBodyLayer(DonkeyModel.MULE_SCALE));
+        event.registerLayerDefinition(RenderHelpers.layerId("donkey"), () -> DonkeyModel.createBodyLayer(DonkeyModel.DONKEY_SCALE));
+        event.registerLayerDefinition(RenderHelpers.layerId("mule_baby"), BabyDonkeyModel::createBabyLayer);
+        event.registerLayerDefinition(RenderHelpers.layerId("donkey_baby"), BabyDonkeyModel::createBabyLayer);
         event.registerLayerDefinition(RenderHelpers.layerId("dromedary_camel"), AdultCamelModel::createBodyLayer);
         event.registerLayerDefinition(RenderHelpers.layerId("bactrian_camel"), BactrianCamelModel::createBodyLayer);
         event.registerLayerDefinition(RenderHelpers.layerId("water_wheel"), WaterWheelModel::createBodyLayer);
