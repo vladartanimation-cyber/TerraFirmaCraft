@@ -6,7 +6,8 @@
 
 package net.dries007.tfc.client.screen.button;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
@@ -33,13 +34,13 @@ public class AnvilWeldButton extends Button
     }
 
     @Override
-    public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick)
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics)
     {
         final boolean canWeld = anvil.canWeldNow();
         int x = getX();
         int y = getY();
-        graphics.blit(AnvilScreen.BACKGROUND, x, y, 218, canWeld ? 0 : 18, width, height, 256, 256);
-        graphics.blit(AnvilScreen.BACKGROUND, x + 1, y + 1, 236, 16, 16, 16, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, AnvilScreen.BACKGROUND, x, y, 218, canWeld ? 0 : 18, width, height, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, AnvilScreen.BACKGROUND, x + 1, y + 1, 236, 16, 16, 16, 256, 256);
     }
 
 }
