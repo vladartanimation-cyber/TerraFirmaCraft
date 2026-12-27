@@ -39,9 +39,11 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
@@ -106,6 +108,10 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.ItemCapability;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.dries007.tfc.common.capabilities.TFCItemHandler;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.jetbrains.annotations.Nullable;
@@ -188,12 +194,12 @@ public final class Helpers
 
     public static ChunkPos chunkPos(long packed)
     {
-        return new ChunkPos(packed);
+        return ChunkPos.unpack(packed);
     }
 
     public static long packChunkPos(int x, int z)
     {
-        return ChunkPos.asLong(x, z);
+        return ChunkPos.pack(x, z);
     }
 
     public static Vec3 getRandomSpeedRanges(RandomSource random)
@@ -411,12 +417,11 @@ public final class Helpers
         }
         final float rot = (entity.getYHeadRot() + speed) % 360f;
         entity.setYRot(rot);
-        if (level.isClientSide && entity instanceof Player)
+        if (level.isClientSide() && entity instanceof Player)
         {
             final Vec3 offset = entity.position().subtract(origin).normalize();
             final Vec3 movement = new Vec3(-offset.z, 0, offset.x).scale(speed / 48f);
             entity.setDeltaMovement(entity.getDeltaMovement().add(movement));
-            entity.hurtMarked = true; // resync movement
             return;
         }
 
@@ -426,7 +431,6 @@ public final class Helpers
             entity.setYBodyRot(rot);
             entity.setOnGround(false);
             living.setNoActionTime(20);
-            living.hurtMarked = true;
         }
     }
 
@@ -572,27 +576,27 @@ public final class Helpers
 
     public static void tickInfestation(Level level, BlockPos pos, int infestation, @Nullable Player player)
     {
-        infestation = Mth.clamp(infestation, 0, 5);
+        infestation = Math.clamp(infestation, 0, 5);
         if (infestation == 0)
         {
             return;
         }
-        if (level.random.nextInt(120 - (20 * infestation)) == 0)
+        if (level.getRandom().nextInt(120 - (20 * infestation)) == 0)
         {
             final float chanceBasedOnCurrentPests = 1f - Mth.clampedMap(level.getEntitiesOfClass(Pest.class, new AABB(pos).inflate(40d)).size(), 0, 8, 0f, 1f);
-            if (level.random.nextFloat() > chanceBasedOnCurrentPests)
+            if (level.getRandom().nextFloat() > chanceBasedOnCurrentPests)
             {
                 return;
             }
             Helpers.choosePest(level, pos).ifPresent(type -> {
-                final Entity entity = type.create(level);
+                final Entity entity = type.create(level, EntitySpawnReason.EVENT);
                 if (entity instanceof PathfinderMob mob && level instanceof ServerLevel serverLevel)
                 {
-                    mob.moveTo(new Vec3(pos.getX(), pos.getY(), pos.getZ()));
+                    mob.snapTo(new Vec3(pos.getX(), pos.getY(), pos.getZ()), mob.getYRot(), mob.getXRot());
                     final Vec3 checkPos = LandRandomPos.getPos(mob, 15, 5);
                     if (checkPos != null)
                     {
-                        mob.moveTo(checkPos);
+                        mob.snapTo(checkPos, mob.getYRot(), mob.getXRot());
                         EventHooks.finalizeMobSpawn(mob, serverLevel, serverLevel.getCurrentDifficultyAt(BlockPos.containing(checkPos)), EntitySpawnReason.EVENT, null);
                         serverLevel.addFreshEntity(mob);
                         if (mob instanceof Pest pest)
@@ -601,7 +605,7 @@ public final class Helpers
                         }
                         if (player != null)
                         {
-                            player.displayClientMessage(Component.translatable("tfc.tooltip.infestation"), true);
+                            player.sendOverlayMessage(Component.translatable("tfc.tooltip.infestation"));
                         }
                     }
                 }
@@ -623,21 +627,21 @@ public final class Helpers
         }
         else if (temperature < -3) // Where too cold for generic pests, will always be cold biome pests
         {
-            return Helpers.randomEntity(TFCTags.Entities.COLD_PESTS, level.random);
+            return Helpers.randomEntity(TFCTags.Entities.COLD_PESTS, level.getRandom());
         }
-        else if (level.random.nextFloat() <= 0.7) // Otherwise, 30% chance to just skip checking for climate-specific pests and spawning a rat
+        else if (level.getRandom().nextFloat() <= 0.7) // Otherwise, 30% chance to just skip checking for climate-specific pests and spawning a rat
         {
             final float rainfall = data.getAverageRainfall(pos);
             if (rainfall < 160)
             {
-                return Helpers.randomEntity(TFCTags.Entities.DESERT_PESTS, level.random);
+                return Helpers.randomEntity(TFCTags.Entities.DESERT_PESTS, level.getRandom());
             }
             else if (temperature > 12)
             {
-                return Helpers.randomEntity(TFCTags.Entities.TROPICAL_PESTS, level.random);
+                return Helpers.randomEntity(TFCTags.Entities.TROPICAL_PESTS, level.getRandom());
             }
         }
-        return Helpers.randomEntity(TFCTags.Entities.UNIVERSAL_PESTS, level.random);
+        return Helpers.randomEntity(TFCTags.Entities.UNIVERSAL_PESTS, level.getRandom());
     }
 
     /**
@@ -758,7 +762,7 @@ public final class Helpers
         final ListTag list = new ListTag();
         for (final ItemStack stack : stacks)
         {
-            list.add(stack.saveOptional(provider));
+            list.add(ItemStack.OPTIONAL_CODEC.encodeStart(RegistryOps.create(NbtOps.INSTANCE, provider), stack).getOrThrow());
         }
         return list;
     }
@@ -768,7 +772,7 @@ public final class Helpers
         stacks.clear();
         for (int i = 0; i < list.size(); i++)
         {
-            stacks.add(ItemStack.parseOptional(provider, list.getCompound(i)));
+            stacks.add(ItemStack.OPTIONAL_CODEC.parse(RegistryOps.create(NbtOps.INSTANCE, provider), list.get(i)).result().orElse(ItemStack.EMPTY));
         }
     }
 
@@ -776,7 +780,7 @@ public final class Helpers
     {
         for (int i = 0; i < list.size(); i++)
         {
-            stacks.set(i, ItemStack.parseOptional(provider, list.getCompound(i)));
+            stacks.set(i, ItemStack.OPTIONAL_CODEC.parse(RegistryOps.create(NbtOps.INSTANCE, provider), list.get(i)).result().orElse(ItemStack.EMPTY));
         }
     }
 
@@ -1006,7 +1010,7 @@ public final class Helpers
     /** Gives an item stack to a player, dropping any remainder when the inventory is full. */
     public static void giveItemToPlayer(Player player, ItemStack stack)
     {
-        if (!stack.isEmpty() && !player.addItem(stack) && !player.level().isClientSide)
+        if (!stack.isEmpty() && !player.addItem(stack) && !player.level().isClientSide())
         {
             player.drop(stack, false, Prediction.SERVER_ONLY);
         }
@@ -1143,7 +1147,7 @@ public final class Helpers
                 spawnDropsAtExactCenter(level, pos, stackToSpawn);
             }
         });
-        state.spawnAfterBreak(level, pos, ItemStack.EMPTY, false);
+        state.spawnAfterBreak(level, pos, ItemStack.EMPTY, false, null);
     }
 
     /**
@@ -1151,7 +1155,7 @@ public final class Helpers
      */
     public static void spawnDropsAtExactCenter(Level level, BlockPos pos, ItemStack stack)
     {
-        if (!level.isClientSide && !stack.isEmpty() && level.getGameRules().get(GameRules.BLOCK_DROPS) && !level.restoringBlockSnapshots)
+        if (level instanceof ServerLevel serverLevel && !stack.isEmpty() && serverLevel.getGameRules().get(GameRules.BLOCK_DROPS) && !level.restoringBlockSnapshots)
         {
             ItemEntity entity = new ItemEntity(level, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, stack, 0D, 0D, 0D);
             entity.setDefaultPickUpDelay();
@@ -1722,7 +1726,7 @@ public final class Helpers
     {
         if (y > 0)
         {
-            return averageTemperature - Mth.clamp((y - seaLevel) * 0.16225f, 0, 17.822f);
+            return averageTemperature - Math.clamp((y - seaLevel) * 0.16225f, 0f, 17.822f);
         }
 
         // Account for lava level influence
@@ -1806,7 +1810,7 @@ public final class Helpers
 
     public static Stream<Item> allItems(TagKey<Item> tag)
     {
-        return BuiltInRegistries.ITEM.getOrCreateTag(tag).stream().map(Holder::value);
+        return BuiltInRegistries.ITEM.getTagOrEmpty(tag).stream().map(Holder::value);
     }
 
     public static boolean isBlock(BlockState block, Block other)
@@ -1832,7 +1836,7 @@ public final class Helpers
 
     public static Stream<Block> allBlocks(TagKey<Block> tag)
     {
-        return BuiltInRegistries.BLOCK.getOrCreateTag(tag).stream().map(Holder::value);
+        return BuiltInRegistries.BLOCK.getTagOrEmpty(tag).stream().map(Holder::value);
     }
 
     public static boolean isFluid(FluidState state, TagKey<Fluid> tag)
@@ -1843,7 +1847,7 @@ public final class Helpers
     @SuppressWarnings("deprecation")
     public static boolean isFluid(Fluid fluid, TagKey<Fluid> tag)
     {
-        return fluid.is(tag);
+        return fluid.builtInRegistryHolder().is(tag);
     }
 
     public static boolean isFluid(FluidState fluid, Fluid other)
@@ -1853,7 +1857,7 @@ public final class Helpers
 
     public static Stream<Fluid> allFluids(TagKey<Fluid> tag)
     {
-        return BuiltInRegistries.FLUID.getOrCreateTag(tag).stream().map(Holder::value);
+        return BuiltInRegistries.FLUID.getTagOrEmpty(tag).stream().map(Holder::value);
     }
 
     public static boolean isEntity(Entity entity, TagKey<EntityType<?>> tag)
@@ -1863,7 +1867,7 @@ public final class Helpers
 
     public static boolean isEntity(EntityType<?> entity, TagKey<EntityType<?>> tag)
     {
-        return entity.is(tag);
+        return entity.builtInRegistryHolder().is(tag);
     }
 
     public static Optional<EntityType<?>> randomEntity(TagKey<EntityType<?>> tag, RandomSource random)
@@ -1878,7 +1882,7 @@ public final class Helpers
 
     private static <T> Optional<T> getRandomElement(Registry<T> registry, TagKey<T> tag, RandomSource random)
     {
-        return registry.getTag(tag).flatMap(set -> set.getRandomElement(random)).map(Holder::value);
+        return registry.getTagOrEmpty(tag).getRandomElement(random).map(Holder::value);
     }
 
     /**
