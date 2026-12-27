@@ -8,7 +8,7 @@ package net.dries007.tfc.mixin.client.compat.patchouli;
 
 import java.util.Objects;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -72,7 +72,7 @@ public abstract class GuiBookMixin extends Screen
     }
 
     @Inject(method = "render", at = @At("HEAD"), cancellable = false)
-    public void injectRenderConsistentBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks, CallbackInfo ci)
+    public void injectRenderConsistentBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, CallbackInfo ci)
     {
         if (book.id.equals(Helpers.resourceLocation("tfc", "field_guide")))
         {
