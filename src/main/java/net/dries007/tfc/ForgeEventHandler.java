@@ -189,6 +189,7 @@ import net.dries007.tfc.util.climate.Climate;
 import net.dries007.tfc.util.climate.ClimateModel;
 import net.dries007.tfc.util.climate.OverworldClimateModel;
 import net.dries007.tfc.util.data.DataManagers;
+import net.dries007.tfc.util.data.DataManager;
 import net.dries007.tfc.util.data.Drinkable;
 import net.dries007.tfc.util.data.Fertilizer;
 import net.dries007.tfc.util.events.DouseFireEvent;

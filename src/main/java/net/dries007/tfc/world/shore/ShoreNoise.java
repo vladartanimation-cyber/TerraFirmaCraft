@@ -347,7 +347,7 @@ public final class ShoreNoise
                 // This is computed from a global influence noise, plus a factor from the initial height - higher areas have larger cliff influence
                 final int cliffHeightAdjustment = biome.getShoreBaseHeight();
 
-                final double cliffInfluence = Mth.clamp(
+                final double cliffInfluence = Math.clamp(
                     shoreNoise.noise(x, z) + Mth.map(heightIn, cliffHeightAdjustment, cliffHeightAdjustment + 20, 0, 0.6),
                     0.0, 1.0
                 );

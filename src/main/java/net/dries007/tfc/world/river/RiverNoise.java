@@ -35,7 +35,7 @@ public final class RiverNoise
                 final double distFac = info.normDistSq() * 0.8f + distNoise.noise(x, z);
                 final double riverHeight = 57 + (distFac < 1.0 ? distFac * 6 : 6);
 
-                final double heightInWeight = Mth.clamp(distFac - 1, 0, 2);
+                final double heightInWeight = Math.clamp(distFac - 1, 0, 2);
                 final double riverWeight = 2 - heightInWeight;
 
                 return height = Math.min((heightIn * heightInWeight + riverHeight * riverWeight) / 2, bankCutNoise.noise(x, z));
@@ -71,7 +71,7 @@ public final class RiverNoise
                 final double distFac = info.normDistSq() * 0.8f + distNoise.noise(x, z);
                 final double riverHeight = 57 + (distFac < 1.0 ? distFac * 9 : 9) + surfaceNoise.noise(x, z);
 
-                final double heightInWeight = Mth.clamp(distFac - 1, 0, 2);
+                final double heightInWeight = Math.clamp(distFac - 1, 0, 2);
                 final double riverWeight = 2 - heightInWeight;
 
                 return height = (heightIn * heightInWeight + riverHeight * riverWeight) / 2;
@@ -116,7 +116,7 @@ public final class RiverNoise
                 }
                 else
                 {
-                    final double heightInWeight = Mth.clamp(2 * distFac - 4, 0, 1);
+                    final double heightInWeight = Math.clamp(2 * distFac - 4, 0, 1);
                     final double riverWeight = 1 - heightInWeight;
                     riverHeight = (SEA_LEVEL_Y - 1.5) * riverWeight + heightIn * heightInWeight;
                 }
@@ -406,7 +406,7 @@ public final class RiverNoise
             @Override
             public double setColumnAndSampleHeight(RiverInfo info, int x, int z, double heightIn, double thisWeight)
             {
-                distSquared = Mth.clamp(info.normDistSq() * 1.3 - 0.1, 0d, 1d); // 0 = near center
+                distSquared = Math.clamp(info.normDistSq() * 1.3 - 0.1, 0d, 1d); // 0 = near center
                 weight = thisWeight;
                 height = heightIn;
                 carvingHeight = carvingHeightNoise.noise(x, z);

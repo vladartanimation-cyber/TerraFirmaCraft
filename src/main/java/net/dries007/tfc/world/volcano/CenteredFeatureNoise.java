@@ -88,12 +88,12 @@ public class CenteredFeatureNoise
             private double modifyHeight(Cellular2D.Cell cell, int x, int z, int baseHeight, int scaleHeight, double heightIn)
             {
                 final double f1 = cell.f1();
-                final double easing = Mth.clamp(calculateEasing((float) f1) + jitterNoise.noise(x, z), 0, 1);
+                final double easing = Math.clamp(calculateEasing((float) f1) + jitterNoise.noise(x, z), 0, 1);
                 final double rim = 0.025;
                 final double shape = calculateShape(1 - easing, rim);
                 final double volcanoAdditionalHeight = shape * scaleHeight;
                 final double volcanoHeight = baseHeight + volcanoAdditionalHeight;
-                final double weight = 10f * Mth.clamp((float) cell.f2() - f1, 0f, 0.1f);
+                final double weight = 10f * Math.clamp((float) cell.f2() - f1, 0f, 0.1f);
                 final double adjEasing = easing * weight;
                 if (adjEasing > 1 - rim)
                 {
@@ -112,7 +112,7 @@ public class CenteredFeatureNoise
 
             private static float calculateClampedEasing(float f1)
             {
-                return Mth.clamp(calculateEasing(f1), 0, 1);
+                return Math.clamp(calculateEasing(f1), 0, 1);
             }
 
             /**
@@ -212,14 +212,14 @@ public class CenteredFeatureNoise
                 if (cell != null)
                 {
                     final double f1 = cell.f1();
-                    final double easing = Mth.clamp(calculateEasing((float) f1) + jitterNoise.noise(x, z), 0, 1);
+                    final double easing = Math.clamp(calculateEasing((float) f1) + jitterNoise.noise(x, z), 0, 1);
                     final double shape = calculateShape(1 - easing);
                     final double ringAdditionalHeight = (shape * biome.getCenteredFeatureScaleHeight() + (shape > 0.5 ? addedCliffNoise.noise(x, z) : 0f));
                     final double gapAdjustedAdditionalHeight = Math.min(ringAdditionalHeight * getGapVerticalEasing(cell), ringAdditionalHeight);
                     final double ringHeight = SEA_LEVEL_Y + biome.getCenteredFeatureBaseHeight() + gapAdjustedAdditionalHeight + everywhereNoise.noise(x, z);
 
                     // Abruptly scales down to the baseHeight near the edges of cells
-                    final double delta = 25 * Mth.clamp(cell.f2() - f1, 0, 0.04);
+                    final double delta = 25 * Math.clamp(cell.f2() - f1, 0, 0.04);
                     return Mth.lerp(delta, heightIn, Math.max(ringHeight, heightIn));
                 }
                 return heightIn;
@@ -240,7 +240,7 @@ public class CenteredFeatureNoise
 
             private static float calculateClampedEasing(float f1)
             {
-                return Mth.clamp(calculateEasing(f1), 0, 1);
+                return Math.clamp(calculateEasing(f1), 0, 1);
             }
 
             private static float calculateEasing(float f1)
@@ -510,7 +510,7 @@ public class CenteredFeatureNoise
             {
                 if (cell != null)
                 {
-                    final double easing = Mth.clamp(calculateEasing((float) cell.f1()) + jitterNoise.noise(x, z), 0, 1);
+                    final double easing = Math.clamp(calculateEasing((float) cell.f1()) + jitterNoise.noise(x, z), 0, 1);
                     final double shape = biome.getCenteredFeatureIce() ? calculateIcyShape(1 - easing) : calculateShape(1 - easing);
                     final double additionalHeight = (float) (shape * biome.getCenteredFeatureScaleHeight() + addedNoise.noise(x, z));
                     final double tuyaHeight = SEA_LEVEL_Y + biome.getCenteredFeatureBaseHeight() + additionalHeight;
@@ -562,7 +562,7 @@ public class CenteredFeatureNoise
 
             private static float calculateClampedEasing(float f1)
             {
-                return Mth.clamp(calculateEasing(f1), 0, 1);
+                return Math.clamp(calculateEasing(f1), 0, 1);
             }
 
             @Override
@@ -666,7 +666,7 @@ public class CenteredFeatureNoise
 
             private static float calculateClampedEasing(float f1)
             {
-                return Mth.clamp(calculateEasing(f1), 0, 1);
+                return Math.clamp(calculateEasing(f1), 0, 1);
             }
 
             @Override

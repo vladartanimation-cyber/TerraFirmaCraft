@@ -1667,7 +1667,7 @@ public final class BiomeNoise
             @Override
             public void setColumn(int x, int z)
             {
-                double h0 = Mth.clamp((0.7f - blobsNoise.noise(x, z)) * (1 / 0.3f), 0, 1);
+                double h0 = Math.clamp((0.7f - blobsNoise.noise(x, z)) * (1 / 0.3f), 0, 1);
                 double h1 = depthNoise.noise(x, z);
 
                 surfaceHeight = heightNoise.noise(x, z);
@@ -1685,7 +1685,7 @@ public final class BiomeNoise
             public double noise(int y)
             {
                 double delta = Math.abs(center - y);
-                return Mth.clamp(0.2f + 0.05f * (height - delta), 0, 1);
+                return Math.clamp(0.2f + 0.05f * (height - delta), 0, 1);
             }
         };
     }
