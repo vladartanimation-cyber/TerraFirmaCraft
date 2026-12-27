@@ -6,7 +6,6 @@
 
 package net.dries007.tfc.compat.patchouli.component;
 
-import java.util.Arrays;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
@@ -70,7 +69,8 @@ public class KnappingComponent extends RecipeComponent<KnappingRecipe>
 
         if (recipe != null)
         {
-            inputs = Arrays.stream(recipe.knappingType().get().inputItem().ingredient().getItems())
+            inputs = recipe.knappingType().get().inputItem().ingredient().items()
+                .map(holder -> new ItemStack(holder.value()))
                 .filter(stack -> recipe.matchesItem(stack))
                 .toArray(ItemStack[]::new);
         }

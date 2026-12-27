@@ -38,7 +38,7 @@ public class TableComponent extends CustomComponent
 
     private static int convert(int color)
     {
-        return FastColor.ARGB32.color(255, FastColor.ARGB32.red(color), FastColor.ARGB32.green(color), FastColor.ARGB32.blue(color));
+        return ARGB.color(255, ARGB.red(color), ARGB.green(color), ARGB.blue(color));
     }
 
     @SerializedName("strings") JsonElement jsonStrings;
@@ -84,7 +84,7 @@ public class TableComponent extends CustomComponent
 
         try
         {
-            title = Component.Serializer.fromJson(titleString, provider);
+            title = asTextComponent(titleString).orElse(null);
 
             for (JsonElement element : jsonStrings.getAsJsonArray())
             {
@@ -97,7 +97,7 @@ public class TableComponent extends CustomComponent
                 else
                 {
                     asTextComponent(element)
-                        .map(text -> new TableEntry(ConfigTextFunction.substitute(text).copy().withStyle(style -> style.withFont(Minecraft.UNIFORM_FONT)), 0))
+                        .map(text -> new TableEntry(ConfigTextFunction.substitute(text).copy().withStyle(style -> style.withFont(UNIFORM_FONT)), 0))
                         .ifPresent(entries::add);
                 }
             }
@@ -109,7 +109,7 @@ public class TableComponent extends CustomComponent
                 asTextComponent(json.get("text"))
                     .map(text -> {
                         final int color = Integer.decode(GsonHelper.getAsString(json, "color"));
-                        return new TableEntry(text.copy().withStyle(Style.EMPTY.withFont(Minecraft.UNIFORM_FONT)), convert(color));
+                        return new TableEntry(text.copy().withStyle(Style.EMPTY.withFont(UNIFORM_FONT)), convert(color));
                     })
                     .ifPresent(legend::add);
             }
@@ -140,7 +140,7 @@ public class TableComponent extends CustomComponent
 
             // Draw over the central book-binding graphic with a small bit of texture
             // (0, 0) is at (15, 18) on the patchouli base book texture
-            graphics.blit(GuiPipeline.TEXTURED, PatchouliIntegration.TEXTURE, 86, -8, 186, 0, 70, 162);
+            graphics.blit(GuiPipeline.TEXTURED, PatchouliIntegration.TEXTURE, 86, -8, 186, 0, 70, 162, 256, 256);
 
             if (drawBackground)
             {
@@ -159,7 +159,7 @@ public class TableComponent extends CustomComponent
                 {
                     if (!drawBackground)
                         graphics.outline(xo, yo, width + 1, rowHeight + 1, 0xff343330);
-                    graphics.drawString(font, entry.text, xo + 2, yo, entry.color, false);
+                    graphics.text(font, entry.text, xo + 2, yo, entry.color, false);
                 }
                 else
                 {
@@ -183,12 +183,12 @@ public class TableComponent extends CustomComponent
             {
                 final int legendX = 130;
                 int legendY = totalHeight + 14 + 2;
-                graphics.drawString(font, Component.translatable("tfc.tooltip.legend").withStyle(Style.EMPTY.withFont(Minecraft.UNIFORM_FONT).withBold(true)), legendX, legendY, 0,  false);
+                graphics.text(font, Component.translatable("tfc.tooltip.legend").withStyle(Style.EMPTY.withFont(UNIFORM_FONT).withBold(true)), legendX, legendY, 0,  false);
                 legendY += 9;
                 for (TableEntry entry : legend)
                 {
                     graphics.fill(legendX + 1, legendY + 1, legendX + 10, legendY + 8, entry.color);
-                    if (entry.text != null) graphics.drawString(font, entry.text, legendX + 12, legendY, 0,  false);
+                    if (entry.text != null) graphics.text(font, entry.text, legendX + 12, legendY, 0,  false);
                     legendY += 9;
                 }
             }

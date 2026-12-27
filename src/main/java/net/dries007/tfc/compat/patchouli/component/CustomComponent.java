@@ -19,12 +19,17 @@ import com.google.gson.JsonSyntaxException;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
+import com.mojang.serialization.JsonOps;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -52,6 +57,7 @@ public abstract class CustomComponent implements ICustomComponent
 {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Gson GSON = new Gson();
+    protected static final FontDescription UNIFORM_FONT = new FontDescription.Resource(Identifier.withDefaultNamespace("uniform"));
     private static final Field MULTIBLOCK_OBJ = Helpers.uncheck(() -> {
         final Field field = PageMultiblock.class.getDeclaredField("multiblockObj");
         field.setAccessible(true);
@@ -121,18 +127,21 @@ public abstract class CustomComponent implements ICustomComponent
                 tooltip.add(Tooltips.fluidUnitsOf(fluid));
                 context.setHoverTooltipComponents(tooltip);
             }
-            RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
         }
     }
 
     protected List<ItemStack> unpackItemStackIngredient(SizedIngredient ingredient)
     {
-        return List.of(ingredient.getItems());
+        return ingredient.ingredient().items()
+            .map(holder -> new ItemStack(holder.value(), ingredient.count()))
+            .toList();
     }
 
     protected List<FluidStack> unpackFluidStackIngredient(SizedFluidIngredient ingredient)
     {
-        return List.of(ingredient.getFluids());
+        return ingredient.ingredient().fluids().stream()
+            .map(holder -> new FluidStack(holder.value(), ingredient.amount()))
+            .toList();
     }
 
     protected <V, T> Optional<T> asJson(V value, Function<V, T> parse)
@@ -153,7 +162,8 @@ public abstract class CustomComponent implements ICustomComponent
         final Component text;
         try
         {
-            text = Component.Serializer.fromJson(json, provider);
+            return ComponentSerialization.CODEC.parse(provider.createSerializationContext(JsonOps.INSTANCE), json)
+                .resultOrPartial(error -> LOGGER.error("Cannot load text component from json {}: {}", json, error));
         }
         catch (JsonSyntaxException e)
         {
@@ -173,15 +183,16 @@ public abstract class CustomComponent implements ICustomComponent
     {
         return asResourceLocation(variable)
             .flatMap(e -> ClientHelpers.getLevelOrThrow()
-                .getRecipeManager()
-                .byKey(e)
+                .registryAccess()
+                .lookupOrThrow(Registries.RECIPE)
+                .getOptional(ResourceKey.create(Registries.RECIPE, e))
                 .flatMap(recipe -> {
-                    if (recipe.value().getType() != type)
+                    if (recipe.getType() != type)
                     {
-                        LOGGER.error("The recipe {} of type {} is not of type {}", e, BuiltInRegistries.RECIPE_TYPE.getKey(recipe.value().getType()), type);
+                        LOGGER.error("The recipe {} of type {} is not of type {}", e, BuiltInRegistries.RECIPE_TYPE.getKey(recipe.getType()), type);
                         return Optional.empty();
                     }
-                    return Optional.of((T) recipe.value());
+                    return Optional.of((T) recipe);
                 })
                 .or(() -> {
                     LOGGER.error("No recipe of type {} named {} ", BuiltInRegistries.RECIPE_TYPE.getKey(type), e);

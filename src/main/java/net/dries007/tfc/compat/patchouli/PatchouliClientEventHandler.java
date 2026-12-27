@@ -10,15 +10,15 @@ import com.mojang.datafixers.util.Pair;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.Util;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.joml.Vector2ic;
 import vazkii.patchouli.client.base.ClientTicker;
 import vazkii.patchouli.client.book.BookEntry;
@@ -85,7 +85,7 @@ public final class PatchouliClientEventHandler
             for (ClientTooltipComponent component : event.getComponents())
             {
                 itemTooltipLength = Integer.max(itemTooltipLength, component.getWidth(event.getFont()));
-                itemTooltipHeight += component.getHeight();
+                itemTooltipHeight += component.getHeight(event.getFont());
             }
             Vector2ic itemTooltipPos = event.getTooltipPositioner().positionTooltip(event.getScreenWidth(), event.getScreenHeight(), tooltipX, tooltipY, itemTooltipLength, itemTooltipHeight);
             int itemTooltipX = itemTooltipPos.x();
@@ -116,9 +116,10 @@ public final class PatchouliClientEventHandler
             graphics.fill(x - 4, y - 4, x + 20, y + 26, 0x44000000);
             graphics.fill(x - (backgroundLength - 22), y - (backgroundHeight - 28), x + (backgroundLength - 6), y + (backgroundHeight - 6), 0x44000000);
 
-            if (PatchouliConfig.get().useShiftForQuickLookup() ? Screen.hasShiftDown() : Screen.hasControlDown())
+            if (PatchouliConfig.get().useShiftForQuickLookup() ? minecraft.hasShiftDown() : minecraft.hasControlDown())
             {
                 lexiconLookupTime += ClientTicker.delta;
+                final float time = PatchouliConfig.get().quickLookupTime();
 
                 int progressWidth = Math.min(20, Math.round(20 * Math.min(lexiconLookupTime / time, 1F)));
                 graphics.fill(x + 2, y + 21, x + 22, y + 24, 0xFF202020);
@@ -135,7 +136,7 @@ public final class PatchouliClientEventHandler
 
                     // Change: don't open the book client side only
                     // See TerraFirmaCraft/2152
-                    PacketDistributor.sendToServer(new OpenFieldGuidePacket(entry.getFirst().getId(), spread * 2));
+                    ClientPacketDistributor.sendToServer(new OpenFieldGuidePacket(entry.getFirst().getId(), spread * 2));
                 }
             }
             else
@@ -152,7 +153,7 @@ public final class PatchouliClientEventHandler
 
             graphics.pose().pushMatrix();
             graphics.pose().scale(0.5F, 0.5F);
-            boolean mac = Minecraft.ON_OSX;
+            boolean mac = Util.getPlatform() == Util.OS.OSX;
             Component key = Component.literal(PatchouliConfig.get().useShiftForQuickLookup() ? "Shift" : mac ? "Cmd" : "Ctrl")
                 .withStyle(ChatFormatting.BOLD);
             graphics.text(minecraft.font, key, (x + 10) * 2 - 16, (y + 8) * 2 + 20, 0xFFFFFFFF, true);
@@ -169,7 +170,7 @@ public final class PatchouliClientEventHandler
      */
     private static boolean wouldPatchouliRenderATooltipHere(Minecraft minecraft, ItemStack stack)
     {
-        if (minecraft.player != null && !(minecraft.screen instanceof GuiBook))
+        if (minecraft.player != null && !(minecraft.gui.screen() instanceof GuiBook))
         {
             for (int i = 0; i < Inventory.getSelectionSize(); i++)
             {
