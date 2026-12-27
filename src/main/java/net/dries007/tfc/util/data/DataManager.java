@@ -27,6 +27,7 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.RegistryOps;
+import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -37,11 +38,10 @@ import org.slf4j.Logger;
 import net.dries007.tfc.util.SelfTests;
 
 
-public class DataManager<T> extends SimpleJsonResourceReloadListener
+public class DataManager<T> extends SimpleJsonResourceReloadListener<T>
 {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Gson GSON = new Gson();
-
+""
     private final String registryName;
     private final Codec<T> codec;
     private final @Nullable StreamCodec<RegistryFriendlyByteBuf, T> streamCodec;
@@ -68,7 +68,7 @@ public class DataManager<T> extends SimpleJsonResourceReloadListener
      */
     public DataManager(Identifier domain, Codec<T> codec, @Nullable StreamCodec<RegistryFriendlyByteBuf, T> streamCodec)
     {
-        super(GSON, domain.getNamespace() + "/" + domain.getPath());
+        super(codec, FileToIdConverter.json(domain.getNamespace() + "/" + domain.getPath()));
 
         this.registryName = domain.getPath();
         this.codec = codec;
@@ -200,27 +200,10 @@ public class DataManager<T> extends SimpleJsonResourceReloadListener
     }
 
     @Override
-    protected void apply(Map<Identifier, JsonElement> elements, ResourceManager resourceManagerIn, ProfilerFiller profilerIn)
+    protected void apply(Map<Identifier, T> elements, ResourceManager resourceManagerIn, ProfilerFiller profilerIn)
     {
-        final ImmutableMap.Builder<Identifier, T> builder = ImmutableMap.builder();
-        final RegistryOps<JsonElement> ops = getRegistryLookup().createSerializationContext(JsonOps.INSTANCE);
-        for (Map.Entry<Identifier, JsonElement> entry : elements.entrySet())
-        {
-            final Identifier id = entry.getKey();
-            try
-            {
-                builder.put(id, codec.parse(ops, entry.getValue()).getOrThrow(JsonParseException::new));
-            }
-            catch (IllegalArgumentException | JsonParseException e)
-            {
-                LOGGER.error("{} '{}' failed to parse. {}: {}", registryName, id, e.getClass().getSimpleName(), e.getMessage());
-                SelfTests.reportExternalError();
-            }
-        }
-
-        byKey = builder.build();
+        byKey = ImmutableMap.copyOf(elements);
         updateReferences();
-
         LOGGER.info("Loaded {} {}(s).", byKey.size(), registryName);
     }
 
