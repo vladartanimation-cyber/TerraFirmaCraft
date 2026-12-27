@@ -64,6 +64,7 @@ import net.dries007.tfc.compat.theoneprobe.TheOneProbeIntegration;
 import net.dries007.tfc.config.TFCConfig;
 import net.dries007.tfc.network.PacketHandler;
 import net.dries007.tfc.util.DispenserBehaviors;
+import net.dries007.tfc.util.DispenserBehaviors;
 import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.util.InteractionManager;
 import net.dries007.tfc.util.MetalItem;
@@ -115,6 +116,7 @@ public final class TerraFirmaCraft
             SelfTests.THROW_ON_FAIL);
 
         SelfTests.runWorldVersionTest();
+        DispenserBehaviors.bootstrap();
 
         mod.registerConfig(ModConfig.Type.CLIENT, TFCConfig.CLIENT.spec());
         mod.registerConfig(ModConfig.Type.SERVER, TFCConfig.SERVER.spec());
@@ -208,7 +210,6 @@ public final class TerraFirmaCraft
         ChiselMode.setupOrdering();
 
         event.enqueueWork(() -> {
-            DispenserBehaviors.registerDispenserBehaviors();
             TFCFluids.registerFluidInteractions();
             IBellowsConsumer.registerDefaultOffsets();
             Wood.registerBlockSetTypes();
