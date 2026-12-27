@@ -12,12 +12,15 @@ import java.util.function.Function;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.Recipe;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -43,7 +46,7 @@ public class SoupPotRecipe extends PotRecipe
     public static final StreamCodec<RegistryFriendlyByteBuf, SoupPotRecipe> STREAM_CODEC = PotRecipe.STREAM_CODEC.map(SoupPotRecipe::new, Function.identity());
 
     public static final PotOutput.OutputType OUTPUT_TYPE = (provider, nbt) -> {
-        ItemStack stack = ItemStack.parseOptional(provider, nbt.getCompoundOrEmpty("item"));
+        ItemStack stack = PotOutput.readItemStack(provider, nbt, "item");
         return new SoupOutput(stack);
     };
 
@@ -126,7 +129,7 @@ public class SoupPotRecipe extends PotRecipe
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer()
+    public RecipeSerializer<? extends Recipe<IPotInventory>> getSerializer()
     {
         return TFCRecipeSerializers.POT_SOUP.get();
     }
@@ -152,7 +155,7 @@ public class SoupPotRecipe extends PotRecipe
                 ItemStack output = stack.split(1);
                 if (!player.getInventory().add(output))
                 {
-                    player.drop(output, false);
+                    player.drop(output, false, Prediction.PREDICTED);
                 }
                 return InteractionResult.SUCCESS;
             }
@@ -168,7 +171,7 @@ public class SoupPotRecipe extends PotRecipe
         @Override
         public void write(HolderLookup.Provider provider, CompoundTag nbt)
         {
-            nbt.put("item", stack.save(provider));
+            nbt.put("item", ItemStack.CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), stack).getOrThrow());
         }
 
         @Override

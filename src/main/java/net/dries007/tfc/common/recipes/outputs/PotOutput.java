@@ -10,6 +10,7 @@ import net.minecraft.core.DefaultedRegistry;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionResult;
@@ -64,7 +65,27 @@ public interface PotOutput
      */
     static PotOutput read(HolderLookup.Provider provider, CompoundTag nbt)
     {
-        return REGISTRY.get(Helpers.resourceLocation(nbt.getStringOr("type", ""))).read(provider, nbt);
+        return REGISTRY.getValue(Helpers.resourceLocation(nbt.getStringOr("type", ""))).read(provider, nbt);
+    }
+
+    /**
+     * Read an item stack using the registries available to this output.
+     */
+    static ItemStack readItemStack(HolderLookup.Provider provider, CompoundTag nbt, String key)
+    {
+        return ItemStack.CODEC.parse(provider.createSerializationContext(NbtOps.INSTANCE), nbt.getCompoundOrEmpty(key))
+            .result()
+            .orElse(ItemStack.EMPTY);
+    }
+
+    /**
+     * Write an item stack using the registries available to this output.
+     */
+    static void writeItemStack(HolderLookup.Provider provider, CompoundTag nbt, String key, ItemStack stack)
+    {
+        ItemStack.CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), stack)
+            .result()
+            .ifPresent(tag -> nbt.put(key, tag));
     }
 
     /**

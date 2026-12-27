@@ -10,14 +10,17 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.Recipe;
 
 
 import net.dries007.tfc.common.TFCTags;
@@ -47,8 +50,8 @@ public class JamPotRecipe extends PotRecipe
     );
 
     public static final PotOutput.OutputType OUTPUT_TYPE = (provider, nbt) -> {
-        ItemStack stack = ItemStack.parseOptional(provider, nbt.getCompoundOrEmpty("unsealed_result"));
-        ItemStack stack2 = ItemStack.parseOptional(provider, nbt.getCompoundOrEmpty("sealed_result"));
+        ItemStack stack = PotOutput.readItemStack(provider, nbt, "unsealed_result");
+        ItemStack stack2 = PotOutput.readItemStack(provider, nbt, "sealed_result");
         Identifier texture = Helpers.identifier(nbt.getStringOr("texture", ""));
         return new JamPotRecipe.JamOutput(stack, stack2, texture);
     };
@@ -84,7 +87,7 @@ public class JamPotRecipe extends PotRecipe
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer()
+    public RecipeSerializer<? extends Recipe<IPotInventory>> getSerializer()
     {
         return TFCRecipeSerializers.POT_JAM.get();
     }
@@ -106,7 +109,7 @@ public class JamPotRecipe extends PotRecipe
                 clickedWith.shrink(1);
                 sealedStack.shrink(1);
                 ItemStack output = unsealedStack.split(1);
-                if (!player.getInventory().add(output)) player.drop(output, false);
+                if (!player.getInventory().add(output)) player.drop(output, false, Prediction.PREDICTED);
                 return InteractionResult.SUCCESS;
             }
             if (Helpers.isItem(clickedWith, TFCTags.Items.EMPTY_JARS_WITH_LID) && !sealedStack.isEmpty())
@@ -136,8 +139,8 @@ public class JamPotRecipe extends PotRecipe
         @Override
         public void write(HolderLookup.Provider provider, CompoundTag nbt)
         {
-            nbt.put("unsealed_result", unsealedStack.save(provider));
-            nbt.put("sealed_result", sealedStack.save(provider));
+            nbt.put("unsealed_result", ItemStack.CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), unsealedStack).getOrThrow());
+            nbt.put("sealed_result", ItemStack.CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), sealedStack).getOrThrow());
             nbt.putString("texture", texture.toString());
         }
 
