@@ -88,7 +88,7 @@ public class TFCBambooStalkBlock extends BambooStalkBlock
         }
         if (direction == Direction.UP && Helpers.isBlock(neighborState, TFCTags.Blocks.BAMBOO) && neighborState.getValue(AGE) > state.getValue(AGE))
         {
-            level.setBlock(pos, state.cycle(AGE), 2);
+            return state.cycle(AGE);
         }
 
         return super.updateShape(state, level, ticks, pos, direction, neighborPos, neighborState, random);
