@@ -31,14 +31,16 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.SectionPos;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NaturalSpawner;
@@ -72,11 +74,13 @@ import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+import net.minecraft.world.level.levelgen.placement.FeaturePlacer;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import org.jetbrains.annotations.Nullable;
 
+import net.dries007.tfc.common.TFCAttachments;
 import net.dries007.tfc.mixin.accessor.ChunkAccessAccessor;
 import net.dries007.tfc.mixin.accessor.ChunkGeneratorAccessor;
 import net.dries007.tfc.mixin.accessor.ChunkMapAccessor;
@@ -246,7 +250,10 @@ public class TFCChunkGenerator extends ChunkGenerator implements ChunkGeneratorE
             chunkDataGenerator.generate(chunk);
             chunk.fillBiomes((quartX, quartY, quartZ) -> customBiomeSource.getBiome(quartX, quartZ));
             return chunk;
-        }, Util.backgroundExecutor());
+        }, Util.backgroundExecutor()).thenApply(generatedChunk -> {
+            makeBedrock(generatedChunk);
+            return generatedChunk;
+        });
     }
 
     private void applyCarvers(@Nullable WorldGenRegion carverBiomeRegion, RandomState randomState, ChunkAccess chunk, CarvingMask carvingMask)
@@ -287,16 +294,17 @@ public class TFCChunkGenerator extends ChunkGenerator implements ChunkGeneratorE
     public void applyBiomeDecoration(WorldGenLevel level, ChunkAccess chunk, StructureManager structureFeatureManager)
     {
         final ChunkPos chunkPos = chunk.getPos();
-        final SectionPos sectionPos = SectionPos.of(chunkPos, level.getMinSection());
+        final SectionPos sectionPos = SectionPos.of(chunkPos, level.getMinSectionY());
         final BlockPos originPos = sectionPos.origin();
 
-        final Registry<Structure> structureFeatures = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        final Registry<Structure> structureFeatures = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
         final Map<Integer, List<Structure>> structureFeaturesByStep = structureFeatures.stream()
             .collect(Collectors.groupingBy(feature -> feature.step().ordinal()));
 
         final List<FeatureSorter.StepFeatureData> orderedFeatures = ((ChunkGeneratorAccessor) this).accessor$getFeaturesPerStep().get();
         final WorldgenRandom random = new WorldgenRandom(new XoroshiroRandomSource(RandomSupport.generateUniqueSeed()));
         final long baseSeed = Helpers.hash(128739412341L, originPos);
+        final FeaturePlacer featurePlacer = new FeaturePlacer(level, this);
 
         final Set<Holder<Biome>> allAdjacentBiomes = new ObjectArraySet<>();
         ChunkPos.rangeClosed(sectionPos.chunk(), 1).forEach((chunkPos1_) -> {
@@ -318,7 +326,7 @@ public class TFCChunkGenerator extends ChunkGenerator implements ChunkGeneratorE
                     Helpers.seedLargeFeatures(random, baseSeed, featureIndex, decorationIndex);
 
                     structureFeatureManager
-                        .startsForStructure(sectionPos, feature)
+                        .startsForStructure(sectionPos.x(), sectionPos.z(), feature)
                         .forEach(start -> start.placeInChunk(level, structureFeatureManager, this, random, getBoundingBoxForStructure(chunk), chunkPos));
                     featureIndex++;
                 }
@@ -349,20 +357,12 @@ public class TFCChunkGenerator extends ChunkGenerator implements ChunkGeneratorE
                 for (int featureIndex : sortedIndices)
                 {
                     Helpers.seedLargeFeatures(random, baseSeed, featureIndex, decorationIndex);
-                    step.features()
-                        .get(featureIndex)
-                        .placeWithBiomeCheck(level, this, random, originPos);
+                    featurePlacer.placeWithBiomeCheck(step.features().get(featureIndex), random, originPos);
                 }
             }
         }
 
         level.setCurrentlyGenerating(null);
-    }
-
-    @Override
-    public void buildSurface(WorldGenRegion level, StructureManager structureFeatureManager, RandomState state, ChunkAccess chunk)
-    {
-        makeBedrock(chunk);
     }
 
     @Override
@@ -372,11 +372,11 @@ public class TFCChunkGenerator extends ChunkGenerator implements ChunkGeneratorE
         if (!this.noiseSettings.value().disableMobGeneration())
         {
             final ChunkPos pos = level.getCenter();
-            final Holder<Biome> biome = level.getBiome(pos.getWorldPosition().atY(level.getMaxBuildHeight() - 1));
+            final Holder<Biome> biome = level.getBiome(pos.getWorldPosition().atY(level.getMaxY() - 1));
             final WorldgenRandom random = new WorldgenRandom(new XoroshiroRandomSource(RandomSupport.generateUniqueSeed()));
             random.setDecorationSeed(level.getSeed(), pos.getMinBlockX(), pos.getMinBlockZ());
 
-            NaturalSpawner.spawnMobsForChunkGeneration(level, biome, pos, random);
+            NaturalSpawner.spawnMobsForChunkGeneration(level, pos.getWorldPosition().atY(level.getMaxY() - 1), pos, random);
         }
     }
 
@@ -393,10 +393,10 @@ public class TFCChunkGenerator extends ChunkGenerator implements ChunkGeneratorE
     }
 
     @Override
-    public void createStructures(RegistryAccess dynamicRegistry, ChunkGeneratorStructureState structureState, StructureManager structureFeatureManager, ChunkAccess chunk, StructureTemplateManager templateManager)
+    public CompletableFuture<ChunkAccess> createStructures(HolderGetter.Provider dynamicRegistry, ChunkGeneratorStructureState structureState, StructureManager structureFeatureManager, ChunkAccess chunk, StructureTemplateManager templateManager, ResourceKey<Level> level)
     {
         chunkDataGenerator.generate(chunk); // populate chunk data before references to enable placements
-        super.createStructures(dynamicRegistry, structureState, structureFeatureManager, chunk, templateManager);
+        return super.createStructures(dynamicRegistry, structureState, structureFeatureManager, chunk, templateManager, level);
     }
 
     @Override
@@ -409,7 +409,7 @@ public class TFCChunkGenerator extends ChunkGenerator implements ChunkGeneratorE
     public CompletableFuture<ChunkAccess> buildTerrain(ChunkAccess chunk, Blender blender, RandomState randomState, StructureManager structureManager, @Nullable WorldGenRegion carverBiomeRegion, Set<Holder<Biome>> possibleBiomes)
     {
         final LevelHeightAccessor heightAccessor = chunk.getHeightAccessorForGeneration();
-        final CarvingMask carvingMask = new CarvingMask(heightAccessor.getMinBuildHeight(), heightAccessor.getMaxBuildHeight());
+        final CarvingMask carvingMask = new CarvingMask(heightAccessor.getMinY(), heightAccessor.getMaxY());
         applyCarvers(carverBiomeRegion, randomState, chunk, carvingMask);
         chunk.setData(TFCAttachments.CARVING_MASK.get(), carvingMask);
 
@@ -452,7 +452,10 @@ public class TFCChunkGenerator extends ChunkGenerator implements ChunkGeneratorE
             surfaceManager.buildSurface(actualLevel, chunk, rockLayerSettings(), chunkData, filler.localBiomes(), filler.localBiomesNoRivers(), filler.localBiomeWeights(), filler.createSlopeMap(), filler.preVolcanicHeight(), random, getSeaLevel(), settings.minY(), cinderConeBiome, tuffRingBiome, tuyaBiome, atollBiome, stratovolcanoBiome);
 
             return chunk;
-        }, Util.backgroundExecutor());
+        }, Util.backgroundExecutor()).thenApply(generatedChunk -> {
+            makeBedrock(generatedChunk);
+            return generatedChunk;
+        });
     }
 
     @Override
@@ -468,7 +471,14 @@ public class TFCChunkGenerator extends ChunkGenerator implements ChunkGeneratorE
     }
 
     @Override
-    public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor level, RandomState state)
+    public int getFirstFreeHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor level, RandomState state)
+    {
+        final ChunkPos pos = new ChunkPos(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z));
+        return (int) createHeightFillerForChunk(pos).sampleHeight(x, z) + 1;
+    }
+
+    @Override
+    public int getFirstOccupiedHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor level, RandomState state)
     {
         final ChunkPos pos = new ChunkPos(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z));
         return (int) createHeightFillerForChunk(pos).sampleHeight(x, z);
@@ -477,12 +487,7 @@ public class TFCChunkGenerator extends ChunkGenerator implements ChunkGeneratorE
     @Override
     public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor level, RandomState state)
     {
-        return new NoiseColumn(0, new BlockState[0]);
-    }
-
-    @Override
-    public void addDebugScreenInfo(List<String> list, RandomState state, BlockPos pos)
-    {
+        return new NoiseColumn(level.getMinY(), level.getHeight());
     }
 
     /**
@@ -523,7 +528,7 @@ public class TFCChunkGenerator extends ChunkGenerator implements ChunkGeneratorE
         final ChunkPos pos = chunk.getPos();
         final int blockX = pos.getMinBlockX(), blockZ = pos.getMinBlockZ();
         final LevelHeightAccessor level = chunk.getHeightAccessorForGeneration();
-        return new BoundingBox(blockX, level.getMinBuildHeight() + 1, blockZ, blockX + 15, level.getMaxBuildHeight() - 1, blockZ + 15);
+        return new BoundingBox(blockX, level.getMinY() + 1, blockZ, blockX + 15, level.getMaxY() - 1, blockZ + 15);
     }
 
     private BiomeExtension sampleBiomeNoRiver(int blockX, int blockZ)
@@ -546,13 +551,15 @@ public class TFCChunkGenerator extends ChunkGenerator implements ChunkGeneratorE
     {
         final NoiseSettings noiseSettings = this.noiseSettings.value().noiseSettings();
 
-        final int cellWidth = noiseSettings.getCellWidth();
-        final int cellHeight = noiseSettings.getCellHeight();
+        // Minecraft 26.4 no longer stores interpolation cell sizes in NoiseSettings. Keep the legacy
+        // 4x8 sampling grid used by TFC's chunk surface sampler.
+        final int cellWidth = 4;
+        final int cellHeight = 8;
 
-        final int minY = Math.max(noiseSettings.minY(), level.getMinBuildHeight());
-        final int maxY = Math.min(noiseSettings.minY() + noiseSettings.height(), level.getMaxBuildHeight());
+        final int minY = Math.max(noiseSettings.minY(), level.getMinY());
+        final int maxY = Math.min(noiseSettings.minY() + noiseSettings.height(), level.getMaxY());
 
-        final int cellCountY = Math.floorDiv(maxY - minY, noiseSettings.getCellHeight());
+        final int cellCountY = Math.floorDiv(maxY - minY, cellHeight);
 
         final int firstCellX = Math.floorDiv(pos.getMinBlockX(), cellWidth);
         final int firstCellY = Math.floorDiv(minY, cellHeight);
