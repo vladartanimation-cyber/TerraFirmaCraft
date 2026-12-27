@@ -117,7 +117,7 @@ public record Drinkable(
                 final Drinkable drinkable = get(fluid);
                 if (drinkable != null && (info.getThirst() < PlayerInfo.MAX_THIRST || drinkable.food.water() == 0 || drinkable.mayDrinkWhenFull))
                 {
-                    if (!level.isClientSide && doDrink)
+                    if (!level.isClientSide() && doDrink)
                     {
                         doDrink(level, player, state, pos, info, drinkable);
                     }
