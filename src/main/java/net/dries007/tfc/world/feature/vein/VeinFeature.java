@@ -64,9 +64,9 @@ public abstract class VeinFeature<C extends IVeinConfig, V extends IVein> extend
     public final List<V> getNearbyVeins(WorldGenLevel level, ChunkPos pos, int radius, C config)
     {
         final List<V> veins = new ArrayList<>();
-        for (int x = pos.x - radius; x <= pos.x + radius; x++)
+        for (int x = pos.x() - radius; x <= pos.x() + radius; x++)
         {
-            for (int z = pos.z - radius; z <= pos.z + radius; z++)
+            for (int z = pos.z() - radius; z <= pos.z() + radius; z++)
             {
                 getVeinsAtChunk(level, x, z, veins, config);
             }

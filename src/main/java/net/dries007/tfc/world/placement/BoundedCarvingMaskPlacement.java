@@ -50,7 +50,7 @@ public class BoundedCarvingMaskPlacement extends StreamPlacementModifier
     public Stream<BlockPos> getPositions(PlacementContext context, RandomSource random, BlockPos pos)
     {
         final ChunkPos chunkPos = Helpers.chunkPos(pos);
-        final ChunkAccess chunk = context.level().getChunk(chunkPos.x, chunkPos.z);
+        final ChunkAccess chunk = context.level().getChunk(chunkPos.x(), chunkPos.z());
         final CarvingMask carvingMask = chunk.getExistingDataOrNull(TFCAttachments.CARVING_MASK.get());
         if (carvingMask == null)
         {
