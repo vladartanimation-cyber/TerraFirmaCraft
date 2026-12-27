@@ -6,6 +6,10 @@
 
 package net.dries007.tfc.world.feature.plant;
 
+import net.dries007.tfc.world.feature.TFCFeaturePlaceContext;
+
+import net.dries007.tfc.world.feature.TFCFeature;
+
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -13,23 +17,23 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+
 
 import net.dries007.tfc.common.blocks.plant.EpiphytePlantBlock;
 import net.dries007.tfc.util.EnvironmentHelpers;
 import net.dries007.tfc.world.feature.BlockConfig;
 
-public class EpiphytePlantFeature extends Feature<BlockConfig<EpiphytePlantBlock>>
+public class EpiphytePlantFeature extends TFCFeature<BlockConfig<EpiphytePlantBlock>>
 {
     public static final Codec<BlockConfig<EpiphytePlantBlock>> CODEC = BlockConfig.codec(b -> b instanceof EpiphytePlantBlock t ? t : null, "Must be a " + EpiphytePlantBlock.class.getSimpleName());
 
-    public EpiphytePlantFeature(Codec<BlockConfig<EpiphytePlantBlock>> codec)
+    public EpiphytePlantFeature(BlockConfig<EpiphytePlantBlock> config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<BlockConfig<EpiphytePlantBlock>> context)
+    public boolean place(TFCFeaturePlaceContext<BlockConfig<EpiphytePlantBlock>> context)
     {
         final RandomSource random = context.random();
         final WorldGenLevel level = context.level();

@@ -6,27 +6,31 @@
 
 package net.dries007.tfc.world.feature.plant;
 
+import net.dries007.tfc.world.feature.TFCFeaturePlaceContext;
+
+import net.dries007.tfc.world.feature.TFCFeature;
+
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+
 import net.minecraft.world.level.material.FluidState;
 
 import net.dries007.tfc.common.blocks.plant.KelpTreeFlowerBlock;
 import net.dries007.tfc.world.feature.BlockConfig;
 
-public class GiantKelpFeature extends Feature<BlockConfig<KelpTreeFlowerBlock>>
+public class GiantKelpFeature extends TFCFeature<BlockConfig<KelpTreeFlowerBlock>>
 {
     public static final Codec<BlockConfig<KelpTreeFlowerBlock>> CODEC = BlockConfig.codec(b -> b instanceof KelpTreeFlowerBlock t ? t : null, "Must be a " + KelpTreeFlowerBlock.class.getSimpleName());
 
-    public GiantKelpFeature(Codec<BlockConfig<KelpTreeFlowerBlock>> codec)
+    public GiantKelpFeature(BlockConfig<KelpTreeFlowerBlock> config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<BlockConfig<KelpTreeFlowerBlock>> context)
+    public boolean place(TFCFeaturePlaceContext<BlockConfig<KelpTreeFlowerBlock>> context)
     {
         final WorldGenLevel level = context.level();
         final BlockPos pos = context.origin();

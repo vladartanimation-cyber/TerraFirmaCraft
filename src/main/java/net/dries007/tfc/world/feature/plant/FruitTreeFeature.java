@@ -6,14 +6,20 @@
 
 package net.dries007.tfc.world.feature.plant;
 
+import net.dries007.tfc.world.feature.TFCBlockStateConfig;
+
+import net.dries007.tfc.world.feature.TFCFeaturePlaceContext;
+
+import net.dries007.tfc.world.feature.TFCFeature;
+
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfiguration;
+
+
 
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.blockentities.TFCBlockEntities;
@@ -22,20 +28,20 @@ import net.dries007.tfc.util.EnvironmentHelpers;
 import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.util.calendar.ICalendar;
 
-public class FruitTreeFeature extends Feature<BlockStateConfiguration>
+public class FruitTreeFeature extends TFCFeature<TFCBlockStateConfig>
 {
-    public FruitTreeFeature(Codec<BlockStateConfiguration> codec)
+    public FruitTreeFeature(TFCBlockStateConfig config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<BlockStateConfiguration> context)
+    public boolean place(TFCFeaturePlaceContext<TFCBlockStateConfig> context)
     {
         final WorldGenLevel level = context.level();
         final BlockPos pos = context.origin();
         final var random = context.random();
-        final BlockStateConfiguration config = context.config();
+        final TFCBlockStateConfig config = context.config();
 
         BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
         mutablePos.set(pos).move(0, -1, 0);

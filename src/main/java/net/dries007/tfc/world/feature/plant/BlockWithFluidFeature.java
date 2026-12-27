@@ -6,25 +6,29 @@
 
 package net.dries007.tfc.world.feature.plant;
 
+import net.dries007.tfc.world.feature.TFCFeaturePlaceContext;
+
+import net.dries007.tfc.world.feature.TFCFeature;
+
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+
 import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
 
 import net.dries007.tfc.common.fluids.FluidHelpers;
 
-public class BlockWithFluidFeature extends Feature<SimpleBlockConfiguration>
+public class BlockWithFluidFeature extends TFCFeature<SimpleBlockConfiguration>
 {
-    public BlockWithFluidFeature(Codec<SimpleBlockConfiguration> codec)
+    public BlockWithFluidFeature(SimpleBlockConfiguration config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<SimpleBlockConfiguration> context)
+    public boolean place(TFCFeaturePlaceContext<SimpleBlockConfiguration> context)
     {
         final WorldGenLevel level = context.level();
         final BlockPos pos = context.origin();

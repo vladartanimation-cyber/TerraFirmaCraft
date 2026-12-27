@@ -6,6 +6,10 @@
 
 package net.dries007.tfc.world.feature.plant;
 
+import net.dries007.tfc.world.feature.TFCFeaturePlaceContext;
+
+import net.dries007.tfc.world.feature.TFCFeature;
+
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -13,7 +17,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+
 import net.minecraft.world.level.material.Fluid;
 
 import net.dries007.tfc.common.blocks.TFCBlockStateProperties;
@@ -23,17 +27,17 @@ import net.dries007.tfc.common.fluids.TFCFluids;
 import net.dries007.tfc.util.EnvironmentHelpers;
 import net.dries007.tfc.world.feature.BlockConfig;
 
-public class RotatableWaterPlantFeature extends Feature<BlockConfig<RotatableWaterPlantBlock>>
+public class RotatableWaterPlantFeature extends TFCFeature<BlockConfig<RotatableWaterPlantBlock>>
 {
     public static final Codec<BlockConfig<RotatableWaterPlantBlock>> CODEC = BlockConfig.codec(b -> b instanceof RotatableWaterPlantBlock t ? t : null, "Must be a " + RotatableWaterPlantBlock.class.getSimpleName());
 
-    public RotatableWaterPlantFeature(Codec<BlockConfig<RotatableWaterPlantBlock>> codec)
+    public RotatableWaterPlantFeature(BlockConfig<RotatableWaterPlantBlock> config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<BlockConfig<RotatableWaterPlantBlock>> context)
+    public boolean place(TFCFeaturePlaceContext<BlockConfig<RotatableWaterPlantBlock>> context)
     {
         final RandomSource random = context.random();
         final WorldGenLevel level = context.level();

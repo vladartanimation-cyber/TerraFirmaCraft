@@ -9,11 +9,11 @@ package net.dries007.tfc.world.feature.plant;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
+
 
 import net.dries007.tfc.world.Codecs;
 
-public record CreepingPlantConfig(Block block, int radius, int height, int heightAboveTide, float integrity) implements FeatureConfiguration
+public record CreepingPlantConfig(Block block, int radius, int height, int heightAboveTide, float integrity)
 {
     public static final Codec<CreepingPlantConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
         Codecs.BLOCK.fieldOf("block").forGetter(c -> c.block),

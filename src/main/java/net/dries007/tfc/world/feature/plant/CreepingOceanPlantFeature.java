@@ -6,12 +6,16 @@
 
 package net.dries007.tfc.world.feature.plant;
 
+import net.dries007.tfc.world.feature.TFCFeaturePlaceContext;
+
+import net.dries007.tfc.world.feature.TFCFeature;
+
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+
 import net.minecraft.world.level.material.Fluid;
 
 import net.dries007.tfc.common.blocks.TFCBlockStateProperties;
@@ -23,15 +27,15 @@ import net.dries007.tfc.world.Seed;
 import net.dries007.tfc.world.biome.BiomeNoise;
 import net.dries007.tfc.world.noise.Noise2D;
 
-public class CreepingOceanPlantFeature extends Feature<CreepingPlantConfig>
+public class CreepingOceanPlantFeature extends TFCFeature<CreepingPlantConfig>
 {
-    public CreepingOceanPlantFeature(Codec<CreepingPlantConfig> codec)
+    public CreepingOceanPlantFeature(CreepingPlantConfig config)
     {
-        super(codec);
+        super(config);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<CreepingPlantConfig> context)
+    public boolean place(TFCFeaturePlaceContext<CreepingPlantConfig> context)
     {
         final WorldGenLevel level = context.level();
         final Seed seed = Seed.of(level.getSeed());
