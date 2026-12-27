@@ -149,9 +149,9 @@ public interface IFarmland
 
     default void loadNutrientsWithoutSync(CompoundTag nbt)
     {
-        setNutrientWithoutSync(NITROGEN, nbt.getFloat("n"));
-        setNutrientWithoutSync(PHOSPHOROUS, nbt.getFloat("p"));
-        setNutrientWithoutSync(POTASSIUM, nbt.getFloat("k"));
+        setNutrientWithoutSync(NITROGEN, nbt.getFloatOr("n", 0f));
+        setNutrientWithoutSync(PHOSPHOROUS, nbt.getFloatOr("p", 0f));
+        setNutrientWithoutSync(POTASSIUM, nbt.getFloatOr("k", 0f));
     }
 
     default void loadAdditionalWaterWithoutSync(CompoundTag nbt)
