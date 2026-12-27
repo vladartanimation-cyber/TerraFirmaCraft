@@ -6,8 +6,6 @@
 
 package net.dries007.tfc.client.model.entity;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -18,9 +16,9 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.rendertype.RenderType;
 
-import net.dries007.tfc.common.blockentities.rotation.WaterWheelBlockEntity;
+import net.dries007.tfc.client.render.blockentity.WaterWheelBlockEntityRenderer.RenderState;
 
-public class WaterWheelModel extends Model
+public class WaterWheelModel extends Model<RenderState>
 {
     public static LayerDefinition createBodyLayer()
     {
@@ -159,13 +157,9 @@ public class WaterWheelModel extends Model
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color)
+    public void setupAnim(RenderState state)
     {
-        main.render(poseStack, buffer, packedLight, packedOverlay, color);
-    }
-
-    public void setupAnim(WaterWheelBlockEntity wheel, float partialTick)
-    {
-        main.xRot = -wheel.getRotationAngle(partialTick);
+        resetPose();
+        main.xRot = -state.rotationAngle;
     }
 }
