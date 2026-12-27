@@ -21,6 +21,7 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.resources.sounds.AmbientSoundHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -50,7 +51,9 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec2;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -59,7 +62,7 @@ import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RecipesUpdatedEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
-import net.neoforged.neoforge.client.event.RenderHighlightEvent;
+import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.ToastAddEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
@@ -131,7 +134,7 @@ public class ClientForgeEventHandler
         bus.addListener(ClientForgeEventHandler::onClientTick);
         bus.addListener(ClientForgeEventHandler::onKeyEvent);
         bus.addListener(ClientForgeEventHandler::onScreenKey);
-        bus.addListener(ClientForgeEventHandler::onHighlightBlockEvent);
+        bus.addListener(ClientForgeEventHandler::extractBlockOutlineRenderState);
         bus.addListener(ClientForgeEventHandler::onFogRender);
         bus.addListener(ClientForgeEventHandler::onHandRender);
         bus.addListener(ClientForgeEventHandler::onToast);
@@ -502,64 +505,71 @@ public class ClientForgeEventHandler
     }
 
     /**
-     * Handles custom bounding boxes drawing
-     * eg: Chisel, Quern handle
+     * Extract custom block outlines while the live level is available. The submitted renderers
+     * retain only immutable shapes, positions, and camera-relative data.
      */
-    public static void onHighlightBlockEvent(RenderHighlightEvent.Block event)
+    public static void extractBlockOutlineRenderState(ExtractBlockOutlineRenderStateEvent event)
     {
-        final Camera camera = event.getCamera();
-        final PoseStack poseStack = event.getPoseStack();
-        final Entity entity = camera.getEntity();
-        final Level level = entity.level();
-        final BlockHitResult hit = event.getTarget();
-        final BlockPos pos = hit.getBlockPos();
-
-        if (entity instanceof Player player)
+        final Player player = Minecraft.getInstance().player;
+        if (player == null)
         {
-            final BlockState stateAt = level.getBlockState(pos);
-            final Block blockAt = stateAt.getBlock();
+            return;
+        }
 
-            ChiselRecipe.computeResult(player, stateAt, hit, false).ifLeft(chiseled -> {
-                IHighlightHandler.drawBox(poseStack, chiseled.getShape(level, pos), event.getMultiBufferSource(), pos, camera.getPosition(), 1f, 0f, 0f, 0.4f);
-                event.setCanceled(true);
-            });
+        final Level level = event.getLevel();
+        final BlockPos pos = event.getBlockPos();
+        final BlockState stateAt = event.getBlockState();
+        final BlockHitResult hit = event.getHitResult();
+        final Vec3 cameraPosition = event.getCamera().getPosition();
+        final Block blockAt = stateAt.getBlock();
 
-            if (blockAt instanceof IHighlightHandler handler)
-            {
-                // Pass on to custom implementations
-                if (handler.drawHighlight(level, pos, player, hit, poseStack, event.getMultiBufferSource(), camera.getPosition()))
-                {
-                    // Cancel drawing this block's bounding box
-                    event.setCanceled(true);
-                }
-            }
-            else if (blockAt instanceof IGhostBlockHandler handler)
-            {
-                if (handler.draw(level, player, stateAt, pos, hit.getLocation(), hit.getDirection(), event.getPoseStack(), event.getMultiBufferSource(), player.getMainHandItem()))
-                {
-                    event.setCanceled(true);
-                }
-            }
-            else if (blockAt instanceof SluiceBlock && level.getBlockEntity(pos) instanceof SluiceBlockEntity sluice)
-            {
-                BlockPos waterPos = sluice.getWaterOutputPos();
-                if (!stateAt.getValue(SluiceBlock.UPPER))
-                {
-                    waterPos = waterPos.relative(stateAt.getValue(SluiceBlock.FACING).getOpposite());
-                }
-                if (!level.getBlockState(waterPos).canBeReplaced())
-                {
-                    IHighlightHandler.drawBox(poseStack, Shapes.block(), event.getMultiBufferSource(), waterPos, camera.getPosition(), 0f, 0f, 1f, 0.4f);
-                }
+        ChiselRecipe.computeResult(player, stateAt, hit, false).ifLeft(chiseled ->
+            addCustomOutline(event, pos, chiseled.getShape(level, pos), cameraPosition, 0x66FF0000));
 
-                final BlockPos posAbove = pos.above();
-                final BlockState stateAbove = level.getBlockState(posAbove);
-                if (!stateAbove.getFluidState().isEmpty())
-                {
-                    IHighlightHandler.drawBox(poseStack, stateAbove.getFluidState().getShape(level, posAbove), event.getMultiBufferSource(), posAbove, camera.getPosition(), 1f, 0f, 0f, 0.4f);
-                }
+        if (blockAt instanceof IHighlightHandler handler)
+        {
+            final VoxelShape shape = handler.getHighlightShape(level, pos, player, hit);
+            if (shape != null)
+            {
+                addCustomOutline(event, pos, shape, cameraPosition, 0x66FF0000);
             }
         }
+        else if (blockAt instanceof IGhostBlockHandler handler)
+        {
+            // Ghost block submission is handled separately by the custom block-model migration.
+            // Keep vanilla's normal outline until the ghost model has been submitted.
+        }
+        else if (blockAt instanceof SluiceBlock && level.getBlockEntity(pos) instanceof SluiceBlockEntity sluice)
+        {
+            BlockPos waterPos = sluice.getWaterOutputPos();
+            if (!stateAt.getValue(SluiceBlock.UPPER))
+            {
+                waterPos = waterPos.relative(stateAt.getValue(SluiceBlock.FACING).getOpposite());
+            }
+            if (!level.getBlockState(waterPos).canBeReplaced())
+            {
+                addCustomOutline(event, waterPos, Shapes.block(), cameraPosition, 0x660000FF);
+            }
+
+            final BlockPos posAbove = pos.above();
+            final BlockState stateAbove = level.getBlockState(posAbove);
+            if (!stateAbove.getFluidState().isEmpty())
+            {
+                addCustomOutline(event, posAbove, stateAbove.getFluidState().getShape(level, posAbove), cameraPosition, 0x66FF0000);
+            }
+        }
+    }
+
+    private static void addCustomOutline(ExtractBlockOutlineRenderStateEvent event, BlockPos pos, VoxelShape shape, Vec3 cameraPosition, int color)
+    {
+        final BlockPos immutablePos = pos.immutable();
+        event.addCustomRenderer((renderState, submitNodeCollector, poseStack, levelRenderState) -> {
+            poseStack.pushPose();
+            poseStack.translate(immutablePos.getX() - cameraPosition.x, immutablePos.getY() - cameraPosition.y, immutablePos.getZ() - cameraPosition.z);
+            submitNodeCollector.submitShapeOutline(poseStack, shape, RenderTypes.LINES_TRANSLUCENT, color, 1.0F, false);
+            poseStack.popPose();
+            return true;
+        });
     }
 
     public static void onFogRender(ViewportEvent.RenderFog event)
