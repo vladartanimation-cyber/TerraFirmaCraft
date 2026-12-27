@@ -102,6 +102,11 @@ public class PotRecipe implements ISimpleRecipe<IPotInventory>
         throw new UnsupportedOperationException();
     }
 
+    public ItemStack getResultItem()
+    {
+        return ItemStack.EMPTY;
+    }
+
     public SizedFluidIngredient getFluidIngredient()
     {
         return fluidIngredient;

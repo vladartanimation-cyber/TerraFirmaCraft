@@ -66,7 +66,7 @@ public class JamPotRecipe extends PotRecipe
     }
 
     @Override
-    public ItemStack getResultItem(HolderLookup.Provider registries)
+    public ItemStack getResultItem()
     {
         return jarredStackWithLid;
     }
