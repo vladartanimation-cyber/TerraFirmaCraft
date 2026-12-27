@@ -17,7 +17,9 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.ShapedRecipe;
@@ -159,11 +161,11 @@ public interface DataGenerationHelpers
 
         public Builder input(ItemLike item) {return input(item, 1);}
 
-        public Builder input(ItemLike item, int count) {return input(Ingredient.of(BuiltInRegistries.ITEM.getTagOrEmpty(item)), count);}
+        public Builder input(ItemLike item, int count) {return input(Ingredient.of(item), count);}
 
         public Builder input(TagKey<Item> item) {return input(item, 1);}
 
-        public Builder input(TagKey<Item> item, int count) {return input(Ingredient.of(item), count);}
+        public Builder input(TagKey<Item> item, int count) {return input(Ingredient.of(BuiltInRegistries.ITEM.getTagOrEmpty(item)), count);}
 
         public Builder input(Ingredient item) {return input(item, 1);}
 
@@ -175,7 +177,7 @@ public interface DataGenerationHelpers
 
         public Builder inputIsPrimary(ItemLike item) {return inputIsPrimary(Ingredient.of(item));}
 
-        public Builder inputIsPrimary(TagKey<Item> item) {return inputIsPrimary(Ingredient.of(item));}
+        public Builder inputIsPrimary(TagKey<Item> item) {return inputIsPrimary(Ingredient.of(BuiltInRegistries.ITEM.getTagOrEmpty(item)));}
 
         public Builder inputIsPrimary(Ingredient item)
         {
@@ -184,7 +186,7 @@ public interface DataGenerationHelpers
             return input(item);
         }
 
-        public Builder input(char key, TagKey<Item> input) {return input(key, Ingredient.of(input));}
+        public Builder input(char key, TagKey<Item> input) {return input(key, Ingredient.of(BuiltInRegistries.ITEM.getTagOrEmpty(input)));}
 
         public Builder input(char key, ItemLike input) {return input(key, Ingredient.of(input));}
 
@@ -226,7 +228,7 @@ public interface DataGenerationHelpers
 
             onFinish.accept(name, isAdvanced()
                 ? new AdvancedShapelessRecipe(ingredients, ItemStackProvider.of(output, outputs), remainder(), Optional.ofNullable(primaryInput))
-                : new ShapelessRecipe("", CraftingBookCategory.MISC, output, ingredients));
+                : new ShapelessRecipe(new Recipe.CommonInfo(false), new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, ""), ItemStackTemplate.fromStack(output), ingredients));
         }
 
         public void shaped(String name)
@@ -248,7 +250,7 @@ public interface DataGenerationHelpers
             final ShapedRecipePattern pattern = ShapedRecipePattern.of(keys.build(), this.pattern);
             onFinish.accept(name, isAdvanced()
                 ? new AdvancedShapedRecipe(pattern, true, ItemStackProvider.of(output, outputs), remainder(), inputRow, inputCol)
-                : new ShapedRecipe("", CraftingBookCategory.MISC, pattern, output));
+                : new ShapedRecipe(new Recipe.CommonInfo(false), new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, ""), pattern, ItemStackTemplate.fromStack(output)));
         }
 
         private Optional<ItemStackProvider> remainder()
