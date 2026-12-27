@@ -7,11 +7,15 @@
 package net.dries007.tfc.client.render.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.client.RenderHelpers;
 import net.dries007.tfc.client.model.entity.VaneModel;
@@ -20,9 +24,9 @@ import net.dries007.tfc.util.Helpers;
 
 import static net.dries007.tfc.common.blocks.TFCBlockStateProperties.*;
 
-public class VaneBlockEntityRenderer implements BlockEntityRenderer<VaneBlockEntity>
+public class VaneBlockEntityRenderer implements BlockEntityRenderer<VaneBlockEntity, VaneBlockEntityRenderer.RenderState>
 {
-    public static final ResourceLocation TEXTURE = Helpers.identifier("textures/entity/vane.png");
+    public static final Identifier TEXTURE = Helpers.identifier("textures/entity/vane.png");
 
     private final VaneModel model;
 
@@ -32,31 +36,40 @@ public class VaneBlockEntityRenderer implements BlockEntityRenderer<VaneBlockEnt
     }
 
     @Override
-    public void render(VaneBlockEntity vane, float partialTick, PoseStack stack, MultiBufferSource buffer, int packedLight, int packedOverlay)
+    public RenderState createRenderState()
     {
-        if (vane.getLevel() == null)
-        {
-            return;
-        }
+        return new RenderState();
+    }
 
+    @Override
+    public void extractRenderState(VaneBlockEntity vane, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
+    {
+        super.extractRenderState(vane, state, partialTick, cameraPosition, breakProgress);
+        state.angle = (float) (vane.getAngle(partialTick) + Math.PI / 2);
+        state.attachedWindDevices = vane.getBlockState().getValue(ATTACHED_WIND_DEVICES);
+    }
+
+    @Override
+    public void submit(RenderState state, PoseStack stack, SubmitNodeCollector collector, CameraRenderState camera)
+    {
         stack.pushPose();
-
-        stack.translate(0.5f, -0f, 0.5f);
+        stack.translate(0.5f, 0f, 0.5f);
         stack.translate(0, 1.0625f + 0.4375f, 0);
         stack.scale(-1, -1, 1);
 
-        if (vane.getBlockState().getValue(ATTACHED_WIND_DEVICES))
+        if (state.attachedWindDevices)
         {
             stack.translate(0, 0.5625f, 0);
         }
-        else
-        {
-            model.renderBase(stack, buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), packedLight, packedOverlay, -1);
-        }
 
-        model.setupAnim(vane, partialTick);
-        model.renderToBuffer(stack, buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), packedLight, packedOverlay, -1);
-
+        model.setupAnim(state);
+        collector.submitModel(model, state, stack, TEXTURE, state.lightCoords, 0, 0);
         stack.popPose();
+    }
+
+    public static class RenderState extends BlockEntityRenderState
+    {
+        public float angle;
+        public boolean attachedWindDevices;
     }
 }
