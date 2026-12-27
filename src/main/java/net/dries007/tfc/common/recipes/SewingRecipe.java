@@ -21,6 +21,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
@@ -133,25 +134,24 @@ public class SewingRecipe implements ISimpleRecipe<SewingTableContainer.Input>
     }
 
     @Override
-    public ItemStack assemble(SewingTableContainer.Input input, HolderLookup.Provider registries)
+    public ItemStack assemble(SewingTableContainer.Input input)
     {
         return result.copy();
     }
 
-    @Override
     public ItemStack getResultItem(HolderLookup.Provider registries)
     {
         return result.copy();
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer()
+    public RecipeSerializer<? extends Recipe<SewingTableContainer.Input>> getSerializer()
     {
         return TFCRecipeSerializers.SEWING.get();
     }
 
     @Override
-    public RecipeType<?> getType()
+    public RecipeType<? extends Recipe<SewingTableContainer.Input>> getType()
     {
         return TFCRecipeTypes.SEWING.get();
     }
