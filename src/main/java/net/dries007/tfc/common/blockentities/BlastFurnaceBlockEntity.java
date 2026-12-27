@@ -12,9 +12,8 @@ import java.util.List;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
@@ -34,7 +33,7 @@ import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.blocks.MoltenBlock;
 import net.dries007.tfc.common.blocks.devices.BlastFurnaceBlock;
 import net.dries007.tfc.common.blocks.devices.BloomeryBlock;
-import net.dries007.tfc.common.capabilities.DelegateFluidHandler;
+import net.dries007.tfc.common.capabilities.FluidTankCallback;
 import net.dries007.tfc.common.capabilities.InventoryFluidTank;
 import net.dries007.tfc.common.capabilities.InventoryItemHandler;
 import net.dries007.tfc.common.capabilities.TFCFluidHandler;
@@ -235,13 +234,20 @@ public class BlastFurnaceBlockEntity extends TickableInventoryBlockEntity<BlastF
         fuelStacks = new ArrayList<>();
 
         inputFluid = FluidStack.EMPTY;
-        outputFluidTank = new InventoryFluidTank(TFCConfig.SERVER.blastFurnaceFluidCapacity.get(), this::markForSync);
+        outputFluidTank = new InventoryFluidTank(TFCConfig.SERVER.blastFurnaceFluidCapacity.get(), new FluidTankCallback()
+        {
+            @Override
+            public void fluidTankChanged()
+            {
+                markForSync();
+            }
+        });
 
         syncedData = new SyncableContainerData()
             .add(() -> lastKnownCapacity, value -> lastKnownCapacity = value)
             .add(() -> (int) temperature, value -> temperature = value);
 
-        sidedFluidInventory = new SidedHandler<>(inventory);
+        sidedFluidInventory = new SidedHandler<>(outputFluidTank);
 
         if (TFCConfig.SERVER.blastFurnaceEnableAutomation.get())
         {
@@ -326,41 +332,47 @@ public class BlastFurnaceBlockEntity extends TickableInventoryBlockEntity<BlastF
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        Helpers.readItemStacksFromNbt(provider, inputStacks, nbt.getList("inputStacks", Tag.TAG_COMPOUND));
-        Helpers.readItemStacksFromNbt(provider, catalystStacks, nbt.getList("catalystStacks", Tag.TAG_COMPOUND));
-        Helpers.readItemStacksFromNbt(provider, fuelStacks, nbt.getList("fuelStacks", Tag.TAG_COMPOUND));
+        super.loadAdditional(input);
 
-        inputFluid = FluidStack.parseOptional(provider, nbt.getCompound("inputFluid"));
-        outputFluidTank.setFluid(FluidStack.parseOptional(provider, nbt.getCompound("outputFluidTank")));
+        inputStacks.clear();
+        input.listOrEmpty("inputStacks", ItemStack.CODEC).forEach(inputStacks::add);
+        catalystStacks.clear();
+        input.listOrEmpty("catalystStacks", ItemStack.CODEC).forEach(catalystStacks::add);
+        fuelStacks.clear();
+        input.listOrEmpty("fuelStacks", ItemStack.CODEC).forEach(fuelStacks::add);
 
-        temperature = nbt.getFloat("temperature");
-        burnTicks = nbt.getInt("burnTicks");
-        airTicks = nbt.getInt("airTicks");
-        burnTemperature = nbt.getFloat("burnTemperature");
-        lastPlayerTick = nbt.getLong("lastPlayerTick");
+        inputFluid = input.read("inputFluid", FluidStack.OPTIONAL_CODEC).orElse(FluidStack.EMPTY);
+        outputFluidTank.setFluid(input.read("outputFluidTank", FluidStack.OPTIONAL_CODEC).orElse(FluidStack.EMPTY));
 
-        super.loadAdditional(nbt, provider);
+        temperature = input.getFloatOr("temperature", 0f);
+        burnTicks = input.getIntOr("burnTicks", 0);
+        airTicks = input.getIntOr("airTicks", 0);
+        burnTemperature = input.getFloatOr("burnTemperature", 0f);
+        lastPlayerTick = input.getLongOr("lastPlayerTick", Integer.MIN_VALUE);
     }
 
     @Override
-    public void saveAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        nbt.put("inputStacks", Helpers.writeItemStacksToNbt(provider, inputStacks));
-        nbt.put("catalystStacks", Helpers.writeItemStacksToNbt(provider, catalystStacks));
-        nbt.put("fuelStacks", Helpers.writeItemStacksToNbt(provider, fuelStacks));
+        super.saveAdditional(output);
 
-        nbt.put("inputFluid", inputFluid.saveOptional(provider));
-        nbt.put("outputFluidTank", outputFluidTank.getFluid().saveOptional(provider));
+        final ValueOutput.TypedOutputList<ItemStack> inputs = output.list("inputStacks", ItemStack.CODEC);
+        inputStacks.forEach(inputs::add);
+        final ValueOutput.TypedOutputList<ItemStack> catalysts = output.list("catalystStacks", ItemStack.CODEC);
+        catalystStacks.forEach(catalysts::add);
+        final ValueOutput.TypedOutputList<ItemStack> fuels = output.list("fuelStacks", ItemStack.CODEC);
+        fuelStacks.forEach(fuels::add);
 
-        nbt.putFloat("temperature", temperature);
-        nbt.putInt("burnTicks", burnTicks);
-        nbt.putInt("airTicks", airTicks);
-        nbt.putFloat("burnTemperature", burnTemperature);
-        nbt.putLong("lastPlayerTick", lastPlayerTick);
+        output.store("inputFluid", FluidStack.OPTIONAL_CODEC, inputFluid);
+        output.store("outputFluidTank", FluidStack.OPTIONAL_CODEC, outputFluidTank.getFluid());
 
-        super.saveAdditional(nbt, provider);
+        output.putFloat("temperature", temperature);
+        output.putInt("burnTicks", burnTicks);
+        output.putInt("airTicks", airTicks);
+        output.putFloat("burnTemperature", burnTemperature);
+        output.putLong("lastPlayerTick", lastPlayerTick);
     }
 
     @Override
@@ -652,7 +664,7 @@ public class BlastFurnaceBlockEntity extends TickableInventoryBlockEntity<BlastF
         }
     }
 
-    public static class BlastFurnaceInventory extends InventoryItemHandler implements DelegateFluidHandler
+    public static class BlastFurnaceInventory extends InventoryItemHandler
     {
         private final BlastFurnaceBlockEntity blastFurnace;
 
@@ -673,10 +685,5 @@ public class BlastFurnaceBlockEntity extends TickableInventoryBlockEntity<BlastF
             return blastFurnace.catalystStacks.isEmpty() ? ItemStack.EMPTY : blastFurnace.catalystStacks.get(0);
         }
 
-        @Override
-        public TFCFluidHandler getFluidHandler()
-        {
-            return blastFurnace.outputFluidTank;
-        }
     }
 }
