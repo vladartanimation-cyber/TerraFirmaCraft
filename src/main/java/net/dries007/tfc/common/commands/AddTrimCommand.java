@@ -7,25 +7,34 @@
 package net.dries007.tfc.common.commands;
 
 import java.util.Map;
+import java.util.Locale;
+import java.util.Optional;
 import java.util.function.Supplier;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.item.ItemArgument;
 import net.minecraft.commands.arguments.item.ItemInput;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.armortrim.ArmorTrim;
-import net.minecraft.world.item.armortrim.TrimMaterials;
-import net.minecraft.world.item.armortrim.TrimPatterns;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
-import net.neoforged.neoforge.server.command.EnumArgument;
+import net.minecraft.world.item.equipment.trim.ArmorTrim;
+import net.minecraft.world.item.equipment.trim.TrimMaterial;
+import net.minecraft.world.item.equipment.trim.TrimPattern;
+
+import net.dries007.tfc.util.Helpers;
+
 
 import net.dries007.tfc.common.items.TFCItems;
 import net.dries007.tfc.util.Metal;
@@ -43,8 +52,12 @@ public class AddTrimCommand
             .then(Commands.argument("material", ItemArgument.item(buildContext))
                 .then(Commands.argument("pattern", ItemArgument.item(buildContext))
                     .executes(context -> addTrim(context.getSource(), context.getArgument("material", ItemInput.class).getItem(), context.getArgument("pattern", ItemInput.class).getItem(), context.getSource().getPlayerOrException().getMainHandItem()))
-                    .then(Commands.argument("metal", EnumArgument.enumArgument(Metal.class))
-                        .executes(context -> spawnSet(context.getSource(), context.getArgument("material", ItemInput.class).getItem(), context.getArgument("pattern", ItemInput.class).getItem(), context.getArgument("metal", Metal.class)))
+                    .then(Commands.argument("metal", StringArgumentType.word())
+                        .suggests((context, builder) -> {
+                            for (Metal metal : Metal.values()) builder.suggest(metal.getSerializedName());
+                            return builder.buildFuture();
+                        })
+                        .executes(context -> spawnSet(context.getSource(), context.getArgument("material", ItemInput.class).getItem(), context.getArgument("pattern", ItemInput.class).getItem(), Metal.valueOf(StringArgumentType.getString(context, "metal").toUpperCase(Locale.ROOT))))
                     )
                 )
             );
@@ -64,7 +77,7 @@ public class AddTrimCommand
         {
             final ItemStack stack = map.get(type).get().getDefaultInstance();
             addTrim(source, materialItem, patternItem, stack);
-            ItemHandlerHelper.giveItemToPlayer(player, stack);
+            Helpers.giveItemToPlayer(player, stack);
         }
 
         return Command.SINGLE_SUCCESS;
@@ -72,9 +85,12 @@ public class AddTrimCommand
 
     public static int addTrim(CommandSourceStack source, Item materialItem, Item patternItem, ItemStack item)
     {
-        final var material = TrimMaterials.getFromIngredient(source.registryAccess(), materialItem.getDefaultInstance());
-        final var pattern = TrimPatterns.getFromTemplate(source.registryAccess(), patternItem.getDefaultInstance());
-        if (material.isEmpty())
+        final Holder<TrimMaterial> material = materialItem.getDefaultInstance().get(DataComponents.PROVIDES_TRIM_MATERIAL);
+        final Identifier templateId = BuiltInRegistries.ITEM.getKey(patternItem);
+        final Identifier patternId = Identifier.parse(templateId.toString().replace("_armor_trim_smithing_template", ""));
+        final ResourceKey<TrimPattern> patternKey = ResourceKey.create(Registries.TRIM_PATTERN, patternId);
+        final Optional<Holder.Reference<TrimPattern>> pattern = source.registryAccess().lookupOrThrow(Registries.TRIM_PATTERN).get(patternKey);
+        if (material == null)
         {
             source.sendFailure(Component.translatable(FAIL_BAD_MATERIAL));
             return 0;
@@ -84,7 +100,7 @@ public class AddTrimCommand
             source.sendFailure(Component.translatable(FAIL_BAD_TEMPLATE));
             return 0;
         }
-        item.set(DataComponents.TRIM, new ArmorTrim(material.get(), pattern.get()));
+        item.set(DataComponents.TRIM, new ArmorTrim(material, pattern.get()));
         return Command.SINGLE_SUCCESS;
     }
 

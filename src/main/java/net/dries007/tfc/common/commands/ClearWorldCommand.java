@@ -7,6 +7,7 @@
 package net.dries007.tfc.common.commands;
 
 import java.util.Set;
+import java.util.Locale;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -14,6 +15,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -28,8 +30,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import net.neoforged.neoforge.server.command.EnumArgument;
+import net.minecraft.world.level.levelgen.feature.Feature;
+
 
 import net.dries007.tfc.common.blocks.TFCBlocks;
 import net.dries007.tfc.common.blocks.rock.Rock;
@@ -47,8 +49,12 @@ public final class ClearWorldCommand
         return Commands.literal("clearworld")
             .requires(source -> source.hasPermission(2))
             .then(Commands.argument("radius", IntegerArgumentType.integer(1, 250))
-                .then(Commands.argument("preset", EnumArgument.enumArgument(Preset.class))
-                    .executes(cmd -> clearWorld(cmd.getSource(), IntegerArgumentType.getInteger(cmd, "radius"), cmd.getArgument("preset", Preset.class)))
+                .then(Commands.argument("preset", StringArgumentType.word())
+                    .suggests((context, builder) -> {
+                        for (Preset preset : Preset.values()) builder.suggest(preset.name().toLowerCase(Locale.ROOT));
+                        return builder.buildFuture();
+                    })
+                    .executes(cmd -> clearWorld(cmd.getSource(), IntegerArgumentType.getInteger(cmd, "radius"), Preset.valueOf(StringArgumentType.getString(cmd, "preset").toUpperCase(Locale.ROOT))))
                 )
                 .executes(cmd -> clearWorld(cmd.getSource(), IntegerArgumentType.getInteger(cmd, "radius"), Preset.ALL))
             );
@@ -112,10 +118,10 @@ public final class ClearWorldCommand
             return state -> blocks.contains(state.getBlock());
         }),
         NOT_ORE(server -> {
-            final Registry<ConfiguredFeature<?, ?>> registry = server.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE);
+            final Registry<Feature> registry = server.registryAccess().registryOrThrow(Registries.FEATURE);
             Set<Block> blocks = registry.stream()
-                .filter(feature -> feature.feature() instanceof VeinFeature<?, ?>)
-                .flatMap(feature -> ((IVeinConfig) feature.config()).config()
+                .filter(feature -> feature instanceof VeinFeature<?, ?>)
+                .flatMap(feature -> ((IVeinConfig) ((VeinFeature<?, ?>) feature).config()).config()
                     .states()
                     .values()
                     .stream()
