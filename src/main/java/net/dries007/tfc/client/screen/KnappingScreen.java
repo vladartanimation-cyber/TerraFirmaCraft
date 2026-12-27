@@ -9,12 +9,13 @@ package net.dries007.tfc.client.screen;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Inventory;
@@ -32,24 +33,24 @@ import net.dries007.tfc.util.data.KnappingType;
 
 public class KnappingScreen extends TFCContainerScreen<KnappingContainer>
 {
-    public static final ResourceLocation BACKGROUND = Helpers.identifier("textures/gui/knapping.png");
+    public static final Identifier BACKGROUND = Helpers.identifier("textures/gui/knapping.png");
 
-    private final ResourceLocation buttonLocation;
-    @Nullable private final ResourceLocation buttonDisabledLocation;
+    private final Identifier buttonLocation;
+    @Nullable private final Identifier buttonDisabledLocation;
     private final List<ScreenParticle> particles = new ArrayList<>();
 
-    public static ResourceLocation getHighTexture(ItemStack stack)
+    public static Identifier getHighTexture(ItemStack stack)
     {
         return getButtonLocation(stack.getItem(), false);
     }
 
     @Nullable
-    public static ResourceLocation getLowTexture(KnappingType type, ItemStack stack)
+    public static Identifier getLowTexture(KnappingType type, ItemStack stack)
     {
         return type.hasOffTexture() ? getButtonLocation(stack.getItem(), true) : null;
     }
 
-    public static ResourceLocation getButtonLocation(Item item, boolean disabled)
+    public static Identifier getButtonLocation(Item item, boolean disabled)
     {
         return Helpers.identifier("textures/gui/knapping/" + BuiltInRegistries.ITEM.getKey(item).getPath() + (disabled ? "_disabled" : "") + ".png");
     }
@@ -109,7 +110,7 @@ public class KnappingScreen extends TFCContainerScreen<KnappingContainer>
     }
 
     @Override
-    protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY)
+    public void extractBackground(GuiGraphicsExtractor graphics)
     {
         // Check if the container has been updated
         if (menu.requiresReset())
@@ -124,7 +125,7 @@ public class KnappingScreen extends TFCContainerScreen<KnappingContainer>
             menu.setRequiresReset(false);
         }
 
-        super.renderBg(graphics, partialTicks, mouseX, mouseY);
+        super.extractBackground(graphics);
 
         for (Renderable widget : renderables)
         {
@@ -132,20 +133,20 @@ public class KnappingScreen extends TFCContainerScreen<KnappingContainer>
             {
                 if (button.visible) // Active button
                 {
-                    graphics.blit(buttonLocation, button.getX(), button.getY(), 0, 0, 16, 16, 16, 16);
+                    graphics.blit(GuiPipeline.TEXTURED, buttonLocation, button.getX(), button.getY(), 0f, 0f, 16, 16, 16, 16, 16, 16);
                 }
                 else if (buttonDisabledLocation != null) // Disabled / background texture
                 {
-                    graphics.blit(buttonDisabledLocation, button.getX(), button.getY(), 0, 0, 16, 16, 16, 16);
+                    graphics.blit(GuiPipeline.TEXTURED, buttonDisabledLocation, button.getX(), button.getY(), 0f, 0f, 16, 16, 16, 16, 16, 16);
                 }
             }
         }
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick)
+    public void extractRenderState(GuiGraphicsExtractor graphics)
     {
-        super.render(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
         for (ScreenParticle particle : particles)
         {
             particle.render(graphics);
