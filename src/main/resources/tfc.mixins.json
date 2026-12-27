@@ -65,6 +65,8 @@
     "client.SoundEngineMixin",
     "client.WaterDropParticleMixin",
     "client.accessor.BiomeColorsAccessor",
+    "client.accessor.ItemStackRenderStateAccessor",
+    "client.accessor.ItemStackRenderStateLayerAccessor",
     "client.accessor.LocalPlayerAccessor",
     "client.compat.jade.NextEntityDropProviderMixin",
     "client.compat.patchouli.GuiBookMixin",
