@@ -47,7 +47,7 @@ public class HotPouredGlassBlock extends BottomSupportedDeviceBlock
             if (level.getBlockEntity(pos) instanceof HotPouredGlassBlockEntity entity)
             {
                 entity.flattenFirstBlock();
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                return InteractionResult.SUCCESS;
             }
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;
@@ -79,6 +79,6 @@ public class HotPouredGlassBlock extends BottomSupportedDeviceBlock
     @SuppressWarnings("deprecation")
     public RenderShape getRenderShape(BlockState state)
     {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
+        return RenderShape.MODEL;
     }
 }
