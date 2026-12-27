@@ -7,75 +7,127 @@
 package net.dries007.tfc.client.render.blockentity;
 
 import java.util.Map;
+
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.blockentity.BellRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BellBlockEntity;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.client.RenderHelpers;
 import net.dries007.tfc.common.blocks.TFCBlocks;
 import net.dries007.tfc.util.Helpers;
 
-public class TFCBellBlockEntityRenderer extends BellRenderer
+public class TFCBellBlockEntityRenderer implements BlockEntityRenderer<BellBlockEntity, TFCBellBlockEntityRenderer.RenderState>
 {
-    public static final Map<Block, Material> MATERIALS = RenderHelpers.mapOf(map -> {
-        map.accept(TFCBlocks.BRASS_BELL, new Material(RenderHelpers.BLOCKS_ATLAS, Helpers.identifier("entity/bell/brass")));
-        map.accept(TFCBlocks.BRONZE_BELL, new Material(RenderHelpers.BLOCKS_ATLAS, Helpers.identifier("entity/bell/bronze")));
+    public static final Map<Block, net.minecraft.resources.Identifier> TEXTURES = RenderHelpers.mapOf(map -> {
+        map.accept(TFCBlocks.BRASS_BELL, Helpers.identifier("entity/bell/brass"));
+        map.accept(TFCBlocks.BRONZE_BELL, Helpers.identifier("entity/bell/bronze"));
     });
 
-    private final ModelPart bellBody;
+    private final BellModel model;
 
-    public TFCBellBlockEntityRenderer(BlockEntityRendererProvider.Context ctx)
+    public TFCBellBlockEntityRenderer(BlockEntityRendererProvider.Context context)
     {
-        super(ctx);
-        this.bellBody = ctx.bakeLayer(RenderHelpers.layerId("bell_body")).getChild("bell_body");
+        this.model = new BellModel(context.bakeLayer(RenderHelpers.layerId("bell_body")).getChild("bell_body"));
     }
 
     @Override
-    public void render(BellBlockEntity bell, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int packedLight, int packedOverlay)
+    public RenderState createRenderState()
     {
-        final @Nullable Material material = MATERIALS.get(bell.getBlockState().getBlock());
-        if (material == null)
+        return new RenderState();
+    }
+
+    @Override
+    public void extractRenderState(BellBlockEntity bell, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
+    {
+        super.extractRenderState(bell, state, partialTick, cameraPosition, breakProgress);
+        final var texture = TEXTURES.get(bell.getBlockState().getBlock());
+        state.sprite = texture == null ? null : Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS).apply(texture);
+
+        final float ticks = bell.ticks + partialTick;
+        state.xRot = 0F;
+        state.zRot = 0F;
+        if (bell.shaking)
+        {
+            final float swing = Mth.sin(ticks / Mth.PI) / (4.0F + ticks / 3.0F);
+            if (bell.clickDirection == Direction.NORTH)
+            {
+                state.xRot = -swing;
+            }
+            else if (bell.clickDirection == Direction.SOUTH)
+            {
+                state.xRot = swing;
+            }
+            else if (bell.clickDirection == Direction.EAST)
+            {
+                state.zRot = -swing;
+            }
+            else if (bell.clickDirection == Direction.WEST)
+            {
+                state.zRot = swing;
+            }
+        }
+    }
+
+    @Override
+    public void submit(RenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera)
+    {
+        if (state.sprite == null)
         {
             return;
         }
 
-        final float ticks = bell.ticks + partialTick;
-        float xRot = 0.0F;
-        float zRot = 0.0F;
-        if (bell.shaking)
+        model.setupAnim(state);
+        collector.submitModel(
+            model,
+            state,
+            poseStack,
+            RenderType.entitySolid(RenderHelpers.BLOCKS_ATLAS),
+            state.lightCoords,
+            0,
+            0xFFFFFFFF,
+            state.sprite,
+            0
+        );
+    }
+
+    private static class BellModel extends Model<RenderState>
+    {
+        private final ModelPart bellBody;
+
+        private BellModel(ModelPart root)
         {
-            float swing = Mth.sin(ticks / Mth.PI) / (4.0F + ticks / 3.0F);
-            if (bell.clickDirection == Direction.NORTH)
-            {
-                xRot = -swing;
-            }
-            else if (bell.clickDirection == Direction.SOUTH)
-            {
-                xRot = swing;
-            }
-            else if (bell.clickDirection == Direction.EAST)
-            {
-                zRot = -swing;
-            }
-            else if (bell.clickDirection == Direction.WEST)
-            {
-                zRot = swing;
-            }
+            super(root, RenderType::entitySolid);
+            this.bellBody = root;
         }
 
-        this.bellBody.xRot = xRot;
-        this.bellBody.zRot = zRot;
-        final VertexConsumer buffer = material.buffer(buffers, RenderType::entitySolid);
-        this.bellBody.render(poseStack, buffer, packedLight, packedOverlay);
+        @Override
+        public void setupAnim(RenderState state)
+        {
+            resetPose();
+            bellBody.xRot = state.xRot;
+            bellBody.zRot = state.zRot;
+        }
+    }
+
+    public static class RenderState extends BlockEntityRenderState
+    {
+        @Nullable public TextureAtlasSprite sprite;
+        public float xRot;
+        public float zRot;
     }
 }
