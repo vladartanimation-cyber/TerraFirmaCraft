@@ -6,7 +6,6 @@
 
 package net.dries007.tfc.client.model.entity;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
@@ -19,9 +18,9 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.util.Mth;
 
-import net.dries007.tfc.common.blockentities.CalendarClockBlockEntity;
+import net.dries007.tfc.client.render.blockentity.CalendarClockBlockEntityRenderer.RenderState;
 
-public class CalendarClockModel extends Model
+public class CalendarClockModel extends Model<RenderState>
 {
     private final ModelPart static_parts;
     private final ModelPart month_hand;
@@ -55,11 +54,12 @@ public class CalendarClockModel extends Model
     }
 
 
-    public void setupAnim(CalendarClockBlockEntity clock, float partialTick)
+    @Override
+    public void setupAnim(RenderState state)
     {
-        minute_hand.yRot = clock.getAngles()[0] + Mth.PI;
-        hour_hand.yRot = clock.getAngles()[1] + Mth.PI;
-        month_hand.yRot = clock.getAngles()[2] + Mth.PI;
+        minute_hand.yRot = state.minuteAngle + Mth.PI;
+        hour_hand.yRot = state.hourAngle + Mth.PI;
+        month_hand.yRot = state.monthAngle + Mth.PI;
     }
 
     @Override
