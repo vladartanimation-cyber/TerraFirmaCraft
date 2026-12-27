@@ -32,6 +32,7 @@ import net.minecraft.client.model.animal.squid.SquidModel;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.blockentity.BellRenderer;
 import net.minecraft.client.renderer.blockentity.LecternRenderer;
@@ -340,7 +341,6 @@ public final class ClientEventHandler
 
         bus.addListener(ClientEventHandler::registerExtensions);
         bus.addListener(ClientEventHandler::registerFluidModels);
-        bus.addListener(ClientEventHandler::registerDimensionEffects);
         bus.addListener(IngameOverlays::registerOverlays);
 
         mod.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
