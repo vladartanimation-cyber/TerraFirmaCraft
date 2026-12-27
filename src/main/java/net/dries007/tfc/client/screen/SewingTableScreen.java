@@ -9,14 +9,15 @@ package net.dries007.tfc.client.screen;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
@@ -68,7 +69,7 @@ public class SewingTableScreen extends TFCContainerScreen<SewingTableContainer>
         }
     }
 
-    public static final ResourceLocation TEXTURE = Helpers.identifier("textures/gui/sewing.png");
+    public static final Identifier TEXTURE = Helpers.identifier("textures/gui/sewing.png");
     private static final int X_OFFSET = 10;
     private static final int Y_OFFSET = 16;
     private static final int RECIPES_PER_PAGE = 16;
@@ -214,21 +215,21 @@ public class SewingTableScreen extends TFCContainerScreen<SewingTableContainer>
     }
 
     @Override
-    public void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY)
+    public void extractBackground(GuiGraphicsExtractor graphics)
     {
-        super.renderBg(graphics, partialTick, mouseX, mouseY);
+        super.extractBackground(graphics);
         forEachClothSquare((x, y, i) -> {
             final int mat = menu.getPlacedMaterial(i);
             if (mat != SewingTableContainer.EMPTY_ID)
             {
-                graphics.blit(TEXTURE, getScreenX(x * 12 + 6), getScreenY(y * 12 + 6), 208, mat == SewingTableContainer.BURLAP_ID ? 16 : 0, 12, 12);
+                graphics.blit(GuiPipeline.TEXTURED, TEXTURE, getScreenX(x * 12 + 6), getScreenY(y * 12 + 6), 208, mat == SewingTableContainer.BURLAP_ID ? 16 : 0, 12, 12, 256, 256);
             }
             else if (selectedRecipe != null)
             {
                 final int recipeMat = selectedRecipe.getSquare(i);
                 if (recipeMat != SewingTableContainer.EMPTY_ID)
                 {
-                    graphics.blit(TEXTURE, getScreenX(x * 12 + 6), getScreenY(y * 12 + 6), 208, recipeMat == SewingTableContainer.BURLAP_ID ? 80 : 64, 12, 12);
+                    graphics.blit(GuiPipeline.TEXTURED, TEXTURE, getScreenX(x * 12 + 6), getScreenY(y * 12 + 6), 208, recipeMat == SewingTableContainer.BURLAP_ID ? 80 : 64, 12, 12, 256, 256);
                 }
             }
         });
@@ -237,44 +238,46 @@ public class SewingTableScreen extends TFCContainerScreen<SewingTableContainer>
             final int stitch = menu.getStitchAt(i);
             if (stitch == 1)
             {
-                graphics.blit(TEXTURE, getScreenX(x * 12 + 6) - 2, getScreenY(y * 12 + 6) - 2, 2, 192, 0, 5, 5, 256, 256);
+                graphics.blit(GuiPipeline.TEXTURED, TEXTURE, getScreenX(x * 12 + 6) - 2, getScreenY(y * 12 + 6) - 2, 192, 0, 5, 5, 256, 256);
             }
             else if (selectedRecipe != null && selectedRecipe.getStitch(i))
             {
-                graphics.blit(TEXTURE, getScreenX(x * 12 + 6) - 2, getScreenY(y * 12 + 6) - 2, 2, 192, 64, 5, 5, 256, 256);
+                graphics.blit(GuiPipeline.TEXTURED, TEXTURE, getScreenX(x * 12 + 6) - 2, getScreenY(y * 12 + 6) - 2, 192, 64, 5, 5, 256, 256);
             }
             return false;
         });
     }
 
     @Override
-    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY)
+    protected void extractLabels(GuiGraphicsExtractor graphics)
     {
-        super.renderLabels(graphics, mouseX, mouseY);
+        super.extractLabels(graphics);
+        final int mouseX = graphics.mouseX();
+        final int mouseY = graphics.mouseY();
 
         if (!menu.canPickup(SewingTableContainer.SLOT_YARN))
-            renderSlotHighlight(graphics, 8, 83, 1);
+            graphics.fill(8, 83, 24, 99, 0x80FFFFFF);
         if (!menu.canPickup(SewingTableContainer.SLOT_INPUT_1))
-            renderSlotHighlight(graphics, 62, 83, 1);
+            graphics.fill(62, 83, 78, 99, 0x80FFFFFF);
         if (!menu.canPickup(SewingTableContainer.SLOT_INPUT_2))
-            renderSlotHighlight(graphics, 80, 83, 1);
+            graphics.fill(80, 83, 96, 99, 0x80FFFFFF);
         if (!menu.canPickup(SewingTableContainer.SLOT_TOOL))
-            renderSlotHighlight(graphics, 26, 83, 1);
+            graphics.fill(26, 83, 42, 99, 0x80FFFFFF);
 
         if (menu.getCarried().isEmpty() && RenderHelpers.isInside(mouseX, mouseY, leftPos, topPos, imageWidth, imageHeight) && !showRecipes)
         {
             final int mat = menu.getActiveMaterial();
             if (mat == SewingTableContainer.BURLAP_ID)
             {
-                graphics.blit(TEXTURE, mouseX - leftPos, mouseY - topPos, 208, 16, 12, 12);
+                graphics.blit(GuiPipeline.TEXTURED, TEXTURE, mouseX - leftPos, mouseY - topPos, 208, 16, 12, 12, 256, 256);
             }
             else if (mat == SewingTableContainer.WOOL_ID)
             {
-                graphics.blit(TEXTURE, mouseX - leftPos, mouseY - topPos, 208, 0, 12, 12);
+                graphics.blit(GuiPipeline.TEXTURED, TEXTURE, mouseX - leftPos, mouseY - topPos, 208, 0, 12, 12, 256, 256);
             }
             else if (mat == SewingTableContainer.REMOVE_ID || mat == SewingTableContainer.NEEDLE_ID)
             {
-                graphics.blit(TEXTURE, mouseX - leftPos, mouseY - topPos, 208, 48, 16, 16);
+                graphics.blit(GuiPipeline.TEXTURED, TEXTURE, mouseX - leftPos, mouseY - topPos, 208, 48, 16, 16, 256, 256);
             }
         }
 
@@ -282,9 +285,9 @@ public class SewingTableScreen extends TFCContainerScreen<SewingTableContainer>
         final int woolCount = menu.getWoolCount();
         final int yarnCount = menu.getYarnCount();
 
-        graphics.drawString(Minecraft.getInstance().font, String.valueOf(Math.min(burlapCount, 99)), 135, 25, burlapCount == 0 ? 0x404040 : 0xFFFFFF);
-        graphics.drawString(Minecraft.getInstance().font, String.valueOf(Math.min(woolCount, 99)), 160, 25, woolCount == 0 ? 0x404040 : 0xFFFFFF);
-        graphics.drawString(Minecraft.getInstance().font, String.valueOf(Math.min(yarnCount, 99)), 160, 48, yarnCount == 0 ? 0x404040 : 0xFFFFFF);
+        graphics.text(Minecraft.getInstance().font, String.valueOf(Math.min(burlapCount, 99)), 135, 25, burlapCount == 0 ? 0xFF404040 : 0xFFFFFFFF);
+        graphics.text(Minecraft.getInstance().font, String.valueOf(Math.min(woolCount, 99)), 160, 25, woolCount == 0 ? 0xFF404040 : 0xFFFFFFFF);
+        graphics.text(Minecraft.getInstance().font, String.valueOf(Math.min(yarnCount, 99)), 160, 48, yarnCount == 0 ? 0xFF404040 : 0xFFFFFFFF);
 
         if (showRecipes)
         {
@@ -292,7 +295,7 @@ public class SewingTableScreen extends TFCContainerScreen<SewingTableContainer>
         }
     }
 
-    private void renderRecipes(GuiGraphics graphics, int mouseX, int mouseY)
+    private void renderRecipes(GuiGraphicsExtractor graphics, int mouseX, int mouseY)
     {
         graphics.fillGradient(8, 14, 119, 77, -1072689136, -804253680);
         final RegistryAccess access = ClientHelpers.getLevelOrThrow().registryAccess();
@@ -305,21 +308,21 @@ public class SewingTableScreen extends TFCContainerScreen<SewingTableContainer>
             if (i == 16)
             {
                 if (hasLeftPage())
-                    graphics.blit(TEXTURE, x, y, 192, 144, 16, 16);
+                    graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 192, 144, 16, 16, 256, 256);
             }
             else if (i == 17)
             {
                 if (hasRightPage())
-                    graphics.blit(TEXTURE, x, y, 208, 144, 16, 16);
+                    graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 208, 144, 16, 16, 256, 256);
             }
             else if (idx < recipes.size())
             {
                 final SewingRecipe recipe = recipes.get(idx);
                 final ItemStack item = recipe.getResultItem(access);
-                graphics.renderItem(item, x, y, 1);
+                graphics.item(item, x, y);
                 if (RenderHelpers.isInside(mouseX - leftPos, mouseY - topPos, x, y, 16, 16))
                 {
-                    graphics.renderTooltip(Minecraft.getInstance().font, item, x + 8, y + 8);
+                    graphics.setTooltipForNextFrame(Minecraft.getInstance().font, item, x + 8, y + 8);
                 }
             }
         }
