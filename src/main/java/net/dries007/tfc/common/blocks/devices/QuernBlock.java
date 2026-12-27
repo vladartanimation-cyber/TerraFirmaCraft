@@ -6,9 +6,7 @@
 
 package net.dries007.tfc.common.blocks.devices;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Constants;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -23,7 +21,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -178,16 +175,11 @@ public class QuernBlock extends DeviceBlock implements IHighlightHandler
     }
 
     @Override
-    public boolean drawHighlight(Level level, BlockPos pos, Player player, BlockHitResult rayTrace, PoseStack poseStack, MultiBufferSource buffers, Vec3 renderPos)
+    public VoxelShape getHighlightShape(Level level, BlockPos pos, Player player, BlockHitResult rayTrace)
     {
         final ItemStack mainHand = player.getMainHandItem();
         final SelectionPlace selection = getPlayerSelection(level, pos, mainHand.isEmpty() ? player.getOffhandItem() : mainHand, rayTrace);
-        if (selection != SelectionPlace.BASE)
-        {
-            IHighlightHandler.drawBox(poseStack, selection.shape, buffers, pos, renderPos, 1.0F, 0.0F, 0.0F, 0.4F);
-            return true;
-        }
-        return false;
+        return selection != SelectionPlace.BASE ? selection.shape : null;
     }
 
     /**
