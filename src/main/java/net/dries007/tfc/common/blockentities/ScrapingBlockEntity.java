@@ -61,6 +61,7 @@ public class ScrapingBlockEntity extends InventoryBlockEntity<InventoryItemHandl
             return false;
 
         positions |= 1 << (xPos + zPos * 4);
+        requestModelDataUpdate();
 
         assert level != null;
         if (!level.isClientSide)

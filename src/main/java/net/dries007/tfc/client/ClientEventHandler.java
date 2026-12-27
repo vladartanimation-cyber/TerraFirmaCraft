@@ -86,6 +86,7 @@ import net.dries007.tfc.client.extensions.FluidRendererExtension;
 import net.dries007.tfc.client.extensions.ItemRendererExtension;
 import net.dries007.tfc.client.model.ContainedFluidModel;
 import net.dries007.tfc.client.model.DoubleIngotPileBlockModel;
+import net.dries007.tfc.client.model.DynamicBlockEntityModel;
 import net.dries007.tfc.client.model.IngotPileBlockModel;
 import net.dries007.tfc.client.model.KrummholzBlockModel;
 import net.dries007.tfc.client.model.LeavesBlockModel;
@@ -699,6 +700,7 @@ public final class ClientEventHandler
             helper.register(Helpers.identifier("plant"), PlantBlockModel.Unbaked.CODEC);
             helper.register(Helpers.identifier("leaves"), LeavesBlockModel.Unbaked.CODEC);
             helper.register(Helpers.identifier("krummholz"), KrummholzBlockModel.Unbaked.CODEC);
+            helper.register(Helpers.identifier("dynamic_block_entity"), DynamicBlockEntityModel.Unbaked.CODEC);
         });
     }
 

@@ -44,6 +44,7 @@ public abstract class TFCBlockEntity extends BlockEntity
     public final void onDataPacket(Connection net, ClientboundBlockEntityDataPacket packet, HolderLookup.Provider provider)
     {
         super.onDataPacket(net, packet, provider);
+        requestModelDataUpdate();
     }
 
     /**
@@ -67,6 +68,7 @@ public abstract class TFCBlockEntity extends BlockEntity
     public final void handleUpdateTag(CompoundTag tag, HolderLookup.Provider provider)
     {
         super.handleUpdateTag(tag, provider);
+        requestModelDataUpdate();
     }
 
     @Override
@@ -127,6 +129,7 @@ public abstract class TFCBlockEntity extends BlockEntity
     public void markForSync()
     {
         sendVanillaUpdatePacket();
+        requestModelDataUpdate();
         setChanged();
     }
 

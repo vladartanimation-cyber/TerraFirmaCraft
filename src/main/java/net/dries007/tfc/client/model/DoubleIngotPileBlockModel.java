@@ -1,89 +1,76 @@
 /*
  * Licensed under the EUPL, Version 1.2.
- * You may obtain a copy of the Licence at:
- * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  */
 
 package net.dries007.tfc.client.model;
 
+import java.util.List;
 import java.util.function.Function;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+
 import com.mojang.math.Axis;
+
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+
+import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.client.RenderHelpers;
-import net.dries007.tfc.common.blockentities.IngotPileBlockEntity;
-import net.dries007.tfc.common.blockentities.TFCBlockEntities;
 import net.dries007.tfc.common.blocks.devices.DoubleIngotPileBlock;
 import net.dries007.tfc.util.MetalItem;
 
-public enum DoubleIngotPileBlockModel implements SimpleStaticBlockEntityModel<DoubleIngotPileBlockModel, IngotPileBlockEntity>
+public final class DoubleIngotPileBlockModel
 {
-    INSTANCE;
+    private DoubleIngotPileBlockModel() {}
 
-    @Override
-    public TextureAtlasSprite render(IngotPileBlockEntity pile, PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay)
+    @Nullable
+    public static BlockStateModelPart createPart(BlockState state, List<MetalItem> metals)
     {
-        final int ingots = pile.getBlockState().getValue(DoubleIngotPileBlock.DOUBLE_COUNT);
-        final Function<Identifier, TextureAtlasSprite> textureAtlas = Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS);
+        final int ingots = state.getValue(DoubleIngotPileBlock.DOUBLE_COUNT);
+        if (ingots <= 0 || metals.isEmpty()) return null;
 
+        final Function<Identifier, TextureAtlasSprite> textureAtlas = Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS);
+        final BlockEntityModelBaker baker = new BlockEntityModelBaker();
         TextureAtlasSprite sprite = null;
-        for (int i = 0; i < ingots; i++)
+        for (int i = 0; i < Math.min(ingots, metals.size()); i++)
         {
-            final MetalItem metal = pile.getOrCacheMetal(i);
+            final MetalItem metal = metals.get(i);
             sprite = textureAtlas.apply(metal.softTextureId());
+            baker.setSprite(sprite);
 
             final int layer = (i + 6) / 6;
             final boolean oddLayer = (layer % 2) == 1;
             final float x = (i % 3) * 0.33f;
             final float y = (layer - 1) * 1f / 6;
-            final float z = i % 6 >= 3 ? 0.5f : 0;
+            final float z = i % 6 >= 3 ? 0.5f : 0f;
 
-            poseStack.pushPose();
+            baker.poseStack().pushPose();
             if (oddLayer)
             {
-                // Rotate 90 degrees every other layer
-                poseStack.translate(0.5f, 0f, 0.5f);
-                poseStack.mulPose(Axis.YP.rotationDegrees(90f));
-                poseStack.translate(-0.5f, 0f, -0.5f);
+                baker.poseStack().translate(0.5f, 0f, 0.5f);
+                baker.poseStack().mulPose(Axis.YP.rotationDegrees(90f));
+                baker.poseStack().translate(-0.5f, 0f, -0.5f);
             }
-
-            poseStack.translate(x, y, z);
+            baker.poseStack().translate(x, y, z);
 
             final float scale = 0.0625f / 2f;
             final float minX = scale * 0.5f;
-            final float minY = scale * 0f;
+            final float minY = 0f;
             final float minZ = scale * 0.5f;
             final float maxX = scale * (minX + 10);
             final float maxY = scale * (minY + 5);
             final float maxZ = scale * (minZ + 15);
 
-            RenderHelpers.renderTexturedTrapezoidalCuboid(poseStack, buffer, sprite, packedLight, packedOverlay, minX, maxX, minZ, maxZ, minX + scale, maxX - scale, minZ + scale, maxZ - scale, minY, maxY, 10, 5, 15, oddLayer);
-
-            poseStack.popPose();
+            RenderHelpers.renderTexturedTrapezoidalCuboid(
+                baker.poseStack(), baker.buffer(), sprite, 0, 0,
+                minX, maxX, minZ, maxZ,
+                minX + scale, maxX - scale, minZ + scale, maxZ - scale,
+                minY, maxY, 10, 5, 15, oddLayer
+            );
+            baker.poseStack().popPose();
         }
-
-        if (sprite == null)
-        {
-            // Use whatever sprite we found in the ingot pile towards the top as the particle texture
-            sprite = RenderHelpers.missingTexture();
-        }
-        return sprite;
-    }
-
-    @Override
-    public BlockEntityType<IngotPileBlockEntity> type()
-    {
-        return TFCBlockEntities.INGOT_PILE.get();
-    }
-
-    @Override
-    public int faces(IngotPileBlockEntity pile)
-    {
-        return pile.getBlockState().getValue(DoubleIngotPileBlock.DOUBLE_COUNT) * 6;
+        return baker.finish(sprite);
     }
 }

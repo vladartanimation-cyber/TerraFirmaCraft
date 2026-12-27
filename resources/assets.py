@@ -775,8 +775,7 @@ def generate(rm: ResourceManager):
     rm.blockstate('hydrothermal_vent').with_block_model({'side': 'tfc:block/hydrothermal_vent_side', 'bottom': 'tfc:block/hydrothermal_vent_side', 'top': 'tfc:block/hydrothermal_vent_top'}, 'minecraft:block/cube_bottom_top').with_item_model().with_lang(lang('hydrothermal vent'))
 
     rm.blockstate('placed_item', 'tfc:block/empty').with_lang(lang('placed items'))
-    rm.blockstate('scraping', 'tfc:block/scraping').with_lang(lang('scraped item'))
-    rm.custom_block_model('scraping', 'tfc:scraping', {})
+    rm.blockstate('scraping', variants={'': {'type': 'tfc:dynamic_block_entity'}}).with_lang(lang('scraped item'))
     rm.blockstate('pit_kiln', variants=dict((('stage=%d' % i), {'model': 'tfc:block/pitkiln/pitkiln_%d' % i}) for i in range(0, 1 + 16))).with_lang(lang('Pit Kiln'))
     rm.blockstate('minecraft:slime_block', 'tfc:block/glue_block')
     rm.item_model('minecraft:slime_block', parent='tfc:block/glue_block', no_textures=True)
@@ -2675,11 +2674,8 @@ def generate(rm: ResourceManager):
 
     rm.blockstate('bellows', model='tfc:block/bellows', variants=four_rotations('tfc:block/bellows', (270, 180, None, 90))).with_lang(lang('Bellows')).with_block_loot('tfc:bellows')
 
-    rm.blockstate('ingot_pile', 'tfc:block/ingot_pile').with_lang(lang('ingot pile'))
-    rm.blockstate('double_ingot_pile', 'tfc:block/double_ingot_pile').with_lang(lang('double ingot pile'))
-
-    rm.custom_block_model('ingot_pile', 'tfc:ingot_pile', {})
-    rm.custom_block_model('double_ingot_pile', 'tfc:double_ingot_pile', {})
+    rm.blockstate('ingot_pile', variants={'': {'type': 'tfc:dynamic_block_entity'}}).with_lang(lang('ingot pile'))
+    rm.blockstate('double_ingot_pile', variants={'': {'type': 'tfc:dynamic_block_entity'}}).with_lang(lang('double ingot pile'))
 
     rm.blockstate('creative_motor', variants={
         'axis=x': {'model': 'tfc:block/creative_motor', 'y' : 270},

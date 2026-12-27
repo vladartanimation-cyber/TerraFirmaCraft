@@ -1,72 +1,58 @@
 /*
  * Licensed under the EUPL, Version 1.2.
- * You may obtain a copy of the Licence at:
- * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  */
 
 package net.dries007.tfc.client.model;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.level.block.entity.BlockEntityType;
+
 import org.joml.Matrix4f;
 
 import net.dries007.tfc.client.RenderHelpers;
 import net.dries007.tfc.common.blockentities.ScrapingBlockEntity;
-import net.dries007.tfc.common.blockentities.TFCBlockEntities;
 
-public enum ScrapingBlockModel implements SimpleStaticBlockEntityModel<ScrapingBlockModel, ScrapingBlockEntity>
+public final class ScrapingBlockModel
 {
-    INSTANCE;
+    private ScrapingBlockModel() {}
 
-    @Override
-    public TextureAtlasSprite render(ScrapingBlockEntity scraping, PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay)
+    public static BlockStateModelPart createPart(ScrapingBlockEntity.ModelRenderData data)
     {
-        final Identifier input = scraping.getInputTexture();
-        final Identifier output = scraping.getOutputTexture();
+        final BlockEntityModelBaker baker = new BlockEntityModelBaker();
+        final Identifier input = data.inputTexture();
+        final Identifier output = data.outputTexture();
         if (input != null && output != null)
         {
-            final short positions = scraping.getScrapedPositions();
-            drawTiles(buffer, poseStack, input, positions, 0, packedLight, packedOverlay, scraping.getColor1());
-            drawTiles(buffer, poseStack, output, positions, 1, packedLight, packedOverlay, scraping.getColor2());
+            drawTiles(baker, input, data.positions(), 0, data.color1());
+            drawTiles(baker, output, data.positions(), 1, data.color2());
         }
-        if (output != null)
-        {
-            return Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS).apply(output);
-        }
-        return RenderHelpers.missingTexture();
+        final TextureAtlasSprite particle = output != null
+            ? Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS).apply(output)
+            : RenderHelpers.missingTexture();
+        return baker.finish(particle);
     }
 
-    @Override
-    public BlockEntityType<ScrapingBlockEntity> type()
+    private static void drawTiles(BlockEntityModelBaker baker, Identifier texture, short positions, int condition, int color)
     {
-        return TFCBlockEntities.SCRAPING.get();
-    }
-
-    @Override
-    public int faces(ScrapingBlockEntity blockEntity)
-    {
-        return 16;
-    }
-
-    private void drawTiles(VertexConsumer buffer, PoseStack poseStack, Identifier texture, short positions, int condition, int packedLight, int packedOverlay, int color)
-    {
-        Matrix4f mat = poseStack.last().pose();
-        TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS).apply(texture);
+        final Matrix4f mat = baker.poseStack().last().pose();
+        final TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS).apply(texture);
+        baker.setSprite(sprite);
         for (int xOffset = 0; xOffset < 4; xOffset++)
         {
             for (int zOffset = 0; zOffset < 4; zOffset++)
             {
-                // Checks the nth bit of positions
                 if (ScrapingBlockEntity.checkPosition(positions, xOffset, zOffset, condition))
                 {
-                    buffer.addVertex(mat, xOffset / 4.0F, 0.01F, zOffset / 4.0F).setColor(color).setUv(sprite.getU(xOffset * 4f / 16f), sprite.getV(zOffset * 4f / 16f)).setOverlay(packedOverlay).setLight(packedLight).setNormal(0, 0, 1);
-                    buffer.addVertex(mat, xOffset / 4.0F, 0.01F, zOffset / 4.0F + 0.25F).setColor(color).setUv(sprite.getU((xOffset * 4f) / 16f), sprite.getV((zOffset * 4f + 4f) / 16f)).setOverlay(packedOverlay).setLight(packedLight).setNormal(0, 0, 1);
-                    buffer.addVertex(mat, xOffset / 4.0F + 0.25F, 0.01F, zOffset / 4.0F + 0.25F).setColor(color).setUv(sprite.getU((xOffset * 4f + 4f) / 16f), sprite.getV((zOffset * 4f + 4f) / 16f)).setOverlay(packedOverlay).setLight(packedLight).setNormal(0, 0, 1);
-                    buffer.addVertex(mat, xOffset / 4.0F + 0.25F, 0.01F, zOffset / 4.0F).setColor(color).setUv(sprite.getU((xOffset * 4f + 4f) / 16f), sprite.getV(zOffset * 4f / 16f)).setOverlay(packedOverlay).setLight(packedLight).setNormal(0, 0, 1);
+                    baker.buffer().addVertex(mat, xOffset / 4.0F, 0.01F, zOffset / 4.0F)
+                        .setColor(color).setUv(sprite.getU(xOffset * 4f / 16f), sprite.getV(zOffset * 4f / 16f)).setNormal(0, 0, 1);
+                    baker.buffer().addVertex(mat, xOffset / 4.0F, 0.01F, zOffset / 4.0F + 0.25F)
+                        .setColor(color).setUv(sprite.getU(xOffset * 4f / 16f), sprite.getV((zOffset * 4f + 4f) / 16f)).setNormal(0, 0, 1);
+                    baker.buffer().addVertex(mat, xOffset / 4.0F + 0.25F, 0.01F, zOffset / 4.0F + 0.25F)
+                        .setColor(color).setUv(sprite.getU((xOffset * 4f + 4f) / 16f), sprite.getV((zOffset * 4f + 4f) / 16f)).setNormal(0, 0, 1);
+                    baker.buffer().addVertex(mat, xOffset / 4.0F + 0.25F, 0.01F, zOffset / 4.0F)
+                        .setColor(color).setUv(sprite.getU((xOffset * 4f + 4f) / 16f), sprite.getV(zOffset * 4f / 16f)).setNormal(0, 0, 1);
                 }
             }
         }

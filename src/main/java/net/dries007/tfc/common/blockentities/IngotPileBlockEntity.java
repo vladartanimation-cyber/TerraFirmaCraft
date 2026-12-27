@@ -18,6 +18,8 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.model.data.ModelData;
+import net.neoforged.neoforge.model.data.ModelProperty;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
@@ -29,6 +31,8 @@ import net.dries007.tfc.util.MetalItem;
 //  steps to avoid that, so let's remember this for porting time
 public class IngotPileBlockEntity extends TFCBlockEntity
 {
+    public static final ModelProperty<List<MetalItem>> MODEL_DATA = new ModelProperty<>();
+
     private final List<Entry> entries;
 
     public IngotPileBlockEntity(BlockPos pos, BlockState state)
@@ -36,6 +40,14 @@ public class IngotPileBlockEntity extends TFCBlockEntity
         super(TFCBlockEntities.INGOT_PILE.get(), pos, state);
 
         entries = new ArrayList<>();
+    }
+
+    @Override
+    public ModelData getModelData()
+    {
+        final List<MetalItem> metals = new ArrayList<>(entries.size());
+        for (int i = 0; i < entries.size(); i++) metals.add(getOrCacheMetal(i));
+        return ModelData.of(MODEL_DATA, List.copyOf(metals));
     }
 
     public void addIngot(ItemStack stack)
