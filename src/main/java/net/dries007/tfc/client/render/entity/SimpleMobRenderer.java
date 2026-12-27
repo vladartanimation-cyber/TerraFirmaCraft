@@ -33,6 +33,7 @@ import net.dries007.tfc.common.entities.aquatic.Manatee;
 import net.dries007.tfc.common.entities.aquatic.TFCDolphin;
 import net.dries007.tfc.common.entities.aquatic.TFCTurtle;
 import net.dries007.tfc.common.entities.prey.Pest;
+import net.dries007.tfc.common.entities.prey.WildAnimal;
 import net.dries007.tfc.common.entities.prey.Prey;
 import net.dries007.tfc.common.entities.predator.Predator;
 import net.dries007.tfc.common.entities.livestock.pet.Dog;
@@ -75,6 +76,7 @@ public class SimpleMobRenderer<T extends Mob, M extends EntityModel<? super TFCA
         state.isInWaterOrBubble = entity.isInWaterOrBubble();
         state.isAggressive = entity.isAggressive();
         state.isMovingOnLand = EntityHelpers.isMovingOnLand(entity);
+        state.isMale = entity instanceof WildAnimal wildAnimal && wildAnimal.isMale();
         state.isSitting = entity.getPose() == Pose.SITTING;
         state.landSpeed = (float) entity.getDeltaMovement().lengthSqr() * 80f;
 

@@ -23,6 +23,8 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
+
 import net.dries007.tfc.common.entities.predator.AmphibiousPredator;
 
 public class CrocodileModel extends HierarchicalAnimatedModel<AmphibiousPredator>
@@ -97,27 +99,28 @@ public class CrocodileModel extends HierarchicalAnimatedModel<AmphibiousPredator
     }
 
     @Override
-    public void setupAnim(AmphibiousPredator predator, float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw, float headPitch)
+    public void setupAnim(TFCAnimalRenderState state)
     {
-        super.setupAnim(predator, limbSwing, limbSwingAmount, ageInTicks, headYaw, headPitch);
-
-        if (predator.sleepingAnimation.isStarted())
+        super.setupAnim(state);
+        final float limbSwing = state.walkAnimationPos;
+        final float limbSwingAmount = state.walkAnimationSpeed;
+        if (state.sleepingAnimation.isStarted())
         {
-            this.animate(predator.sleepingAnimation, SLEEP, ageInTicks);
+            this.animate(state.sleepingAnimation, SLEEP, state.ageInTicks);
         }
         else
         {
-            if (predator.isInWaterOrBubble())
+            if (state.isInWaterOrBubble)
             {
                 this.animateWalk(SWIM, limbSwing, limbSwingAmount, 1f, 2.5f);
-                this.animate(predator.attackingAnimation, BITE_ROLL, ageInTicks);
+                this.animate(state.attackingAnimation, BITE_ROLL, state.ageInTicks);
             }
             else
             {
                 this.animateWalk(WALK, limbSwing, limbSwingAmount, 1f, 2.5f);
-                this.animate(predator.attackingAnimation, BITE, ageInTicks);
+                this.animate(state.attackingAnimation, BITE, state.ageInTicks);
             }
-            head.yRot = headYaw * Mth.PI / 180F;
+            head.yRot = state.yRot * Mth.PI / 180F;
         }
     }
 

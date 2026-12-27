@@ -18,11 +18,9 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.memory.MemoryStatus;
 
-import net.dries007.tfc.common.TFCTags;
-import net.dries007.tfc.common.entities.EntityHelpers;
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
+
 import net.dries007.tfc.common.entities.predator.Predator;
 
 public class GrizzlyBearModel extends HierarchicalAnimatedModel<Predator>
@@ -657,38 +655,39 @@ public class GrizzlyBearModel extends HierarchicalAnimatedModel<Predator>
     }
 
     @Override
-    public void setupAnim(Predator predator, float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw, float headPitch)
+    public void setupAnim(TFCAnimalRenderState state)
     {
-        super.setupAnim(predator, limbSwing, limbSwingAmount, ageInTicks, headYaw, headPitch);
-
-        if (predator.sleepingAnimation.isStarted())
+        super.setupAnim(state);
+        final float limbSwing = state.walkAnimationPos;
+        final float limbSwingAmount = state.walkAnimationSpeed;
+        if (state.sleepingAnimation.isStarted())
         {
-            this.animate(predator.sleepingAnimation, GRIZZLY_BEAR_SLEEP, ageInTicks);
+            this.animate(state.sleepingAnimation, GRIZZLY_BEAR_SLEEP, state.ageInTicks);
         }
-        else if (predator.getBlockStateOn().is(TFCTags.Blocks.BEAR_CRAWLS_ON))
+        else if (state.bearCrawlsOn)
         {
             this.animateWalk(GRIZZLY_BEAR_CRAWL, limbSwing, limbSwingAmount, 2.5f, 3f);
         }
         else
         {
-            if (predator.isInWaterOrBubble())
+            if (state.isInWaterOrBubble)
             {
                 this.animateWalk(GRIZZLY_BEAR_SWIM, limbSwing, limbSwingAmount, 4f, 6f);
             }
             else
             {
-                if ((predator.isAggressive() || predator.getBrain().checkMemory(MemoryModuleType.HURT_BY_ENTITY, MemoryStatus.VALUE_PRESENT)) && EntityHelpers.isMovingOnLand(predator))
+                if ((state.isAggressive || state.hurtByEntity) && state.isMovingOnLand)
                 {
-                    animateWalk(GRIZZLY_BEAR_RUN, limbSwing, limbSwingAmount, 4f, 6f);
+                    this.animateWalk(GRIZZLY_BEAR_RUN, limbSwing, limbSwingAmount, 4f, 6f);
                 }
                 else
                 {
-                    animateWalk(GRIZZLY_BEAR_WALK, limbSwing, limbSwingAmount, 4f, 6f);
+                    this.animateWalk(GRIZZLY_BEAR_WALK, limbSwing, limbSwingAmount, 4f, 6f);
                 }
-                this.animate(predator.attackingAnimation, GRIZZLY_BEAR_ATTACK, ageInTicks);
+                this.animate(state.attackingAnimation, GRIZZLY_BEAR_ATTACK, state.ageInTicks);
             }
-            head.xRot = headPitch * Mth.PI / 180F;
-            head.yRot = headYaw * Mth.PI / 180F;
+            head.xRot = state.xRot * Mth.PI / 180F;
+            head.yRot = state.yRot * Mth.PI / 180F;
         }
     }
 }

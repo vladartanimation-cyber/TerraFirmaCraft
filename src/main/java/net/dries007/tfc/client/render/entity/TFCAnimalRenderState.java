@@ -35,6 +35,7 @@ public class TFCAnimalRenderState extends LivingEntityRenderState
     public float flapSpeed;
 
     public boolean hasProduct;
+    public boolean isMale;
     public boolean displayMaleCharacteristics;
     public boolean displayFemaleCharacteristics;
     public boolean hasDogOwner;

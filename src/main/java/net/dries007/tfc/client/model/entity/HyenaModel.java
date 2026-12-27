@@ -23,7 +23,8 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 
-import net.dries007.tfc.common.entities.EntityHelpers;
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
+
 import net.dries007.tfc.common.entities.ai.predator.PackPredator;
 
 public class HyenaModel extends HierarchicalAnimatedModel<PackPredator>
@@ -83,35 +84,36 @@ public class HyenaModel extends HierarchicalAnimatedModel<PackPredator>
     }
 
     @Override
-    public void setupAnim(PackPredator predator, float limbSwing, float limbSwingAmount, float ageInTicks, float yaw, float pitch)
+    public void setupAnim(TFCAnimalRenderState state)
     {
-        super.setupAnim(predator, limbSwing, limbSwingAmount, ageInTicks, yaw, pitch);
-
-        if (predator.sleepingAnimation.isStarted())
+        super.setupAnim(state);
+        final float limbSwing = state.walkAnimationPos;
+        final float limbSwingAmount = state.walkAnimationSpeed;
+        if (state.sleepingAnimation.isStarted())
         {
-            this.animate(predator.sleepingAnimation, HYENA_SLEEP, ageInTicks);
+            this.animate(state.sleepingAnimation, HYENA_SLEEP, state.ageInTicks);
         }
         else
         {
-            if (predator.isInWaterOrBubble())
+            if (state.isInWaterOrBubble)
             {
                 this.animateWalk(DirewolfModel.DIREWOLF_RUN, limbSwing, limbSwingAmount, 1f, 2.5f);
             }
             else
             {
-                if (predator.isAggressive() && EntityHelpers.isMovingOnLand(predator))
+                if (state.isAggressive && state.isMovingOnLand)
                 {
-                    animateWalk(DirewolfModel.DIREWOLF_RUN, limbSwing, limbSwingAmount, 1f, 2.5f);
+                    this.animateWalk(DirewolfModel.DIREWOLF_RUN, limbSwing, limbSwingAmount, 1f, 2.5f);
                 }
                 else
                 {
-                    animateWalk(DirewolfModel.DIREWOLF_WALK, limbSwing, limbSwingAmount, 2.5f, 2.5f);
+                    this.animateWalk(DirewolfModel.DIREWOLF_WALK, limbSwing, limbSwingAmount, 2.5f, 2.5f);
                 }
-                this.animate(predator.attackingAnimation, DirewolfModel.DIREWOLF_ATTACK, ageInTicks);
+                this.animate(state.attackingAnimation, DirewolfModel.DIREWOLF_ATTACK, state.ageInTicks);
             }
-            head.xRot = pitch * Mth.PI / 180F;
-            head.yRot = yaw * Mth.PI / 360F;
-            neck.yRot = yaw * Mth.PI / 360F;
+            head.xRot = state.xRot * Mth.PI / 180F;
+            head.yRot = state.yRot * Mth.PI / 360F;
+            neck.yRot = state.yRot * Mth.PI / 360F;
         }
     }
 

@@ -9,7 +9,8 @@ package net.dries007.tfc.client.model.entity;
 import net.minecraft.client.animation.AnimationDefinition;
 import net.minecraft.client.model.geom.ModelPart;
 
-import net.dries007.tfc.common.entities.EntityHelpers;
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
+
 import net.dries007.tfc.common.entities.predator.FelinePredator;
 
 public class FelinePredatorModel<E extends FelinePredator> extends HierarchicalAnimatedModel<E>
@@ -29,19 +30,19 @@ public class FelinePredatorModel<E extends FelinePredator> extends HierarchicalA
     }
 
     @Override
-    public void setupAnim(E predator, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch)
+    public void setupAnim(TFCAnimalRenderState state)
     {
-        super.setupAnim(predator, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-
-        if (predator.sleepingAnimation.isStarted())
+        super.setupAnim(state);
+        final float limbSwing = state.walkAnimationPos;
+        final float limbSwingAmount = state.walkAnimationSpeed;
+        if (state.sleepingAnimation.isStarted())
         {
             setupSleeping();
-            this.animate(predator.sleepingAnimation, sleep, ageInTicks);
+            this.animate(state.sleepingAnimation, sleep, state.ageInTicks);
         }
         else
         {
-            // swimming is animated as walking. animations can be swapped with no consequences!
-            if (predator.isInWaterOrBubble() || !predator.isAggressive() || !EntityHelpers.isMovingOnLand(predator))
+            if (state.isInWaterOrBubble || !state.isAggressive || !state.isMovingOnLand)
             {
                 this.animateWalk(walk, limbSwing, limbSwingAmount, 2.5f, 2.5f);
             }
@@ -49,8 +50,8 @@ public class FelinePredatorModel<E extends FelinePredator> extends HierarchicalA
             {
                 this.animateWalk(run, limbSwing, limbSwingAmount, 1f, 2.5f);
             }
-            this.animate(predator.attackingAnimation, attack, ageInTicks);
-            setupHeadRotations(netHeadYaw, headPitch);
+            this.animate(state.attackingAnimation, attack, state.ageInTicks);
+            setupHeadRotations(state.yRot, state.xRot);
         }
     }
 
