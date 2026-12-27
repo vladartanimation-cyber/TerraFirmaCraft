@@ -81,7 +81,7 @@ public class KrummholzBlock extends ExtendedBlock
             level.setBlockAndUpdate(pos, state.cycle(SNOWY));
             stack.shrink(1);
             Helpers.playPlaceSound(player, level, pos, BlockSoundSets.SNOW);
-            return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+            return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }

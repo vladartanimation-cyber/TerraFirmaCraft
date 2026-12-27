@@ -63,7 +63,7 @@ public class TFCCandleCakeBlock extends AbstractCandleBlock implements IForgeBlo
         if (hitResult.getLocation().y - hitResult.getBlockPos().getY() > 0.5D && player.getItemInHand(hand).isEmpty() && state.getValue(LIT))
         {
             extinguish(player, state, level, pos);
-            return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+            return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
         else
         {

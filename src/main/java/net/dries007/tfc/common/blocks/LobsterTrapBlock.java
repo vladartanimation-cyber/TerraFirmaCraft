@@ -57,7 +57,7 @@ public class LobsterTrapBlock extends DeviceBlock implements IFluidLoggable
     {
         if (Helpers.isItem(stack, TFCTags.Items.LOBSTER_BAIT) && state.getValue(TRAP) == TrapState.OPEN)
         {
-            if (!level.isClientSide)
+            if (!level.isClientSide())
             {
                 level.getBlockEntity(pos, TFCBlockEntities.LOBSTER_TRAP.get()).ifPresent(trap -> trap.tryBait(player, stack));
             }
@@ -74,7 +74,7 @@ public class LobsterTrapBlock extends DeviceBlock implements IFluidLoggable
         {
             return InteractionResult.PASS;
         }
-        if (!level.isClientSide)
+        if (!level.isClientSide())
         {
             level.getBlockEntity(pos, TFCBlockEntities.LOBSTER_TRAP.get()).ifPresent(trap -> trap.takeContents(player));
         }
