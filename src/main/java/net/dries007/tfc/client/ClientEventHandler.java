@@ -67,6 +67,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
@@ -74,8 +75,8 @@ import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
 import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+
+
 import net.neoforged.neoforge.client.event.RegisterPresetEditorsEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
@@ -298,6 +299,11 @@ import static net.dries007.tfc.common.blocks.wood.Wood.BlockType.*;
 
 public final class ClientEventHandler
 {
+    private static final DependentDeferredRegister.MenuScreen MENU_SCREENS = DependentDeferredRegister.createMenuScreens(TerraFirmaCraft.MOD_ID);
+    private static final DependentDeferredRegister.EntityRenderers ENTITY_RENDERERS = DependentDeferredRegister.createEntityRenderers(TerraFirmaCraft.MOD_ID);
+    private static final DependentDeferredRegister.BlockEntityRenderers BLOCK_ENTITY_RENDERERS = DependentDeferredRegister.createBlockEntityRenderers(TerraFirmaCraft.MOD_ID);
+    private static final DependentDeferredRegister.ParticleProviders PARTICLE_PROVIDERS = DependentDeferredRegister.createParticleProviders(TerraFirmaCraft.MOD_ID);
+
     /**
      * Texture locations for both vanilla and TFC fluid textures
      */
@@ -316,19 +322,24 @@ public final class ClientEventHandler
     public static void init(ModContainer mod, IEventBus bus)
     {
         bus.addListener(ClientEventHandler::clientSetup);
-        bus.addListener(ClientEventHandler::registerMenuScreens);
         bus.addListener(ClientEventHandler::registerModelLoaders);
         bus.addListener(ClientEventHandler::registerSpecialModels);
         bus.addListener(ClientEventHandler::registerColorHandlerBlocks);
         bus.addListener(ClientEventHandler::registerColorHandlerItems);
         bus.addListener(ClientEventHandler::registerColorResolvers);
-        bus.addListener(ClientEventHandler::registerParticleFactories);
         bus.addListener(ClientEventHandler::registerClientReloadListeners);
-        bus.addListener(ClientEventHandler::registerEntityRenderers);
         bus.addListener(ClientEventHandler::registerTooltipFactories);
         bus.addListener(ClientEventHandler::registerKeyBindings);
         bus.addListener(ClientEventHandler::registerLayerDefinitions);
         bus.addListener(ClientEventHandler::registerPresetEditors);
+        registerMenuScreens();
+        registerEntityRenderers();
+        registerParticleFactories();
+        MENU_SCREENS.register(bus);
+        ENTITY_RENDERERS.register(bus);
+        BLOCK_ENTITY_RENDERERS.register(bus);
+        PARTICLE_PROVIDERS.register(bus);
+
         bus.addListener(ClientEventHandler::registerExtensions);
         bus.addListener(ClientEventHandler::registerFluidModels);
         bus.addListener(ClientEventHandler::registerDimensionEffects);
@@ -556,33 +567,33 @@ public final class ClientEventHandler
         ItemProperties.register(item.asItem(), SEALED, (stack, level, entity, unused) -> stack.has(type) && predicate.test(stack.get(type)) ? 1.0f : 0f);
     }
 
-    public static void registerMenuScreens(RegisterMenuScreensEvent event)
+    private static void registerMenuScreens()
     {
-        event.register(TFCContainerTypes.CALENDAR.get(), CalendarScreen::new);
-        event.register(TFCContainerTypes.NUTRITION.get(), NutritionScreen::new);
-        event.register(TFCContainerTypes.CLIMATE.get(), ClimateScreen::new);
-        event.register(TFCContainerTypes.SALAD.get(), SaladScreen::new);
-        event.register(TFCContainerTypes.WORKBENCH.get(), CraftingScreen::new);
-        event.register(TFCContainerTypes.FIREPIT.get(), FirepitScreen::new);
-        event.register(TFCContainerTypes.GRILL.get(), GrillScreen::new);
-        event.register(TFCContainerTypes.POT.get(), PotScreen::new);
-        event.register(TFCContainerTypes.POWDERKEG.get(), PowderkegScreen::new);
-        event.register(TFCContainerTypes.CHARCOAL_FORGE.get(), CharcoalForgeScreen::new);
-        event.register(TFCContainerTypes.FIREBOX.get(), FireboxScreen::new);
-        event.register(TFCContainerTypes.NEST_BOX.get(), NestBoxScreen::new);
-        event.register(TFCContainerTypes.CRUCIBLE.get(), CrucibleScreen::new);
-        event.register(TFCContainerTypes.BARREL.get(), BarrelScreen::new);
-        event.register(TFCContainerTypes.ANVIL.get(), AnvilScreen::new);
-        event.register(TFCContainerTypes.ANVIL_PLAN.get(), AnvilPlanScreen::new);
-        event.register(TFCContainerTypes.BLAST_FURNACE.get(), BlastFurnaceScreen::new);
-        event.register(TFCContainerTypes.CHEST_9x2.get(), ContainerScreen::new);
-        event.register(TFCContainerTypes.CHEST_9x4.get(), ContainerScreen::new);
-        event.register(TFCContainerTypes.KNAPPING.get(), KnappingScreen::new);
-        event.register(TFCContainerTypes.SMALL_VESSEL_INVENTORY.get(), SmallVesselInventoryScreen::new);
-        event.register(TFCContainerTypes.MOLD_LIKE_ALLOY.get(), MoldLikeAlloyScreen::new);
-        event.register(TFCContainerTypes.LARGE_VESSEL.get(), LargeVesselScreen::new);
-        event.register(TFCContainerTypes.SCRIBING_TABLE.get(), ScribingTableScreen::new);
-        event.register(TFCContainerTypes.SEWING_TABLE.get(), SewingTableScreen::new);
+        MENU_SCREENS.registerScreen(TFCContainerTypes.CALENDAR.holder(), CalendarScreen::new);
+        MENU_SCREENS.registerScreen(TFCContainerTypes.NUTRITION.holder(), NutritionScreen::new);
+        MENU_SCREENS.registerScreen(TFCContainerTypes.CLIMATE.holder(), ClimateScreen::new);
+        MENU_SCREENS.registerScreen(TFCContainerTypes.SALAD.holder(), SaladScreen::new);
+        MENU_SCREENS.registerScreen(TFCContainerTypes.WORKBENCH.holder(), CraftingScreen::new);
+        MENU_SCREENS.registerScreen(TFCContainerTypes.FIREPIT.holder(), FirepitScreen::new);
+        MENU_SCREENS.registerScreen(TFCContainerTypes.GRILL.holder(), GrillScreen::new);
+        MENU_SCREENS.registerScreen(TFCContainerTypes.POT.holder(), PotScreen::new);
+        MENU_SCREENS.registerScreen(TFCContainerTypes.POWDERKEG.holder(), PowderkegScreen::new);
+        MENU_SCREENS.registerScreen(TFCContainerTypes.CHARCOAL_FORGE.holder(), CharcoalForgeScreen::new);
+        MENU_SCREENS.registerScreen(TFCContainerTypes.FIREBOX.holder(), FireboxScreen::new);
+        MENU_SCREENS.registerScreen(TFCContainerTypes.NEST_BOX.holder(), NestBoxScreen::new);
+        MENU_SCREENS.registerScreen(TFCContainerTypes.CRUCIBLE.holder(), CrucibleScreen::new);
+        MENU_SCREENS.registerScreen(TFCContainerTypes.BARREL.holder(), BarrelScreen::new);
+        MENU_SCREENS.registerScreen(TFCContainerTypes.ANVIL.holder(), AnvilScreen::new);
+        MENU_SCREENS.registerScreen(TFCContainerTypes.ANVIL_PLAN.holder(), AnvilPlanScreen::new);
+        MENU_SCREENS.registerScreen(TFCContainerTypes.BLAST_FURNACE.holder(), BlastFurnaceScreen::new);
+        MENU_SCREENS.registerScreen(TFCContainerTypes.CHEST_9x2.holder(), ContainerScreen::new);
+        MENU_SCREENS.registerScreen(TFCContainerTypes.CHEST_9x4.holder(), ContainerScreen::new);
+        MENU_SCREENS.registerScreen(TFCContainerTypes.KNAPPING.holder(), KnappingScreen::new);
+        MENU_SCREENS.registerScreen(TFCContainerTypes.SMALL_VESSEL_INVENTORY.holder(), SmallVesselInventoryScreen::new);
+        MENU_SCREENS.registerScreen(TFCContainerTypes.MOLD_LIKE_ALLOY.holder(), MoldLikeAlloyScreen::new);
+        MENU_SCREENS.registerScreen(TFCContainerTypes.LARGE_VESSEL.holder(), LargeVesselScreen::new);
+        MENU_SCREENS.registerScreen(TFCContainerTypes.SCRIBING_TABLE.holder(), ScribingTableScreen::new);
+        MENU_SCREENS.registerScreen(TFCContainerTypes.SEWING_TABLE.holder(), SewingTableScreen::new);
     }
 
     public static void registerTooltipFactories(RegisterClientTooltipComponentFactoriesEvent event)
@@ -597,149 +608,149 @@ public final class ClientEventHandler
         event.register(TFCKeyBindings.STACK_FOOD);
     }
 
-    public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event)
+    private static void registerEntityRenderers()
     {
         // Entities
-        event.registerEntityRenderer(TFCEntities.FALLING_BLOCK.get(), FallingBlockRenderer::new);
-        event.registerEntityRenderer(TFCEntities.FISHING_BOBBER.get(), TFCFishingHookRenderer::new);
-        event.registerEntityRenderer(TFCEntities.THROWN_JAVELIN.get(), ThrownJavelinRenderer::new);
-        event.registerEntityRenderer(TFCEntities.GLOW_ARROW.get(), GlowArrowRenderer::new);
-        event.registerEntityRenderer(TFCEntities.SEAT.get(), NoopRenderer::new);
-        event.registerEntityRenderer(TFCEntities.ROPE_KNOT.get(), LeashKnotRenderer::new);
-        event.registerEntityRenderer(TFCEntities.CHEST_MINECART.get(), ctx -> new MinecartRenderer<>(ctx, RenderHelpers.layerId("chest_minecart")));
-        event.registerEntityRenderer(TFCEntities.HOLDING_MINECART.get(), ctx -> new MinecartRenderer<>(ctx, RenderHelpers.layerId("holding_minecart")));
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.FALLING_BLOCK.holder(), FallingBlockRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.FISHING_BOBBER.holder(), TFCFishingHookRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.THROWN_JAVELIN.holder(), ThrownJavelinRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.GLOW_ARROW.holder(), GlowArrowRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.SEAT.holder(), NoopRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.ROPE_KNOT.holder(), LeashKnotRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.CHEST_MINECART.holder(), ctx -> new MinecartRenderer<>(ctx, RenderHelpers.layerId("chest_minecart")));
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.HOLDING_MINECART.holder(), ctx -> new MinecartRenderer<>(ctx, RenderHelpers.layerId("holding_minecart")));
         for (Wood wood : Wood.VALUES)
         {
-            event.registerEntityRenderer(TFCEntities.BOATS.get(wood).get(), ctx -> new TFCBoatRenderer(ctx, wood.getSerializedName()));
-            event.registerEntityRenderer(TFCEntities.CHEST_BOATS.get(wood).get(), ctx -> new TFCChestBoatRenderer(ctx, wood.getSerializedName()));
+            ENTITY_RENDERERS.registerRenderer(TFCEntities.BOATS.get(wood).holder(), ctx -> new TFCBoatRenderer(ctx, wood.getSerializedName()));
+            ENTITY_RENDERERS.registerRenderer(TFCEntities.CHEST_BOATS.get(wood).holder(), ctx -> new TFCChestBoatRenderer(ctx, wood.getSerializedName()));
         }
-        event.registerEntityRenderer(TFCEntities.COD.get(), TFCCodRenderer::new);
-        event.registerEntityRenderer(TFCEntities.FRESHWATER_FISH.get(Fish.SALMON).get(), TFCSalmonRenderer::new);
-        event.registerEntityRenderer(TFCEntities.FRESHWATER_FISH.get(Fish.LARGEMOUTH_BASS).get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, CodModel::new, "largemouth_bass").flops().build());
-        event.registerEntityRenderer(TFCEntities.FRESHWATER_FISH.get(Fish.SMALLMOUTH_BASS).get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, CodModel::new, "smallmouth_bass").flops().build());
-        event.registerEntityRenderer(TFCEntities.FRESHWATER_FISH.get(Fish.LAKE_TROUT).get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, CodModel::new, "lake_trout").flops().build());
-        event.registerEntityRenderer(TFCEntities.FRESHWATER_FISH.get(Fish.RAINBOW_TROUT).get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, CodModel::new, "rainbow_trout").flops().build());
-        event.registerEntityRenderer(TFCEntities.FRESHWATER_FISH.get(Fish.CRAPPIE).get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, CodModel::new, "crappie").flops().build());
-        event.registerEntityRenderer(TFCEntities.FRESHWATER_FISH.get(Fish.BLUEGILL).get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, BluegillModel::new, "bluegill").flops().build());
-        event.registerEntityRenderer(TFCEntities.FRESHWATER_FISH.get(Fish.NORTHERN_PIKE).get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, NorthernPikeModel::new, "northern_pike").flops().build());
-        event.registerEntityRenderer(TFCEntities.FRESHWATER_FISH.get(Fish.BURBOT).get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, BurbotModel::new, "burbot").flops().build());
-        event.registerEntityRenderer(TFCEntities.FRESHWATER_FISH.get(Fish.ARCTIC_CHAR).get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, ArcticCharModel::new, "arctic_char").flops().build());
-        event.registerEntityRenderer(TFCEntities.FRESHWATER_FISH.get(Fish.MUKSUN).get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, MuksunModel::new, "muksun").flops().build());
-        event.registerEntityRenderer(TFCEntities.FRESHWATER_FISH.get(Fish.TILAPIA).get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, TilapiaModel::new, "tilapia").flops().build());
-        event.registerEntityRenderer(TFCEntities.FRESHWATER_FISH.get(Fish.SPOTTED_GUDGEON).get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, SpottedGudgeonModel::new, "spotted_gudgeon").flops().build());
-        event.registerEntityRenderer(TFCEntities.FRESHWATER_FISH.get(Fish.PEACOCK_BASS).get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, PeacockBassModel::new, "peacock_bass").flops().build());
-        event.registerEntityRenderer(TFCEntities.FRESHWATER_FISH.get(Fish.PACU).get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, PacuModel::new, "pacu").flops().build());
-        event.registerEntityRenderer(TFCEntities.FRESHWATER_FISH.get(Fish.RED_PIRANHA).get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, RedPiranhaModel::new, "red_piranha").flops().build());
-        event.registerEntityRenderer(TFCEntities.TROPICAL_FISH.get(), TFCTropicalFishRenderer::new);
-        event.registerEntityRenderer(TFCEntities.PUFFERFISH.get(), TFCPufferfishRenderer::new);
-        event.registerEntityRenderer(TFCEntities.JELLYFISH.get(), JellyfishRenderer::new);
-        event.registerEntityRenderer(TFCEntities.LOBSTER.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, LobsterModel::new, "lobster").build());
-        event.registerEntityRenderer(TFCEntities.CRAYFISH.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, LobsterModel::new, "crayfish").build());
-        event.registerEntityRenderer(TFCEntities.ISOPOD.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, IsopodModel::new, "isopod").build());
-        event.registerEntityRenderer(TFCEntities.HORSESHOE_CRAB.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, HorseshoeCrabModel::new, "horseshoe_crab").build());
-        event.registerEntityRenderer(TFCEntities.DOLPHIN.get(), DolphinRenderer::new);
-        event.registerEntityRenderer(TFCEntities.ORCA.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, OrcaModel::new, "orca").build());
-        event.registerEntityRenderer(TFCEntities.MANATEE.get(), ctx -> new SimpleMobRenderer.Builder<Manatee, ManateeModel>(ctx, ManateeModel::new, "manatee").texture(e -> e.hasAlgae() ? MANATEE_ALGAE : MANATEE).build());
-        event.registerEntityRenderer(TFCEntities.TURTLE.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, TFCTurtleModel::new, "turtle").build());
-        event.registerEntityRenderer(TFCEntities.POND_TURTLE.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, PondTurtleModel::new, "pond_turtle").build());
-        event.registerEntityRenderer(TFCEntities.PENGUIN.get(), PenguinRenderer::new);
-        event.registerEntityRenderer(TFCEntities.LEOPARD_SEAL.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, LeopardSealModel::new, "seal").build());
-        event.registerEntityRenderer(TFCEntities.FROG.get(), FrogRenderer::new);
-        event.registerEntityRenderer(TFCEntities.POLAR_BEAR.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, PolarBearModel::new, "polar_bear").shadow(0.9f).build());
-        event.registerEntityRenderer(TFCEntities.GRIZZLY_BEAR.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, GrizzlyBearModel::new, "grizzly_bear").shadow(0.9f).scale(1.1f).build());
-        event.registerEntityRenderer(TFCEntities.BLACK_BEAR.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, BlackBearModel::new, "black_bear").shadow(0.9f).scale(0.9f).build());
-        event.registerEntityRenderer(TFCEntities.COUGAR.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, CougarModel::new, "cougar").shadow(0.8f).build());
-        event.registerEntityRenderer(TFCEntities.PANTHER.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, CougarModel::new, "panther").shadow(0.8f).build());
-        event.registerEntityRenderer(TFCEntities.LION.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, LionModel::new, "lion").shadow(0.8f).build());
-        event.registerEntityRenderer(TFCEntities.SABERTOOTH.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, SabertoothModel::new, "sabertooth").shadow(0.8f).build());
-        event.registerEntityRenderer(TFCEntities.TIGER.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, TigerModel::new, "tiger").shadow(0.8f).build());
-        event.registerEntityRenderer(TFCEntities.CROCODILE.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, CrocodileModel::new, "crocodile").shadow(0.8f).build());
-        event.registerEntityRenderer(TFCEntities.WOLF.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, TFCWolfModel::new, "wolf").shadow(0.5f).scale(1.1f).build());
-        event.registerEntityRenderer(TFCEntities.HYENA.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, HyenaModel::new, "hyena").shadow(0.5f).scale(1.1f).build());
-        event.registerEntityRenderer(TFCEntities.DIREWOLF.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, DirewolfModel::new, "direwolf").shadow(0.9f).build());
-        event.registerEntityRenderer(TFCEntities.SQUID.get(), ctx -> new TFCSquidRenderer<>(ctx, new SquidModel<>(RenderHelpers.bakeSimple(ctx, "squid"))));
-        event.registerEntityRenderer(TFCEntities.OCTOPOTEUTHIS.get(), ctx -> new OctopoteuthisRenderer(ctx, new SquidModel<>(RenderHelpers.bakeSimple(ctx, "glow_squid"))));
-        event.registerEntityRenderer(TFCEntities.PIG.get(), ctx -> new AnimalRenderer<>(ctx, new TFCPigModel<>(RenderHelpers.bakeSimple(ctx, "pig")), "pig"));
-        event.registerEntityRenderer(TFCEntities.COW.get(), ctx -> new AnimalRenderer<>(ctx, new TFCCowModel(RenderHelpers.bakeSimple(ctx, "cow")), "cow"));
-        event.registerEntityRenderer(TFCEntities.GOAT.get(), ctx -> new AnimalRenderer<>(ctx, new TFCGoatModel(RenderHelpers.bakeSimple(ctx, "goat")), "goat"));
-        event.registerEntityRenderer(TFCEntities.YAK.get(), ctx -> new AnimalRenderer<>(ctx, new YakModel(RenderHelpers.bakeSimple(ctx, "yak")), "yak"));
-        event.registerEntityRenderer(TFCEntities.ALPACA.get(), ctx -> new AnimalRenderer<>(ctx, new AlpacaModel(RenderHelpers.bakeSimple(ctx, "alpaca")), "alpaca"));
-        event.registerEntityRenderer(TFCEntities.SHEEP.get(), ctx -> new AnimalRenderer<>(ctx, new TFCSheepModel(RenderHelpers.bakeSimple(ctx, "sheep")), "sheep"));
-        event.registerEntityRenderer(TFCEntities.MUSK_OX.get(), ctx -> new AnimalRenderer<>(ctx, new MuskOxModel(RenderHelpers.bakeSimple(ctx, "musk_ox")), "musk_ox"));
-        event.registerEntityRenderer(TFCEntities.CHICKEN.get(), ctx -> new OviparousRenderer<>(ctx, new TFCChickenModel(RenderHelpers.bakeSimple(ctx, "chicken")), "chicken", "rooster", "chick"));
-        event.registerEntityRenderer(TFCEntities.DUCK.get(), ctx -> new OviparousRenderer<>(ctx, new DuckModel(RenderHelpers.bakeSimple(ctx, "duck")), "duck", "drake", "duckling"));
-        event.registerEntityRenderer(TFCEntities.QUAIL.get(), ctx -> new OviparousRenderer<>(ctx, new QuailModel(RenderHelpers.bakeSimple(ctx, "quail")), "quail", "quail_male", "quail_chick"));
-        event.registerEntityRenderer(TFCEntities.RABBIT.get(), RabbitRenderer::new);
-        event.registerEntityRenderer(TFCEntities.FOX.get(), FoxRenderer::new);
-        event.registerEntityRenderer(TFCEntities.PANDA.get(), PandaRenderer::new);
-        event.registerEntityRenderer(TFCEntities.OCELOT.get(), OcelotRenderer::new);
-        event.registerEntityRenderer(TFCEntities.BONGO.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, BongoModel::new, "bongo").shadow(0.6f).build());
-        event.registerEntityRenderer(TFCEntities.CARIBOU.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, CaribouModel::new, "caribou").shadow(0.6f).build());
-        event.registerEntityRenderer(TFCEntities.DEER.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, DeerModel::new, "deer").shadow(0.6f).hasBabyTexture().build());
-        event.registerEntityRenderer(TFCEntities.GAZELLE.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, GazelleModel::new, "gazelle").shadow(0.6f).build());
-        event.registerEntityRenderer(TFCEntities.GROUSE.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, GrouseModel::new, "grouse").shadow(0.5f).texture(e -> RenderHelpers.getGenderedTexture(e, "grouse")).build());
-        event.registerEntityRenderer(TFCEntities.PHEASANT.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, PheasantModel::new, "pheasant").shadow(0.5f).texture(e -> RenderHelpers.getGenderedTexture(e, "pheasant")).build());
-        event.registerEntityRenderer(TFCEntities.TURKEY.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, TurkeyModel::new, "turkey").shadow(0.5f).texture(e -> RenderHelpers.getGenderedTexture(e, "turkey")).build());
-        event.registerEntityRenderer(TFCEntities.PEAFOWL.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, PeafowlModel::new, "peafowl").shadow(0.5f).texture(e -> RenderHelpers.getGenderedTexture(e, "peafowl")).build());
-        event.registerEntityRenderer(TFCEntities.MULE.get(), ctx -> new TFCChestedHorseRenderer<>(ctx, 0.92F, RenderHelpers.layerId("mule"), "mule"));
-        event.registerEntityRenderer(TFCEntities.DONKEY.get(), ctx -> new TFCChestedHorseRenderer<>(ctx, 0.87F, RenderHelpers.layerId("donkey"), "donkey"));
-        event.registerEntityRenderer(TFCEntities.HORSE.get(), TFCHorseRenderer::new);
-        event.registerEntityRenderer(TFCEntities.DROMEDARY_CAMEL.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, CamelModel::new, "dromedary_camel").shadow(0.7f).texture((e) -> Identifier.withDefaultNamespace("textures/entity/camel/camel.png")).build());
-        event.registerEntityRenderer(TFCEntities.BACTRIAN_CAMEL.get(), ctx -> new BactrianCamelRenderer<>(ctx, new BactrianCamelModel(RenderHelpers.bakeSimple(ctx, "bactrian_camel")), 0.6F));
-        event.registerEntityRenderer(TFCEntities.RAT.get(), RatRenderer::new);
-        event.registerEntityRenderer(TFCEntities.JERBOA.get(), JerboaRenderer::new);
-        event.registerEntityRenderer(TFCEntities.LEMMING.get(), LemmingRenderer::new);
-        event.registerEntityRenderer(TFCEntities.MONGOOSE.get(), MongooseRenderer::new);
-        event.registerEntityRenderer(TFCEntities.CAT.get(), TFCCatRenderer::new);
-        event.registerEntityRenderer(TFCEntities.DOG.get(), DogRenderer::new);
-        event.registerEntityRenderer(TFCEntities.BOAR.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, BoarModel::new, "boar").build());
-        event.registerEntityRenderer(TFCEntities.WILDEBEEST.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, WildebeestModel::new, "wildebeest").build());
-        event.registerEntityRenderer(TFCEntities.MOOSE.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, MooseModel::new, "moose").shadow(1.0f).scale(0.8f).build());
-        event.registerEntityRenderer(TFCEntities.BISON.get(), ctx -> new SimpleMobRenderer.Builder<>(ctx, BisonModel::new, "bison").build());
-        event.registerEntityRenderer(TFCEntities.ARMADILLO.get(), ArmadilloRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.COD.holder(), TFCCodRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.FRESHWATER_FISH.get(Fish.SALMON).holder(), TFCSalmonRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.FRESHWATER_FISH.get(Fish.LARGEMOUTH_BASS).holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, CodModel::new, "largemouth_bass").flops().build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.FRESHWATER_FISH.get(Fish.SMALLMOUTH_BASS).holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, CodModel::new, "smallmouth_bass").flops().build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.FRESHWATER_FISH.get(Fish.LAKE_TROUT).holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, CodModel::new, "lake_trout").flops().build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.FRESHWATER_FISH.get(Fish.RAINBOW_TROUT).holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, CodModel::new, "rainbow_trout").flops().build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.FRESHWATER_FISH.get(Fish.CRAPPIE).holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, CodModel::new, "crappie").flops().build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.FRESHWATER_FISH.get(Fish.BLUEGILL).holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, BluegillModel::new, "bluegill").flops().build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.FRESHWATER_FISH.get(Fish.NORTHERN_PIKE).holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, NorthernPikeModel::new, "northern_pike").flops().build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.FRESHWATER_FISH.get(Fish.BURBOT).holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, BurbotModel::new, "burbot").flops().build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.FRESHWATER_FISH.get(Fish.ARCTIC_CHAR).holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, ArcticCharModel::new, "arctic_char").flops().build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.FRESHWATER_FISH.get(Fish.MUKSUN).holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, MuksunModel::new, "muksun").flops().build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.FRESHWATER_FISH.get(Fish.TILAPIA).holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, TilapiaModel::new, "tilapia").flops().build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.FRESHWATER_FISH.get(Fish.SPOTTED_GUDGEON).holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, SpottedGudgeonModel::new, "spotted_gudgeon").flops().build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.FRESHWATER_FISH.get(Fish.PEACOCK_BASS).holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, PeacockBassModel::new, "peacock_bass").flops().build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.FRESHWATER_FISH.get(Fish.PACU).holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, PacuModel::new, "pacu").flops().build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.FRESHWATER_FISH.get(Fish.RED_PIRANHA).holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, RedPiranhaModel::new, "red_piranha").flops().build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.TROPICAL_FISH.holder(), TFCTropicalFishRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.PUFFERFISH.holder(), TFCPufferfishRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.JELLYFISH.holder(), JellyfishRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.LOBSTER.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, LobsterModel::new, "lobster").build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.CRAYFISH.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, LobsterModel::new, "crayfish").build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.ISOPOD.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, IsopodModel::new, "isopod").build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.HORSESHOE_CRAB.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, HorseshoeCrabModel::new, "horseshoe_crab").build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.DOLPHIN.holder(), DolphinRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.ORCA.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, OrcaModel::new, "orca").build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.MANATEE.holder(), ctx -> new SimpleMobRenderer.Builder<Manatee, ManateeModel>(ctx, ManateeModel::new, "manatee").texture(e -> e.hasAlgae() ? MANATEE_ALGAE : MANATEE).build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.TURTLE.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, TFCTurtleModel::new, "turtle").build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.POND_TURTLE.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, PondTurtleModel::new, "pond_turtle").build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.PENGUIN.holder(), PenguinRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.LEOPARD_SEAL.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, LeopardSealModel::new, "seal").build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.FROG.holder(), FrogRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.POLAR_BEAR.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, PolarBearModel::new, "polar_bear").shadow(0.9f).build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.GRIZZLY_BEAR.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, GrizzlyBearModel::new, "grizzly_bear").shadow(0.9f).scale(1.1f).build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.BLACK_BEAR.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, BlackBearModel::new, "black_bear").shadow(0.9f).scale(0.9f).build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.COUGAR.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, CougarModel::new, "cougar").shadow(0.8f).build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.PANTHER.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, CougarModel::new, "panther").shadow(0.8f).build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.LION.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, LionModel::new, "lion").shadow(0.8f).build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.SABERTOOTH.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, SabertoothModel::new, "sabertooth").shadow(0.8f).build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.TIGER.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, TigerModel::new, "tiger").shadow(0.8f).build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.CROCODILE.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, CrocodileModel::new, "crocodile").shadow(0.8f).build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.WOLF.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, TFCWolfModel::new, "wolf").shadow(0.5f).scale(1.1f).build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.HYENA.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, HyenaModel::new, "hyena").shadow(0.5f).scale(1.1f).build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.DIREWOLF.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, DirewolfModel::new, "direwolf").shadow(0.9f).build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.SQUID.holder(), ctx -> new TFCSquidRenderer<>(ctx, new SquidModel<>(RenderHelpers.bakeSimple(ctx, "squid"))));
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.OCTOPOTEUTHIS.holder(), ctx -> new OctopoteuthisRenderer(ctx, new SquidModel<>(RenderHelpers.bakeSimple(ctx, "glow_squid"))));
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.PIG.holder(), ctx -> new AnimalRenderer<>(ctx, new TFCPigModel<>(RenderHelpers.bakeSimple(ctx, "pig")), "pig"));
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.COW.holder(), ctx -> new AnimalRenderer<>(ctx, new TFCCowModel(RenderHelpers.bakeSimple(ctx, "cow")), "cow"));
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.GOAT.holder(), ctx -> new AnimalRenderer<>(ctx, new TFCGoatModel(RenderHelpers.bakeSimple(ctx, "goat")), "goat"));
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.YAK.holder(), ctx -> new AnimalRenderer<>(ctx, new YakModel(RenderHelpers.bakeSimple(ctx, "yak")), "yak"));
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.ALPACA.holder(), ctx -> new AnimalRenderer<>(ctx, new AlpacaModel(RenderHelpers.bakeSimple(ctx, "alpaca")), "alpaca"));
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.SHEEP.holder(), ctx -> new AnimalRenderer<>(ctx, new TFCSheepModel(RenderHelpers.bakeSimple(ctx, "sheep")), "sheep"));
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.MUSK_OX.holder(), ctx -> new AnimalRenderer<>(ctx, new MuskOxModel(RenderHelpers.bakeSimple(ctx, "musk_ox")), "musk_ox"));
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.CHICKEN.holder(), ctx -> new OviparousRenderer<>(ctx, new TFCChickenModel(RenderHelpers.bakeSimple(ctx, "chicken")), "chicken", "rooster", "chick"));
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.DUCK.holder(), ctx -> new OviparousRenderer<>(ctx, new DuckModel(RenderHelpers.bakeSimple(ctx, "duck")), "duck", "drake", "duckling"));
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.QUAIL.holder(), ctx -> new OviparousRenderer<>(ctx, new QuailModel(RenderHelpers.bakeSimple(ctx, "quail")), "quail", "quail_male", "quail_chick"));
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.RABBIT.holder(), RabbitRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.FOX.holder(), FoxRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.PANDA.holder(), PandaRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.OCELOT.holder(), OcelotRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.BONGO.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, BongoModel::new, "bongo").shadow(0.6f).build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.CARIBOU.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, CaribouModel::new, "caribou").shadow(0.6f).build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.DEER.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, DeerModel::new, "deer").shadow(0.6f).hasBabyTexture().build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.GAZELLE.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, GazelleModel::new, "gazelle").shadow(0.6f).build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.GROUSE.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, GrouseModel::new, "grouse").shadow(0.5f).texture(e -> RenderHelpers.getGenderedTexture(e, "grouse")).build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.PHEASANT.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, PheasantModel::new, "pheasant").shadow(0.5f).texture(e -> RenderHelpers.getGenderedTexture(e, "pheasant")).build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.TURKEY.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, TurkeyModel::new, "turkey").shadow(0.5f).texture(e -> RenderHelpers.getGenderedTexture(e, "turkey")).build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.PEAFOWL.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, PeafowlModel::new, "peafowl").shadow(0.5f).texture(e -> RenderHelpers.getGenderedTexture(e, "peafowl")).build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.MULE.holder(), ctx -> new TFCChestedHorseRenderer<>(ctx, 0.92F, RenderHelpers.layerId("mule"), "mule"));
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.DONKEY.holder(), ctx -> new TFCChestedHorseRenderer<>(ctx, 0.87F, RenderHelpers.layerId("donkey"), "donkey"));
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.HORSE.holder(), TFCHorseRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.DROMEDARY_CAMEL.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, CamelModel::new, "dromedary_camel").shadow(0.7f).texture((e) -> Identifier.withDefaultNamespace("textures/entity/camel/camel.png")).build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.BACTRIAN_CAMEL.holder(), ctx -> new BactrianCamelRenderer<>(ctx, new BactrianCamelModel(RenderHelpers.bakeSimple(ctx, "bactrian_camel")), 0.6F));
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.RAT.holder(), RatRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.JERBOA.holder(), JerboaRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.LEMMING.holder(), LemmingRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.MONGOOSE.holder(), MongooseRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.CAT.holder(), TFCCatRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.DOG.holder(), DogRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.BOAR.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, BoarModel::new, "boar").build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.WILDEBEEST.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, WildebeestModel::new, "wildebeest").build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.MOOSE.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, MooseModel::new, "moose").shadow(1.0f).scale(0.8f).build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.BISON.holder(), ctx -> new SimpleMobRenderer.Builder<>(ctx, BisonModel::new, "bison").build());
+        ENTITY_RENDERERS.registerRenderer(TFCEntities.ARMADILLO.holder(), ArmadilloRenderer::new);
 
         // BEs
-        event.registerBlockEntityRenderer(TFCBlockEntities.FIREPIT.get(), ctx -> new FirepitBlockEntityRenderer<>());
-        event.registerBlockEntityRenderer(TFCBlockEntities.POT.get(), ctx -> new PotBlockEntityRenderer());
-        event.registerBlockEntityRenderer(TFCBlockEntities.GRILL.get(), ctx -> new GrillBlockEntityRenderer());
-        event.registerBlockEntityRenderer(TFCBlockEntities.PLACED_ITEM.get(), ctx -> new PlacedItemBlockEntityRenderer<>());
-        event.registerBlockEntityRenderer(TFCBlockEntities.PIT_KILN.get(), ctx -> new PitKilnBlockEntityRenderer());
-        event.registerBlockEntityRenderer(TFCBlockEntities.SHELF.get(), ctx -> new PlacedItemBlockEntityRenderer<>());
-        event.registerBlockEntityRenderer(TFCBlockEntities.QUERN.get(), ctx -> new QuernBlockEntityRenderer());
-        event.registerBlockEntityRenderer(TFCBlockEntities.CHEST.get(), TFCChestBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(TFCBlockEntities.TRAPPED_CHEST.get(), TFCChestBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(TFCBlockEntities.LOOM.get(), ctx -> new LoomBlockEntityRenderer());
-        event.registerBlockEntityRenderer(TFCBlockEntities.POWER_LOOM.get(), ctx -> new PowerLoomBlockEntityRenderer());
-        event.registerBlockEntityRenderer(TFCBlockEntities.SLUICE.get(), ctx -> new SluiceBlockEntityRenderer());
-        event.registerBlockEntityRenderer(TFCBlockEntities.BELLOWS.get(), ctx -> new BellowsBlockEntityRenderer());
-        event.registerBlockEntityRenderer(TFCBlockEntities.TOOL_RACK.get(), ctx -> new ToolRackBlockEntityRenderer());
-        event.registerBlockEntityRenderer(TFCBlockEntities.SIGN.get(), TFCSignBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(TFCBlockEntities.HANGING_SIGN.get(), TFCHangingSignBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(TFCBlockEntities.BARREL.get(), ctx -> new BarrelBlockEntityRenderer());
-        event.registerBlockEntityRenderer(TFCBlockEntities.CRUCIBLE.get(), ctx -> new CrucibleBlockEntityRenderer());
-        event.registerBlockEntityRenderer(TFCBlockEntities.LECTERN.get(), LecternRenderer::new);
-        event.registerBlockEntityRenderer(TFCBlockEntities.ANVIL.get(), ctx -> new AnvilBlockEntityRenderer());
-        event.registerBlockEntityRenderer(TFCBlockEntities.CHARCOAL_FORGE.get(), ctx -> new CharcoalForgeBlockEntityRenderer());
-        event.registerBlockEntityRenderer(TFCBlockEntities.NEST_BOX.get(), ctx -> new NestBoxBlockEntityRenderer());
-        event.registerBlockEntityRenderer(TFCBlockEntities.BELL.get(), TFCBellBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(TFCBlockEntities.BOWL.get(), ctx -> new BowlBlockEntityRenderer());
-        event.registerBlockEntityRenderer(TFCBlockEntities.HOT_POURED_GLASS.get(), ctx -> new HotPouredGlassBlockEntityRenderer());
-        event.registerBlockEntityRenderer(TFCBlockEntities.GLASS_BASIN.get(), ctx -> new GlassBasinBlockEntityRenderer());
-        event.registerBlockEntityRenderer(TFCBlockEntities.AXLE.get(), ctx -> new AxleBlockEntityRenderer());
-        event.registerBlockEntityRenderer(TFCBlockEntities.BLADED_AXLE.get(), ctx -> new BladedAxleBlockEntityRenderer());
-        event.registerBlockEntityRenderer(TFCBlockEntities.TRIP_HAMMER.get(), ctx -> new TripHammerBlockEntityRenderer());
-        event.registerBlockEntityRenderer(TFCBlockEntities.WATER_WHEEL.get(), WaterWheelBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(TFCBlockEntities.WINDMILL.get(), WindmillBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(TFCBlockEntities.VANE.get(), VaneBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(TFCBlockEntities.ANEMOMETER.get(), AnemometerBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(TFCBlockEntities.CRANKSHAFT.get(), ctx -> new CrankshaftBlockEntityRenderer());
-        event.registerBlockEntityRenderer(TFCBlockEntities.BELL.get(), TFCBellBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(TFCBlockEntities.CHANNEL.get(), ctx -> new ChannelBlockEntityRenderer());
-        event.registerBlockEntityRenderer(TFCBlockEntities.MOLD_TABLE.get(), ctx -> new MoldBlockEntityRenderer());
-        event.registerBlockEntityRenderer(TFCBlockEntities.CALENDAR_CLOCK.get(), CalendarClockBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(TFCBlockEntities.POWDERKEG.get(), ctx -> new PowderkegBlockEntityRenderer());
-        event.registerBlockEntityRenderer(TFCBlockEntities.BUOY.get(), ctx -> new BuoyBlockEntityRenderer());
-        event.registerBlockEntityRenderer(TFCBlockEntities.LOBSTER_TRAP.get(), ctx -> new LobsterTrapBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.FIREPIT.holder(), ctx -> new FirepitBlockEntityRenderer<>());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.POT.holder(), ctx -> new PotBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.GRILL.holder(), ctx -> new GrillBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.PLACED_ITEM.holder(), ctx -> new PlacedItemBlockEntityRenderer<>());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.PIT_KILN.holder(), ctx -> new PitKilnBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.SHELF.holder(), ctx -> new PlacedItemBlockEntityRenderer<>());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.QUERN.holder(), ctx -> new QuernBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.CHEST.holder(), TFCChestBlockEntityRenderer::new);
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.TRAPPED_CHEST.holder(), TFCChestBlockEntityRenderer::new);
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.LOOM.holder(), ctx -> new LoomBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.POWER_LOOM.holder(), ctx -> new PowerLoomBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.SLUICE.holder(), ctx -> new SluiceBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.BELLOWS.holder(), ctx -> new BellowsBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.TOOL_RACK.holder(), ctx -> new ToolRackBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.SIGN.holder(), TFCSignBlockEntityRenderer::new);
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.HANGING_SIGN.holder(), TFCHangingSignBlockEntityRenderer::new);
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.BARREL.holder(), ctx -> new BarrelBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.CRUCIBLE.holder(), ctx -> new CrucibleBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.LECTERN.holder(), LecternRenderer::new);
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.ANVIL.holder(), ctx -> new AnvilBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.CHARCOAL_FORGE.holder(), ctx -> new CharcoalForgeBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.NEST_BOX.holder(), ctx -> new NestBoxBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.BELL.holder(), TFCBellBlockEntityRenderer::new);
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.BOWL.holder(), ctx -> new BowlBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.HOT_POURED_GLASS.holder(), ctx -> new HotPouredGlassBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.GLASS_BASIN.holder(), ctx -> new GlassBasinBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.AXLE.holder(), ctx -> new AxleBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.BLADED_AXLE.holder(), ctx -> new BladedAxleBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.TRIP_HAMMER.holder(), ctx -> new TripHammerBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.WATER_WHEEL.holder(), WaterWheelBlockEntityRenderer::new);
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.WINDMILL.holder(), WindmillBlockEntityRenderer::new);
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.VANE.holder(), VaneBlockEntityRenderer::new);
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.ANEMOMETER.holder(), AnemometerBlockEntityRenderer::new);
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.CRANKSHAFT.holder(), ctx -> new CrankshaftBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.BELL.holder(), TFCBellBlockEntityRenderer::new);
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.CHANNEL.holder(), ctx -> new ChannelBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.MOLD_TABLE.holder(), ctx -> new MoldBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.CALENDAR_CLOCK.holder(), CalendarClockBlockEntityRenderer::new);
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.POWDERKEG.holder(), ctx -> new PowderkegBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.BUOY.holder(), ctx -> new BuoyBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.LOBSTER_TRAP.holder(), ctx -> new LobsterTrapBlockEntityRenderer());
     }
 
     public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event)
@@ -1022,38 +1033,38 @@ public final class ClientEventHandler
         event.registerReloadListener(new StarsReloadListener());
     }
 
-    public static void registerParticleFactories(RegisterParticleProvidersEvent event)
+    private static void registerParticleFactories()
     {
-        event.registerSpriteSet(TFCParticles.BUBBLE.get(), BubbleParticle.Provider::new);
-        event.registerSpriteSet(TFCParticles.BUBBLE_COLUMN_UP.get(), BubbleColumnUpParticle.Provider::new);
-        event.registerSpriteSet(TFCParticles.BUBBLE_COLUMN_DOWN.get(), BubbleColumnDownParticle.Provider::new);
-        event.registerSpriteSet(TFCParticles.WATER_FLOW.get(), WaterFlowParticle.Provider::new);
-        event.registerSpriteSet(TFCParticles.STEAM.get(), SteamParticle.Provider::new);
-        event.registerSpriteSet(TFCParticles.NITROGEN.get(), set -> new GlintParticleProvider(set, ChatFormatting.AQUA));
-        event.registerSpriteSet(TFCParticles.PHOSPHORUS.get(), set -> new GlintParticleProvider(set, ChatFormatting.GOLD));
-        event.registerSpriteSet(TFCParticles.POTASSIUM.get(), set -> new GlintParticleProvider(set, ChatFormatting.LIGHT_PURPLE));
-        event.registerSpriteSet(TFCParticles.COMPOST_READY.get(), set -> new GlintParticleProvider(set, ChatFormatting.GRAY));
-        event.registerSpriteSet(TFCParticles.COMPOST_ROTTEN.get(), set -> new GlintParticleProvider(set, ChatFormatting.DARK_RED));
-        event.registerSpriteSet(TFCParticles.SLEEP.get(), SleepParticle.Provider::new);
-        event.registerSpriteSet(TFCParticles.LEAF.get(), set -> new LeafParticle.Provider(set, true));
-        event.registerSpriteSet(TFCParticles.SNOWFLAKE.get(), FallingLeafParticle.SimpleProvider::new);
-        event.registerSpriteSet(TFCParticles.FLYING_SNOWFLAKE.get(), WindParticle.Provider::new);
-        event.registerSpriteSet(TFCParticles.WIND.get(), WindParticle.Provider::new);
-        event.registerSpriteSet(TFCParticles.FALLING_LEAF.get(), set -> new FallingLeafParticle.Provider(set, true));
-        event.registerSpriteSet(TFCParticles.FEATHER.get(), set -> new LeafParticle.Provider(set, false));
-        event.registerSpriteSet(TFCParticles.SPARK.get(), SparkParticle.Provider::new);
-        TFCParticles.BUTTERFLIES.values().forEach(fly -> event.registerSpriteSet(fly.get(), AnimatedParticle.Provider::new));
-        TFCParticles.MOTHS.values().forEach(moth -> event.registerSpriteSet(moth.get(), AnimatedParticle.Provider::new));
-        event.registerSpriteSet(TFCParticles.FLUID_DRIP.get(), set -> FluidDripParticle.provider(set, FluidDripParticle.FluidHangParticle::new));
-        event.registerSpriteSet(TFCParticles.FLUID_FALL.get(), set -> FluidDripParticle.provider(set, FluidDripParticle.FluidFallAndLandParticle::new));
-        event.registerSpriteSet(TFCParticles.FLUID_LAND.get(), set -> FluidDripParticle.provider(set, FluidDripParticle.FluidLandParticle::new));
-        event.registerSpriteSet(TFCParticles.BARREL_DRIP.get(), set -> FluidDripParticle.provider(set, FluidDripParticle.BarrelDripParticle::new));
-        event.registerSpriteSet(TFCParticles.BARREL_SPILL.get(), set -> FluidDripParticle.provider(set, FluidDripParticle.BarrelSpillParticle::new));
+        PARTICLE_PROVIDERS.registerSpriteRegistration(TFCParticles.BUBBLE.holder(), BubbleParticle.Provider::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(TFCParticles.BUBBLE_COLUMN_UP.holder(), BubbleColumnUpParticle.Provider::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(TFCParticles.BUBBLE_COLUMN_DOWN.holder(), BubbleColumnDownParticle.Provider::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(TFCParticles.WATER_FLOW.holder(), WaterFlowParticle.Provider::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(TFCParticles.STEAM.holder(), SteamParticle.Provider::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(TFCParticles.NITROGEN.holder(), set -> new GlintParticleProvider(set, ChatFormatting.AQUA));
+        PARTICLE_PROVIDERS.registerSpriteRegistration(TFCParticles.PHOSPHORUS.holder(), set -> new GlintParticleProvider(set, ChatFormatting.GOLD));
+        PARTICLE_PROVIDERS.registerSpriteRegistration(TFCParticles.POTASSIUM.holder(), set -> new GlintParticleProvider(set, ChatFormatting.LIGHT_PURPLE));
+        PARTICLE_PROVIDERS.registerSpriteRegistration(TFCParticles.COMPOST_READY.holder(), set -> new GlintParticleProvider(set, ChatFormatting.GRAY));
+        PARTICLE_PROVIDERS.registerSpriteRegistration(TFCParticles.COMPOST_ROTTEN.holder(), set -> new GlintParticleProvider(set, ChatFormatting.DARK_RED));
+        PARTICLE_PROVIDERS.registerSpriteRegistration(TFCParticles.SLEEP.holder(), SleepParticle.Provider::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(TFCParticles.LEAF.holder(), set -> new LeafParticle.Provider(set, true));
+        PARTICLE_PROVIDERS.registerSpriteRegistration(TFCParticles.SNOWFLAKE.holder(), FallingLeafParticle.SimpleProvider::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(TFCParticles.FLYING_SNOWFLAKE.holder(), WindParticle.Provider::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(TFCParticles.WIND.holder(), WindParticle.Provider::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(TFCParticles.FALLING_LEAF.holder(), set -> new FallingLeafParticle.Provider(set, true));
+        PARTICLE_PROVIDERS.registerSpriteRegistration(TFCParticles.FEATHER.holder(), set -> new LeafParticle.Provider(set, false));
+        PARTICLE_PROVIDERS.registerSpriteRegistration(TFCParticles.SPARK.holder(), SparkParticle.Provider::new);
+        TFCParticles.BUTTERFLIES.values().forEach(fly -> event.registerSpriteSet(fly.holder(), AnimatedParticle.Provider::new));
+        TFCParticles.MOTHS.values().forEach(moth -> event.registerSpriteSet(moth.holder(), AnimatedParticle.Provider::new));
+        PARTICLE_PROVIDERS.registerSpriteRegistration(TFCParticles.FLUID_DRIP.holder(), set -> FluidDripParticle.provider(set, FluidDripParticle.FluidHangParticle::new));
+        PARTICLE_PROVIDERS.registerSpriteRegistration(TFCParticles.FLUID_FALL.holder(), set -> FluidDripParticle.provider(set, FluidDripParticle.FluidFallAndLandParticle::new));
+        PARTICLE_PROVIDERS.registerSpriteRegistration(TFCParticles.FLUID_LAND.holder(), set -> FluidDripParticle.provider(set, FluidDripParticle.FluidLandParticle::new));
+        PARTICLE_PROVIDERS.registerSpriteRegistration(TFCParticles.BARREL_DRIP.holder(), set -> FluidDripParticle.provider(set, FluidDripParticle.BarrelDripParticle::new));
+        PARTICLE_PROVIDERS.registerSpriteRegistration(TFCParticles.BARREL_SPILL.holder(), set -> FluidDripParticle.provider(set, FluidDripParticle.BarrelSpillParticle::new));
 
         for (int i = 0; i < 5; i++)
         {
             final int lifetime = i * 80 + 10;
-            event.registerSpriteSet(TFCParticles.SMOKES.get(i).get(), set -> new VariableHeightSmokeParticle.Provider(set, lifetime));
+            PARTICLE_PROVIDERS.registerSpriteRegistration(TFCParticles.SMOKES.get(i).holder(), set -> new VariableHeightSmokeParticle.Provider(set, lifetime));
         }
     }
 
