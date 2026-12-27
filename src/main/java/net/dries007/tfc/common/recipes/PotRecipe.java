@@ -34,7 +34,7 @@ public class PotRecipe implements ISimpleRecipe<IPotInventory>
 {
     public static final MapCodec<PotRecipe> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
         Ingredient.CODEC.listOf(0, 5).fieldOf("ingredients").forGetter(c -> c.itemIngredients),
-        SizedFluidIngredient.FLAT_CODEC.fieldOf("fluid_ingredient").forGetter(c -> c.fluidIngredient),
+        SizedFluidIngredient.CODEC.fieldOf("fluid_ingredient").forGetter(c -> c.fluidIngredient),
         Codec.INT.fieldOf("duration").forGetter(c -> c.duration),
         Codec.FLOAT.fieldOf("temperature").forGetter(c -> c.temperature)
     ).apply(i, PotRecipe::new));
