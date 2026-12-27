@@ -27,7 +27,7 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 import net.neoforged.neoforge.client.event.RenderHudLayerEvent;
 import net.neoforged.neoforge.client.gui.HudLayer;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.TFCTags;
@@ -71,23 +71,23 @@ public enum IngameOverlays
     public static final Identifier GLOW_INK_TEXTURE = Helpers.identifier("textures/misc/glow_ink_splatter.png");
     final static int HEALTH_TEXT_SHADOW_COLOR = new Color(104,0,0).getRGB();
 
-    private static final Identifier VANILLA_HEALTH = VanillaGuiLayers.PLAYER_HEALTH;
-    private static final Identifier VANILLA_MOUNT_HEALTH = VanillaGuiLayers.VEHICLE_HEALTH;
-    private static final Identifier VANILLA_FOOD = VanillaGuiLayers.FOOD_LEVEL;
-    private static final Identifier VANILLA_EXP = VanillaGuiLayers.EXPERIENCE_BAR;
-    private static final Identifier VANILLA_EXP_LEVEL = VanillaGuiLayers.EXPERIENCE_LEVEL;
-    private static final Identifier VANILLA_JUMP = VanillaGuiLayers.JUMP_METER;
+    private static final Identifier VANILLA_HEALTH = VanillaHudLayers.PLAYER_HEALTH;
+    private static final Identifier VANILLA_MOUNT_HEALTH = VanillaHudLayers.VEHICLE_HEALTH;
+    private static final Identifier VANILLA_FOOD = VanillaHudLayers.FOOD_LEVEL;
+    private static final Identifier VANILLA_EXP = VanillaHudLayers.EXPERIENCE_BAR;
+    private static final Identifier VANILLA_EXP_LEVEL = VanillaHudLayers.EXPERIENCE_LEVEL;
+    private static final Identifier VANILLA_JUMP = VanillaHudLayers.JUMP_METER;
 
     public static void registerOverlays(RegisterHudLayersEvent event)
     {
-        above(event, VanillaGuiLayers.PLAYER_HEALTH, HEALTH);
-        above(event, VanillaGuiLayers.VEHICLE_HEALTH, MOUNT_HEALTH);
-        above(event, VanillaGuiLayers.FOOD_LEVEL, FOOD);
-        above(event, VanillaGuiLayers.FOOD_LEVEL, THIRST);
-        above(event, VanillaGuiLayers.EXPERIENCE_BAR, EXPERIENCE);
-        above(event, VanillaGuiLayers.JUMP_METER, JUMP_BAR);
-        above(event, VanillaGuiLayers.PLAYER_HEALTH, HUD_MOVER);
-        above(event, VanillaGuiLayers.CROSSHAIR, FAMILIARITY);
+        above(event, VanillaHudLayers.PLAYER_HEALTH, HEALTH);
+        above(event, VanillaHudLayers.VEHICLE_HEALTH, MOUNT_HEALTH);
+        above(event, VanillaHudLayers.FOOD_LEVEL, FOOD);
+        above(event, VanillaHudLayers.FOOD_LEVEL, THIRST);
+        above(event, VanillaHudLayers.EXPERIENCE_BAR, EXPERIENCE);
+        above(event, VanillaHudLayers.JUMP_METER, JUMP_BAR);
+        above(event, VanillaHudLayers.PLAYER_HEALTH, HUD_MOVER);
+        above(event, VanillaHudLayers.CROSSHAIR, FAMILIARITY);
 
         top(event, INK);
         top(event, CHISEL);
