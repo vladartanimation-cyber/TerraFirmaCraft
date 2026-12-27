@@ -6,44 +6,67 @@
 
 package net.dries007.tfc.client.render.entity;
 
+import java.util.EnumMap;
 import java.util.Map;
-import com.google.common.collect.Maps;
-import net.minecraft.Util;
-import net.minecraft.client.model.HorseModel;
+
+import net.minecraft.client.model.animal.equine.HorseModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.AbstractHorseRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.HorseRenderState;
 import net.minecraft.client.renderer.entity.layers.HorseArmorLayer;
 import net.minecraft.client.renderer.entity.layers.HorseMarkingLayer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.animal.horse.Horse;
-import net.minecraft.world.entity.animal.horse.Variant;
+import net.minecraft.world.entity.animal.equine.Variant;
 
 import net.dries007.tfc.util.Helpers;
 
-public class TFCHorseRenderer extends AbstractHorseRenderer<Horse, HorseModel<Horse>>
+public class TFCHorseRenderer extends AbstractHorseRenderer<Horse, HorseRenderState, HorseModel>
 {
-    private static final Map<Variant, ResourceLocation> LOCATION_BY_VARIANT = Util.make(Maps.newEnumMap(Variant.class), (map) -> {
-        map.put(Variant.WHITE, Helpers.identifierMC("textures/entity/horse/horse_white.png"));
-        map.put(Variant.CREAMY, Helpers.identifierMC("textures/entity/horse/horse_creamy.png"));
-        map.put(Variant.CHESTNUT, Helpers.identifierMC("textures/entity/horse/horse_chestnut.png"));
-        map.put(Variant.BROWN, Helpers.identifierMC("textures/entity/horse/horse_brown.png"));
-        map.put(Variant.BLACK, Helpers.identifierMC("textures/entity/horse/horse_black.png"));
-        map.put(Variant.GRAY, Helpers.identifierMC("textures/entity/horse/horse_gray.png"));
-        map.put(Variant.DARK_BROWN, Helpers.identifierMC("textures/entity/horse/horse_darkbrown.png"));
-    });
+    private static final Map<Variant, Identifier> LOCATION_BY_VARIANT = createTextures();
+
+    private static Map<Variant, Identifier> createTextures()
+    {
+        final Map<Variant, Identifier> textures = new EnumMap<>(Variant.class);
+        textures.put(Variant.WHITE, Helpers.identifierMC("textures/entity/horse/horse_white.png"));
+        textures.put(Variant.CREAMY, Helpers.identifierMC("textures/entity/horse/horse_creamy.png"));
+        textures.put(Variant.CHESTNUT, Helpers.identifierMC("textures/entity/horse/horse_chestnut.png"));
+        textures.put(Variant.BROWN, Helpers.identifierMC("textures/entity/horse/horse_brown.png"));
+        textures.put(Variant.BLACK, Helpers.identifierMC("textures/entity/horse/horse_black.png"));
+        textures.put(Variant.GRAY, Helpers.identifierMC("textures/entity/horse/horse_gray.png"));
+        textures.put(Variant.DARK_BROWN, Helpers.identifierMC("textures/entity/horse/horse_darkbrown.png"));
+        return Map.copyOf(textures);
+    }
 
     public TFCHorseRenderer(EntityRendererProvider.Context context)
     {
-        super(context, new HorseModel<>(context.bakeLayer(ModelLayers.HORSE)), 1.1F);
+        super(
+            context,
+            new HorseModel(context.bakeLayer(ModelLayers.HORSE)),
+            new HorseModel(context.bakeLayer(ModelLayers.HORSE_BABY))
+        );
         this.addLayer(new HorseMarkingLayer(this));
         this.addLayer(new HorseArmorLayer(this, context.getModelSet()));
     }
 
     @Override
-    public ResourceLocation getTextureLocation(Horse horse)
+    public HorseRenderState createRenderState()
     {
-        return LOCATION_BY_VARIANT.get(horse.getVariant());
+        return new HorseRenderState();
     }
 
+    @Override
+    public void extractRenderState(Horse horse, HorseRenderState state, float partialTick)
+    {
+        super.extractRenderState(horse, state, partialTick);
+        state.variant = horse.getVariant();
+        state.markings = horse.getMarkings();
+    }
+
+    @Override
+    public Identifier getTextureLocation(HorseRenderState state)
+    {
+        return LOCATION_BY_VARIANT.getOrDefault(state.variant, LOCATION_BY_VARIANT.get(Variant.WHITE));
+    }
 }
