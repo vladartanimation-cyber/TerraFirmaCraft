@@ -14,13 +14,16 @@ import org.jetbrains.annotations.VisibleForTesting;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -52,7 +55,7 @@ public class AdvancedShapelessRecipe extends ShapelessRecipe
                         ? DataResult.error(() -> "Too many ingredients for shapeless recipe. The maximum is: %s".formatted(length))
                         : DataResult.success(NonNullList.of(Ingredient.EMPTY, values));
             }, DataResult::success)
-            .forGetter(ShapelessRecipe::getIngredients),
+            .forGetter(c -> c.ingredients),
         ItemStackProvider.CODEC.fieldOf("result").forGetter(c -> c.result),
         ItemStackProvider.CODEC.optionalFieldOf("remainder").forGetter(c -> c.remainder),
         Ingredient.CODEC.optionalFieldOf("primary_ingredient").forGetter(c -> c.primaryIngredient)
@@ -61,39 +64,38 @@ public class AdvancedShapelessRecipe extends ShapelessRecipe
     public static final StreamCodec<RegistryFriendlyByteBuf, AdvancedShapelessRecipe> STREAM_CODEC = StreamCodec.composite(
         Ingredient.CONTENTS_STREAM_CODEC
             .apply(ByteBufCodecs.list())
-            .map(NonNullList::copyOf, Function.identity()), ShapelessRecipe::getIngredients,
+            .map(NonNullList::copyOf, Function.identity()), c -> c.ingredients,
         ItemStackProvider.STREAM_CODEC, c -> c.result,
         ByteBufCodecs.optional(ItemStackProvider.STREAM_CODEC), c -> c.remainder,
         ByteBufCodecs.optional(Ingredient.CONTENTS_STREAM_CODEC), c -> c.primaryIngredient,
         AdvancedShapelessRecipe::new
     );
 
+    private final NonNullList<Ingredient> ingredients;
     private final ItemStackProvider result;
     private final Optional<ItemStackProvider> remainder;
     private final Optional<Ingredient> primaryIngredient;
 
     public AdvancedShapelessRecipe(NonNullList<Ingredient> ingredients, ItemStackProvider result, Optional<ItemStackProvider> remainder, Optional<Ingredient> primaryIngredient)
     {
-        super("", CraftingBookCategory.MISC, ItemStack.EMPTY, ingredients);
+        super(new Recipe.CommonInfo(false),
+            new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, ""),
+            new ItemStackTemplate(Items.AIR),
+            ingredients);
 
+        this.ingredients = ingredients;
         this.result = result;
         this.remainder = remainder;
         this.primaryIngredient = primaryIngredient;
     }
 
     @Override
-    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries)
+    public ItemStack assemble(CraftingInput input)
     {
         RecipeHelpers.setCraftingInput(input);
         final ItemStack output = result.getSingleStack(getPrimaryInput(input).copy());
         RecipeHelpers.clearCraftingInput();
         return output;
-    }
-
-    @Override
-    public ItemStack getResultItem(HolderLookup.Provider registries)
-    {
-        return result.getEmptyStack();
     }
 
     @Override
@@ -129,9 +131,15 @@ public class AdvancedShapelessRecipe extends ShapelessRecipe
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer()
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public RecipeSerializer<ShapelessRecipe> getSerializer()
     {
-        return TFCRecipeSerializers.ADVANCED_SHAPELESS_CRAFTING.get();
+        return (RecipeSerializer) TFCRecipeSerializers.ADVANCED_SHAPELESS_CRAFTING.get();
+    }
+
+    public NonNullList<Ingredient> ingredients()
+    {
+        return ingredients;
     }
 
     public ItemStackProvider getResult()

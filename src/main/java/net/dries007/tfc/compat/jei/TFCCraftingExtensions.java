@@ -15,10 +15,10 @@ import mezz.jei.api.gui.ingredient.ICraftingGridHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.category.extensions.vanilla.crafting.ICraftingCategoryExtension;
 import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
-import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
 
 import net.dries007.tfc.common.recipes.AdvancedShapelessRecipe;
 import net.dries007.tfc.common.recipes.outputs.ExtraProductModifier;
@@ -31,12 +31,30 @@ public final class TFCCraftingExtensions
         registry.getCraftingCategory().addExtension(AdvancedShapelessRecipe.class, new ICraftingCategoryExtension<>()
         {
             @Override
+            public List<SlotDisplay> getIngredients(RecipeHolder<AdvancedShapelessRecipe> recipeHolder)
+            {
+                return recipeHolder.value().ingredients().stream().map(Ingredient::display).toList();
+            }
+
+            @Override
+            public int getWidth(RecipeHolder<AdvancedShapelessRecipe> recipeHolder)
+            {
+                return 0;
+            }
+
+            @Override
+            public int getHeight(RecipeHolder<AdvancedShapelessRecipe> recipeHolder)
+            {
+                return 0;
+            }
+
+            @Override
             public void setRecipe(RecipeHolder<AdvancedShapelessRecipe> recipeHolder, IRecipeLayoutBuilder builder, ICraftingGridHelper helper, IFocusGroup focuses)
             {
                 final AdvancedShapelessRecipe recipe = recipeHolder.value();
-                final NonNullList<Ingredient> ingredients = recipe.getIngredients();
+                final NonNullList<Ingredient> ingredients = recipe.ingredients();
                 final List<List<ItemStack>> inputs = ingredients.stream()
-                    .map(ingredient -> List.of(ingredient.getItems()))
+                    .map(JEIIntegration::itemStacks)
                     .toList();
 
                 final Optional<Ingredient> primaryIngredient = recipe.getPrimaryIngredient();
@@ -52,7 +70,7 @@ public final class TFCCraftingExtensions
                 }
 
                 // locate a matching ingredient to the primary ingredient
-                final List<ItemStack> primaryItems = List.of(primaryIngredient.get().getItems());
+                final List<ItemStack> primaryItems = JEIIntegration.itemStacks(primaryIngredient.get());
                 int primaryIndex = -1;
                 for (int i = 0; i < inputs.size(); i++)
                 {

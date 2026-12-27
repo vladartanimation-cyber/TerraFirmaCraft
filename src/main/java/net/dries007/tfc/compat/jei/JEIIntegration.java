@@ -83,6 +83,7 @@ import net.dries007.tfc.common.recipes.TFCRecipeTypes;
 import net.dries007.tfc.common.recipes.WeldingRecipe;
 import net.dries007.tfc.common.recipes.ingredients.HeatIngredient;
 import net.dries007.tfc.compat.jei.category.AlloyRecipeCategory;
+import net.dries007.tfc.compat.jei.category.BaseRecipeCategory;
 import net.dries007.tfc.compat.jei.category.AnvilRecipeCategory;
 import net.dries007.tfc.compat.jei.category.BlastFurnaceRecipeCategory;
 import net.dries007.tfc.compat.jei.category.BloomeryRecipeCategory;
@@ -296,7 +297,7 @@ public final class JEIIntegration implements IModPlugin
         for (var entry : KnappingType.MANAGER.getElements().entrySet())
         {
             final RecipeType<RecipeHolder<KnappingRecipe>> recipeType = getKnappingType(entry);
-            for (ItemStack item : entry.getValue().inputItem().ingredient().getItems())
+            for (ItemStack item : BaseRecipeCategory.itemStacks(entry.getValue().inputItem().ingredient()))
             {
                 registry.addRecipeCatalyst(item, recipeType);
             }
