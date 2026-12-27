@@ -71,7 +71,7 @@ public class LooseRockBlock extends GroundcoverBlock implements IFluidLoggable
                         {
                             stack.shrink(1);
                         }
-                        return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                        return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                     }
                 }
             }

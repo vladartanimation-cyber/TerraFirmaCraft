@@ -59,7 +59,7 @@ public class RockConvertableToAnvilBlock extends RotatedPillarBlock
             {
                 TFCAdvancements.ROCK_ANVIL.trigger(serverPlayer, block);
             }
-            return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+            return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }

@@ -68,7 +68,7 @@ public interface IWeatheringBlock
         // Designed to slow weathering after most blocks are exposed
         float count = 0;
         float overall = 0;
-        for (BlockPos next : BlockPos.withinManhattan(pos, 4, 4, 4))
+        for (BlockPos next : BlockPos.betweenClosed(pos.offset(-4, -4, -4), pos.offset(4, 4, 4)))
         {
             if (level.getBlockState(next).getBlock() instanceof IWeatheringBlock weatheringBlock)
             {
@@ -157,7 +157,7 @@ public interface IWeatheringBlock
     {
         final ClimateModel model = Climate.get(level);
 
-        float temp = Mth.abs(-0.5f + (Mth.clamp(model.getInstantTemperature(level, pos), -40, 40) + 40) / 80f) * 2;
+        float temp = Mth.abs(-0.5f + (Math.clamp(model.getInstantTemperature(level, pos), -40, 40) + 40) / 80f) * 2;
         float rainfall = Mth.clamp(model.getAverageRainfall(level, pos), 0, 500) / 500f;
         float wind = Mth.clamp(model.getWind(level, pos).length(), 0, 1);
         float raining = level.isRainingAt(pos) ? 1 : 0.5f;

@@ -29,13 +29,13 @@ public interface IForgeBlockExtension extends IBlockExtension
     ExtendedProperties getExtendedProperties();
 
     @Override
-    default int getFlammability(BlockState state, BlockGetter world, BlockPos pos, Direction face)
+    default int getBurnOdds(BlockState state, BlockGetter world, BlockPos pos, Direction face)
     {
         return getExtendedProperties().getFlammability();
     }
 
     @Override
-    default int getFireSpreadSpeed(BlockState state, BlockGetter world, BlockPos pos, Direction face)
+    default int getIgniteOdds(BlockState state, BlockGetter world, BlockPos pos, Direction face)
     {
         return getExtendedProperties().getFireSpreadSpeed();
     }

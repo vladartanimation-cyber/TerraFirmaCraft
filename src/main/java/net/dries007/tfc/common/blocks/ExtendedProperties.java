@@ -56,7 +56,7 @@ public class ExtendedProperties
     public static ExtendedProperties of(BlockBehaviour block) { return of(BlockBehaviour.Properties.ofFullCopy(block)); }
 
     public static ExtendedProperties of() { return of(BlockBehaviour.Properties.of()); }
-    public static ExtendedProperties of(DyeColor color) { return of(BlockBehaviour.Properties.of().mapColor(color)); }
+    public static ExtendedProperties of(DyeColor color) { return of(BlockBehaviour.Properties.of().mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(color))); }
     public static ExtendedProperties of(MapColor materialColor) { return of(BlockBehaviour.Properties.of().mapColor(materialColor)); }
     public static ExtendedProperties of(Function<BlockState, MapColor> materialColor) { return of(BlockBehaviour.Properties.of().mapColor(materialColor)); }
 
@@ -194,7 +194,7 @@ public class ExtendedProperties
 
     // Bouncer methods for vanilla properties
 
-    public ExtendedProperties noCollission() { properties.noCollission(); return this; }
+    public ExtendedProperties noCollission() { properties.noCollision(); return this; }
     public ExtendedProperties noOcclusion() { properties.noOcclusion(); return this; }
     public ExtendedProperties friction(float friction) { properties.friction(friction); return this; }
     public ExtendedProperties speedFactor(float speedFactor) { properties.speedFactor(speedFactor); return this; }
@@ -217,7 +217,7 @@ public class ExtendedProperties
     public ExtendedProperties hasPostProcess(BlockBehaviour.StatePredicate hasPostProcess) { properties.hasPostProcess(hasPostProcess); return this; }
     public ExtendedProperties emissiveRendering(BlockBehaviour.StatePredicate emissiveRendering) { properties.emissiveRendering(emissiveRendering); return this; }
     public ExtendedProperties requiresCorrectToolForDrops() { properties.requiresCorrectToolForDrops(); return this; }
-    public ExtendedProperties mapColor(MapColor color) { properties.mapColor(color); return this; }
+    public ExtendedProperties mapColor(MapColor color) { properties.mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(color)); return this; }
     public ExtendedProperties mapColor(Function<BlockState, MapColor> mapColor) { properties.mapColor(mapColor); return this; }
     public ExtendedProperties mapColor(DyeColor color) { properties.mapColor(color); return this; }
     public ExtendedProperties destroyTime(float destroyTime) { properties.destroyTime(destroyTime); return this; }

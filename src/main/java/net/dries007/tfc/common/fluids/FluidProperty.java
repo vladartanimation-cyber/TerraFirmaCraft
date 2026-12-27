@@ -94,9 +94,15 @@ public class FluidProperty extends Property<FluidProperty.FluidKey>
     }
 
     @Override
-    public Collection<FluidKey> getPossibleValues()
+    public List<FluidKey> getPossibleValues()
     {
         return keysByIndex;
+    }
+
+    @Override
+    public int getInternalIndex(FluidKey value)
+    {
+        return keysByIndex.indexOf(value);
     }
 
     @Override

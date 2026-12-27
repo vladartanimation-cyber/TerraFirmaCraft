@@ -64,9 +64,9 @@ public class BowlBlock extends BottomSupportedDeviceBlock
                 {
                     GlassWorking.apply(held, op);
                     inventory.extractItem(0, 1, false);
-                    Helpers.playSound(level, pos, SoundEvents.SAND_PLACE);
+                    Helpers.playSound(level, pos, SoundEvents.SAND.placeSound().orElseThrow().value());
                     player.getCooldowns().addCooldown(held.getItem(), 10);
-                    return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                    return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
                 return InteractionResult.TRY_WITH_EMPTY_HAND;
             }
