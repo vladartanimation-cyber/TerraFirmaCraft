@@ -13,20 +13,19 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-
+import net.minecraft.world.level.levelgen.feature.Feature;
 
 import net.dries007.tfc.util.collections.IWeighted;
 import net.dries007.tfc.world.Codecs;
 import net.dries007.tfc.world.placement.ClimatePlacement;
 
-public record ForestConfig(HolderSet<ConfiguredFeature<?, ?>> entries)
+public record ForestConfig(HolderSet<Feature> entries)
 {
     public static final Codec<ForestConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-        ExtraCodecs.nonEmptyHolderSet(ConfiguredFeature.LIST_CODEC).fieldOf("entries").forGetter(c -> c.entries)
+        ExtraCodecs.nonEmptyHolderSet(Feature.LIST_CODEC).fieldOf("entries").forGetter(c -> c.entries)
     ).apply(instance, ForestConfig::new));
 
-    public record Entry(ClimatePlacement climate, Optional<BlockState> bushLog, Optional<BlockState> bushLeaves, Optional<BlockState> fallenLog, Optional<BlockState> fallenLeaves, Optional<IWeighted<BlockState>> groundcover, Holder<ConfiguredFeature<?, ?>> treeFeature, Holder<ConfiguredFeature<?, ?>> deadFeature, Optional<Holder<ConfiguredFeature<?, ?>>> oldGrowthFeature, Optional<Holder<ConfiguredFeature<?, ?>>> krummholz, Optional<Holder<ConfiguredFeature<?, ?>>> soilDiscFeature, int oldGrowthChance, int spoilerOldGrowthChance, int fallenChance, int deadChance, boolean floating)
+    public record Entry(ClimatePlacement climate, Optional<BlockState> bushLog, Optional<BlockState> bushLeaves, Optional<BlockState> fallenLog, Optional<BlockState> fallenLeaves, Optional<IWeighted<BlockState>> groundcover, Holder<Feature> treeFeature, Holder<Feature> deadFeature, Optional<Holder<Feature>> oldGrowthFeature, Optional<Holder<Feature>> krummholz, Optional<Holder<Feature>> soilDiscFeature, int oldGrowthChance, int spoilerOldGrowthChance, int fallenChance, int deadChance, boolean floating)
     {
         public static final Codec<Entry> CODEC = RecordCodecBuilder.create(instance -> {
             Codec<IWeighted<BlockState>> codec = Codecs.weightedCodec(Codecs.BLOCK_STATE, "block");
@@ -37,11 +36,11 @@ public record ForestConfig(HolderSet<ConfiguredFeature<?, ?>> entries)
                 Codecs.BLOCK_STATE.optionalFieldOf("fallen_log").forGetter(c -> c.fallenLog),
                 Codecs.BLOCK_STATE.optionalFieldOf("fallen_leaves").forGetter(c -> c.fallenLeaves),
                 codec.optionalFieldOf("groundcover").forGetter(c -> c.groundcover),
-                ConfiguredFeature.CODEC.fieldOf("normal_tree").forGetter(c -> c.treeFeature),
-                ConfiguredFeature.CODEC.fieldOf("dead_tree").forGetter(c -> c.deadFeature),
-                ConfiguredFeature.CODEC.optionalFieldOf("old_growth_tree").forGetter(c -> c.oldGrowthFeature),
-                ConfiguredFeature.CODEC.optionalFieldOf("krummholz").forGetter(c -> c.krummholz),
-                ConfiguredFeature.CODEC.optionalFieldOf("soil_disc").forGetter(c -> c.soilDiscFeature),
+                Feature.CODEC.fieldOf("normal_tree").forGetter(c -> c.treeFeature),
+                Feature.CODEC.fieldOf("dead_tree").forGetter(c -> c.deadFeature),
+                Feature.CODEC.optionalFieldOf("old_growth_tree").forGetter(c -> c.oldGrowthFeature),
+                Feature.CODEC.optionalFieldOf("krummholz").forGetter(c -> c.krummholz),
+                Feature.CODEC.optionalFieldOf("soil_disc").forGetter(c -> c.soilDiscFeature),
                 Codec.INT.optionalFieldOf("old_growth_chance", 6).forGetter(c -> c.oldGrowthChance),
                 Codec.INT.optionalFieldOf("spoiler_old_growth_chance", 200).forGetter(c -> c.spoilerOldGrowthChance),
                 Codec.INT.optionalFieldOf("fallen_tree_chance", 14).forGetter(c -> c.fallenChance),
@@ -96,21 +95,19 @@ public record ForestConfig(HolderSet<ConfiguredFeature<?, ?>> entries)
             return (climate.getMaxElevation() - climate.getMinElevation()) / 2f;
         }
 
-        public ConfiguredFeature<?, ?> getFeature()
+        public Feature getFeature()
         {
             return treeFeature.value();
         }
 
-        public ConfiguredFeature<?, ?> getDeadFeature()
+        public Feature getDeadFeature()
         {
             return deadFeature.value();
         }
 
-
-        public ConfiguredFeature<?, ?> getOldGrowthFeature()
+        public Feature getOldGrowthFeature()
         {
             return oldGrowthFeature.orElse(treeFeature).value();
         }
     }
-
 }
