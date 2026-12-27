@@ -69,7 +69,6 @@ public class BlastFurnaceScreen extends BlockEntityScreen<BlastFurnaceBlockEntit
             RenderHelpers.fillAreaWithSprite(graphics, sprite, leftPos + 70, topPos + 84 - fillHeight, 36, fillHeight, 16, 16);
         }
 
-        resetToBackgroundSprite();
     }
 
     @Override
@@ -112,7 +111,7 @@ public class BlastFurnaceScreen extends BlockEntityScreen<BlastFurnaceBlockEntit
         if (capacity == 0)
         {
             // No capacity, so render a full dotted region.
-            graphics.blit(texture, leftPos + x, topPos + y, 246, 0, 10, 66);
+            graphics.blit(GuiPipeline.TEXTURED, texture, leftPos + x, topPos + y, 246, 0, 10, 66, 256, 256);
         }
         else if (content == 0)
         {
