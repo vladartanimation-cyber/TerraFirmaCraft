@@ -27,7 +27,13 @@ public enum IsSluiceCondition implements LootItemCondition
     @Override
     public boolean test(LootContext lootContext)
     {
-        return lootContext.hasParam(TFCLoot.SLUICE);
+        return lootContext.hasParameter(TFCLoot.SLUICE);
+    }
+
+    @Override
+    public @org.jetbrains.annotations.Nullable Boolean constantValue(LootItemCondition.ConstantConditionEvaluationContext context)
+    {
+        return null;
     }
 
     @Contract(pure = true)
