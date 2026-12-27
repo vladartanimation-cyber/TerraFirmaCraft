@@ -36,8 +36,8 @@ import net.dries007.tfc.util.Helpers;
 public class InstantFluidBarrelRecipe extends BarrelRecipe
 {
     public static final MapCodec<InstantFluidBarrelRecipe> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-        SizedFluidIngredient.FLAT_CODEC.fieldOf("primary_fluid").forGetter(c -> c.inputFluid),
-        SizedFluidIngredient.FLAT_CODEC.fieldOf("added_fluid").forGetter(c -> c.addedFluid),
+        SizedFluidIngredient.CODEC.fieldOf("primary_fluid").forGetter(c -> c.inputFluid),
+        SizedFluidIngredient.CODEC.fieldOf("added_fluid").forGetter(c -> c.addedFluid),
         FluidStack.CODEC.optionalFieldOf("output_fluid", FluidStack.EMPTY).forGetter(c -> c.outputFluid),
         SoundEvent.CODEC.optionalFieldOf("sound", Holder.direct(SoundEvents.BREWING_STAND_BREW)).forGetter(c -> c.sound)
     ).apply(i, InstantFluidBarrelRecipe::new));
