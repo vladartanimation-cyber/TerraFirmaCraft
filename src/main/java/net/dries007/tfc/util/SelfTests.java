@@ -457,7 +457,6 @@ public final class SelfTests
             .filter(recipe -> recipe.value().getType() == TFCRecipeTypes.LOOM.get())
             .map(recipe -> (LoomRecipe) recipe.value())
             .flatMap(recipe -> recipe.getItemStackIngredient().ingredient().items().map(holder -> holder.value()))
-            .map(ItemStack::getItem)
             .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
             .entrySet().stream().filter(m -> m.getValue() > 1)
             .map(Map.Entry::getKey).toList();
