@@ -217,7 +217,7 @@ public interface CommonAnimalBehavior extends ConfigurableAnimalBehavior, BrainA
      */
     default void setFamiliarity(float value)
     {
-        getEntityData().set(animalData().familiarity(), Mth.clamp(value, 0f, 1f));
+        getEntityData().set(animalData().familiarity(), Math.clamp(value, 0f, 1f));
         getEntityData().set(animalData().lastFamiliarityTick(), calendar().getTicks());
     }
 
