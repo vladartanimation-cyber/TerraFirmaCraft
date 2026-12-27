@@ -7,6 +7,8 @@
 package net.dries007.tfc.util.loot;
 
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.storage.loot.ValidationContext;
+import net.minecraft.world.level.storage.loot.Validatable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -27,8 +29,8 @@ public class AnimalYieldProvider extends MinMaxProvider
     @Override
     public float getFloatUnsafe(LootContext context)
     {
-        final Entity entity = context.getParamOrNull(LootContextParams.THIS_ENTITY);
-        final Player player = context.getParamOrNull(LootContextParams.LAST_DAMAGE_PLAYER);
+        final Entity entity = context.getOptional(LootContextParams.THIS_ENTITY);
+        final Player player = context.getOptional(LootContextParams.LAST_DAMAGE_PLAYER);
         if (entity instanceof TFCAnimalProperties properties)
         {
             float adjustedSize = properties.getGeneticSize();
@@ -49,6 +51,13 @@ public class AnimalYieldProvider extends MinMaxProvider
             return Mth.lerp(scaledSize, min.getFloat(context), max.getFloat(context));
         }
         return min.getFloat(context);
+    }
+
+    @Override
+    public void validate(ValidationContext context)
+    {
+        Validatable.validate(context, "min", min);
+        Validatable.validate(context, "max", max);
     }
 
     @Override
