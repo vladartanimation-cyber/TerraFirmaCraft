@@ -64,7 +64,7 @@ public class SnowPileBlock extends SnowLayerBlock implements IForgeBlockExtensio
         level.updateNeighborsAt(pos, TFCBlocks.SNOW_PILE.get());
         if (savedAboveState != null)
         {
-            level.blockUpdated(posAbove, Blocks.AIR);
+            level.updateNeighborsAt(posAbove, Blocks.AIR);
         }
 
         // And update grass with the snowy property
@@ -109,10 +109,10 @@ public class SnowPileBlock extends SnowLayerBlock implements IForgeBlockExtensio
             level.getBlockState(above).updateNeighbourShapes(level, above, Block.UPDATE_CLIENTS);
 
             // Block ticks after both blocks are placed
-            level.blockUpdated(pos, snowPile.getInternalState().getBlock());
+            level.updateNeighborsAt(pos, snowPile.getInternalState().getBlock());
             if (snowPile.getAboveState() != null)
             {
-                level.blockUpdated(above, snowPile.getAboveState().getBlock());
+                level.updateNeighborsAt(above, snowPile.getAboveState().getBlock());
             }
         }
     }

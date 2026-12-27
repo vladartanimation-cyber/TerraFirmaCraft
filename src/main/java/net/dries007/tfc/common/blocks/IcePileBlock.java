@@ -57,7 +57,7 @@ public class IcePileBlock extends IceBlock implements IForgeBlockExtension, Enti
                 level.updateNeighborsAt(groundPos, TFCBlocks.ICE_PILE.get());
                 if (icePileAtSurface)
                 {
-                    level.blockUpdated(surfacePos, Blocks.AIR);
+                    level.updateNeighborsAt(surfacePos, Blocks.AIR);
                 }
             }
             else
@@ -94,11 +94,11 @@ public class IcePileBlock extends IceBlock implements IForgeBlockExtension, Enti
                         }
 
                         // Block ticks after both blocks are placed
-                        level.blockUpdated(pos, pile.getInternalState().getBlock());
+                        level.updateNeighborsAt(pos, pile.getInternalState().getBlock());
                         level.scheduleTick(pos, Fluids.WATER, 1);
                         if (pile.getAboveState() != null)
                         {
-                            level.blockUpdated(above, pile.getAboveState().getBlock());
+                            level.updateNeighborsAt(above, pile.getAboveState().getBlock());
                         }
                     }
                 });
