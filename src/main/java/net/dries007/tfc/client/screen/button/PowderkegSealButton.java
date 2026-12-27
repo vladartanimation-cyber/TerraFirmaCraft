@@ -7,7 +7,8 @@
 package net.dries007.tfc.client.screen.button;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
@@ -38,9 +39,9 @@ public class PowderkegSealButton extends Button
     }
 
     @Override
-    public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks)
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics)
     {
         final int v = powderkeg.getBlockState().getValue(PowderkegBlock.SEALED) ? 0 : 20;
-        graphics.blit(PowderkegScreen.BACKGROUND, getX(), getY(), 236, v, 20, 20, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, PowderkegScreen.BACKGROUND, getX(), getY(), 236, v, 20, 20, 256, 256);
     }
 }
