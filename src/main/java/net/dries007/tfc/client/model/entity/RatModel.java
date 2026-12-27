@@ -19,7 +19,8 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
-import net.dries007.tfc.common.entities.prey.Pest;
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
+
 
 public class RatModel extends HierarchicalAnimatedModel<Pest>
 {
@@ -97,20 +98,20 @@ public class RatModel extends HierarchicalAnimatedModel<Pest>
     }
 
     @Override
-    public void setupAnim(Pest entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch)
+    public void setupAnim(TFCAnimalRenderState state)
     {
-        super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+        super.setupAnim(state);
 
-        this.animate(entity.walkingAnimation, RAT_WALK, ageInTicks, getAdjustedLandSpeed(entity));
-        this.animate(entity.eatingAnimation, RAT_EAT, ageInTicks);
-        this.animate(entity.searchingAnimation, RAT_SEARCH, ageInTicks);
-        this.animate(entity.sniffingAnimation, RAT_SNIFF, ageInTicks);
-        this.animate(entity.draggingAnimation, RAT_DRAG, ageInTicks);
+        this.animate(state.walkingAnimation, RAT_WALK, state.ageInTicks, Math.min(state.landSpeed, 8f));
+        this.animate(state.eatingAnimation, RAT_EAT, state.ageInTicks);
+        this.animate(state.searchingAnimation, RAT_SEARCH, state.ageInTicks);
+        this.animate(state.sniffingAnimation, RAT_SNIFF, state.ageInTicks);
+        this.animate(state.draggingAnimation, RAT_DRAG, state.ageInTicks);
 
-        if (!entity.searchingAnimation.isStarted() && !entity.sniffingAnimation.isStarted() && !entity.draggingAnimation.isStarted() && !entity.eatingAnimation.isStarted())
+        if (!state.searchingAnimation.isStarted() && !state.sniffingAnimation.isStarted() && !state.draggingAnimation.isStarted() && !state.eatingAnimation.isStarted())
         {
-            this.head.xRot = headPitch * Constants.DEG_TO_RAD;
-            this.head.yRot = netHeadYaw * Constants.DEG_TO_RAD;
+            this.head.xRot = state.xRot * Constants.DEG_TO_RAD;
+            this.head.yRot = state.yRot * Constants.DEG_TO_RAD;
         }
     }
 

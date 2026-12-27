@@ -19,7 +19,8 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
-import net.dries007.tfc.common.entities.prey.Pest;
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
+
 
 public class LemmingModel extends HierarchicalAnimatedModel<Pest>
 {
@@ -124,21 +125,21 @@ public class LemmingModel extends HierarchicalAnimatedModel<Pest>
     }
 
     @Override
-    public void setupAnim(Pest entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch)
+    public void setupAnim(TFCAnimalRenderState state)
     {
-        super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+        super.setupAnim(state);
 
-        this.animate(entity.walkingAnimation, LEMMING_WALKING, ageInTicks, getAdjustedLandSpeed(entity));
-        this.animate(entity.eatingAnimation, LEMMING_EATING, ageInTicks);
-        this.animate(entity.searchingAnimation, LEMMING_SEARCH, ageInTicks);
-        this.animate(entity.sniffingAnimation, LEMMING_SNIFFS, ageInTicks);
+        this.animate(state.walkingAnimation, LEMMING_WALKING, state.ageInTicks, Math.min(state.landSpeed, 8f));
+        this.animate(state.eatingAnimation, LEMMING_EATING, state.ageInTicks);
+        this.animate(state.searchingAnimation, LEMMING_SEARCH, state.ageInTicks);
+        this.animate(state.sniffingAnimation, LEMMING_SNIFFS, state.ageInTicks);
         // TODO: Full animation set?
-        this.animate(entity.draggingAnimation, LEMMING_WALKING, ageInTicks);
+        this.animate(state.draggingAnimation, LEMMING_WALKING, state.ageInTicks);
 
-        if (!entity.searchingAnimation.isStarted() && !entity.sniffingAnimation.isStarted() && !entity.draggingAnimation.isStarted() && !entity.eatingAnimation.isStarted())
+        if (!state.searchingAnimation.isStarted() && !state.sniffingAnimation.isStarted() && !state.draggingAnimation.isStarted() && !state.eatingAnimation.isStarted())
         {
-            this.head.xRot = headPitch * Constants.DEG_TO_RAD;
-            this.head.yRot = netHeadYaw * Constants.DEG_TO_RAD;
+            this.head.xRot = state.xRot * Constants.DEG_TO_RAD;
+            this.head.yRot = state.yRot * Constants.DEG_TO_RAD;
         }
     }
 }

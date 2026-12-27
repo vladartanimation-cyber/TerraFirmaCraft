@@ -115,6 +115,7 @@ public class SimpleMobRenderer<T extends Mob, M extends EntityModel<? super TFCA
         }
         if (entity instanceof Pest pest)
         {
+            state.walkingAnimation.copyFrom(pest.walkingAnimation);
             state.eatingAnimation.copyFrom(pest.eatingAnimation);
             state.searchingAnimation.copyFrom(pest.searchingAnimation);
             state.sniffingAnimation.copyFrom(pest.sniffingAnimation);
