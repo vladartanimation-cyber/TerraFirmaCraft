@@ -16,6 +16,8 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.server.permissions.Permission;
 import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
@@ -55,10 +57,8 @@ public class AddTrimCommand
                 .then(Commands.argument("pattern", ItemArgument.item())
                     .executes(context -> addTrim(context.getSource(), context.getArgument("material", ItemInput.class).item().value(), context.getArgument("pattern", ItemInput.class).item().value(), context.getSource().getPlayerOrException().getMainHandItem()))
                     .then(Commands.argument("metal", StringArgument.word())
-                        .suggests((context, builder) -> {
-                            for (Metal metal : Metal.values()) builder.suggest(metal.getSerializedName());
-                            return builder.buildFuture();
-                        })
+                        .suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(
+                            java.util.Arrays.stream(Metal.values()).map(Metal::getSerializedName), builder)))
                         .executes(context -> spawnSet(context.getSource(), context.getArgument("material", ItemInput.class).item().value(), context.getArgument("pattern", ItemInput.class).item().value(), Metal.valueOf(StringArgument.getString(context, "metal").toUpperCase(Locale.ROOT))))
                     )
                 )

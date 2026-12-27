@@ -19,6 +19,8 @@ import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.server.permissions.Permission;
 import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
@@ -53,10 +55,8 @@ public final class ClearWorldCommand
             .requires(Commands.hasPermission(new PermissionCheck.Require(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS))))
             .then(Commands.argument("radius", IntegerArgument.integer(1, 250))
                 .then(Commands.argument("preset", StringArgument.word())
-                    .suggests((context, builder) -> {
-                        for (Preset preset : Preset.values()) builder.suggest(preset.name().toLowerCase(Locale.ROOT));
-                        return builder.buildFuture();
-                    })
+                    .suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(
+                        Stream.of(Preset.values()).map(preset -> preset.name().toLowerCase(Locale.ROOT)), builder)))
                     .executes(cmd -> clearWorld(cmd.getSource(), IntegerArgument.getInteger(cmd, "radius"), Preset.valueOf(StringArgument.getString(cmd, "preset").toUpperCase(Locale.ROOT))))
                 )
                 .executes(cmd -> clearWorld(cmd.getSource(), IntegerArgument.getInteger(cmd, "radius"), Preset.ALL))
