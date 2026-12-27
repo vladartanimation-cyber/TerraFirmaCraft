@@ -87,7 +87,7 @@ public enum Crop implements StringRepresentable
 
     private static ExtendedProperties dead()
     {
-        return ExtendedProperties.of(MapColor.PLANT).noCollission().randomTicks().strength(0.4F).sound(BlockSoundSets.CROP).flammable(60, 30).pushReaction(PushReaction.DESTROY);
+        return ExtendedProperties.of(MapColor.PLANT).noCollission().randomTicks().strength(0.4F).sound(BlockSoundSets.CROP).flammable(60, 30).pushReaction(PushReaction.POPPED);
     }
 
     private final String serializedName;
