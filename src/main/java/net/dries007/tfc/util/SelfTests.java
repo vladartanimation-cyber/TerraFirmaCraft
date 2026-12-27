@@ -32,10 +32,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.locale.Language;
 import net.minecraft.server.MinecraftServer;
@@ -84,6 +84,11 @@ import net.dries007.tfc.common.component.size.Size;
 import net.dries007.tfc.common.component.size.Weight;
 import net.dries007.tfc.common.items.TFCItems;
 import net.dries007.tfc.common.recipes.BarrelRecipe;
+import net.dries007.tfc.common.recipes.BloomeryRecipe;
+import net.dries007.tfc.common.recipes.CastingRecipe;
+import net.dries007.tfc.common.recipes.HeatingRecipe;
+import net.dries007.tfc.common.recipes.LoomRecipe;
+import net.dries007.tfc.common.recipes.PotRecipe;
 import net.dries007.tfc.common.recipes.RecipeHelpers;
 import net.dries007.tfc.common.recipes.TFCRecipeTypes;
 import net.dries007.tfc.config.TFCConfig;
@@ -465,11 +470,11 @@ public final class SelfTests
             .filter(recipe -> recipe.value().getType() == TFCRecipeTypes.CASTING.get())
             .map(recipe -> (CastingRecipe) recipe.value())
             .map(holder -> {
-                for (ItemStack stack : holder.value().getIngredient().getItems())
+                for (ItemStack stack : holder.getIngredient().getItems())
                 {
                     final IMold mold = IMold.get(stack);
                     if (mold == null) return "Item is not a mold: " + stack;
-                    for (FluidStack fluid : holder.value().getFluidIngredient().getFluids())
+                    for (FluidStack fluid : holder.getFluidIngredient().getFluids())
                         if (!mold.isFluidValid(0, fluid))
                             return "Mold " + stack + " cannot contain " + fluid;
                 }
