@@ -27,7 +27,13 @@ public enum IsIsolatedCondition implements LootItemCondition
     @Override
     public boolean test(LootContext context)
     {
-        return context.hasParam(TFCLoot.ISOLATED);
+        return context.hasParameter(TFCLoot.ISOLATED);
+    }
+
+    @Override
+    public @org.jetbrains.annotations.Nullable Boolean constantValue(LootItemCondition.ConstantConditionEvaluationContext context)
+    {
+        return null;
     }
 
     @Contract(pure = true)
