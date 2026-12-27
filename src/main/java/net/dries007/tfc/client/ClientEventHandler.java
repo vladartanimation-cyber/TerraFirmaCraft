@@ -314,7 +314,6 @@ public final class ClientEventHandler
     public static void init(ModContainer mod, IEventBus bus)
     {
         bus.addListener(ClientEventHandler::clientSetup);
-        bus.addListener(TFCItemModelProperties::registerRangeProperties);
         bus.addListener(ClientEventHandler::registerModelLoaders);
         bus.addListener(ClientEventHandler::registerSpecialModels);
         bus.addListener(MoldTableBlockModel::registerStandaloneModels);
@@ -689,6 +688,7 @@ public final class ClientEventHandler
 
     public static void registerModelLoaders(RegisterEvent event)
     {
+        TFCItemModelProperties.registerRangeProperties(event);
         // 26.4 moved model loader registration from ModelEvent to the client loader registry.
         event.register(NeoForgeClientRegistries.Keys.UNBAKED_MODEL_LOADER, helper ->
             helper.register(Helpers.identifier("mold"), new MoldsModelLoader()));

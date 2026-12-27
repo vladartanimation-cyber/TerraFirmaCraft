@@ -17,7 +17,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -37,13 +38,15 @@ public final class TFCItemModelProperties
 {
     private TFCItemModelProperties() {}
 
-    public static void registerRangeProperties(RegisterRangeSelectItemModelPropertyEvent event)
+    public static void registerRangeProperties(RegisterEvent event)
     {
-        event.register(Helpers.identifier("cast"), Cast.CODEC);
-        event.register(Helpers.identifier("throwing"), Throwing.CODEC);
-        event.register(Helpers.identifier("damaged"), Damaged.CODEC);
-        event.register(Helpers.identifier("sealed"), Sealed.CODEC);
-        event.register(Helpers.identifier("heat"), HeatLevel.CODEC);
+        event.register(ClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, helper -> {
+            helper.register(Helpers.identifier("cast"), Cast.CODEC);
+            helper.register(Helpers.identifier("throwing"), Throwing.CODEC);
+            helper.register(Helpers.identifier("damaged"), Damaged.CODEC);
+            helper.register(Helpers.identifier("sealed"), Sealed.CODEC);
+            helper.register(Helpers.identifier("heat"), HeatLevel.CODEC);
+        });
     }
 
     private record Cast() implements RangeSelectItemModelProperty
