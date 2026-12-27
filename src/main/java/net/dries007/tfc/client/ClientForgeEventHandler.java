@@ -169,11 +169,11 @@ public class ClientForgeEventHandler
                 HoeOverlays.render(minecraft, graphics);
             }
             final boolean holdingGlassBlowpipe = Helpers.isItem(player.getMainHandItem().getItem(), TFCTags.Items.GLASS_BLOWPIPES) || Helpers.isItem(player.getOffhandItem().getItem(), TFCTags.Items.GLASS_BLOWPIPES);
-            if (event.getName() == VanillaGuiLayers.CROSSHAIR && holdingGlassBlowpipe)
+            if (VanillaHudLayers.CROSSHAIR.equals(event.getName()) && holdingGlassBlowpipe)
             {
                 GlassblowingOverlays.render(minecraft, graphics);
             }
-            if (event.getName() == VanillaGuiLayers.CROSSHAIR)
+            if (VanillaHudLayers.CROSSHAIR.equals(event.getName()))
             {
                 CrateOverlays.render(minecraft, graphics);
             }
