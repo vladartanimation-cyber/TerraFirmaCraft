@@ -70,7 +70,7 @@
     "client.accessor.LocalPlayerAccessor",
     "client.compat.jade.NextEntityDropProviderMixin",
     "client.compat.patchouli.GuiBookMixin",
-    "client.compat.sodium.DefaultFluidRendererMixin",
+    "client.compat.sodium.DefaultFluidRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
