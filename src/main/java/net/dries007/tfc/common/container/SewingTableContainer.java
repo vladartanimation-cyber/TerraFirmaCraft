@@ -18,6 +18,7 @@ import net.minecraft.world.inventory.ContainerListener;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.Tags;
 import net.dries007.tfc.common.capabilities.TFCItemHandler;
 import org.jetbrains.annotations.Nullable;
@@ -220,7 +221,7 @@ public class SewingTableContainer extends Container implements ISlotCallback, Bu
                 if (getBurlapCount() <= 0)
                     return;
                 usedBurlap.set(usedBurlap.get() + 1);
-                access.execute((level, pos) -> Helpers.playSound(level, pos, SoundEvents.WOOL_PLACE));
+                access.execute((level, pos) -> Helpers.playSound(level, pos, SoundEvents.WOOL.placeSound().orElseThrow().value()));
             }
             else if (activeMaterial == WOOL_ID)
             {
@@ -231,7 +232,7 @@ public class SewingTableContainer extends Container implements ISlotCallback, Bu
             }
             else
             {
-                access.execute((level, pos) -> Helpers.playSound(level, pos, SoundEvents.WOOL_BREAK));
+                access.execute((level, pos) -> Helpers.playSound(level, pos, SoundEvents.WOOL.breakSound().orElseThrow().value()));
             }
             placedMaterialData.set(buttonID - PLACED_SLOTS_OFFSET, activeMaterial == REMOVE_ID ? EMPTY_ID : activeMaterial);
         }
@@ -239,9 +240,13 @@ public class SewingTableContainer extends Container implements ISlotCallback, Bu
         {
             if (getYarnCount() <= 0)
                 return;
+            final var stitchId = extraNBT.getInt("id");
+            final var stitchType = extraNBT.getInt("stitchType");
+            if (stitchId.isEmpty() || stitchType.isEmpty() || stitchId.get() < 0 || stitchId.get() >= MAX_STITCHES)
+                return;
             usedString.set(usedString.get() + 1);
-            stitchData.set(extraNBT.getInt("id"), extraNBT.getInt("stitchType"));
-            access.execute((level, pos) -> Helpers.playSound(level, pos, SoundEvents.WOOL_HIT));
+            stitchData.set(stitchId.get(), stitchType.get());
+            access.execute((level, pos) -> Helpers.playSound(level, pos, SoundEvents.WOOL.hitSound().orElseThrow().value()));
         }
         activeMaterialData.set(activeMaterial);
         updateResultItem();
