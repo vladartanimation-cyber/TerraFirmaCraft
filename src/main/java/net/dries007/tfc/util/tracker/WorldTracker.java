@@ -237,22 +237,22 @@ public final class WorldTracker
             collapsesInProgress.clear();
             isolatedPositions.clear();
 
-            ListTag landslideNbt = nbt.getList("landslideTicks", Tag.TAG_COMPOUND);
+            ListTag landslideNbt = nbt.getListOrEmpty("landslideTicks");
             for (int i = 0; i < landslideNbt.size(); i++)
             {
                 landslideTicks.add(new TickEntry(landslideNbt.getCompound(i)));
             }
 
-            long[] isolatedNbt = nbt.getLongArray("isolatedPositions");
+            long[] isolatedNbt = nbt.getLongArray("isolatedPositions").orElseGet(() -> new long[0]);
             Arrays.stream(isolatedNbt).mapToObj(BlockPos::of).forEach(isolatedPositions::add);
 
-            ListTag collapseNbt = nbt.getList("collapsesInProgress", Tag.TAG_COMPOUND);
+            ListTag collapseNbt = nbt.getListOrEmpty("collapsesInProgress");
             for (int i = 0; i < collapseNbt.size(); i++)
             {
                 collapsesInProgress.add(new Collapse(collapseNbt.getCompound(i)));
             }
 
-            weatherEnabled = nbt.getBoolean("weatherEnabled");
+            weatherEnabled = nbt.getBooleanOr("weatherEnabled", true);
         }
     }
 
