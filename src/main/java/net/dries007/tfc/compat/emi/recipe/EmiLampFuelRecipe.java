@@ -6,7 +6,6 @@
 
 package net.dries007.tfc.compat.emi.recipe;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -50,7 +49,7 @@ public class EmiLampFuelRecipe implements EmiRecipe, ComparableRecipe
     {
         this.fuel = fuel;
         this.id = id;
-        this.fluidInput = EmiIngredient.of(Arrays.stream(fuel.fluid().getStacks()).map(s -> EmiStack.of(s.getFluid())).toList());
+        this.fluidInput = EmiIngredient.of(fuel.fluid().fluids().stream().map(fluid -> EmiStack.of(fluid.value())).toList());
         this.lampInput = EmiHelpers.toIngredient(fuel.lamps());
     }
 

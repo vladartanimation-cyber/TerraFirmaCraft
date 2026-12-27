@@ -6,7 +6,7 @@
 
 package net.dries007.tfc.compat.emi.stack;
 
-import java.util.Arrays;
+import net.minecraft.world.item.ItemStack;
 import java.util.List;
 import com.google.common.collect.Lists;
 import dev.emi.emi.api.stack.EmiIngredient;
@@ -32,7 +32,9 @@ public class EmiSizedIngredient implements EmiIngredient
     public EmiSizedIngredient(SizedIngredient ingredient)
     {
         amount = ingredient.count();
-        stacks = Arrays.stream(ingredient.getItems()).map(EmiHelpers::nonDecayStack).toList();
+        stacks = ingredient.ingredient().items()
+            .map(holder -> EmiHelpers.nonDecayStack(new ItemStack(holder.value())))
+            .toList();
     }
 
     public EmiSizedIngredient(List<EmiStack> stack, long amount)

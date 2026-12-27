@@ -6,7 +6,6 @@
 
 package net.dries007.tfc.compat.emi;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
 import dev.emi.emi.api.EmiExclusionArea;
@@ -42,7 +41,7 @@ public class EmiHelpers
 
     public static EmiIngredient toIngredient(SizedFluidIngredient ingredient)
     {
-        return EmiIngredient.of(Arrays.stream(ingredient.getFluids()).map(s -> EmiStack.of(s.getFluid())).toList(), ingredient.amount());
+        return EmiIngredient.of(ingredient.ingredient().fluids().stream().map(fluid -> EmiStack.of(fluid.value())).toList(), ingredient.amount());
     }
 
     public static EmiIngredient toIngredient(SizedIngredient ingredient)
@@ -58,6 +57,11 @@ public class EmiHelpers
     public static EmiIngredient toIngredient(List<Ingredient> ingredients)
     {
         return EmiIngredient.of(ingredients.stream().map(EmiIngredient::of).toList());
+    }
+
+    private static List<ItemStack> itemStacks(Ingredient ingredient)
+    {
+        return ingredient.items().map(holder -> new ItemStack(holder.value())).toList();
     }
 
     public static List<ItemStack> collapse(List<ItemStack> inputs, ItemStackProvider output)
@@ -80,7 +84,7 @@ public class EmiHelpers
     public static List<ItemStack> collapse(ItemStackProvider provider, Ingredient ing)
     {
         return provider.dependsOnInput()
-            ? collapse(List.of(ing.getItems()), provider)
+            ? collapse(itemStacks(ing), provider)
             : collapse(provider);
     }
 
