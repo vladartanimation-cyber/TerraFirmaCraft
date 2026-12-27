@@ -10,7 +10,6 @@ import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.levelgen.WorldGenerationContext;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import net.dries007.tfc.util.Helpers;
@@ -58,7 +57,7 @@ public class PipeVeinFeature extends VeinFeature<PipeVeinConfig, PipeVeinFeature
     }
 
     @Override
-    protected Vein createVein(WorldGenerationContext context, int chunkX, int chunkZ, RandomSource random, PipeVeinConfig config)
+    protected Vein createVein(int chunkX, int chunkZ, RandomSource random, PipeVeinConfig config)
     {
         final float angle = random.nextFloat() * (float) Math.PI * 2;
         return new Vein(

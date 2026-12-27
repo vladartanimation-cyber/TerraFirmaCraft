@@ -15,7 +15,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.WorldGenerationContext;
+import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.feature.Feature;
 
 import org.jetbrains.annotations.Nullable;
@@ -143,7 +143,7 @@ public class FissureFeature extends TFCFeature<FissureConfig>
 
         final BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
         final int placeCount = 1 + rand.nextInt(config.count());
-        final int minDepth = config.minDepth().resolveY(new WorldGenerationContext(context.chunkGenerator(), level));
+        final int minDepth = config.minDepth().resolveY(VerticalAnchor.Context.from(context.chunkGenerator(), level));
         final BlockState insideState = config.wallState().orElseGet(() -> {
             final ChunkData data = ChunkData.get(context.level(), pos);
             final RockSettings rock = data.getRockData().getRock(pos.getX(), context.chunkGenerator().getMinY() + 1, pos.getZ());

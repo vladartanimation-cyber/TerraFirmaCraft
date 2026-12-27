@@ -20,7 +20,6 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.WorldGenerationContext;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 import net.minecraft.world.level.levelgen.feature.Feature;
 
@@ -48,10 +47,9 @@ public abstract class VeinFeature<C extends IVeinConfig, V extends IVein> extend
         final BlockPos pos = context.origin();
         final RandomSource random = context.random();
         final C config = context.config();
-        final WorldGenerationContext generationContext = new WorldGenerationContext(context.chunkGenerator(), level);
 
         final ChunkPos chunkPos = Helpers.chunkPos(pos);
-        final List<V> veins = getNearbyVeins(level, generationContext, chunkPos, config.chunkRadius(), config);
+        final List<V> veins = getNearbyVeins(level, chunkPos, config.chunkRadius(), config);
         if (!veins.isEmpty())
         {
             for (V vein : veins)
@@ -63,25 +61,25 @@ public abstract class VeinFeature<C extends IVeinConfig, V extends IVein> extend
         return false;
     }
 
-    public final List<V> getNearbyVeins(WorldGenLevel level, WorldGenerationContext context, ChunkPos pos, int radius, C config)
+    public final List<V> getNearbyVeins(WorldGenLevel level, ChunkPos pos, int radius, C config)
     {
         final List<V> veins = new ArrayList<>();
         for (int x = pos.x - radius; x <= pos.x + radius; x++)
         {
             for (int z = pos.z - radius; z <= pos.z + radius; z++)
             {
-                getVeinsAtChunk(level, context, x, z, veins, config);
+                getVeinsAtChunk(level, x, z, veins, config);
             }
         }
         return veins;
     }
 
-    public final void getVeinsAtChunk(WorldGenLevel level, WorldGenerationContext context, int chunkPosX, int chunkPosZ, List<V> veins, C config)
+    public final void getVeinsAtChunk(WorldGenLevel level, int chunkPosX, int chunkPosZ, List<V> veins, C config)
     {
         final RandomSource random = new XoroshiroRandomSource(level.getSeed() ^ chunkPosX * 61728364132L, config.config().seed() ^ chunkPosZ * 16298364123L);
         if (random.nextInt(config.config().rarity()) == 0)
         {
-            final V vein = createVein(context, chunkPosX << 4, chunkPosZ << 4, random, config);
+            final V vein = createVein(chunkPosX << 4, chunkPosZ << 4, random, config);
             veins.add(vein);
         }
     }
@@ -235,7 +233,7 @@ public abstract class VeinFeature<C extends IVeinConfig, V extends IVein> extend
     /**
      * Creates a vein at a given location.
      */
-    protected abstract V createVein(WorldGenerationContext context, int chunkX, int chunkZ, RandomSource random, C config);
+    protected abstract V createVein(int chunkX, int chunkZ, RandomSource random, C config);
 
     /**
      * Gets the total bounding box around where the vein can spawn, using relative position to the center of the vein

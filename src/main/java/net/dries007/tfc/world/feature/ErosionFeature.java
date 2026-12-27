@@ -25,7 +25,6 @@ import net.dries007.tfc.common.entities.misc.TFCFallingBlockEntity;
 import net.dries007.tfc.common.recipes.LandslideRecipe;
 import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.world.ChunkGeneratorExtension;
-import net.dries007.tfc.world.MutableDensityFunctionContext;
 import net.dries007.tfc.world.chunkdata.ChunkData;
 import net.dries007.tfc.world.chunkdata.RockData;
 import net.dries007.tfc.world.settings.RockLayerSettings;
@@ -52,7 +51,6 @@ public class ErosionFeature extends TFCFeature<TFCEmptyFeatureConfig>
         final ChunkGeneratorExtension extension = (ChunkGeneratorExtension) context.chunkGenerator();
         final RockLayerSettings rockSettings = extension.rockLayerSettings();
         final Aquifer aquifer = extension.getOrCreateAquifer(chunk);
-        final MutableDensityFunctionContext point = new MutableDensityFunctionContext(mutablePos);
         final int minY = context.chunkGenerator().getMinY();
 
         for (int x = 0; x < 16; x++)
@@ -100,7 +98,7 @@ public class ErosionFeature extends TFCFeature<TFCEmptyFeatureConfig>
                                     final boolean blockAboveIsAir = chunk.getBlockState(mutablePos).isAir();
 
                                     mutablePos.setY(y + 1);
-                                    final BlockState airOrLiquidState = aquifer.computeSubstance(point, -1);
+                                    final BlockState airOrLiquidState = aquifer.computeSubstance(mutablePos.getX(), mutablePos.getY(), mutablePos.getZ(), -1);
 
                                     if (blockAboveIsAir && airOrLiquidState != null)
                                     {

@@ -10,7 +10,6 @@ import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.levelgen.WorldGenerationContext;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import net.dries007.tfc.world.noise.Metaballs2D;
@@ -36,7 +35,7 @@ public class DiscVeinFeature extends VeinFeature<DiscVeinConfig, DiscVeinFeature
     }
 
     @Override
-    protected Vein createVein(WorldGenerationContext context, int chunkX, int chunkZ, RandomSource random, DiscVeinConfig config)
+    protected Vein createVein(int chunkX, int chunkZ, RandomSource random, DiscVeinConfig config)
     {
         return new Vein(defaultPosRespectingHeight(chunkX, chunkZ, random, config), Metaballs2D.simple(random, config.size()));
     }

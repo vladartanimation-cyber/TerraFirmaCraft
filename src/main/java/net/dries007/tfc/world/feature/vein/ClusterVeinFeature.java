@@ -10,7 +10,6 @@ package net.dries007.tfc.world.feature.vein;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.levelgen.WorldGenerationContext;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import net.dries007.tfc.world.noise.Metaballs3D;
@@ -29,7 +28,7 @@ public class ClusterVeinFeature extends VeinFeature<ClusterVeinConfig, ClusterVe
     }
 
     @Override
-    protected Vein createVein(WorldGenerationContext context, int chunkX, int chunkZ, RandomSource random, ClusterVeinConfig config)
+    protected Vein createVein(int chunkX, int chunkZ, RandomSource random, ClusterVeinConfig config)
     {
         return new Vein(defaultPos(chunkX, chunkZ, random, config), Metaballs3D.simple(random, config.size()));
     }
