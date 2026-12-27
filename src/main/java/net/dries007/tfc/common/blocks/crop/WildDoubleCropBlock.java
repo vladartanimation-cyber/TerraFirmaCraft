@@ -144,7 +144,7 @@ public class WildDoubleCropBlock extends WildCropBlock
     public BlockState getStateForPlacement(BlockPlaceContext context)
     {
         BlockPos pos = context.getClickedPos();
-        return pos.getY() < context.level().getMaxY() - 1 && context.level().getBlockState(pos.above()).canBeReplaced(context) ? super.getStateForPlacement(context) : null;
+        return pos.getY() < context.getLevel().getMaxY() - 1 && context.level().getBlockState(pos.above()).canBeReplaced(context) ? super.getStateForPlacement(context) : null;
     }
 
     @Override

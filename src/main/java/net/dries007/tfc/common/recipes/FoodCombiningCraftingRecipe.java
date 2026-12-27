@@ -6,10 +6,8 @@
 
 package net.dries007.tfc.common.recipes;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -25,7 +23,7 @@ public class FoodCombiningCraftingRecipe extends CustomRecipe
 
     private FoodCombiningCraftingRecipe()
     {
-        super(CraftingBookCategory.MISC);
+        super();
     }
 
     @Override
@@ -66,7 +64,7 @@ public class FoodCombiningCraftingRecipe extends CustomRecipe
     }
 
     @Override
-    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries)
+    public ItemStack assemble(CraftingInput input)
     {
         ItemStack resultStack = ItemStack.EMPTY;
         int outputAmount = 0;
@@ -112,14 +110,9 @@ public class FoodCombiningCraftingRecipe extends CustomRecipe
         return NonNullList.withSize(input.size(), ItemStack.EMPTY);
     }
 
-    @Override
-    public boolean canCraftInDimensions(int width, int height)
-    {
-        return true;
-    }
 
     @Override
-    public RecipeSerializer<?> getSerializer()
+    public RecipeSerializer<? extends CustomRecipe> getSerializer()
     {
         return TFCRecipeSerializers.FOOD_COMBINING_CRAFTING.get();
     }
