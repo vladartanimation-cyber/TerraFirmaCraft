@@ -10,14 +10,8 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
@@ -28,17 +22,7 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.ItemInHandRenderer;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.Sheets;
-import net.minecraft.client.renderer.block.BlockModelShaper;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.layers.CustomHeadLayer;
-import net.minecraft.client.renderer.entity.layers.PlayerItemInHandLayer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.state.level.PlayerRenderState;
@@ -46,30 +30,22 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.dries007.tfc.client.extensions.FluidRendererExtension;
-import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.apache.commons.lang3.tuple.Pair;
-import org.joml.Matrix4f;
 
 import net.dries007.tfc.common.blocks.devices.ChannelBlock;
 import net.dries007.tfc.common.component.heat.HeatCapability;
@@ -513,31 +489,6 @@ public final class RenderHelpers
         };
     }
 
-    public static void setShaderColor(int color)
-    {
-        setColor(RenderSystem::setShaderColor, color);
-    }
-
-    public static void setShaderColor(GuiGraphics graphics, int color)
-    {
-        setColor(graphics::setColor, color);
-    }
-
-    private static void setColor(ARGBColorProvider provider, int color)
-    {
-        final float a = ((color >> 24) & 0xFF) / 255f;
-        final float r = ((color >> 16) & 0xFF) / 255f;
-        final float g = ((color >> 8) & 0xFF) / 255f;
-        final float b = ((color) & 0xFF) / 255f;
-
-        provider.setColor(r, g, b, a);
-    }
-
-    interface ARGBColorProvider
-    {
-        void setColor(float alpha, float red, float green, float blue);
-    }
-
     /**
      * This is the map code in {@code ItemInHandRenderer}
      */
@@ -578,21 +529,6 @@ public final class RenderHelpers
             poseStack, submitNodeCollector, combinedLight);
     }
 
-    public static void renderArmWithBlowpipe(PlayerItemInHandLayer<?, ?> layer, ItemInHandRenderer handRenderer, LivingEntity entity, ItemStack stack, HumanoidArm arm, PoseStack poseStack, MultiBufferSource buffers, int light)
-    {
-        poseStack.pushPose();
-        final ModelPart modelpart = layer.getParentModel().getHead();
-        float f = modelpart.xRot;
-        modelpart.xRot = Mth.clamp(modelpart.xRot, (-Mth.PI / 6F), (Mth.PI / 2F));
-        modelpart.translateAndRotate(poseStack);
-        modelpart.xRot = f;
-        CustomHeadLayer.translateToHead(poseStack, false);
-        final boolean lefty = arm == HumanoidArm.LEFT;
-        poseStack.translate((lefty ? -2.3F : 2.3F) / 16.0F, -0.1625F, 0.0F);
-        handRenderer.renderItem(entity, stack, ItemDisplayContext.HEAD, false, poseStack, buffers, light);
-        poseStack.popPose();
-    }
-
     public static ModelPart bakeSimple(EntityRendererProvider.Context context, String layerName)
     {
         return context.bakeLayer(layerId(layerName));
@@ -606,7 +542,7 @@ public final class RenderHelpers
     public static int getHeatedBrightness(ItemStack stack, int combinedLight)
     {
         final float heat = Math.min(HeatCapability.getTemperature(stack) / 400f, 1f);
-        return Math.max(combinedLight, (int) (heat * LightTexture.FULL_BRIGHT));
+        return Math.max(combinedLight, (int) (heat * 0x00F000F0));
     }
 
     public static int getFluidColor(FluidStack fluid)
@@ -617,28 +553,6 @@ public final class RenderHelpers
     public static int getFluidColor(Fluid fluid)
     {
         return FluidRendererExtension.of(fluid).getTintColor();
-    }
-
-    public static void renderFluidFace(PoseStack poseStack, FluidStack fluidStack, MultiBufferSource buffer, float minX, float minZ, float maxX, float maxZ, float y, int combinedOverlay, int combinedLight)
-    {
-        renderFluidFace(poseStack, fluidStack, buffer, getFluidColor(fluidStack), minX, minZ, maxX, maxZ, y, combinedOverlay, combinedLight);
-    }
-
-    public static void renderFluidFace(PoseStack poseStack, FluidStack fluidStack, MultiBufferSource buffers, int color, float minX, float minZ, float maxX, float maxZ, float y, int packedOverlay, int packedLight)
-    {
-        final Identifier texture = FluidRendererExtension.of(fluidStack.getFluid()).stillTexture();
-        final TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS).apply(texture);
-        final VertexConsumer buffer = buffers.getBuffer(RenderType.entityTranslucentCull(BLOCKS_ATLAS));
-
-        renderTexturedFace(poseStack.last(), buffer, color, minX, minZ, maxX, maxZ, y, packedOverlay, packedLight, sprite);
-    }
-
-    public static void renderTexturedFace(PoseStack poseStack, MultiBufferSource buffers, int color, float minX, float minZ, float maxX, float maxZ, float y, int packedOverlay, int packedLight, Identifier texture)
-    {
-        final VertexConsumer buffer = buffers.getBuffer(RenderType.solid());
-        final TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS).apply(texture);
-
-        renderTexturedFace(poseStack.last(), buffer, color, minX, minZ, maxX, maxZ, y, packedOverlay, packedLight, sprite);
     }
 
     public static void renderTexturedFace(PoseStack.Pose pose, VertexConsumer buffer, int color, float minX, float minZ, float maxX, float maxZ, float y, int packedOverlay, int packedLight, Identifier texture)
@@ -655,42 +569,6 @@ public final class RenderHelpers
         buffer.addVertex(pose, maxX, y, minZ).setColor(color).setUv(sprite.getU(maxX), sprite.getV(minX)).setOverlay(packedOverlay).setLight(packedLight).setNormal(pose, 0, 1, 0);
     }
 
-    public static boolean renderGhostBlock(Level level, BlockState state, BlockPos lookPos, PoseStack stack, MultiBufferSource buffer, boolean shouldGrowSlightly, int alpha)
-    {
-        final Minecraft mc = Minecraft.getInstance();
-        final BlockModelShaper shaper = mc.getBlockRenderer().getBlockModelShaper();
-        final BakedModel model = shaper.getBlockModel(state);
-        if (model == shaper.getModelManager().getMissingModel())
-        {
-            return false;
-        }
-
-        final RandomSource random = RandomSource.create();
-        final RenderType rt = Sheets.translucentCullBlockSheet();
-        final VertexConsumer builder = new IGhostBlockHandler.ForcedAlphaVertexConsumer(buffer.getBuffer(rt), alpha);
-
-        stack.pushPose();
-        final Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();
-        final Vec3 offset = Vec3.atLowerCornerOf(lookPos).subtract(camera);
-        stack.translate(offset.x, offset.y, offset.z);
-        if (shouldGrowSlightly)
-        {
-            stack.translate(-0.005F, -0.005F, -0.005F);
-            stack.scale(1.01F, 1.01F, 1.01F);
-        }
-        final BlockRenderDispatcher br = Minecraft.getInstance().getBlockRenderer();
-
-        for (RenderType type : model.getRenderTypes(state, random, ModelData.EMPTY))
-        {
-            br.renderBatched(state, lookPos, level, stack, builder, false, random, ModelData.EMPTY, type);
-        }
-
-        RenderSystem.enableCull();
-        ((MultiBufferSource.BufferSource) buffer).endBatch(rt);
-        stack.popPose();
-        return true;
-    }
-
     public static Identifier getTextureForAge(TFCAnimal animal, Identifier young, Identifier old)
     {
         return animal.getAgeType() == Age.OLD ? old : young;
@@ -698,7 +576,7 @@ public final class RenderHelpers
 
     public static TextureAtlasSprite getAndBindFluidSprite(FluidStack fluid)
     {
-        // The extracted GUI render state carries its own texture and tint; no global RenderSystem binding is required.
+        // The extracted GUI render state carries its own texture and tint.
         return Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(FluidRendererExtension.of(fluid.getFluid()).stillTexture());
     }
 
@@ -727,26 +605,6 @@ public final class RenderHelpers
     /**
      * Copied from {@code GuiGraphicsExtractor.blitSprite} but with explicit arguments for {@code minU, maxU, minV, maxV}.
      */
-    public static void blit(GuiGraphics stack, int x, int y, int width, int height, float minU, float maxU, float minV, float maxV)
-    {
-        blit(stack.pose().last().pose(), x, x + width, y, y + height, 0, minU, maxU, minV, maxV);
-    }
-
-
-    /**
-     * Copied from {@link GuiGraphics#innerBlit(Identifier, int, int, int, int, int, float, float, float, float, float, float, float, float)} because it's private.
-     */
-    public static void blit(Matrix4f pose, int x1, int x2, int y1, int y2, int blitOffset, float minU, float maxU, float minV, float maxV)
-    {
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        final BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        buffer.addVertex(pose, x1, y2, blitOffset).setUv(minU, maxV);
-        buffer.addVertex(pose, x2, y2, blitOffset).setUv(maxU, maxV);
-        buffer.addVertex(pose, x2, y1, blitOffset).setUv(maxU, minV);
-        buffer.addVertex(pose, x1, y1, blitOffset).setUv(minU, minV);
-        BufferUploader.drawWithShader(buffer.buildOrThrow());
-    }
-
     public static boolean isInside(int mouseX, int mouseY, int leftX, int topY, int width, int height)
     {
         return mouseX >= leftX && mouseX <= leftX + width && mouseY >= topY && mouseY <= topY + height;
