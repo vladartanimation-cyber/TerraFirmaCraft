@@ -16,7 +16,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import com.mojang.serialization.Codec;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeManager;
@@ -24,13 +24,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.model.data.ModelData;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import net.dries007.tfc.common.capabilities.TFCItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+
 import org.apache.commons.lang3.tuple.Pair;
 
 import net.dries007.tfc.client.model.MoldTableBlockModel;
@@ -77,7 +78,7 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
                     // the one we
                     // we're expecting (mold.fluid).
                     // This ensures that we are not drawing two different fluids in the same "flow".
-                    Optional<IFluidHandler> fluidHandler = getFluidHandlerIfAppropriate(crucible, mold.fluid);
+                    Optional<TFCFluidHandler> fluidHandler = getFluidHandlerIfAppropriate(crucible, mold.fluid);
 
                     // If the chain of channels was broken, finish the flow
                     if (fluidHandler.isEmpty() || !mold.isFlowing())
@@ -86,7 +87,7 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
                         return;
                     }
 
-                    final FluidStack outputDrop = fluidHandler.get().drain(1, IFluidHandler.FluidAction.SIMULATE);
+                    final FluidStack outputDrop = fluidHandler.get().drain(1, TFCFluidHandler.FluidAction.SIMULATE);
                     final FluidStack outputRemainder = Helpers.mergeOutputFluidIntoSlot(
                         mold.getInventory(), outputDrop, crucible.getTemperature(), MoldTableBlockEntity.MOLD_SLOT);
 
@@ -96,7 +97,7 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
                     if (outputRemainder.isEmpty())
                     {
                         // Remainder was emptied, so do the extraction for real
-                        fluidHandler.get().drain(1, IFluidHandler.FluidAction.EXECUTE);
+                        fluidHandler.get().drain(1, TFCFluidHandler.FluidAction.EXECUTE);
                         crucible.markForSync();
                         mold.markForSync();
                     }
@@ -119,21 +120,21 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
                 Optional.of(recipe.assemble(moldItem)).ifPresent(
                     stack -> {
                         mold.inventory.setStackInSlot(OUTPUT_SLOT, stack);
-                        moldItem.drainIgnoringTemperature(Integer.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE);
+                        moldItem.drainIgnoringTemperature(Integer.MAX_VALUE, TFCFluidHandler.FluidAction.EXECUTE);
                     });
             }
         }
     }
 
     /***
-     * Returns the crucible's IFluidHandler only if:
+     * Returns the crucible's TFCFluidHandler only if:
      * - The crucible is not empty
      * - The fluid in the crucible is the same as shouldBeFluid, if given
      * - The metal is molten
      */
-    public static Optional<IFluidHandler> getFluidHandlerIfAppropriate(CrucibleBlockEntity crucible, Optional<Fluid> shouldBeFluid)
+    public static Optional<TFCFluidHandler> getFluidHandlerIfAppropriate(CrucibleBlockEntity crucible, Optional<Fluid> shouldBeFluid)
     {
-        final IFluidHandler crucibleFluidHandler = crucible.getSidedFluidInventory(Direction.NORTH);
+        final TFCFluidHandler crucibleFluidHandler = crucible.getSidedFluidInventory(Direction.NORTH);
         FluidAlloy alloy = crucible.getAlloy();
 
         // The crucible has no alloy
@@ -179,7 +180,7 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
      */
     private Optional<Fluid> fluid = Optional.empty();
 
-    private final SidedHandler<IFluidHandler> sidedFluidInventory;
+    private final SidedHandler<TFCFluidHandler> sidedFluidInventory;
 
     public static final int MOLD_SLOT = 0;
     public static final int OUTPUT_SLOT = 1;
@@ -200,7 +201,7 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
     }
 
     @Nullable
-    public IFluidHandler getSidedFluidInventory(@Nullable Direction context)
+    public TFCFluidHandler getSidedFluidInventory(@Nullable Direction context)
     {
         return sidedFluidInventory.get(context);
     }
@@ -301,7 +302,7 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
         inventory.setStackInSlot(OUTPUT_SLOT, stack);
     }
 
-    public ItemInteractionResult onRightClick(Player player)
+    public InteractionResult onRightClick(Player player)
     {
         assert level != null;
         final boolean interactWithMoldSlot = player.isShiftKeyDown() || inventory.getStackInSlot(MOLD_SLOT).isEmpty();
@@ -332,13 +333,13 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
                 ItemHandlerHelper.giveItemToPlayer(player, extracted, player.getInventory().selected);
 
                 markForSync();
-                return ItemInteractionResult.sidedSuccess(level.isClientSide);
+                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
             else if (shouldInsert)
             {
                 inventory.insertItem(MOLD_SLOT, heldItem.split(1), false);
                 markForSync();
-                return ItemInteractionResult.sidedSuccess(level.isClientSide);
+                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
         }
         else
@@ -350,11 +351,11 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
                     player.getInventory().selected);
 
                 markForSync();
-                return ItemInteractionResult.sidedSuccess(level.isClientSide);
+                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
         }
 
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
     @Override
@@ -436,7 +437,7 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
      * If it does not have them, it implements some default behaviour for every method.
      * Moreover, it adds some custom behaviour for fill
      */
-    public static class MoldBlockInventory implements IFluidHandler, IHeatConsumer, DelegateItemHandler
+    public static class MoldBlockInventory implements TFCFluidHandler, IHeatConsumer, DelegateItemHandler
     {
         private final MoldTableBlockEntity moldTable;
         private final InventoryItemHandler inventory;
@@ -465,9 +466,51 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
             inventory.deserialize(input.child("inventory"));
         }
 
-        private Optional<IFluidHandler> getMoldFluidHandler()
+        private Optional<TFCFluidHandlerItem> getMoldFluidHandler()
         {
             return Optional.ofNullable(moldTable.getMoldStack().getCapability(ItemCapabilities.FLUID));
+        }
+
+        @Override
+        public int size()
+        {
+            return getMoldFluidHandler().map(TFCFluidHandler::size).orElse(0);
+        }
+
+        @Override
+        public FluidResource getResource(int index)
+        {
+            return getMoldFluidHandler().map(handler -> handler.getResource(index)).orElse(FluidResource.EMPTY);
+        }
+
+        @Override
+        public long getAmountAsLong(int index)
+        {
+            return getMoldFluidHandler().map(handler -> handler.getAmountAsLong(index)).orElse(0L);
+        }
+
+        @Override
+        public long getCapacityAsLong(int index, FluidResource resource)
+        {
+            return getMoldFluidHandler().map(handler -> handler.getCapacityAsLong(index, resource)).orElse(0L);
+        }
+
+        @Override
+        public boolean isValid(int index, FluidResource resource)
+        {
+            return getMoldFluidHandler().map(handler -> handler.isValid(index, resource)).orElse(false);
+        }
+
+        @Override
+        public int insert(int index, FluidResource resource, int amount, TransactionContext transaction)
+        {
+            return getMoldFluidHandler().map(handler -> handler.insert(index, resource, amount, transaction)).orElse(0);
+        }
+
+        @Override
+        public int extract(int index, FluidResource resource, int amount, TransactionContext transaction)
+        {
+            return getMoldFluidHandler().map(handler -> handler.extract(index, resource, amount, transaction)).orElse(0);
         }
 
         private Optional<IHeat> getMoldHeatHandler()
@@ -490,7 +533,7 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
         @Override
         public int getTanks()
         {
-            return getMoldFluidHandler().map(IFluidHandler::getTanks).orElse(0);
+            return getMoldFluidHandler().map(TFCFluidHandler::getTanks).orElse(0);
         }
 
         @Override
