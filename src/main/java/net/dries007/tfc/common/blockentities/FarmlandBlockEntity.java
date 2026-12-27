@@ -12,7 +12,6 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -165,7 +164,7 @@ public class FarmlandBlockEntity extends TFCBlockEntity implements IFarmland, IC
     @Override
     public void setNutrientWithoutSync(NutrientType type, float value)
     {
-        value = Mth.clamp(value, 0, 1);
+        value = Math.clamp(value, 0f, 1f);
         switch (type)
         {
             case NITROGEN -> nitrogen = value;
@@ -190,7 +189,7 @@ public class FarmlandBlockEntity extends TFCBlockEntity implements IFarmland, IC
     @Override
     public void setAdditionalWaterWithoutSync(float additionalWater)
     {
-        this.additionalWater = Mth.clamp(additionalWater, 0, MAX_ADDITIONAL_WATER);
+        this.additionalWater = Math.clamp(additionalWater, 0f, MAX_ADDITIONAL_WATER);
     }
 
     public long getLastWaterTick()
