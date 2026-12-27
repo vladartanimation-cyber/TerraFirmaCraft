@@ -6,14 +6,16 @@
 
 package net.dries007.tfc.client.screen;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.component.mold.IMold;
@@ -32,9 +34,9 @@ public class MoldLikeAlloyScreen extends TFCContainerScreen<MoldLikeAlloyContain
     }
 
     @Override
-    protected void renderLabels(GuiGraphics stack, int mouseX, int mouseY)
+    protected void extractLabels(GuiGraphicsExtractor graphics)
     {
-        super.renderLabels(stack, mouseX, mouseY);
+        super.extractLabels(graphics);
 
         // Metal and contents tooltip
         final IMold mold = IMold.get(menu.getTargetStack());
@@ -55,9 +57,11 @@ public class MoldLikeAlloyScreen extends TFCContainerScreen<MoldLikeAlloyContain
                 }
 
                 final ItemStack outputStack = this.menu.getInventory().getStackInSlot(0);
-                final @Nullable IFluidHandlerItem outputFluidHandler = outputStack.getCapability(Capabilities.FluidHandler.ITEM);
+                final @Nullable ResourceHandler<FluidResource> outputFluidHandler = outputStack.isEmpty()
+                    ? null
+                    : ItemAccess.forStack(outputStack).getCapability(Capabilities.Fluid.ITEM);
 
-                if (outputFluidHandler != null && !outputFluidHandler.isFluidValid(0, fluid))
+                if (outputFluidHandler != null && !outputFluidHandler.isValid(0, FluidResource.of(fluid)))
                 {
                     drawLine(stack, Component.translatable("tfc.tooltip.mold.fluid_incompatible"), CENTER, 65);
                 }
