@@ -39,9 +39,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -53,6 +51,7 @@ import net.dries007.tfc.common.entities.ai.TFCGroundPathNavigation;
 import net.dries007.tfc.common.entities.livestock.Age;
 import net.dries007.tfc.common.entities.livestock.CommonAnimalData;
 import net.dries007.tfc.common.entities.livestock.TFCAnimalProperties;
+import net.dries007.tfc.common.capabilities.TFCFluidHandlerItem;
 import net.dries007.tfc.common.fluids.FluidHelpers;
 import net.dries007.tfc.config.animals.AnimalConfig;
 import net.dries007.tfc.config.animals.MammalConfig;
@@ -171,8 +170,8 @@ public abstract class TFCChestedHorse extends AbstractChestedHorse implements Ho
                         }
                         else
                         {
-                            final IFluidHandlerItem destFluidItemHandler = stack.copy().getCapability(Capabilities.FluidHandler.ITEM);
-                            final IFluidHandlerItem sourceFluidItemHandler = getChestItem().getCapability(Capabilities.FluidHandler.ITEM);
+                            final TFCFluidHandlerItem destFluidItemHandler = FluidHelpers.getItemFluidHandler(stack.copy());
+                            final TFCFluidHandlerItem sourceFluidItemHandler = FluidHelpers.getItemFluidHandler(getChestItem());
                             if (destFluidItemHandler != null && sourceFluidItemHandler != null)
                             {
                                 if (FluidHelpers.transferBetweenItemAndOther(stack, destFluidItemHandler, sourceFluidItemHandler, destFluidItemHandler, FluidHelpers.Transfer.FILL, level(), blockPosition(), FluidHelpers.with(player, hand)))

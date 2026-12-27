@@ -16,15 +16,15 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.client.TFCSounds;
+import net.dries007.tfc.common.capabilities.TFCFluidHandler;
+import net.dries007.tfc.common.capabilities.TFCFluidHandlerItem;
 import net.dries007.tfc.common.fluids.FluidHelpers;
 import net.dries007.tfc.config.animals.ProducingMammalConfig;
 import net.dries007.tfc.util.events.AnimalProductEvent;
@@ -43,7 +43,7 @@ public abstract class DairyAnimal extends ProducingMammal
     {
         final ItemStack held = player.getItemInHand(hand);
         // Without copying the stack the dest handler is the same as the input handler, and gets filled with fluid
-        final @Nullable IFluidHandlerItem destFluidItemHandler = held.copy().getCapability(Capabilities.FluidHandler.ITEM);
+        final @Nullable TFCFluidHandlerItem destFluidItemHandler = FluidHelpers.getItemFluidHandler(held.copy());
 
         if (!held.isEmpty() && destFluidItemHandler != null)
         {
@@ -54,8 +54,8 @@ public abstract class DairyAnimal extends ProducingMammal
 
                 if (!NeoForge.EVENT_BUS.post(event).isCanceled())
                 {
-                    final FluidTank sourceFluidHandler = new FluidTank(Integer.MAX_VALUE);
-                    sourceFluidHandler.setFluid(event.getFluidProduct());
+                    final TFCFluidHandler sourceFluidHandler = TFCFluidHandler.wrap(new FluidStacksResourceHandler(1, Integer.MAX_VALUE));
+                    sourceFluidHandler.fill(event.getFluidProduct(), TFCFluidHandler.FluidAction.EXECUTE);
 
                     if (FluidHelpers.transferBetweenItemAndOther(held, destFluidItemHandler, sourceFluidHandler, destFluidItemHandler, sound -> {
                         player.playSound(SoundEvents.COW_MILK, 1.0f, 1.0f); // play a custom sound, not the bucket fill sound
