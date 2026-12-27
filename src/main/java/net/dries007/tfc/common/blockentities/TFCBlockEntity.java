@@ -7,7 +7,7 @@
 package net.dries007.tfc.common.blockentities;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -38,12 +38,12 @@ public abstract class TFCBlockEntity extends BlockEntity
     }
 
     /**
-     * Handle a packet sent from {@link #getUpdatePacket()}. Calls {@link #loadWithComponents(CompoundTag, HolderLookup.Provider)}
+     * Handle a packet sent from {@link #getUpdatePacket()}. Calls {@link #loadWithComponents(ValueInput)}
      */
     @Override
-    public final void onDataPacket(Connection net, ClientboundBlockEntityDataPacket packet, HolderLookup.Provider provider)
+    public final void onDataPacket(Connection net, ValueInput input)
     {
-        super.onDataPacket(net, packet, provider);
+        super.onDataPacket(net, input);
         requestModelDataUpdate();
     }
 
@@ -54,7 +54,7 @@ public abstract class TFCBlockEntity extends BlockEntity
      * Delegates to {@link #saveCustomOnly(HolderLookup.Provider)} which calls {@link #saveAdditional(ValueOutput)}
      */
     @Override
-    public final CompoundTag getUpdateTag(HolderLookup.Provider provider)
+    public final CompoundTag getUpdateTag(HolderGetter.Provider provider)
     {
         return saveCustomOnly(provider);
     }
@@ -65,9 +65,9 @@ public abstract class TFCBlockEntity extends BlockEntity
      * Delegates to {@link #loadWithComponents(CompoundTag, HolderLookup.Provider)} which calls {@link #loadAdditional(ValueInput)}
      */
     @Override
-    public final void handleUpdateTag(CompoundTag tag, HolderLookup.Provider provider)
+    public final void handleUpdateTag(ValueInput input)
     {
-        super.handleUpdateTag(tag, provider);
+        super.handleUpdateTag(input);
         requestModelDataUpdate();
     }
 
