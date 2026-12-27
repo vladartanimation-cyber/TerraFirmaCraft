@@ -539,7 +539,7 @@ public final class RenderHelpers
     }
 
     /**
-     * This is the map code in {@link net.minecraft.client.renderer.ItemInHandRenderer}
+     * This is the map code in {@code ItemInHandRenderer}
      */
     public static void renderTwoHandedItem(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int combinedLight, float pitch, float equipProgress, float swingProgress, PlayerRenderState playerState, ItemStack stack)
     {
@@ -725,7 +725,7 @@ public final class RenderHelpers
     }
 
     /**
-     * Copied from {@link GuiGraphics#blit(Identifier, int, int, int, int, int, int)} but with explicit arguments for {@code minU, maxU, minV, maxV}.
+     * Copied from {@code GuiGraphicsExtractor.blitSprite} but with explicit arguments for {@code minU, maxU, minV, maxV}.
      */
     public static void blit(GuiGraphics stack, int x, int y, int width, int height, float minU, float maxU, float minV, float maxV)
     {
