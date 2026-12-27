@@ -347,10 +347,10 @@ public final class InteractionManager
         final BlockItemPlacement ingotPilePlacement = new BlockItemPlacement(Items.AIR, TFCBlocks.INGOT_PILE);
         final BlockItemPlacement doubleIngotPilePlacement = new BlockItemPlacement(Items.AIR, TFCBlocks.DOUBLE_INGOT_PILE);
 
-        registerBlock(Ingredient.of(BuiltInRegistries.ITEM.getTagOrEmpty(Tags.Items.INGOTS).orElseThrow()), (stack, context) -> doIngotPiling(ingotPilePlacement, stack, context, (IngotPileBlock) TFCBlocks.INGOT_PILE.get(), IngotPileBlock.COUNT, 64));
-        registerBlock(Ingredient.of(BuiltInRegistries.ITEM.getTagOrEmpty(TFCTags.Items.DOUBLE_INGOTS).orElseThrow()), (stack, context) -> doIngotPiling(doubleIngotPilePlacement, stack, context, (IngotPileBlock) TFCBlocks.DOUBLE_INGOT_PILE.get(), DoubleIngotPileBlock.DOUBLE_COUNT, 36));
+        registerBlock(Ingredient.of(BuiltInRegistries.ITEM.getTagOrEmpty(Tags.Items.INGOTS)), (stack, context) -> doIngotPiling(ingotPilePlacement, stack, context, (IngotPileBlock) TFCBlocks.INGOT_PILE.get(), IngotPileBlock.COUNT, 64));
+        registerBlock(Ingredient.of(BuiltInRegistries.ITEM.getTagOrEmpty(TFCTags.Items.DOUBLE_INGOTS)), (stack, context) -> doIngotPiling(doubleIngotPilePlacement, stack, context, (IngotPileBlock) TFCBlocks.DOUBLE_INGOT_PILE.get(), DoubleIngotPileBlock.DOUBLE_COUNT, 36));
 
-        registerBlock(Ingredient.of(BuiltInRegistries.ITEM.getTagOrEmpty(TFCTags.Items.USABLE_IN_MOLD_TABLE).orElseThrow()), (stack, context) -> {
+        registerBlock(Ingredient.of(BuiltInRegistries.ITEM.getTagOrEmpty(TFCTags.Items.USABLE_IN_MOLD_TABLE)), (stack, context) -> {
 
             final Player player = context.getPlayer();
             if (player != null && player.mayBuild())
@@ -367,7 +367,7 @@ public final class InteractionManager
             return InteractionResult.PASS;
         });
 
-        register(Ingredient.of(BuiltInRegistries.ITEM.getTagOrEmpty(TFCTags.Items.SALAD_BOWLS).orElseThrow()), Target.BOTH, (stack, context) -> {
+        register(Ingredient.of(BuiltInRegistries.ITEM.getTagOrEmpty(TFCTags.Items.SALAD_BOWLS)), Target.BOTH, (stack, context) -> {
             // Only open salads when shift key is down
             // Normally when consuming bowl food (like salads), you'll be holding right click down causing the salad gui to immediately open
             // That feels bad to use, so we require shift to open salads - better in the common case
