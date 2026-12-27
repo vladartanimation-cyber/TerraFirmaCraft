@@ -664,7 +664,7 @@ public final class ClientEventHandler
             }
         }
 
-        PlacedItemBlockEntityRenderer.MODELS.forEach((item, model) -> register(event, model.model()));
+        PlacedItemBlockEntityRenderer.registerStandaloneModels(event);
         FirepitBlockEntityRenderer.registerStandaloneModels(event);
 
         register(event, CrankshaftBlockEntityRenderer.WHEEL_MODEL);
