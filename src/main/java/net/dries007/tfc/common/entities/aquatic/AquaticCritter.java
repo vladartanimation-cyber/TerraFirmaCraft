@@ -15,7 +15,7 @@ import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
-import net.minecraft.world.entity.animal.WaterAnimal;
+import net.minecraft.world.entity.animal.fish.WaterAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
@@ -51,7 +51,7 @@ public class AquaticCritter extends WaterAnimal implements AquaticMob
     public AquaticCritter(EntityType<? extends WaterAnimal> type, Level level, boolean salty)
     {
         super(type, level);
-        this.fluidTest = salty ? f -> f.isSame(TFCFluids.SALT_WATER.getSource()) : f -> f.isSame(Fluids.WATER);
+        this.fluidTest = salty ? f -> f == TFCFluids.SALT_WATER.getSource() : f -> f == Fluids.WATER;
     }
 
     @Override

@@ -12,7 +12,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.animal.Dolphin;
+import net.minecraft.world.entity.animal.dolphin.Dolphin;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
@@ -52,7 +52,7 @@ public class TFCDolphin extends Dolphin implements AquaticMob
     @Override
     public boolean canSpawnIn(Fluid fluid)
     {
-        return fluid.isSame(TFCFluids.SALT_WATER.getSource());
+        return fluid == TFCFluids.SALT_WATER.getSource();
     }
 
     @Override
