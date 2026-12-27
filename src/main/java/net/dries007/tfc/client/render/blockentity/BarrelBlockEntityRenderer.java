@@ -23,7 +23,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
-import net.neoforged.neoforge.client.extensions.common.FluidRendererExtension;
+import net.dries007.tfc.client.extensions.FluidRendererExtension;
 
 import net.dries007.tfc.client.RenderHelpers;
 import net.dries007.tfc.common.blockentities.BarrelBlockEntity;
