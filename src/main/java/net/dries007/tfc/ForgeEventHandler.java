@@ -26,7 +26,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
@@ -47,6 +47,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.item.LingeringPotionItem;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
@@ -73,12 +74,13 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 import net.minecraft.world.level.storage.ServerLevelData;
+import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.common.ItemAbilities;
+import net.neoforged.neoforge.common.ItemAbility;
 import net.neoforged.neoforge.common.NeoForge;
 import net.minecraft.util.TriState;
 import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
@@ -113,6 +115,7 @@ import net.neoforged.neoforge.event.level.block.CropGrowEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import net.dries007.tfc.client.TFCSounds;
@@ -271,7 +274,7 @@ public final class ForgeEventHandler
             final RandomSource random = new XoroshiroRandomSource(level.getSeed());
             final ChunkPos chunkPos = Helpers.chunkPos(extension.findSpawnBiome(random));
 
-            levelData.setSpawn(chunkPos.getWorldPosition().offset(8, generator.getSpawnHeight(level), 8), 0.0F);
+            levelData.setSpawn(LevelData.RespawnData.of(level.dimension(), chunkPos.getWorldPosition().offset(8, generator.getSpawnHeight(level), 8), 0.0F, 0.0F));
             boolean foundExactSpawn = false;
             int x = 0, z = 0;
             int xStep = 0;
@@ -281,10 +284,10 @@ public final class ForgeEventHandler
             {
                 if (x > -16 && x <= 16 && z > -16 && z <= 16)
                 {
-                    final BlockPos spawnPos = PlayerSpawnFinder.getSpawnPosInChunk(level, new ChunkPos(chunkPos.x + x, chunkPos.z + z));
+                    final BlockPos spawnPos = PlayerSpawnFinder.getSpawnPosInChunk(level, new ChunkPos(chunkPos.x() + x, chunkPos.z() + z));
                     if (spawnPos != null)
                     {
-                        levelData.setSpawn(spawnPos, 0);
+                        levelData.setSpawn(LevelData.RespawnData.of(level.dimension(), spawnPos, 0.0F, 0.0F));
                         foundExactSpawn = true;
                         break;
                     }
@@ -304,11 +307,6 @@ public final class ForgeEventHandler
             if (!foundExactSpawn)
             {
                 LOGGER.warn("Unable to find a suitable spawn location!");
-            }
-
-            if (level.getServer().getWorldData().worldGenOptions().generateBonusChest())
-            {
-                LOGGER.warn("No bonus chest for you, you cheaty cheater!");
             }
 
             event.setCanceled(true);
@@ -410,9 +408,9 @@ public final class ForgeEventHandler
     public static void onExplosionDetonate(ExplosionEvent.Detonate event)
     {
         final Level level = event.getLevel();
-        if (!level.isClientSide && TFCConfig.SERVER.enableExplosionCollapsing.get() && TFCConfig.SERVER.enableBlockCollapsing.get())
+        if (!level.isClientSide() && TFCConfig.SERVER.enableExplosionCollapsing.get() && TFCConfig.SERVER.enableBlockCollapsing.get())
         {
-            WorldTracker.get(level).addCollapsePositions(BlockPos.containing(event.getExplosion().center()), event.getExplosion().getToBlow());
+            WorldTracker.get(level).addCollapsePositions(BlockPos.containing(event.getExplosion().center()), event.getAffectedBlocks());
         }
     }
 
@@ -439,7 +437,7 @@ public final class ForgeEventHandler
                 rules.set(GameRules.SPAWN_PATROLS, false, server);
                 rules.set(GameRules.SPAWN_WANDERING_TRADERS, false, server);
 
-                LOGGER.info("Updating TFC Relevant Game Rules for level {}.", level.dimension().location());
+                LOGGER.info("Updating TFC Relevant Game Rules for level {}.", level.dimension().identifier());
             }
 
             // This one is non-negotiable, it's required in order for the calendar to function
@@ -640,7 +638,7 @@ public final class ForgeEventHandler
         }
         else if (block instanceof TntBlock tnt)
         {
-            tnt.onCaughtFire(state, level, pos, event.getTargetedFace(), event.getPlayer());
+            tnt.onCaughtFire(state, level, pos, event.getTargetedFace(), event.getPlayer(), event.getPlayer().getMainHandItem());
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), 11);
             event.setCanceled(true);
         }
@@ -799,7 +797,6 @@ public final class ForgeEventHandler
         if (entity.hasEffect(TFCEffects.OVERBURDENED.holder()))
         {
             entity.setDeltaMovement(0, 0, 0);
-            entity.hasImpulse = false;
         }
     }
 
@@ -895,7 +892,7 @@ public final class ForgeEventHandler
                     if (!TFCConfig.SERVER.enableVanillaMonstersOnSurface.get())
                     {
                         final BlockPos pos = entity.blockPosition();
-                        if (entity.getType() != EntityType.SLIME && level.getRawBrightness(pos, 0) != 0)
+                        if (entity.getType() != EntityTypes.SLIME && level.getRawBrightness(pos, 0) != 0)
                         {
                             event.setSpawnCancelled(true);
                             event.setCanceled(true);
@@ -940,7 +937,7 @@ public final class ForgeEventHandler
         final Level level = event.getLevel();
 
         Entity entity = event.getEntity();
-        if (entity instanceof ItemEntity itemEntity && !level.isClientSide && TFCConfig.SERVER.coolHotItemEntities.get())
+        if (entity instanceof ItemEntity itemEntity && !level.isClientSide() && TFCConfig.SERVER.coolHotItemEntities.get())
         {
             final ItemStack item = itemEntity.getItem();
             if (HeatCapability.isHot(item))
@@ -948,14 +945,14 @@ public final class ForgeEventHandler
                 itemEntity.lifespan = TFCConfig.SERVER.ticksBeforeItemCool.get();
             }
         }
-        else if (entity instanceof LightningBolt lightning && !level.isClientSide && !event.isCanceled())
+        else if (entity instanceof LightningBolt lightning && !level.isClientSide() && !event.isCanceled())
         {
             if (!TFCConfig.SERVER.enableLightning.get())
             {
                 event.setCanceled(true);
                 return;
             }
-            if (TFCConfig.SERVER.enableLightningStrippingLogs.get() && level.random.nextFloat() < 0.2f)
+            if (TFCConfig.SERVER.enableLightningStrippingLogs.get() && level.getRandom().nextFloat() < 0.2f)
             {
                 final BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
                 BlockPos pos = lightning.blockPosition();
@@ -965,11 +962,11 @@ public final class ForgeEventHandler
                     {
                         for (int z = -5; z <= 5; z++)
                         {
-                            if (level.random.nextInt(3) == 0 && x * x + y * y + z * z <= 25)
+                            if (level.getRandom().nextInt(3) == 0 && x * x + y * y + z * z <= 25)
                             {
                                 mutable.setWithOffset(pos, x, y, z);
                                 BlockState state = level.getBlockState(mutable);
-                                BlockState modified = state.getToolModifiedState(new UseOnContext(level, null, InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_AXE), new BlockHitResult(Vec3.atBottomCenterOf(mutable), Direction.DOWN, mutable, false)), ItemAbilities.AXE_STRIP, true);
+                                BlockState modified = state.getToolModifiedState(new UseOnContext(level, null, InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_AXE), new BlockHitResult(Vec3.atBottomCenterOf(mutable), Direction.DOWN, mutable, false)), ItemAbility.get("axe_strip"), true);
                                 if (modified != null)
                                 {
                                     level.setBlockAndUpdate(mutable, modified);
@@ -1003,11 +1000,11 @@ public final class ForgeEventHandler
             }
         }
 
-        if (entity.getType() == EntityType.SKELETON && entity instanceof Skeleton skeleton)
+        if (entity.getType() == EntityTypes.SKELETON && entity instanceof Skeleton skeleton)
         {
             skeleton.setItemSlot(EquipmentSlot.MAINHAND, Helpers.randomItem(TFCTags.Items.SKELETON_WEAPONS, entity.level().getRandom()).orElse(Items.BOW).getDefaultInstance());
         }
-        else if (entity.getType() == EntityType.SKELETON_HORSE && !TFCConfig.SERVER.enableVanillaSkeletonHorseSpawning.get())
+        else if (entity.getType() == EntityTypes.SKELETON_HORSE && !TFCConfig.SERVER.enableVanillaSkeletonHorseSpawning.get())
         {
             event.setCanceled(true);
         }
@@ -1027,7 +1024,7 @@ public final class ForgeEventHandler
     {
         if (!TFCConfig.SERVER.coolHotItemEntities.get()) return;
         final ItemEntity entity = event.getEntity();
-        if (entity.level().isClientSide) return;
+        if (entity.level().isClientSide()) return;
 
         final ServerLevel level = (ServerLevel) entity.level();
         final ItemStack stack = entity.getItem();
@@ -1048,7 +1045,7 @@ public final class ForgeEventHandler
                 if (FluidHelpers.canFluidExtinguishFire(state.getFluidState().getType()))
                 {
                     coolAmount = 50f;
-                    if (level.random.nextFloat() < 0.001F && FluidHelpers.isAirOrEmptyFluid(state))
+                    if (level.getRandom().nextFloat() < 0.001F && FluidHelpers.isAirOrEmptyFluid(state))
                     {
                         level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
                     }
@@ -1056,7 +1053,7 @@ public final class ForgeEventHandler
                 else if (Helpers.isBlock(state, Blocks.SNOW))
                 {
                     coolAmount = 70f;
-                    if (level.random.nextFloat() < 0.1F)
+                    if (level.getRandom().nextFloat() < 0.1F)
                     {
                         final int layers = state.getValue(SnowLayerBlock.LAYERS);
                         if (layers > 1)
@@ -1077,7 +1074,7 @@ public final class ForgeEventHandler
                     if (Helpers.isBlock(belowState, Blocks.SNOW_BLOCK))
                     {
                         coolAmount = 75f;
-                        if (level.random.nextFloat() < 0.1F)
+                        if (level.getRandom().nextFloat() < 0.1F)
                         {
                             level.destroyBlock(belowPos, false);
                         }
@@ -1085,7 +1082,7 @@ public final class ForgeEventHandler
                     else if (belowState.getBlock() == Blocks.ICE || belowState.getBlock() == Blocks.FROSTED_ICE || Helpers.isBlock(belowState, TFCBlocks.SEA_ICE.get()))
                     {
                         coolAmount = 100f;
-                        if (level.random.nextFloat() < 0.01F)
+                        if (level.getRandom().nextFloat() < 0.01F)
                         {
                             level.setBlockAndUpdate(belowPos, Helpers.isBlock(belowState, TFCBlocks.SEA_ICE.get()) ? TFCBlocks.SALT_WATER.get().defaultBlockState() : Blocks.WATER.defaultBlockState());
                         }
@@ -1093,7 +1090,7 @@ public final class ForgeEventHandler
                     else if (belowState.getBlock() == Blocks.PACKED_ICE || belowState.getBlock() == Blocks.BLUE_ICE)
                     {
                         coolAmount = 125f;
-                        if (level.random.nextFloat() < 0.005F)
+                        if (level.getRandom().nextFloat() < 0.005F)
                         {
                             level.setBlockAndUpdate(belowPos, Blocks.WATER.defaultBlockState());
                         }
@@ -1218,7 +1215,7 @@ public final class ForgeEventHandler
             if (state.getBlock() instanceof TFCLecternBlock && LecternBlock.tryPlaceBook(event.getEntity(), level, event.getPos(), state, stack))
             {
                 event.setCanceled(true);
-                event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
+                event.setCancellationResult((level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER));
             }
         }
 
@@ -1326,8 +1323,8 @@ public final class ForgeEventHandler
             final InteractionResult result = Drinkable.attemptDrink(event.getLevel(), player, false);
             if (result.consumesAction())
             {
-                player.swing(InteractionHand.MAIN_HAND);
-                PacketDistributor.sendToServer(PlayerDrinkPacket.PACKET);
+                player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+                ClientPacketDistributor.sendToServer(PlayerDrinkPacket.PACKET);
             }
         }
     }
@@ -1490,7 +1487,7 @@ public final class ForgeEventHandler
         {
             final Player player = event.getEntity();
             final Level level = player.level();
-            if (level.isClientSide) return;
+            if (level.isClientSide()) return;
             int amount = 0;
             if (TFCConfig.SERVER.enableInfestations.get())
             {

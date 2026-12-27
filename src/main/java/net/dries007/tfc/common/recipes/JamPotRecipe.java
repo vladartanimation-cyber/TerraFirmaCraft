@@ -118,8 +118,8 @@ public class JamPotRecipe extends PotRecipe
                 clickedWith.shrink(1);
                 unsealedStack.shrink(1);
                 ItemStack output = sealedStack.split(1);
-                if (!player.getInventory().add(output)) player.drop(output, false);
-                return ItemInteractionResult.sidedSuccess(player.level().isClientSide);
+                if (!player.getInventory().add(output)) player.drop(output, false, Prediction.PREDICTED);
+                return player.level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
             }
             return InteractionResult.PASS;
         }
