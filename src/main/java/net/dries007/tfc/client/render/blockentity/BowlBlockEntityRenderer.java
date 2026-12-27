@@ -8,23 +8,30 @@ package net.dries007.tfc.client.render.blockentity;
 
 import java.util.Map;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.client.RenderHelpers;
 import net.dries007.tfc.common.blockentities.BowlBlockEntity;
 import net.dries007.tfc.common.items.TFCItems;
 import net.dries007.tfc.util.Helpers;
 
-public class BowlBlockEntityRenderer implements BlockEntityRenderer<BowlBlockEntity>
+public class BowlBlockEntityRenderer implements BlockEntityRenderer<BowlBlockEntity, BowlBlockEntityRenderer.RenderState>
 {
-    private static final ResourceLocation FALLBACK = Helpers.identifier("block/powder/salt");
-    private static final Map<Item, ResourceLocation> TEXTURES = RenderHelpers.mapOf(map -> {
+    private static final Identifier FALLBACK = Helpers.identifier("block/powder/salt");
+    private static final Map<Item, Identifier> TEXTURES = RenderHelpers.mapOf(map -> {
         TFCItems.POWDERS.forEach((type, item) -> map.accept(item, item.getId().withPrefix("block/")));
         TFCItems.ORE_POWDERS.forEach((type, item) -> map.accept(item, item.getId().withPrefix("block/")));
         map.accept(() -> Items.REDSTONE, Helpers.identifier("block/powder/redstone"));
@@ -38,24 +45,49 @@ public class BowlBlockEntityRenderer implements BlockEntityRenderer<BowlBlockEnt
      * <p>
      * This function is safe to call during parallel mod loading, though care must be taken to so only on the client.
      */
-    public static synchronized void addPowderTexture(Item item, ResourceLocation texLoc)
+    public static synchronized void addPowderTexture(Item item, Identifier texLoc)
     {
         TEXTURES.put(item, texLoc);
     }
 
     @Override
-    public void render(BowlBlockEntity bowl, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int combinedLight, int combinedOverlay)
+    public RenderState createRenderState()
     {
+        return new RenderState();
+    }
+
+    @Override
+    public void extractRenderState(BowlBlockEntity bowl, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
+    {
+        super.extractRenderState(bowl, state, partialTick, cameraPosition, breakProgress);
         final ItemStack item = bowl.getInventory().getStackInSlot(0);
-        if (item.isEmpty())
+        state.visible = !item.isEmpty();
+        if (state.visible)
+        {
+            state.texture = TEXTURES.getOrDefault(item.getItem(), FALLBACK);
+            state.height = Mth.map(item.getCount(), 0, BowlBlockEntity.MAX_POWDER, 0.5f, 2f) / 16f;
+        }
+    }
+
+    @Override
+    public void submit(RenderState state, PoseStack poseStack, SubmitNodeCollector collector, net.minecraft.client.renderer.state.level.CameraRenderState camera)
+    {
+        if (!state.visible || state.texture == null)
         {
             return;
         }
 
-        final ResourceLocation texture = TEXTURES.getOrDefault(item.getItem(), FALLBACK);
+        final TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS).apply(state.texture);
+        collector.submitCustomGeometry(poseStack, RenderType.solid(), (pose, buffer) ->
+            RenderHelpers.renderTexturedFace(pose, buffer, 0xFFFFFF, 4f / 16, 4f / 16, 12f / 16, 12f / 16, state.height, 0, state.lightCoords, sprite)
+        );
+    }
 
-        final float y = Mth.map(item.getCount(), 0, BowlBlockEntity.MAX_POWDER, 0.5f, 2f);
-
-        RenderHelpers.renderTexturedFace(poseStack, buffer, 0xFFFFFF, 4f / 16, 4f / 16, 12f / 16, 12f / 16, y / 16f, combinedOverlay, combinedLight, texture);
+    public static class RenderState extends BlockEntityRenderState
+    {
+        @Nullable
+        public Identifier texture;
+        public float height;
+        public boolean visible;
     }
 }
