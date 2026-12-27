@@ -12,6 +12,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.CarvingMask;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.attachment.IAttachmentHolder;
 import net.neoforged.neoforge.attachment.IAttachmentSerializer;
@@ -55,6 +56,15 @@ public final class TFCAttachments
             }
         })
         .build());
+
+    /**
+     * Carving output is needed again during feature placement (e.g. cave guano).
+     * It is generation-only and intentionally is not serialized with the finished chunk.
+     */
+    public static final Id<CarvingMask> CARVING_MASK = register("carving_mask", () -> AttachmentType.builder(holder -> {
+        final ChunkAccess chunk = (ChunkAccess) holder;
+        return new CarvingMask(chunk.getMinBuildHeight(), chunk.getMaxBuildHeight());
+    }).build());
 
     public static final Id<WorldTracker> WORLD_TRACKER = register("world", () -> AttachmentType.builder(
         holder -> new WorldTracker((Level) holder))
