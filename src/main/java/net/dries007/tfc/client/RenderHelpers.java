@@ -51,7 +51,7 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.FastColor.ARGB32;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.HumanoidArm;
@@ -163,7 +163,7 @@ public final class RenderHelpers
         for (float[] vertex : vertices)
         {
             final float shade = doShade ? getShade(vertex[5] * normalX, vertex[5] * normalY, vertex[5] * normalZ) : 1F;
-            final int color = ARGB32.colorFromFloat(1F, shade, shade, shade);
+            final int color = ARGB.colorFromFloat(1F, shade, shade, shade);
             buffer.addVertex(pose, vertex[0], vertex[1], vertex[2])
                 .setColor(color)
                 .setUv(sprite.getU(vertex[3] * uSize / 16F), sprite.getV(vertex[4] * vSize / 16F))

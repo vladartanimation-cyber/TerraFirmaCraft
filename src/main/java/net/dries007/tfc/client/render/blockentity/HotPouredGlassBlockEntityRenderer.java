@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.FastColor.ARGB32;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -110,7 +110,7 @@ public class HotPouredGlassBlockEntityRenderer implements BlockEntityRenderer<Ho
             final float ny = vertex[5] * normalY;
             final float nz = vertex[5] * normalZ;
             final float shade = RenderHelpers.getShade(nx, ny, nz);
-            final int color = ARGB32.colorFromFloat(1f, shade, shade, shade);
+            final int color = ARGB.colorFromFloat(1f, shade, shade, shade);
 
             buffer.addVertex(pose, vertex[0], vertex[1], vertex[2])
                 .setColor(color)
