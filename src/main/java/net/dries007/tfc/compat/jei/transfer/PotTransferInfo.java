@@ -7,7 +7,7 @@
 package net.dries007.tfc.compat.jei.transfer;
 
 import java.util.Optional;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.recipe.transfer.IRecipeTransferError;
 import mezz.jei.api.recipe.transfer.IRecipeTransferHandlerHelper;
 import mezz.jei.api.recipe.transfer.IRecipeTransferInfo;
@@ -34,7 +34,7 @@ public class PotTransferInfo
 {
     private final IRecipeTransferHandlerHelper transferHelper;
 
-    public PotTransferInfo(IRecipeTransferHandlerHelper transferHelper, RecipeType<RecipeHolder<PotRecipe>> recipeType)
+    public PotTransferInfo(IRecipeTransferHandlerHelper transferHelper, IRecipeType<RecipeHolder<PotRecipe>> recipeType)
     {
         super(PotContainer.class, Optional.of(TFCContainerTypes.POT.get()), recipeType, 9, SLOT_EXTRA_INPUT_START, 5, 6, 7, SLOT_EXTRA_INPUT_END);
         this.transferHelper = transferHelper;

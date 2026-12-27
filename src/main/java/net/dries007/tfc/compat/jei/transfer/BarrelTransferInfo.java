@@ -7,7 +7,7 @@
 package net.dries007.tfc.compat.jei.transfer;
 
 import java.util.Optional;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.recipe.transfer.IRecipeTransferInfo;
 
 import net.dries007.tfc.common.blockentities.BarrelBlockEntity;
@@ -18,7 +18,7 @@ public class BarrelTransferInfo<R>
     extends BaseTransferInfo<BarrelContainer, R>
     implements IRecipeTransferInfo<BarrelContainer, R>
 {
-    public BarrelTransferInfo(RecipeType<R> recipeType)
+    public BarrelTransferInfo(IRecipeType<R> recipeType)
     {
         super(BarrelContainer.class, Optional.of(TFCContainerTypes.BARREL.get()), recipeType, BarrelBlockEntity.SLOTS, BarrelBlockEntity.SLOT_ITEM);
     }
