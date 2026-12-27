@@ -21,7 +21,7 @@ public class EmiAdvancedShapedRecipe extends EmiCraftingRecipe
 {
     public EmiAdvancedShapedRecipe(Identifier id, AdvancedShapedRecipe recipe)
     {
-        super(padIngredients(recipe), EmiHelpers.nonDecayStack(recipe.getResultItem(EmiHelpers.registryAccess())), id, false);
+        super(padIngredients(recipe), EmiHelpers.nonDecayStack(recipe.getResultItem()), id, false);
     }
 
     // Copied from EMI's EmiShapedRecipe#padIngredients, which is not available to subclass unfortunately
@@ -39,7 +39,7 @@ public class EmiAdvancedShapedRecipe extends EmiCraftingRecipe
                 }
                 else
                 {
-                    list.add(EmiIngredient.of(recipe.getIngredients().get(i++)));
+                    list.add(recipe.getIngredients().get(i++).map(EmiIngredient::of).orElse(EmiStack.EMPTY));
                 }
             }
         }

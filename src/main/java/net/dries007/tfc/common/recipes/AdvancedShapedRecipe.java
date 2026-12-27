@@ -13,13 +13,16 @@ import org.jetbrains.annotations.VisibleForTesting;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapedRecipe;
@@ -59,7 +62,10 @@ public class AdvancedShapedRecipe extends ShapedRecipe
 
     public AdvancedShapedRecipe(ShapedRecipePattern pattern, boolean showNotification, ItemStackProvider result, Optional<ItemStackProvider> remainder, int inputRow, int inputColumn)
     {
-        super("", CraftingBookCategory.MISC, pattern, ItemStack.EMPTY, showNotification);
+        super(new Recipe.CommonInfo(showNotification),
+            new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, ""),
+            pattern,
+            new ItemStackTemplate(Items.AIR));
 
         this.result = result;
         this.remainder = remainder;
@@ -69,7 +75,7 @@ public class AdvancedShapedRecipe extends ShapedRecipe
     }
 
     @Override
-    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries)
+    public ItemStack assemble(CraftingInput input)
     {
         RecipeHelpers.setCraftingInput(input);
         final int matchSlot = RecipeHelpers.translateMatch(this, inputSlot, input);
@@ -79,8 +85,7 @@ public class AdvancedShapedRecipe extends ShapedRecipe
         return output;
     }
 
-    @Override
-    public ItemStack getResultItem(HolderLookup.Provider registries)
+    public ItemStack getResultItem()
     {
         return result.getEmptyStack();
     }
@@ -106,9 +111,10 @@ public class AdvancedShapedRecipe extends ShapedRecipe
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer()
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public RecipeSerializer<ShapedRecipe> getSerializer()
     {
-        return TFCRecipeSerializers.ADVANCED_SHAPED_CRAFTING.get();
+        return (RecipeSerializer) TFCRecipeSerializers.ADVANCED_SHAPED_CRAFTING.get();
     }
 
     @VisibleForTesting

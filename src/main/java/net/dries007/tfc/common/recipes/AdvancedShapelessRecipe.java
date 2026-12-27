@@ -43,7 +43,7 @@ public class AdvancedShapelessRecipe extends ShapelessRecipe
 {
     public static final MapCodec<AdvancedShapelessRecipe> CODEC = RecordCodecBuilder.<AdvancedShapelessRecipe>mapCodec(i -> i.group(
         // This part of the codec is identical to the shapeless recipe codec
-        Ingredient.CODEC_NONEMPTY
+        Ingredient.CODEC
             .listOf()
             .fieldOf("ingredients")
             .flatXmap(list -> {
@@ -53,7 +53,7 @@ public class AdvancedShapelessRecipe extends ShapelessRecipe
                     ? DataResult.error(() -> "No ingredients for shapeless recipe")
                     : values.length > length
                         ? DataResult.error(() -> "Too many ingredients for shapeless recipe. The maximum is: %s".formatted(length))
-                        : DataResult.success(NonNullList.of(Ingredient.EMPTY, values));
+                        : DataResult.success(NonNullList.of(values[0], values));
             }, DataResult::success)
             .forGetter(c -> c.ingredients),
         ItemStackProvider.CODEC.fieldOf("result").forGetter(c -> c.result),
@@ -135,6 +135,11 @@ public class AdvancedShapelessRecipe extends ShapelessRecipe
     public RecipeSerializer<ShapelessRecipe> getSerializer()
     {
         return (RecipeSerializer) TFCRecipeSerializers.ADVANCED_SHAPELESS_CRAFTING.get();
+    }
+
+    public ItemStack getResultItem()
+    {
+        return result.getEmptyStack();
     }
 
     public NonNullList<Ingredient> ingredients()
