@@ -85,7 +85,7 @@ public class PotRecipe implements ISimpleRecipe<IPotInventory>
     }
 
     @Override
-    public ItemStack assemble(IPotInventory input, HolderLookup.Provider registries)
+    public ItemStack assemble(IPotInventory input)
     {
         throw new UnsupportedOperationException();
     }
