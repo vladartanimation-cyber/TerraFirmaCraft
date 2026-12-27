@@ -12,7 +12,7 @@ import com.mojang.math.Axis;
 import it.unimi.dsi.fastutil.HashCommon;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.block.BlockDisplayContext;
+import net.minecraft.client.renderer.block.model.BlockDisplayContext;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -23,7 +23,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.FastColor.ARGB32;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -161,7 +161,7 @@ public class BuoyBlockEntityRenderer implements BlockEntityRenderer<BuoyBlockEnt
             final float ny = vertex[5] * normalY;
             final float nz = vertex[5] * normalZ;
             final float shade = RenderHelpers.getShade(nx, ny, nz);
-            final int color = ARGB32.colorFromFloat(1f, shade, shade, shade);
+            final int color = ARGB.colorFromFloat(1f, shade, shade, shade);
             buffer.addVertex(pose, vertex[0], vertex[1], vertex[2])
                 .setColor(color)
                 .setUv(sprite.getU(vertex[3] * uSize / 16f), sprite.getV(vertex[4] * vSize / 16f))
