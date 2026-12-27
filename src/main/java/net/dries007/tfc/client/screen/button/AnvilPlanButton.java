@@ -7,7 +7,8 @@
 package net.dries007.tfc.client.screen.button;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.core.RegistryAccess;
@@ -38,7 +39,7 @@ public class AnvilPlanButton extends Button
     }
 
     @Override
-    public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick)
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics)
     {
         int x = getX();
         int y = getY();
@@ -46,16 +47,16 @@ public class AnvilPlanButton extends Button
         final AnvilRecipe recipe = getRecipe();
         if (recipe != null)
         {
-            graphics.blit(AnvilScreen.BACKGROUND, x, y, 218, 0, width, height, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, AnvilScreen.BACKGROUND, x, y, 218, 0, width, height, 256, 256);
             final RegistryAccess access = ClientHelpers.getLevelOrThrow().registryAccess();
-            graphics.renderItem(recipe.getResultItem(access), x + 1, y + 1);
-            graphics.renderItemDecorations(Minecraft.getInstance().font, recipe.getResultItem(access), x + 1, y + 1);
+            graphics.item(recipe.getResultItem(access), x + 1, y + 1);
+            graphics.itemDecorations(Minecraft.getInstance().font, recipe.getResultItem(access), x + 1, y + 1);
         }
         else
         {
             final boolean workable = anvil.getLevel() != null && AnvilRecipe.hasAny(anvil.getLevel(), anvil.getInventory().getStackInSlot(AnvilBlockEntity.SLOT_INPUT_MAIN), anvil.getTier());
-            graphics.blit(AnvilScreen.BACKGROUND, x, y, 218, workable ? 0 : 18, width, height, 256, 256);
-            graphics.blit(AnvilScreen.BACKGROUND, x + 1, y + 1, 236, 0, 16, 16, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, AnvilScreen.BACKGROUND, x, y, 218, workable ? 0 : 18, width, height, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, AnvilScreen.BACKGROUND, x + 1, y + 1, 236, 0, 16, 16, 256, 256);
         }
 
     }
