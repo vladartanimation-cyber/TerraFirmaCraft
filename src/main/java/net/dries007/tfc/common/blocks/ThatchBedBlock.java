@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.attribute.BedRule;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
@@ -22,7 +23,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.AbstractBedBlock;
 import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -104,7 +107,7 @@ public class ThatchBedBlock extends BedBlock implements EntityBlockExtension, IF
         {
             if (!kickVillagerOutOfBed(level, pos))
             {
-                player.displayClientMessage(Component.translatable("block.minecraft.bed.occupied"), true);
+                player.sendOverlayMessage(Component.translatable("block.minecraft.bed.occupied"));
             }
             return InteractionResult.SUCCESS;
         }
@@ -112,7 +115,7 @@ public class ThatchBedBlock extends BedBlock implements EntityBlockExtension, IF
         {
             if (level.isThundering() && TFCConfig.SERVER.thatchBedNoSleepInThunderstorms.get())
             {
-                player.displayClientMessage(Component.translatable("tfc.thatch_bed.thundering"), true);
+                player.sendOverlayMessage(Component.translatable("tfc.thatch_bed.thundering"));
                 return InteractionResult.SUCCESS;
             }
             final boolean willSleep = TFCConfig.SERVER.enableThatchBedSleeping.get();
@@ -123,34 +126,32 @@ public class ThatchBedBlock extends BedBlock implements EntityBlockExtension, IF
             {
                 if (spawnPoint)
                 {
-                    player.displayClientMessage(Component.translatable("tfc.thatch_bed.use_no_sleep_spawn"), true);
-                    serverPlayer.setRespawnPosition(level.dimension(), pos, 0, false, false);
+                    player.sendOverlayMessage(Component.translatable("tfc.thatch_bed.use_no_sleep_spawn"));
+                    serverPlayer.setRespawnPosition(new ServerPlayer.RespawnConfig(LevelData.RespawnData.of(level.dimension(), pos, 0, 0), false), false);
                     return InteractionResult.SUCCESS;
                 }
                 // no spawn, no sleep, do nothing
-                player.displayClientMessage(Component.translatable("tfc.thatch_bed.use_no_sleep_no_spawn"), true);
+                player.sendOverlayMessage(Component.translatable("tfc.thatch_bed.use_no_sleep_no_spawn"));
                 return InteractionResult.SUCCESS;
             }
 
-            final BlockPos lastRespawnPos = serverPlayer.getRespawnPosition();
-            final ResourceKey<Level> lastRespawnDimension = serverPlayer.getRespawnDimension();
-            final float lastRespawnAngle = serverPlayer.getRespawnAngle();
-            player.startSleepInBed(pos).ifLeft(problem -> {
+            final ServerPlayer.RespawnConfig lastRespawnConfig = serverPlayer.getRespawnConfig();
+            serverPlayer.startSleepInBed(this, state, getBedRule(level, pos), pos).ifLeft(problem -> {
                 if (problem.getMessage() != null)
                 {
-                    player.displayClientMessage(problem.getMessage(), true);
+                    player.sendOverlayMessage(problem.getMessage());
                 }
             }).ifRight(unit -> {
-                // in this case vanilla sets the spawn point in startSleepInBed
+                // In this case vanilla sets the spawn point in startSleepInBed.
                 if (spawnPoint)
                 {
-                    player.displayClientMessage(Component.translatable("tfc.thatch_bed.use_sleep_spawn"), true);
+                    player.sendOverlayMessage(Component.translatable("tfc.thatch_bed.use_sleep_spawn"));
                 }
                 else
                 {
-                    // sleeping automagically resets your spawn position, so we have to copy over the old spawn position and then set it to that.
-                    serverPlayer.setRespawnPosition(lastRespawnDimension, lastRespawnPos, lastRespawnAngle, false, false);
-                    player.displayClientMessage(Component.translatable("tfc.thatch_bed.use_sleep_no_spawn"), true);
+                    // Sleeping resets the spawn position, so restore the previous configuration.
+                    serverPlayer.setRespawnPosition(lastRespawnConfig, false);
+                    player.sendOverlayMessage(Component.translatable("tfc.thatch_bed.use_sleep_no_spawn"));
                 }
             });
 
