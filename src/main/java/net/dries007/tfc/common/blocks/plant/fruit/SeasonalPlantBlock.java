@@ -8,7 +8,6 @@ package net.dries007.tfc.common.blocks.plant.fruit;
 
 import java.util.function.Supplier;
 import com.google.common.base.Preconditions;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -23,6 +22,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -223,7 +223,7 @@ public abstract class SeasonalPlantBlock extends BushBlock implements IForgeBloc
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity)
     {
-        if (entity.getType() != EntityType.ITEM && Helpers.isBlock(this, TFCTags.Blocks.THORNY_BUSHES))
+        if (!(entity instanceof ItemEntity) && Helpers.isBlock(this, TFCTags.Blocks.THORNY_BUSHES))
         {
             entity.hurt(entity.damageSources().sweetBerryBush(), 0.5f);
         }
@@ -233,7 +233,7 @@ public abstract class SeasonalPlantBlock extends BushBlock implements IForgeBloc
     @Nullable
     public PathType getBlockPathType(BlockState state, BlockGetter level, BlockPos pos, @Nullable Mob entity)
     {
-        return Helpers.isBlock(this, TFCTags.Blocks.THORNY_BUSHES) ? PathType.DAMAGE_OTHER : PathType.OPEN;
+        return Helpers.isBlock(this, TFCTags.Blocks.THORNY_BUSHES) ? PathType.DAMAGING : PathType.OPEN;
     }
 
     @Override
@@ -324,9 +324,4 @@ public abstract class SeasonalPlantBlock extends BushBlock implements IForgeBloc
         return mayPlaceOn(level.getBlockState(belowPos), level, belowPos);
     }
 
-    @Override
-    protected MapCodec<? extends BushBlock> codec()
-    {
-        return fakeBlockCodec();
-    }
 }
