@@ -14,7 +14,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.BlockColumn;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.SurfaceSystem;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
 import net.dries007.tfc.common.blocks.TFCBlocks;
@@ -59,7 +58,7 @@ public class ShoreAndOceanSurfaceBuilder implements SurfaceBuilder
     /**
      *
      * {@link net.minecraft.data.worldgen.NoiseData} for values
-     * {@link SurfaceSystem}'s constructor for the specific noises used
+     * the vanilla surface system's constructor for the specific noises used
      */
     protected ShoreAndOceanSurfaceBuilder(Seed seed, SurfaceState surface, SurfaceState subsurface, int sandHeight, boolean shieldVolcano, boolean activeShieldVolcano, boolean oceanRidge, SurfaceBuilder landBuilder)
     {
@@ -184,7 +183,7 @@ public class ShoreAndOceanSurfaceBuilder implements SurfaceBuilder
     }
 
     /**
-     * Modified from {@link net.minecraft.world.level.levelgen.SurfaceSystem#frozenOceanExtension(int, Biome, BlockColumn, BlockPos.MutableBlockPos, int, int, int)}
+     * Modified from {@code frozenOceanExtension(int, Biome, BlockColumn, BlockPos.MutableBlockPos, int, int, int)}
      */
     private void frozenOceanExtension(SurfaceBuilderContext context, int startY, int endY, int oceanFloorY, int seaLevel)
     {

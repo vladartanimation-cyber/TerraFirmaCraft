@@ -6,35 +6,29 @@
 
 package net.dries007.tfc.world.feature.plant;
 
-import net.dries007.tfc.world.feature.TFCFeaturePlaceContext;
-
-import net.dries007.tfc.world.feature.TFCFeature;
-
-
-import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.Feature;
 
-import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfiguration;
+import net.dries007.tfc.world.feature.TFCBlockStateConfig;
+import net.dries007.tfc.world.feature.TFCFeature;
+import net.dries007.tfc.world.feature.TFCFeaturePlaceContext;
 
-
-public class TFCVinesFeature extends TFCFeature<BlockStateConfiguration>
+public class TFCVinesFeature extends TFCFeature<TFCBlockStateConfig>
 {
-    public TFCVinesFeature(BlockStateConfiguration config)
+    public TFCVinesFeature(TFCBlockStateConfig config)
     {
         super(config);
     }
 
     @Override
-    public boolean place(TFCFeaturePlaceContext<BlockStateConfiguration> context)
+    public boolean place(TFCFeaturePlaceContext<TFCBlockStateConfig> context)
     {
         final WorldGenLevel level = context.level();
         final BlockPos pos = context.origin();
-        BlockState state = context.config().state;
+        BlockState state = context.config().state();
         if (level.isEmptyBlock(pos))
         {
             for (Direction direction : Direction.Plane.HORIZONTAL)
@@ -67,5 +61,4 @@ public class TFCVinesFeature extends TFCFeature<BlockStateConfiguration>
             }
         }
     }
-
 }

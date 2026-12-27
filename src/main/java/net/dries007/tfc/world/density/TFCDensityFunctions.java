@@ -9,8 +9,7 @@ package net.dries007.tfc.world.density;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.KeyDispatchDataCodec;
-import net.minecraft.world.level.levelgen.DensityFunction;
+import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -37,9 +36,9 @@ public final class TFCDensityFunctions
         return ResourceKey.create(Registries.DENSITY_FUNCTION, Helpers.identifier(id));
     }
 
-    private static <T extends DensityFunction> Id<T> register(String name, KeyDispatchDataCodec<T> codec)
+    private static <T extends DensityFunction> Id<T> register(String name, MapCodec<T> codec)
     {
-        return new Id<>(TYPES.register(name, codec::codec));
+        return new Id<>(TYPES.register(name, () -> codec));
     }
 
     public record Id<T extends DensityFunction>(DeferredHolder<MapCodec<? extends DensityFunction>, MapCodec<T>> holder)

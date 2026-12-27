@@ -14,14 +14,14 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
-import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProviderType;
 
 import net.dries007.tfc.world.Codecs;
 
-public class RandomPropertyProvider extends BlockStateProvider
+public class RandomPropertyProvider implements BlockStateProvider
 {
     public static final MapCodec<RandomPropertyProvider> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         Codecs.BLOCK_STATE.fieldOf("state").forGetter(c -> c.state),
@@ -55,14 +55,14 @@ public class RandomPropertyProvider extends BlockStateProvider
     }
 
     @Override
-    public BlockState getState(RandomSource random, BlockPos pos)
+    public BlockState getState(LevelAccessor level, RandomSource random, BlockPos pos)
     {
         return propertySetter.apply(random);
     }
 
     @Override
-    protected BlockStateProviderType<?> type()
+    public MapCodec<RandomPropertyProvider> codec()
     {
-        return TFCStateProviders.RANDOM_PROPERTY.get();
+        return CODEC;
     }
 }

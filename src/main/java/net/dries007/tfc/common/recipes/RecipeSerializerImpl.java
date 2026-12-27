@@ -12,13 +12,17 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 
-public record RecipeSerializerImpl<R extends Recipe<?>>(
-    MapCodec<R> codec,
-    StreamCodec<RegistryFriendlyByteBuf, R> streamCodec
-) implements RecipeSerializer<R>
+public final class RecipeSerializerImpl
 {
-    public RecipeSerializerImpl(R singleInstance)
+    private RecipeSerializerImpl() {}
+
+    public static <R extends Recipe<?>> RecipeSerializer<R> create(R singleInstance)
     {
-        this(MapCodec.unit(singleInstance), StreamCodec.unit(singleInstance));
+        return new RecipeSerializer<>(MapCodec.unit(singleInstance), StreamCodec.unit(singleInstance));
+    }
+
+    public static <R extends Recipe<?>> RecipeSerializer<R> create(MapCodec<R> codec, StreamCodec<RegistryFriendlyByteBuf, R> streamCodec)
+    {
+        return new RecipeSerializer<>(codec, streamCodec);
     }
 }

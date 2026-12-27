@@ -19,7 +19,6 @@ import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType;
-import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
 
 import net.dries007.tfc.world.ChunkGeneratorExtension;
 import net.dries007.tfc.world.chunkdata.ChunkData;
@@ -81,9 +80,9 @@ public class ClimateStructurePlacement extends RandomSpreadStructurePlacement
     }
 
     @Override
-    public StructurePlacementType<?> type()
+    public MapCodec<ClimateStructurePlacement> codec()
     {
-        return TFCStructureHooks.CLIMATE.get();
+        return PLACEMENT_CODEC;
     }
 
     public record ClimateSettings(int spacing, int separation, RandomSpreadType randomSpreadType, ClimatePlacement climate) {}
