@@ -69,7 +69,7 @@ public class TFCTorchBlock extends TorchBlock implements IForgeBlockExtension, E
                 Helpers.giveItemToPlayer(player, new ItemStack(TFCBlocks.TORCH.get()));
             }
         }
-        return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+        return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
     }
 
     @Override

@@ -72,7 +72,7 @@ public abstract class ClimbingCropBlock extends DoubleCropBlock implements IGhos
                 if (!player.isCreative()) heldStack.shrink(1);
                 Helpers.playSound(level, pos, TFCSounds.CROP_STICK_ADD.get());
             }
-            return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+            return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
     }

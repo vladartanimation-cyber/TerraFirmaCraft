@@ -83,7 +83,7 @@ public abstract class PickableClimbingCropBlock extends ClimbingCropBlock implem
                 crop.setYield(0f);
                 cropBlock.postGrowthTick(level, pos, state, crop);
                 Helpers.giveItemToPlayer(player, yieldItemStack(getFirstFruit(), yield, random));
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
             else if (age == maxAge)
             {
@@ -91,7 +91,7 @@ public abstract class PickableClimbingCropBlock extends ClimbingCropBlock implem
                 crop.setYield(0f);
                 cropBlock.postGrowthTick(level, pos, state, crop);
                 Helpers.giveItemToPlayer(player, yieldItemStack(getSecondFruit(), yield, random));
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;
