@@ -6,12 +6,12 @@
 
 package net.dries007.tfc.client.screen.button;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * This is borrowed from 1.20 - it renders a button but with a single texture sheet, rather than individual button textures
@@ -19,13 +19,13 @@ import net.minecraft.resources.ResourceLocation;
 public class LegacyImageButton extends Button
 {
     public static final int SIZE = 256;
-    protected final ResourceLocation texture;
+    protected final Identifier texture;
     protected final int xTexStart;
     protected final int yTexStart;
     protected final int yDiffTex;
     private final boolean silent;
 
-    public LegacyImageButton(int x, int y, int width, int height, int xTexStart, int yTexStart, int yDiffTex, boolean silent, ResourceLocation texture, Button.OnPress onPress, Component label)
+    public LegacyImageButton(int x, int y, int width, int height, int xTexStart, int yTexStart, int yDiffTex, boolean silent, Identifier texture, Button.OnPress onPress, Component label)
     {
         super(x, y, width, height, label, onPress, DEFAULT_NARRATION);
         this.xTexStart = xTexStart;
@@ -36,7 +36,7 @@ public class LegacyImageButton extends Button
     }
 
     @Override
-    public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick)
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics)
     {
         int vOffset = yTexStart;
         if (!isActive())
@@ -48,8 +48,7 @@ public class LegacyImageButton extends Button
             vOffset = yTexStart + yDiffTex;
         }
 
-        RenderSystem.enableDepthTest();
-        graphics.blit(texture, getX(), getY(), xTexStart, vOffset, width, height, SIZE, SIZE);
+        graphics.blit(GuiPipeline.TEXTURED, texture, getX(), getY(), xTexStart, vOffset, width, height, SIZE, SIZE);
     }
 
     @Override
