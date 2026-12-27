@@ -15,7 +15,7 @@ import java.util.stream.Stream;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.color.block.BlockColor;
+import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CraftingScreen;
@@ -53,6 +53,7 @@ import net.minecraft.client.renderer.entity.RabbitRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.resources.model.ModelIdentifier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -63,6 +64,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.bus.api.IEventBus;
@@ -899,68 +901,115 @@ public final class ClientEventHandler
             helper.register(Helpers.identifier("mold"), new MoldsModelLoader()));
     }
 
-    public static void registerColorHandlerBlocks(RegisterColorHandlersEvent.Block event)
+    @FunctionalInterface
+    private interface BlockTintFunction
     {
-        final BlockColor grassColor = (state, level, pos, tintIndex) -> TFCColors.getGrassColor(pos, tintIndex);
-        final BlockColor tallGrassColor = (state, level, pos, tintIndex) -> TFCColors.getTallGrassColor(pos, tintIndex);
-        final BlockColor foliageColor = (state, level, pos, tintIndex) -> TFCColors.getFoliageColor(pos, tintIndex);
-        final BlockColor grassBlockColor = (state, level, pos, tintIndex) -> state.getValue(ConnectedGrassBlock.SNOWY) || tintIndex != 1 ? -1 : grassColor.getColor(state, level, pos, tintIndex);
-        final BlockColor waterBlockColor = (state, level, pos, tintIndex) -> TFCColors.getWaterColor(pos);
+        int color(BlockState state, @Nullable BlockPos pos);
+    }
 
-        TFCBlocks.SOIL.get(SoilBlockType.GRASS).values().forEach(reg -> event.register(grassBlockColor, reg.get()));
-        TFCBlocks.SOIL.get(SoilBlockType.CLAY_GRASS).values().forEach(reg -> event.register(grassBlockColor, reg.get()));
-        event.register(grassBlockColor, TFCBlocks.PEAT_GRASS.get());
-        event.register(grassBlockColor, TFCBlocks.KAOLIN_CLAY_GRASS.get());
+    private static BlockTintSource blockTint(BlockTintFunction function)
+    {
+        return new BlockTintSource()
+        {
+            @Override
+            public int color(BlockState state)
+            {
+                return function.color(state, null);
+            }
+
+            @Override
+            public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos)
+            {
+                return function.color(state, pos);
+            }
+        };
+    }
+
+    private static List<BlockTintSource> blockTints(BlockTintFunction first, BlockTintFunction second)
+    {
+        return List.of(blockTint(first), blockTint(second));
+    }
+
+    public static void registerColorHandlerBlocks(RegisterColorHandlersEvent.BlockTintSources event)
+    {
+        final BlockTintFunction noTint = (state, pos) -> -1;
+        final BlockTintFunction grass0 = (state, pos) -> TFCColors.getGrassColor(pos, 0);
+        final BlockTintFunction grass1 = (state, pos) -> TFCColors.getGrassColor(pos, 1);
+        final BlockTintFunction tallGrass0 = (state, pos) -> TFCColors.getTallGrassColor(pos, 0);
+        final BlockTintFunction tallGrass1 = (state, pos) -> TFCColors.getTallGrassColor(pos, 1);
+        final BlockTintFunction foliage0 = (state, pos) -> TFCColors.getFoliageColor(pos, 0);
+        final BlockTintFunction foliage1 = (state, pos) -> TFCColors.getFoliageColor(pos, 1);
+        final BlockTintFunction water = (state, pos) -> TFCColors.getWaterColor(pos);
+
+        final List<BlockTintSource> snowyGrassTints = blockTints(noTint,
+            (state, pos) -> state.getValue(ConnectedGrassBlock.SNOWY) ? -1 : TFCColors.getGrassColor(pos, 1));
+        final List<BlockTintSource> grassTints = blockTints(grass0, grass1);
+
+        TFCBlocks.SOIL.get(SoilBlockType.GRASS).values().forEach(reg -> event.register(snowyGrassTints, reg.get()));
+        TFCBlocks.SOIL.get(SoilBlockType.CLAY_GRASS).values().forEach(reg -> event.register(snowyGrassTints, reg.get()));
+        event.register(snowyGrassTints, TFCBlocks.PEAT_GRASS.get(), TFCBlocks.KAOLIN_CLAY_GRASS.get());
 
         TFCBlocks.PLANTS.forEach((plant, reg) -> {
             if (plant.isBlockTinted())
-                event.register(
-                    plant.usesWaterTint() ?
-                        waterBlockColor :
-                        plant.isTallGrass() ?
-                            tallGrassColor :
-                            plant.isSeasonal() ?
-                                (state, level, pos, tintIndex) -> TFCColors.getSeasonalFoliageColor(pos, tintIndex, 145) :
-                                plant.isFoliage() ?
-                                    foliageColor :
-                                    grassColor, reg.get());
+            {
+                final BlockTintFunction tint0 = plant.usesWaterTint() ? water :
+                    plant.isTallGrass() ? tallGrass0 :
+                    plant.isSeasonal() ? (state, pos) -> TFCColors.getSeasonalFoliageColor(pos, 0, 145) :
+                    plant.isFoliage() ? foliage0 : grass0;
+                final BlockTintFunction tint1 = plant.usesWaterTint() ? water :
+                    plant.isTallGrass() ? tallGrass1 :
+                    plant.isSeasonal() ? (state, pos) -> TFCColors.getSeasonalFoliageColor(pos, 1, 145) :
+                    plant.isFoliage() ? foliage1 : grass1;
+                event.register(blockTints(tint0, tint1), reg.get());
+            }
         });
+
         TFCBlocks.POTTED_PLANTS.forEach((plant, reg) -> {
             if (plant.isFlowerpotTinted())
-                event.register(grassColor, reg.get());
+                event.register(grassTints, reg.get());
         });
-        TFCBlocks.WOODS.forEach((wood, reg) -> event.register(
-            wood.isConifer() ?
-                foliageColor :
-                (state, level, pos, tintIndex) -> TFCColors.getSeasonalFoliageColor(pos, tintIndex, wood.autumnIndex()),
-            reg.get(Wood.BlockType.LEAVES).get()));
 
-        TFCBlocks.WOODS.forEach((wood, reg) -> event.register(
-            wood.isConifer() ?
-                blockColor(0xcf7d13) :
-                (state, level, pos, tintIndex) -> TFCColors.getSeasonalFoliageColor(pos, tintIndex, wood.autumnIndex()),
-            reg.get(Wood.BlockType.FALLEN_LEAVES).get()));
+        TFCBlocks.WOODS.forEach((wood, reg) -> {
+            final BlockTintFunction tint0 = wood.isConifer() ? foliage0 :
+                (state, pos) -> TFCColors.getSeasonalFoliageColor(pos, 0, wood.autumnIndex());
+            final BlockTintFunction tint1 = wood.isConifer() ? foliage1 :
+                (state, pos) -> TFCColors.getSeasonalFoliageColor(pos, 1, wood.autumnIndex());
+            event.register(blockTints(tint0, tint1), reg.get(Wood.BlockType.LEAVES).get());
+        });
 
-        event.register((state, level, pos, tintIndex) -> TFCColors.getSeasonalFoliageColor(pos, tintIndex, Wood.PINE.autumnIndex()), TFCBlocks.POTTED_PINE_KRUMMHOLZ.get());
-        event.register((state, level, pos, tintIndex) -> TFCColors.getSeasonalFoliageColor(pos, tintIndex, Wood.DOUGLAS_FIR.autumnIndex()), TFCBlocks.POTTED_DOUGLAS_FIR_KRUMMHOLZ.get());
-        event.register((state, level, pos, tintIndex) -> TFCColors.getSeasonalFoliageColor(pos, tintIndex, Wood.SPRUCE.autumnIndex()), TFCBlocks.POTTED_SPRUCE_KRUMMHOLZ.get());
-        event.register((state, level, pos, tintIndex) -> TFCColors.getSeasonalFoliageColor(pos, tintIndex, Wood.WHITE_CEDAR.autumnIndex()), TFCBlocks.POTTED_WHITE_CEDAR_KRUMMHOLZ.get());
-        event.register((state, level, pos, tintIndex) -> TFCColors.getSeasonalFoliageColor(pos, tintIndex, Wood.ASPEN.autumnIndex()), TFCBlocks.POTTED_ASPEN_KRUMMHOLZ.get());
-        event.register((state, level, pos, tintIndex) -> state.getValue(KrummholzBlock.SNOWY) ? -1 : TFCColors.getSeasonalFoliageColor(pos, tintIndex, Wood.PINE.autumnIndex()), TFCBlocks.PINE_KRUMMHOLZ.get());
-        event.register((state, level, pos, tintIndex) -> state.getValue(KrummholzBlock.SNOWY) ? -1 : TFCColors.getSeasonalFoliageColor(pos, tintIndex, Wood.DOUGLAS_FIR.autumnIndex()), TFCBlocks.DOUGLAS_FIR_KRUMMHOLZ.get());
-        event.register((state, level, pos, tintIndex) -> state.getValue(KrummholzBlock.SNOWY) ? -1 : TFCColors.getSeasonalFoliageColor(pos, tintIndex, Wood.SPRUCE.autumnIndex()), TFCBlocks.SPRUCE_KRUMMHOLZ.get());
-        event.register((state, level, pos, tintIndex) -> state.getValue(KrummholzBlock.SNOWY) ? -1 : TFCColors.getSeasonalFoliageColor(pos, tintIndex, Wood.WHITE_CEDAR.autumnIndex()), TFCBlocks.WHITE_CEDAR_KRUMMHOLZ.get());
-        event.register((state, level, pos, tintIndex) -> state.getValue(KrummholzBlock.SNOWY) ? -1 : TFCColors.getSeasonalFoliageColor(pos, tintIndex, Wood.ASPEN.autumnIndex()), TFCBlocks.ASPEN_KRUMMHOLZ.get());
+        TFCBlocks.WOODS.forEach((wood, reg) -> {
+            final BlockTintFunction tint0 = wood.isConifer() ? (state, pos) -> 0xcf7d13 :
+                (state, pos) -> TFCColors.getSeasonalFoliageColor(pos, 0, wood.autumnIndex());
+            final BlockTintFunction tint1 = wood.isConifer() ? (state, pos) -> 0xcf7d13 :
+                (state, pos) -> TFCColors.getSeasonalFoliageColor(pos, 1, wood.autumnIndex());
+            event.register(blockTints(tint0, tint1), reg.get(Wood.BlockType.FALLEN_LEAVES).get());
+        });
 
-        TFCBlocks.WILD_CROPS.forEach((crop, reg) -> event.register(grassColor, reg.get()));
+        event.register(blockTints(
+            (state, pos) -> TFCColors.getSeasonalFoliageColor(pos, 0, Wood.PINE.autumnIndex()),
+            (state, pos) -> TFCColors.getSeasonalFoliageColor(pos, 1, Wood.PINE.autumnIndex())),
+            TFCBlocks.POTTED_PINE_KRUMMHOLZ.get());
+        event.register(blockTints(
+            (state, pos) -> TFCColors.getSeasonalFoliageColor(pos, 0, Wood.DOUGLAS_FIR.autumnIndex()),
+            (state, pos) -> TFCColors.getSeasonalFoliageColor(pos, 1, Wood.DOUGLAS_FIR.autumnIndex())),
+            TFCBlocks.POTTED_DOUGLAS_FIR_KRUMMHOLZ.get());
+        event.register(blockTints(
+            (state, pos) -> TFCColors.getSeasonalFoliageColor(pos, 0, Wood.SPRUCE.autumnIndex()),
+            (state, pos) -> TFCColors.getSeasonalFoliageColor(pos, 1, Wood.SPRUCE.autumnIndex())),
+            TFCBlocks.POTTED_SPRUCE_KRUMMHOLZ.get());
+        event.register(blockTints(
+            (state, pos) -> TFCColors.getSeasonalFoliageColor(pos, 0, Wood.WHITE_CEDAR.autumnIndex()),
+            (state, pos) -> TFCColors.getSeasonalFoliageColor(pos, 1, Wood.WHITE_CEDAR.autumnIndex())),
+            TFCBlocks.POTTED_WHITE_CEDAR_KRUMMHOLZ.get());
+        event.register(blockTints(
+            (state, pos) -> TFCColors.getSeasonalFoliageColor(pos, 0, Wood.ASPEN.autumnIndex()),
+            (state, pos) -> TFCColors.getSeasonalFoliageColor(pos, 1, Wood.ASPEN.autumnIndex())),
+            TFCBlocks.POTTED_ASPEN_KRUMMHOLZ.get());
 
-        event.register(waterBlockColor, TFCBlocks.SALT_WATER.get(), TFCBlocks.SEA_ICE.get(), TFCBlocks.RIVER_WATER.get());
-        event.register(blockColor(0x5FB5B8), TFCBlocks.SPRING_WATER.get());
-    }
+        TFCBlocks.WILD_CROPS.forEach((crop, reg) -> event.register(grassTints, reg.get()));
 
-    private static BlockColor blockColor(int color)
-    {
-        return (state, level, pos, tintIndex) -> color;
+        event.register(List.of(blockTint(water)), TFCBlocks.SALT_WATER.get(), TFCBlocks.SEA_ICE.get(), TFCBlocks.RIVER_WATER.get());
+        event.register(List.of(blockTint((state, pos) -> 0x5FB5B8)), TFCBlocks.SPRING_WATER.get());
     }
 
     public static void registerColorResolvers(RegisterColorHandlersEvent.ColorResolvers event)
