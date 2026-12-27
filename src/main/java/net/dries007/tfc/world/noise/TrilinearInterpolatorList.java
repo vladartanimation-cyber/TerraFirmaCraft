@@ -8,18 +8,19 @@ package net.dries007.tfc.world.noise;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
 
-public record TrilinearInterpolatorList(ChunkNoiseSamplingSettings settings, List<TrilinearInterpolator> interpolators)
+public record TrilinearInterpolatorList(ChunkNoiseSamplingSettings settings, List<TrilinearInterpolator> interpolators, RandomState randomState)
 {
-    public static TrilinearInterpolatorList create(ChunkNoiseSamplingSettings settings)
+    public static TrilinearInterpolatorList create(ChunkNoiseSamplingSettings settings, RandomState randomState)
     {
-        return new TrilinearInterpolatorList(settings, new ArrayList<>());
+        return new TrilinearInterpolatorList(settings, new ArrayList<>(), randomState);
     }
 
     public TrilinearInterpolator add(DensityFunction function)
     {
-        final TrilinearInterpolator interpolator = new TrilinearInterpolator(settings, function);
+        final TrilinearInterpolator interpolator = new TrilinearInterpolator(settings, randomState.getSampler(function));
         interpolators.add(interpolator);
         return interpolator;
     }
