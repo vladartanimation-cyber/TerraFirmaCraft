@@ -258,7 +258,7 @@ public final class InteractionManager
                                 return InteractionResult.SUCCESS;
                             }
                             return InteractionResult.SUCCESS;
-                        }).orElse(InteractionResult.PASS;
+                        }).orElse(InteractionResult.PASS);
                 }
                 else if (level.getBlockState(relativePos.below()).isFaceSturdy(level, relativePos.below(), Direction.UP))
                 {
@@ -298,7 +298,7 @@ public final class InteractionManager
                             entity.updateDisplayCache();
                             level.sendBlockUpdated(abovePos, state, state, Block.UPDATE_CLIENTS);
                             return InteractionResult.SUCCESS;
-                        }).orElse(InteractionResult.PASS;
+                        }).orElse(InteractionResult.PASS);
                 }
             }
             return InteractionResult.PASS;
