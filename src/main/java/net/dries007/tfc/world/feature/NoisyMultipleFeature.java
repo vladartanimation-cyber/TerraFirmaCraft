@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.placement.FeaturePlacer;
 
 
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
@@ -42,7 +42,7 @@ public class NoisyMultipleFeature extends TFCFeature<SimpleRandomSelectorFeature
         int placed = 0;
         for (Holder<PlacedFeature> feature : features)
         {
-            if (feature.value().placeWithBiomeCheck(context.level(), context.chunkGenerator(), context.random(), pos))
+            if (new FeaturePlacer(context.level(), context.chunkGenerator()).placeWithBiomeCheck(feature.value(), context.random(), pos))
             {
                 placed++;
                 if (placed > 1)

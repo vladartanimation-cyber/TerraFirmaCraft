@@ -11,7 +11,7 @@ import java.util.stream.Stream;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Holder;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+
 
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
@@ -22,7 +22,7 @@ public record IfThenConfig(Holder<PlacedFeature> ifFeature, Holder<PlacedFeature
         PlacedFeature.CODEC.fieldOf("then").forGetter(IfThenConfig::thenFeature)
     ).apply(instance, IfThenConfig::new));
 
-    public Stream<ConfiguredFeature<?, ?>> getFeatures()
+    public Stream<PlacedFeature> getFeatures()
     {
         return Stream.concat(this.ifFeature.value().getFeatures(), this.ifFeature.value().getFeatures());
     }

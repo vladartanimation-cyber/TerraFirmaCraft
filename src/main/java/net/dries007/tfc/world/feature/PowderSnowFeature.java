@@ -33,7 +33,7 @@ public class PowderSnowFeature extends TFCFeature<TFCBlockStateConfig>
         final BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
         final BlockPos pos = context.origin();
         final var random = context.random();
-        final BlockState state = context.config().state;
+        final BlockState state = context.config().state();
         final WorldGenLevel level = context.level();
         final int size = 6 + random.nextInt(4);
         final Metaballs3D noise = new Metaballs3D(Helpers.fork(random), 6, 8, -0.15f * size, 0.4f * size, 0.3f * size);

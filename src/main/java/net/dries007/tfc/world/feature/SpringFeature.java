@@ -13,7 +13,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.Feature;
+
 
 
 
@@ -44,11 +44,11 @@ public class SpringFeature extends TFCFeature<net.minecraft.world.level.levelgen
         final ChunkGeneratorExtension extension = (ChunkGeneratorExtension) context.chunkGenerator();
         final RockLayerSettings rockSettings = extension.rockLayerSettings();
 
-        if (config.validBlocks.contains(getHolder(stateAbove)))
+        if (config.validBlocks().contains(getHolder(stateAbove)))
         {
             mutablePos.move(0, -2, 0);
             final BlockState stateBelow = level.getBlockState(mutablePos);
-            if (!config.requiresBlockBelow || config.validBlocks.contains(getHolder(stateBelow)))
+            if (!config.requiresBlockBelow() || config.validBlocks.contains(getHolder(stateBelow)))
             {
                 final BlockState stateAt = level.getBlockState(pos);
                 if (stateAt.isAir() || config.validBlocks.contains(getHolder(stateAt)))
@@ -68,10 +68,10 @@ public class SpringFeature extends TFCFeature<net.minecraft.world.level.levelgen
                         }
                     }
 
-                    if (rockCount == config.rockCount && holeCount == config.holeCount)
+                    if (rockCount == config.rockCount() && holeCount == config.holeCount())
                     {
-                        level.setBlock(pos, config.state.createLegacyBlock(), 2);
-                        level.scheduleTick(pos, config.state.getType(), 0);
+                        level.setBlock(pos, config.state().createLegacyBlock(), 2);
+                        level.scheduleTick(pos, config.state().getType(), 0);
 
                         final BlockPos posAbove = pos.above();
                         final Block hardened = rockSettings.getHardened(level.getBlockState(posAbove).getBlock());

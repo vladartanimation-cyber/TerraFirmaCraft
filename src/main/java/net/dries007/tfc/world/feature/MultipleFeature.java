@@ -10,7 +10,7 @@ import net.minecraft.world.level.levelgen.feature.SimpleRandomSelectorFeature;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.core.Holder;
-import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.placement.FeaturePlacer;
 
 
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
@@ -28,7 +28,7 @@ public class MultipleFeature extends TFCFeature<SimpleRandomSelectorFeature>
         boolean result = false;
         for (Holder<PlacedFeature> feature : context.config().features)
         {
-            result |= feature.value().placeWithBiomeCheck(context.level(), context.chunkGenerator(), context.random(), context.origin());
+            result |= new FeaturePlacer(context.level(), context.chunkGenerator()).placeWithBiomeCheck(feature.value(), context.random(), context.origin());
         }
         return result;
     }
