@@ -63,8 +63,8 @@ public class AnvilBlockEntityRenderer implements BlockEntityRenderer<AnvilBlockE
         updateItem(state.input2, input2, anvil);
         updateItem(state.catalyst, catalyst, anvil);
 
-        state.input1Light = RenderHelpers.getHeatedBrightness(input1, state.lightCoords);
-        state.input2Light = RenderHelpers.getHeatedBrightness(input2, state.lightCoords);
+        state.input1Light = input1.isEmpty() ? state.lightCoords : RenderHelpers.getHeatedBrightness(input1, state.lightCoords);
+        state.input2Light = input2.isEmpty() ? state.lightCoords : RenderHelpers.getHeatedBrightness(input2, state.lightCoords);
     }
 
     private void updateItem(ItemStackRenderState output, ItemStack stack, AnvilBlockEntity anvil)
