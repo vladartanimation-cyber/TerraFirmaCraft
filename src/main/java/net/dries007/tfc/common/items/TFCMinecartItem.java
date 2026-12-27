@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.gameevent.GameEvent;
 
 import net.dries007.tfc.common.entities.misc.TFCMinecartChest;
+import net.dries007.tfc.util.DispenserBehaviors;
 import net.dries007.tfc.util.Helpers;
 
 public class TFCMinecartItem extends Item
@@ -32,7 +33,7 @@ public class TFCMinecartItem extends Item
 
     public TFCMinecartItem(Properties properties, Supplier<? extends EntityType<?>> entityType, Supplier<? extends Item> containedItem)
     {
-        super(properties);
+        super(DispenserBehaviors.withBehaviors(properties.spawns(entityType.get()), DispenserBehaviors.minecartBehavior()));
         this.entityType = entityType;
         this.containedItem = containedItem;
     }
