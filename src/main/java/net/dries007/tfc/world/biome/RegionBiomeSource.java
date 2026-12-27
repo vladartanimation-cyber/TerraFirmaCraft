@@ -16,6 +16,7 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.world.layer.framework.ConcurrentArea;
@@ -84,8 +85,8 @@ public class RegionBiomeSource extends BiomeSource implements BiomeSourceExtensi
     }
 
     @Override
-    public Holder<Biome> getNoiseBiome(int quartX, int quartY, int quartZ, @Nullable Climate.Sampler sampler)
+    public NoiseBiomeResolver createResolver(Climate.Sampler sampler)
     {
-        return getBiome(quartX, quartZ);
+        return (quartX, quartY, quartZ) -> getBiome(quartX, quartZ);
     }
 }

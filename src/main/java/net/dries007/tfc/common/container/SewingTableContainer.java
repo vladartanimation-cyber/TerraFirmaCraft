@@ -240,12 +240,12 @@ public class SewingTableContainer extends Container implements ISlotCallback, Bu
         {
             if (getYarnCount() <= 0)
                 return;
-            final var stitchId = extraNBT.getInt("id");
-            final var stitchType = extraNBT.getInt("stitchType");
-            if (stitchId.isEmpty() || stitchType.isEmpty() || stitchId.get() < 0 || stitchId.get() >= MAX_STITCHES)
+            final int stitchId = extraNBT.getInt("id").orElse(-1);
+            final int stitchType = extraNBT.getInt("stitchType").orElse(-1);
+            if (stitchId < 0 || stitchId >= MAX_STITCHES || stitchType < 0)
                 return;
             usedString.set(usedString.get() + 1);
-            stitchData.set(stitchId.get(), stitchType.get());
+            stitchData.set(stitchId, stitchType);
             access.execute((level, pos) -> Helpers.playSound(level, pos, SoundEvents.WOOL.hitSound().orElseThrow().value()));
         }
         activeMaterialData.set(activeMaterial);

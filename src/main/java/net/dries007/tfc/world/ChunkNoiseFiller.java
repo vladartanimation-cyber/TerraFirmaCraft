@@ -10,6 +10,8 @@ import java.util.Map;
 import it.unimi.dsi.fastutil.objects.Object2DoubleMap;
 import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -280,8 +282,8 @@ public class ChunkNoiseFiller extends ChunkHeightFiller
                 for (int z = 0; z < 16; z++)
                 {
                     setupColumn(x, z);
-                    setDebugState((int) sampledHeight[((x >> 3) + 4) + 11 * ((z >> 3) + 4)], Blocks.YELLOW_STAINED_GLASS); // Sampled height
-                    setDebugState(aquiferSurfaceHeights[5], Blocks.LIME_STAINED_GLASS); // Aquifer surface height, per-chunk basis
+                    setDebugState((int) sampledHeight[((x >> 3) + 4) + 11 * ((z >> 3) + 4)], BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace("yellow_stained_glass"))); // Sampled height
+                    setDebugState(aquiferSurfaceHeights[5], BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace("lime_stained_glass"))); // Aquifer surface height, per-chunk basis
                 }
             }
         }
@@ -438,7 +440,7 @@ public class ChunkNoiseFiller extends ChunkHeightFiller
                 if (debugFillColumn && y < heightNoiseValue && noise < 0)
                 {
                     // Below surface height, that has been carved out by BiomeNoiseSampler carving (not caves)
-                    setDebugState(y, Blocks.RED_STAINED_GLASS);
+                    setDebugState(y, BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace("red_stained_glass")));
                 }
 
                 // Set block
@@ -451,7 +453,7 @@ public class ChunkNoiseFiller extends ChunkHeightFiller
                         // Place a flowing fluid block according to the river flow at this location
                         if (debugFillColumn)
                         {
-                            setDebugState(y, Blocks.GREEN_STAINED_GLASS);
+                            setDebugState(y, BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace("green_stained_glass")));
                         }
                         else
                         {
@@ -464,15 +466,15 @@ public class ChunkNoiseFiller extends ChunkHeightFiller
                         {
                             if (fluid.getType() == Fluids.WATER)
                             {
-                                setDebugState(y, Blocks.LIGHT_BLUE_STAINED_GLASS);
+                                setDebugState(y, BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace("light_blue_stained_glass")));
                             }
                             else if (fluid.getType() == Fluids.LAVA)
                             {
-                                setDebugState(y, Blocks.ORANGE_STAINED_GLASS);
+                                setDebugState(y, BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace("orange_stained_glass")));
                             }
                             else if (fluid.getType() == TFCFluids.SALT_WATER.getSource() && y >= SEA_LEVEL_Y - 1)
                             {
-                                setDebugState(y, Blocks.BLUE_STAINED_GLASS);
+                                setDebugState(y, BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace("blue_stained_glass")));
                             }
                         }
                         else
@@ -482,7 +484,7 @@ public class ChunkNoiseFiller extends ChunkHeightFiller
                     }
                     if (aquifer.shouldScheduleFluidUpdate() && !fluid.isEmpty())
                     {
-                        chunk.markPosForPostprocessing(cursor);
+                        chunk.markPosForPostProcessing(cursor);
                     }
                 }
 
@@ -497,7 +499,7 @@ public class ChunkNoiseFiller extends ChunkHeightFiller
                         {
                             if (section.getBlockState(localX, localY, localZ).isAir())
                             {
-                                setDebugState(y, Blocks.LIGHT_GRAY_STAINED_GLASS);
+                                setDebugState(y, BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace("light_gray_stained_glass")));
                             }
                         }
                         else
@@ -537,7 +539,7 @@ public class ChunkNoiseFiller extends ChunkHeightFiller
 
                 if (debugFillColumn && y == heightNoiseValue)
                 {
-                    setDebugState(y, Blocks.BLACK_STAINED_GLASS);
+                    setDebugState(y, BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace("black_stained_glass")));
                 }
             }
 
@@ -616,7 +618,7 @@ public class ChunkNoiseFiller extends ChunkHeightFiller
             noise -= (y - heightNoiseValue) * 0.2f;
         }
 
-        return Mth.clamp(noise, -1, 1);
+        return Math.clamp(noise, -1.0, 1.0);
     }
 
     /**
@@ -784,22 +786,22 @@ public class ChunkNoiseFiller extends ChunkHeightFiller
         {
             int y = 130 + (int) (Math.sqrt(river.distSq() + 0.01f) * 0.5);
             if (y > 140) y = 140;
-            setDebugState(y, Blocks.PURPLE_STAINED_GLASS); // Each block up is distance = 2
+            setDebugState(y, BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace("purple_stained_glass"))); // Each block up is distance = 2
 
             y = 150 + (int) (Math.sqrt(river.normDistSq() + 0.01f) * 10f);
             if (y > 160) y = 160;
-            setDebugState(y, Blocks.MAGENTA_STAINED_GLASS); // Each block up is 0.1 norm distance
+            setDebugState(y, BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace("magenta_stained_glass"))); // Each block up is 0.1 norm distance
         }
 
         // 120 shows river biomes as per the local biome source
         if (localBiomes[localX + 16 * localZ] == TFCBiomes.RIVER)
         {
-            setDebugState(120, Blocks.MAGENTA_STAINED_GLASS); // River biome present + used in the local biomes
+            setDebugState(120, BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace("magenta_stained_glass"))); // River biome present + used in the local biomes
         }
 
-        if (chunk.getNoiseBiome(localX >> 2, 120, localZ >> 2).value() == biomeSource.getBiomeFromExtension(TFCBiomes.RIVER).value())
+        if (chunk.getBiome(localX >> 2, 120, localZ >> 2).value() == biomeSource.getBiomeFromExtension(TFCBiomes.RIVER).value())
         {
-            setDebugState(115, Blocks.PINK_STAINED_GLASS); // River biome present in chunk
+            setDebugState(115, BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace("pink_stained_glass"))); // River biome present in chunk
         }
     }
 

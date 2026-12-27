@@ -681,8 +681,7 @@ public final class ForgeEventHandler
         else if (CampfireBlock.isLitCampfire(state))
         {
             level.levelEvent(player, 1009, pos, 0);
-            CampfireBlock.dowse(player, level, pos, state);
-            level.setBlockAndUpdate(pos, state.setValue(CampfireBlock.LIT, false));
+                        level.setBlockAndUpdate(pos, state.setValue(CampfireBlock.LIT, false));
             event.setCanceled(true);
         }
         else if (block == TFCBlocks.WALL_TORCH.get())
@@ -1334,14 +1333,7 @@ public final class ForgeEventHandler
         if (event.getUsePhase() == UseItemOnBlockEvent.UsePhase.ITEM_AFTER_BLOCK)
         {
             InteractionManager.onItemUse(event.getItemStack(), event.getUseOnContext(), false).ifPresent(result -> {
-                event.cancelWithResult(switch (result)
-                {
-                    // This is the inverse of InteractionResult.result()
-                    case SUCCESS, SUCCESS_NO_ITEM_USED -> InteractionResult.SUCCESS;
-                    case CONSUME, CONSUME_PARTIAL -> InteractionResult.CONSUME;
-                    case PASS -> InteractionResult.TRY_WITH_EMPTY_HAND;
-                    case FAIL -> InteractionResult.FAIL;
-                });
+                event.cancelWithResult(result);
             });
         }
     }
@@ -1358,7 +1350,10 @@ public final class ForgeEventHandler
 
     public static void addReloadListeners(AddServerReloadListenersEvent event)
     {
-        DataManagers.REGISTRY.forEach(event::addListener);
+        for (DataManager<?> manager : DataManagers.REGISTRY)
+        {
+            event.addListener(DataManagers.REGISTRY.getKey(manager), manager);
+        }
         Helpers.setCachedRecipeManager(event.getServerResources().getRecipeManager());
     }
 
@@ -1406,9 +1401,9 @@ public final class ForgeEventHandler
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void onTagsUpdated(TagsUpdatedEvent event)
     {
-        if (event.shouldUpdateStaticData() && event.getUpdateCause() == TagsUpdatedEvent.UpdateCause.SERVER_DATA_LOAD)
+        if (event.shouldUpdateStaticData())
         {
-            Helpers.updateReloadableData(event.getRegistryAccess(), Helpers.getUnsafeRecipeMap());
+            Helpers.updateReloadableData(event.getRegistries(), Helpers.getUnsafeRecipeMap());
         }
     }
 
@@ -1437,7 +1432,7 @@ public final class ForgeEventHandler
     public static void onEntityInteract(PlayerInteractEvent.EntityInteract event)
     {
         final Player player = event.getEntity();
-        if (event.getTarget().getType() == EntityType.MINECART && event.getTarget() instanceof Minecart oldCart && player.isShiftKeyDown() && player.isSecondaryUseActive())
+        if (event.getTarget().getType() == EntityTypes.MINECART && event.getTarget() instanceof Minecart oldCart && player.isShiftKeyDown() && player.isSecondaryUseActive())
         {
             ItemStack held = player.getItemInHand(event.getHand());
             if (Helpers.isItem(held, TFCTags.Items.MINECART_HOLDABLE))
@@ -1452,7 +1447,7 @@ public final class ForgeEventHandler
                 {
                     holdingItem = held.split(1);
                 }
-                if (!player.level().isClientSide)
+                if (!player.level().isClientSide())
                 {
                     final HoldingMinecart minecart = new HoldingMinecart(player.level(), oldCart.getX(), oldCart.getY(), oldCart.getZ());
                     HoldingMinecart.copyMinecart(oldCart, minecart);
@@ -1460,7 +1455,7 @@ public final class ForgeEventHandler
                     oldCart.discard();
                     player.level().addFreshEntity(minecart);
                 }
-                event.setCancellationResult(InteractionResult.sidedSuccess(player.level().isClientSide));
+                event.setCancellationResult(player.level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
         }
     }
@@ -1513,7 +1508,7 @@ public final class ForgeEventHandler
         final LevelAccessor level = event.getLevel();
         if (state.getBlock() instanceof BambooStalkBlock)
         {
-            if (level instanceof ServerLevel server && server.random.nextFloat() > TFCConfig.SERVER.plantLongGrowthChance.get())
+            if (level instanceof ServerLevel server && server.getRandom().nextFloat() > TFCConfig.SERVER.plantLongGrowthChance.get())
             {
                 event.setResult(CropGrowEvent.Pre.Result.DO_NOT_GROW);
             }
