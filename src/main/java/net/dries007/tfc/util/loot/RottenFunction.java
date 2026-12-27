@@ -24,7 +24,7 @@ public class RottenFunction extends LootItemConditionalFunction
 
     public RottenFunction(Optional<Holder<LootItemCondition>> condition)
     {
-        super(conditions);
+        super(condition);
     }
 
     @Override
