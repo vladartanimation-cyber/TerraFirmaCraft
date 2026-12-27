@@ -65,8 +65,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
@@ -352,36 +350,6 @@ public final class ClientEventHandler
         mod.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
     }
 
-
-    /**
-     * Extract custom multi-part block outlines before the render state is submitted.
-     * Only immutable render data is captured by the callback; the live level is never retained.
-     */
-    private static void extractBlockOutlineRenderState(ExtractBlockOutlineRenderStateEvent event)
-    {
-        final Player player = Minecraft.getInstance().player;
-        if (player == null || !(event.getBlockState().getBlock() instanceof IHighlightHandler handler))
-        {
-            return;
-        }
-
-        final VoxelShape shape = handler.getHighlightShape(event.getLevel(), event.getBlockPos(), player, event.getHitResult());
-        if (shape == null)
-        {
-            return;
-        }
-
-        final BlockPos pos = event.getBlockPos().immutable();
-        final Vec3 cameraPosition = event.getCamera().getPosition();
-        final CustomBlockOutlineRenderer renderer = (renderState, submitNodeCollector, poseStack, levelRenderState) -> {
-            poseStack.pushPose();
-            poseStack.translate(pos.getX() - cameraPosition.x, pos.getY() - cameraPosition.y, pos.getZ() - cameraPosition.z);
-            submitNodeCollector.submitShapeOutline(poseStack, shape, RenderTypes.LINES_TRANSLUCENT, 0x66FF0000, 1.0F, false);
-            poseStack.popPose();
-            return true;
-        };
-        event.addCustomRenderer(renderer);
-    }
 
     @SuppressWarnings("deprecation")
     public static void clientSetup(FMLClientSetupEvent event)
