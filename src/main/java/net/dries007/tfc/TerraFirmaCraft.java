@@ -213,7 +213,6 @@ public final class TerraFirmaCraft
             Wood.registerBlockSetTypes();
                 MetalItem.init();
 
-            TFCBlocks.registerFlowerPotFlowers();
             TFCBlocks.editBlockRequiredTools();
         }).exceptionally(e -> {
             // MinecraftForge#8255 I swear to god. Nuke parallel mod loading from the face of the earth

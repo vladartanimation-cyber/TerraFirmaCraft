@@ -91,7 +91,7 @@ public class SealedBarrelRecipeCategory extends BarrelRecipeCategory<SealedBarre
             Component.translatable("tfc.tooltip.while_sealed") :
             Calendars.CLIENT.getTimeDelta(recipe.getDuration())).withStyle(ChatFormatting.BLACK);
         final Font font = Minecraft.getInstance().font;
-        stack.drawString(font, text, 74 - font.width(text) / 2, 24, 0xFFFFFF, false);
+        stack.text(font, text, 74 - font.width(text) / 2, 24, 0xFFFFFF, false);
     }
 
     @Override

@@ -74,7 +74,7 @@ public class AlloyRecipeCategory extends BaseRecipeCategory<AlloyRecipe>
             int x = (iteration % 2 == 0 ? FIRST_COLUMN_X : SECOND_COLUMN_X) + slot.getWidth() + 2;
             // Vertically centers the text on the slot
             int y = positions[Math.floorDiv(iteration, 2)] + slot.getHeight() / 2 - Math.floorDiv(font.lineHeight, 2);
-            graphics.drawString(font, Component.literal(formatRange(range)).withStyle(ChatFormatting.BLACK), x, y, 0xFFFFFF, false);
+            graphics.text(font, Component.literal(formatRange(range)).withStyle(ChatFormatting.BLACK), x, y, 0xFFFFFF, false);
             iteration++;
         }
         fire.draw(graphics, 130, MAX_HEIGHT / 2 - fire.getHeight() / 2);

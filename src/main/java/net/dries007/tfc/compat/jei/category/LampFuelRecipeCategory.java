@@ -90,7 +90,7 @@ public class LampFuelRecipeCategory extends AbstractRecipeCategory<LampFuel>
 
         Component text = Component.translatable("tfc.jei.lamp_fuel.burn_rate", burnTime);
         Font font = Minecraft.getInstance().font;
-        graphics.drawString(font, text, 65, 15, 0xFFFFFF, true);
+        graphics.text(font, text, 65, 15, 0xFFFFFF, true);
     }
 
     @Override

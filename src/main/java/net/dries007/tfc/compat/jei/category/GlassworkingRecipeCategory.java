@@ -82,11 +82,11 @@ public class GlassworkingRecipeCategory extends BaseRecipeCategory<GlassworkingR
             final Component text = Component.literal((idx + 1) + ". ").append(Component.translatable(operation.getTranslationId()));
             if (idx + 3 < recipe.operations().size())
             {
-                graphics.drawWordWrap(font, text, (idx < 3 ? 6 : 90) + 20, 25 * ((idx % 3) + 1) + 5, idx < 3 ? 55 : 75, Color.BLACK.getRGB());
+                graphics.textWithWordWrap(font, text, (idx < 3 ? 6 : 90) + 20, 25 * ((idx % 3) + 1) + 5, idx < 3 ? 55 : 75, Color.BLACK.getRGB());
             }
             else
             {
-                graphics.drawString(font, text, (idx < 3 ? 6 : 90) + 20, 25 * ((idx % 3) + 1) + 5, Color.BLACK.getRGB(), false);
+                graphics.text(font, text, (idx < 3 ? 6 : 90) + 20, 25 * ((idx % 3) + 1) + 5, Color.BLACK.getRGB(), false);
             }
             idx += 1;
         }
