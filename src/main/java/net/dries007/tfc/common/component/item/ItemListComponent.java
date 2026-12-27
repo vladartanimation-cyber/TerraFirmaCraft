@@ -15,7 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.dries007.tfc.common.capabilities.TFCItemHandler;
 
 import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.util.tooltip.Tooltips;
@@ -33,7 +33,7 @@ public record ItemListComponent(List<ItemStack> contents)
 
     public static final ItemListComponent EMPTY = of(List.of());
 
-    public static ItemListComponent of(IItemHandler inventory)
+    public static ItemListComponent of(TFCItemHandler inventory)
     {
         final ImmutableList.Builder<ItemStack> builder = ImmutableList.builderWithExpectedSize(inventory.getSlots());
         Helpers.copyTo(builder, inventory);

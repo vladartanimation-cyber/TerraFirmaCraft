@@ -15,7 +15,7 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.dries007.tfc.common.capabilities.TFCFluidHandler;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.component.mold.IMold;
@@ -75,7 +75,7 @@ public class CastingCraftingRecipe extends CustomRecipe
                     // greater than the break chance == we should keep the item
                     if (player != null && player.getRandom().nextFloat() > recipe.getBreakChance())
                     {
-                        mold.drainIgnoringTemperature(Integer.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE);
+                        mold.drainIgnoringTemperature(Integer.MAX_VALUE, TFCFluidHandler.FluidAction.EXECUTE);
                         items.set(i, item.copy());
                     }
                 }

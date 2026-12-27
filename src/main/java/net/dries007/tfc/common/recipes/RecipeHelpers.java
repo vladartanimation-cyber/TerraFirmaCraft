@@ -30,7 +30,7 @@ import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.dries007.tfc.common.capabilities.TFCItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.recipes.outputs.ItemStackProvider;
@@ -66,7 +66,7 @@ public final class RecipeHelpers
         CRAFTING_INPUT.set(Helpers.iterate(input));
     }
 
-    public static void setCraftingInput(IItemHandler inventory, int startSlotInclusive, int endSlotExclusive)
+    public static void setCraftingInput(TFCItemHandler inventory, int startSlotInclusive, int endSlotExclusive)
     {
         CRAFTING_INPUT.set(Helpers.iterate(inventory, startSlotInclusive, endSlotExclusive));
     }
