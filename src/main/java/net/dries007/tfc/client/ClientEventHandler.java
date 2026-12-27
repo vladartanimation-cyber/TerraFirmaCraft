@@ -19,17 +19,15 @@ import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CraftingScreen;
-import net.minecraft.client.model.BoatModel;
-import net.minecraft.client.model.CamelModel;
-import net.minecraft.client.model.ChestBoatModel;
-import net.minecraft.client.model.ChestRaftModel;
+import net.minecraft.client.model.object.boat.BoatModel;
+import net.minecraft.client.model.animal.camel.AdultCamelModel;
 import net.minecraft.client.model.ChestedHorseModel;
-import net.minecraft.client.model.CodModel;
-import net.minecraft.client.model.GoatModel;
-import net.minecraft.client.model.MinecartModel;
-import net.minecraft.client.model.OcelotModel;
-import net.minecraft.client.model.RaftModel;
-import net.minecraft.client.model.SquidModel;
+import net.minecraft.client.model.animal.fish.CodModel;
+import net.minecraft.client.model.animal.goat.GoatModel;
+import net.minecraft.client.model.object.cart.MinecartModel;
+import net.minecraft.client.model.animal.feline.AdultFelineModel;
+import net.minecraft.client.model.object.boat.RaftModel;
+import net.minecraft.client.model.animal.squid.SquidModel;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
@@ -60,7 +58,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -74,7 +72,6 @@ import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.BlockTintSources;
-import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
 import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 
@@ -637,10 +634,10 @@ public final class ClientEventHandler
 
     public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event)
     {
-        LayerDefinition boatLayer = BoatModel.createBodyModel();
-        LayerDefinition raftLayer = RaftModel.createBodyModel();
-        LayerDefinition chestLayer = ChestBoatModel.createBodyModel();
-        LayerDefinition chestRaftLayer = ChestRaftModel.createBodyModel();
+        LayerDefinition boatLayer = BoatModel.createBoatModel();
+        LayerDefinition raftLayer = RaftModel.createRaftModel();
+        LayerDefinition chestLayer = BoatModel.createChestBoatModel();
+        LayerDefinition chestRaftLayer = RaftModel.createChestRaftModel();
         for (Wood wood : Wood.VALUES)
         {
             event.registerLayerDefinition(TFCBoatRenderer.boatName(wood.getSerializedName()), wood == Wood.PALM ? () -> raftLayer : () -> boatLayer);
@@ -710,8 +707,8 @@ public final class ClientEventHandler
         event.registerLayerDefinition(RenderHelpers.layerId("jerboa"), JerboaModel::createBodyLayer);
         event.registerLayerDefinition(RenderHelpers.layerId("mongoose"), MongooseModel::createBodyLayer);
         event.registerLayerDefinition(RenderHelpers.layerId("dog"), DogModel::createBodyLayer);
-        event.registerLayerDefinition(RenderHelpers.layerId("cat"), () -> LayerDefinition.create(OcelotModel.createBodyMesh(CubeDeformation.NONE), 64, 32));
-        event.registerLayerDefinition(RenderHelpers.layerId("cat_collar"), () -> LayerDefinition.create(OcelotModel.createBodyMesh(new CubeDeformation(0.01f)), 64, 32));
+        event.registerLayerDefinition(RenderHelpers.layerId("cat"), () -> LayerDefinition.create(AdultFelineModel.createBodyMesh(CubeDeformation.NONE), 64, 32));
+        event.registerLayerDefinition(RenderHelpers.layerId("cat_collar"), () -> LayerDefinition.create(AdultFelineModel.createBodyMesh(new CubeDeformation(0.01f)), 64, 32));
         event.registerLayerDefinition(RenderHelpers.layerId("boar"), BoarModel::createBodyLayer);
         event.registerLayerDefinition(RenderHelpers.layerId("wildebeest"), WildebeestModel::createBodyLayer);
         event.registerLayerDefinition(RenderHelpers.layerId("bison"), BisonModel::createBodyLayer);
@@ -726,7 +723,7 @@ public final class ClientEventHandler
         event.registerLayerDefinition(RenderHelpers.layerId("horse_chest"), ChestedHorseModel::createBodyLayer);
         event.registerLayerDefinition(RenderHelpers.layerId("mule"), ChestedHorseModel::createBodyLayer);
         event.registerLayerDefinition(RenderHelpers.layerId("donkey"), ChestedHorseModel::createBodyLayer);
-        event.registerLayerDefinition(RenderHelpers.layerId("dromedary_camel"), CamelModel::createBodyLayer);
+        event.registerLayerDefinition(RenderHelpers.layerId("dromedary_camel"), AdultCamelModel::createBodyLayer);
         event.registerLayerDefinition(RenderHelpers.layerId("bactrian_camel"), BactrianCamelModel::createBodyLayer);
         event.registerLayerDefinition(RenderHelpers.layerId("water_wheel"), WaterWheelModel::createBodyLayer);
         event.registerLayerDefinition(RenderHelpers.layerId("vane"), VaneModel::createBodyLayer);
@@ -1033,8 +1030,4 @@ public final class ClientEventHandler
         if (item != null) event.registerItem(ItemRendererExtension.cached(() -> renderer.apply((T) item.get().asItem())), item.get().asItem());
     }
 
-    public static void registerDimensionEffects(RegisterDimensionSpecialEffectsEvent event)
-    {
-        event.register(BuiltinDimensionTypes.OVERWORLD_EFFECTS, LevelRendererExtension.INSTANCE);
-    }
 }
