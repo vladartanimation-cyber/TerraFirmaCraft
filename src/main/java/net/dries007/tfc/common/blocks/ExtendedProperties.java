@@ -6,12 +6,16 @@
 
 package net.dries007.tfc.common.blocks;
 
+import java.util.Optional;
 import java.util.function.BiFunction;
+import java.util.function.Predicate;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.function.ToDoubleFunction;
 import java.util.function.ToIntFunction;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.flag.FeatureFlag;
 import net.minecraft.world.item.DyeColor;
@@ -19,6 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.sounds.BlockSoundSet;
@@ -29,6 +34,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.pathfinder.PathType;
 import org.jetbrains.annotations.ApiStatus;
@@ -207,19 +213,19 @@ public class ExtendedProperties
     public ExtendedProperties randomTicks() { properties.randomTicks(); return this; }
     public ExtendedProperties dynamicShape() { properties.dynamicShape(); return this; }
     public ExtendedProperties noLootTable() { properties.noLootTable(); return this; }
-    public ExtendedProperties dropsLike(Block block) { properties.lootFrom(() -> block); return this; }
-    public ExtendedProperties dropsLike(Supplier<Block> block) { properties.lootFrom(block); return this; }
+    public ExtendedProperties dropsLike(Block block) { properties.overrideLootTable(Optional.of(ResourceKey.create(Registries.LOOT_TABLE, BuiltInRegistries.BLOCK.getKey(block).withPrefix("blocks/")))); return this; }
+    public ExtendedProperties dropsLike(Supplier<Block> block) { return dropsLike(block.get()); }
     public ExtendedProperties air() { properties.air(); return this; }
     public ExtendedProperties isValidSpawn(BlockBehaviour.StateArgumentPredicate<EntityType<?>> isValidSpawn) { properties.isValidSpawn(isValidSpawn); return this; }
     public ExtendedProperties isRedstoneConductor(BlockBehaviour.StatePredicate isRedstoneConductor) { properties.isRedstoneConductor(isRedstoneConductor); return this; }
     public ExtendedProperties isSuffocating(BlockBehaviour.StatePredicate isSuffocating) { properties.isSuffocating(isSuffocating); return this; }
-    public ExtendedProperties isViewBlocking(BlockBehaviour.StatePredicate isViewBlocking) { properties.isViewBlocking(isViewBlocking); return this; }
-    public ExtendedProperties hasPostProcess(BlockBehaviour.StatePredicate hasPostProcess) { properties.hasPostProcess(hasPostProcess); return this; }
-    public ExtendedProperties emissiveRendering(BlockBehaviour.StatePredicate emissiveRendering) { properties.emissiveRendering(emissiveRendering); return this; }
+    public ExtendedProperties isViewBlocking(BlockBehaviour.StateArgumentPredicate<AABB> isViewBlocking) { properties.isViewBlocking(isViewBlocking); return this; }
+    public ExtendedProperties hasPostProcess(BlockBehaviour.StatePredicate hasPostProcess) { properties.postProcess((state, level, pos) -> hasPostProcess.test(state, level, pos) ? pos : null); return this; }
+    public ExtendedProperties emissiveRendering(Predicate<BlockState> emissiveRendering) { properties.emissiveRendering(emissiveRendering); return this; }
     public ExtendedProperties requiresCorrectToolForDrops() { properties.requiresCorrectToolForDrops(); return this; }
-    public ExtendedProperties mapColor(MapColor color) { properties.mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(color)); return this; }
+    public ExtendedProperties mapColor(MapColor color) { properties.mapColor(color); return this; }
     public ExtendedProperties mapColor(Function<BlockState, MapColor> mapColor) { properties.mapColor(mapColor); return this; }
-    public ExtendedProperties mapColor(DyeColor color) { properties.mapColor(color); return this; }
+    public ExtendedProperties mapColor(DyeColor color) { properties.mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(color)); return this; }
     public ExtendedProperties destroyTime(float destroyTime) { properties.destroyTime(destroyTime); return this; }
     public ExtendedProperties explosionResistance(float explosionResistance) { properties.explosionResistance(explosionResistance); return this; }
     public ExtendedProperties ignitedByLava() { properties.ignitedByLava(); return this; }
