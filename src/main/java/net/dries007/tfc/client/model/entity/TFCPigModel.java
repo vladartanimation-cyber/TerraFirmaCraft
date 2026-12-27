@@ -6,9 +6,8 @@
 
 package net.dries007.tfc.client.model.entity;
 
-import com.google.common.collect.ImmutableList;
-import net.minecraft.client.model.PigModel;
 import net.minecraft.client.model.QuadrupedModel;
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
@@ -17,15 +16,13 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Mob;
 
-import net.dries007.tfc.common.entities.GenderedRenderAnimal;
 
-public class TFCPigModel<T extends Mob & GenderedRenderAnimal> extends PigModel<T>
+public class TFCPigModel extends QuadrupedModel<TFCAnimalRenderState>
 {
     public static LayerDefinition createTFCBodyLayer(CubeDeformation def)
     {
-        MeshDefinition meshdefinition = QuadrupedModel.createBodyMesh(6, def);
+        MeshDefinition meshdefinition = QuadrupedModel.createBodyMesh(6, false, false, def);
         PartDefinition root = meshdefinition.getRoot();
         PartDefinition head = root.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-4.0F, -4.0F, -8.0F, 8.0F, 8.0F, 8.0F, def)
@@ -52,23 +49,12 @@ public class TFCPigModel<T extends Mob & GenderedRenderAnimal> extends PigModel<
         tusk1 = root.getChild("head").getChild("tusk1");
         tusk2 = root.getChild("head").getChild("tusk2");
     }
-
     @Override
-    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch)
+    public void setupAnim(TFCAnimalRenderState state)
     {
-        super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-        tusk1.visible = tusk2.visible = entity.displayMaleCharacteristics();
+        super.setupAnim(state);
+        tusk1.visible = tusk2.visible = state.displayMaleCharacteristics;
     }
 
-    @Override
-    protected Iterable<ModelPart> headParts()
-    {
-        return ImmutableList.of();
-    }
 
-    @Override
-    protected Iterable<ModelPart> bodyParts()
-    {
-        return ImmutableList.of(this.head, this.body, this.rightHindLeg, this.leftHindLeg, this.rightFrontLeg, this.leftFrontLeg);
-    }
 }

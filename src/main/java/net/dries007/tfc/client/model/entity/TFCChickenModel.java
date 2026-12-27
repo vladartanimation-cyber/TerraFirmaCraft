@@ -11,8 +11,7 @@ package net.dries007.tfc.client.model.entity;
 // Paste this class into your mod and generate all required imports
 
 
-import com.google.common.collect.ImmutableList;
-import net.minecraft.client.model.AgeableListModel;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
@@ -22,9 +21,10 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 
-import net.dries007.tfc.common.entities.livestock.OviparousAnimal;
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
 
-public class TFCChickenModel extends AgeableListModel<OviparousAnimal>
+
+public class TFCChickenModel extends EntityModel<TFCAnimalRenderState>
 {
     public static LayerDefinition createBodyLayer()
     {
@@ -70,7 +70,7 @@ public class TFCChickenModel extends AgeableListModel<OviparousAnimal>
 
     public TFCChickenModel(ModelPart root)
     {
-        super(false, 0F, 0F, 1.8F, 1.8F, 18F);
+        super(root);
         body = root.getChild("body");
         neck = body.getChild("neck");
         head = neck.getChild("head");
@@ -80,53 +80,22 @@ public class TFCChickenModel extends AgeableListModel<OviparousAnimal>
         wingR = body.getChild("wingR");
         tail = body.getChild("tail");
     }
-
     @Override
-    public void setupAnim(OviparousAnimal chicken, float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw, float headPitch)
+    public void setupAnim(TFCAnimalRenderState state)
     {
-        float xPose = 0F;
-        //Rooster stands upright
-        if (chicken.displayMaleCharacteristics())
-        {
-            xPose = -0.71F;
-        }
-
-        head.xRot = headPitch * ((float) Math.PI / 180F);
-        head.yRot = headYaw * ((float) Math.PI / 180F);
+        final float limbSwing = state.walkAnimationPos, limbSwingAmount = state.walkAnimationSpeed;
+        final float xPose = state.displayMaleCharacteristics ? -0.71F : 0F;
+        head.xRot = state.xRot * ((float) Math.PI / 180F);
+        head.yRot = state.yRot * ((float) Math.PI / 180F);
         legR.xRot = Mth.cos(limbSwing * 0.6662F) * 1.4F * limbSwingAmount - xPose;
         legL.xRot = Mth.cos(limbSwing * 0.6662F + (float) Math.PI) * 1.4F * limbSwingAmount - xPose;
-
-        wingR.zRot = 0F;
-        wingL.zRot = 0F;
-
-        //Body Sway
-        if (!chicken.isInWater())
-        {
+        wingR.zRot = 0F; wingL.zRot = 0F;
+        if (!state.isInWater) {
             body.xRot = Mth.cos(limbSwing * 0.6662F + ((float) Math.PI / 2F)) * 0.25F * limbSwingAmount + xPose;
             neck.xRot = Mth.cos(limbSwing * 0.6662F + ((float) Math.PI / 2F)) * -0.23F * limbSwingAmount - xPose;
-        }
-        else
-        {
-            body.xRot = xPose;
-            neck.xRot = -xPose;
-        }
-        //Flapping in air
-        if (!chicken.onGround())
-        {
-            wingR.zRot = ageInTicks;
-            wingL.zRot = -ageInTicks;
-        }
+        } else { body.xRot = xPose; neck.xRot = -xPose; }
+        if (!state.isOnGround) { wingR.zRot = state.ageInTicks; wingL.zRot = -state.ageInTicks; }
     }
 
-    @Override
-    protected Iterable<ModelPart> headParts()
-    {
-        return ImmutableList.of();
-    }
 
-    @Override
-    protected Iterable<ModelPart> bodyParts()
-    {
-        return ImmutableList.of(this.body);
-    }
 }

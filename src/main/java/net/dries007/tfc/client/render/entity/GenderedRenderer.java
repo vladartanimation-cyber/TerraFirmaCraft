@@ -3,35 +3,24 @@
  * You may obtain a copy of the Licence at:
  * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  */
-
 package net.dries007.tfc.client.render.entity;
 
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.client.RenderHelpers;
 import net.dries007.tfc.common.entities.livestock.TFCAnimal;
 
-public class GenderedRenderer<T extends TFCAnimal, M extends EntityModel<T>> extends AnimalRenderer<T, M>
+public class GenderedRenderer<T extends TFCAnimal, M extends EntityModel<? super TFCAnimalRenderState>> extends AnimalRenderer<T, M>
 {
-    @Nullable
-    private final ResourceLocation maleYoung;
-    @Nullable
-    private final ResourceLocation maleOld;
-    @Nullable
-    private final ResourceLocation baby;
+    @Nullable private final Identifier maleYoung;
+    @Nullable private final Identifier maleOld;
+    @Nullable private final Identifier baby;
 
-    public GenderedRenderer(EntityRendererProvider.Context ctx, M model, String name)
-    {
-        this(ctx, model, name, null);
-    }
-
-    public GenderedRenderer(EntityRendererProvider.Context ctx, M model, String name, @Nullable String maleName)
-    {
-        this(ctx, model, name, maleName, null);
-    }
+    public GenderedRenderer(EntityRendererProvider.Context ctx, M model, String name) { this(ctx, model, name, null); }
+    public GenderedRenderer(EntityRendererProvider.Context ctx, M model, String name, @Nullable String maleName) { this(ctx, model, name, maleName, null); }
 
     public GenderedRenderer(EntityRendererProvider.Context ctx, M model, String name, @Nullable String maleName, @Nullable String babyName)
     {
@@ -42,9 +31,11 @@ public class GenderedRenderer<T extends TFCAnimal, M extends EntityModel<T>> ext
     }
 
     @Override
-    public ResourceLocation getTextureLocation(T entity)
+    protected Identifier getTexture(T entity)
     {
         if (baby != null && entity.isBaby()) return baby;
-        return maleYoung != null && maleOld != null && entity.isMale() ? RenderHelpers.getTextureForAge(entity, maleYoung, maleOld) : super.getTextureLocation(entity);
+        return maleYoung != null && maleOld != null && entity.isMale()
+            ? RenderHelpers.getTextureForAge(entity, maleYoung, maleOld)
+            : super.getTexture(entity);
     }
 }

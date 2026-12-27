@@ -6,8 +6,7 @@
 
 package net.dries007.tfc.client.model.entity;
 
-import com.google.common.collect.ImmutableList;
-import net.minecraft.client.model.AgeableListModel;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
@@ -17,9 +16,10 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 
-import net.dries007.tfc.common.entities.livestock.DairyAnimal;
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
 
-public class TFCCowModel extends AgeableListModel<DairyAnimal>
+
+public class TFCCowModel extends EntityModel<TFCAnimalRenderState>
 {
     public static LayerDefinition createBodyLayer()
     {
@@ -64,21 +64,11 @@ public class TFCCowModel extends AgeableListModel<DairyAnimal>
     private final ModelPart hornL2;
 
 
-    @Override
-    protected Iterable<ModelPart> headParts()
-    {
-        return ImmutableList.of();
-    }
 
-    @Override
-    protected Iterable<ModelPart> bodyParts()
-    {
-        return ImmutableList.of(this.body);
-    }
 
     public TFCCowModel(ModelPart root)
     {
-        super(false, 0F, 0F, 1.8F, 1.8F, 19F);
+        super(root);
         body = root.getChild("body");
         head = body.getChild("head");
         leftHindLeg = body.getChild("leftHindLeg");
@@ -92,16 +82,14 @@ public class TFCCowModel extends AgeableListModel<DairyAnimal>
         this.hornR2 = hornR.getChild("hornR2");
         this.udder = body.getChild("udder");
     }
-
     @Override
-    public void setupAnim(DairyAnimal entity, float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw, float headPitch)
+    public void setupAnim(TFCAnimalRenderState state)
     {
-        hornR2.visible = hornL2.visible = entity.displayMaleCharacteristics();
-        udder.visible = entity.displayFemaleCharacteristics();
-
-
-        head.xRot = headPitch * ((float) Math.PI / 180F);
-        head.yRot = headYaw * ((float) Math.PI / 180F);
+        final float limbSwing = state.walkAnimationPos, limbSwingAmount = state.walkAnimationSpeed;
+        hornR2.visible = hornL2.visible = state.displayMaleCharacteristics;
+        udder.visible = state.displayFemaleCharacteristics;
+        head.xRot = state.xRot * ((float) Math.PI / 180F);
+        head.yRot = state.yRot * ((float) Math.PI / 180F);
         rightHindLeg.xRot = Mth.cos(limbSwing * 0.6662F) * 1.4F * limbSwingAmount;
         leftHindLeg.xRot = Mth.cos(limbSwing * 0.6662F + (float) Math.PI) * 1.4F * limbSwingAmount;
         rightFrontLeg.xRot = Mth.cos(limbSwing * 0.6662F + (float) Math.PI) * 1.4F * limbSwingAmount;

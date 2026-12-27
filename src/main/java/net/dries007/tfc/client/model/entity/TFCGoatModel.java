@@ -6,14 +6,14 @@
 
 package net.dries007.tfc.client.model.entity;
 
-import net.minecraft.client.model.GoatModel;
+import net.minecraft.client.model.animal.goat.GoatModel;
 import net.minecraft.client.model.QuadrupedModel;
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 
-import net.dries007.tfc.common.entities.livestock.DairyAnimal;
 
-public class TFCGoatModel extends QuadrupedModel<DairyAnimal>
+public class TFCGoatModel extends QuadrupedModel<TFCAnimalRenderState>
 {
     public static LayerDefinition createBodyLayer()
     {
@@ -22,24 +22,18 @@ public class TFCGoatModel extends QuadrupedModel<DairyAnimal>
 
     public TFCGoatModel(ModelPart root)
     {
-        super(root, true, 19.0F, 1.0F, 2.5F, 2.0F, 24);
+        super(root);
     }
 
-    public void setupAnim(DairyAnimal goat, float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw, float headPitch)
+    @Override
+    public void setupAnim(TFCAnimalRenderState state)
     {
-        this.head.getChild("left_horn").visible = !goat.isBaby();
-        this.head.getChild("right_horn").visible = !goat.isBaby();
-        if (goat.displayFemaleCharacteristics())
-        {
-            this.head.getChild("left_horn").y = 2;
-            this.head.getChild("right_horn").y = 2;
-        }
-        else
-        {
-            this.head.getChild("left_horn").y = 0;
-            this.head.getChild("right_horn").y = 0;
-        }
-        super.setupAnim(goat, limbSwing, limbSwingAmount, ageInTicks, headYaw / 3, headPitch);
+        super.setupAnim(state);
+        this.head.getChild("left_horn").visible = !state.isBaby;
+        this.head.getChild("right_horn").visible = !state.isBaby;
+        final float hornYOffset = state.displayFemaleCharacteristics ? 2.0F : 0.0F;
+        this.head.getChild("left_horn").y = hornYOffset;
+        this.head.getChild("right_horn").y = hornYOffset;
     }
 }
 

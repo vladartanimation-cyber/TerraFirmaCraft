@@ -3,7 +3,6 @@
  * You may obtain a copy of the Licence at:
  * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  */
-
 package net.dries007.tfc.client.render.entity;
 
 import net.minecraft.client.model.EntityModel;
@@ -13,17 +12,10 @@ import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.entities.livestock.OviparousAnimal;
 
-public class OviparousRenderer<T extends OviparousAnimal, M extends EntityModel<T>> extends GenderedRenderer<T, M>
+public class OviparousRenderer<T extends OviparousAnimal, M extends EntityModel<? super TFCAnimalRenderState>> extends GenderedRenderer<T, M>
 {
-    public OviparousRenderer(EntityRendererProvider.Context ctx, M model, String name)
-    {
-        this(ctx, model, name, null);
-    }
-
-    public OviparousRenderer(EntityRendererProvider.Context ctx, M model, String name, @Nullable String maleName)
-    {
-        this(ctx, model, name, maleName, null);
-    }
+    public OviparousRenderer(EntityRendererProvider.Context ctx, M model, String name) { this(ctx, model, name, null); }
+    public OviparousRenderer(EntityRendererProvider.Context ctx, M model, String name, @Nullable String maleName) { this(ctx, model, name, maleName, null); }
 
     public OviparousRenderer(EntityRendererProvider.Context ctx, M model, String name, @Nullable String maleName, @Nullable String babyName)
     {
@@ -31,10 +23,10 @@ public class OviparousRenderer<T extends OviparousAnimal, M extends EntityModel<
     }
 
     @Override
-    protected float getBob(OviparousAnimal animal, float amount)
+    public void extractRenderState(T animal, TFCAnimalRenderState state, float partialTick)
     {
-        float f = Mth.lerp(amount, animal.oFlap, animal.flap);
-        float f1 = Mth.lerp(amount, animal.oFlapSpeed, animal.flapSpeed);
-        return (Mth.sin(f) + 1.0F) * f1;
+        super.extractRenderState(animal, state, partialTick);
+        state.flap = Mth.lerp(partialTick, animal.oFlap, animal.flap);
+        state.flapSpeed = Mth.lerp(partialTick, animal.oFlapSpeed, animal.flapSpeed);
     }
 }

@@ -11,8 +11,7 @@ package net.dries007.tfc.client.model.entity;
 // Paste this class into your mod and generate all required imports
 
 
-import com.google.common.collect.ImmutableList;
-import net.minecraft.client.model.AgeableListModel;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
@@ -22,9 +21,10 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 
-import net.dries007.tfc.common.entities.livestock.OviparousAnimal;
+import net.dries007.tfc.client.render.entity.TFCAnimalRenderState;
 
-public class QuailModel extends AgeableListModel<OviparousAnimal>
+
+public class QuailModel extends EntityModel<TFCAnimalRenderState>
 {
 
     public static LayerDefinition createBodyLayer()
@@ -77,7 +77,7 @@ public class QuailModel extends AgeableListModel<OviparousAnimal>
 
     public QuailModel(ModelPart root)
     {
-        super(false, 0F, 0F, 1.8F, 1.8F, 18F);
+        super(root);
         body = root.getChild("body");
         neck = body.getChild("neck");
         head = neck.getChild("head");
@@ -87,44 +87,23 @@ public class QuailModel extends AgeableListModel<OviparousAnimal>
         wingR = body.getChild("wingR");
         tail = body.getChild("tail");
     }
-
     @Override
-    public void setupAnim(OviparousAnimal quail, float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw, float headPitch)
+    public void setupAnim(TFCAnimalRenderState state)
     {
-        head.xRot = headPitch * ((float) Math.PI / 240F);
-        neck.xRot = headPitch * ((float) Math.PI / 720F);
-        head.yRot = headYaw * ((float) Math.PI / 360F);
-        neck.yRot = headYaw * ((float) Math.PI / 360F);
+        final float limbSwing = state.walkAnimationPos, limbSwingAmount = state.walkAnimationSpeed;
+        head.xRot = state.xRot * ((float) Math.PI / 240F);
+        neck.xRot = state.xRot * ((float) Math.PI / 720F);
+        head.yRot = state.yRot * ((float) Math.PI / 360F);
+        neck.yRot = state.yRot * ((float) Math.PI / 360F);
         legR.xRot = Mth.cos(limbSwing * 0.6662F) * 1.4F * limbSwingAmount;
         legL.xRot = Mth.cos(limbSwing * 0.6662F + (float) Math.PI) * 1.4F * limbSwingAmount;
-
-        //Body Sway
-        if (!quail.isInWater())
-        {
+        if (!state.isInWater) {
             body.zRot = Mth.cos(limbSwing * 0.6662F + ((float) Math.PI / 2F)) * 0.3F * limbSwingAmount;
             neck.zRot = Mth.cos(limbSwing * 0.6662F + ((float) Math.PI / 2F)) * -0.25F * limbSwingAmount;
         }
-
-        wingR.zRot = 0F;
-        wingL.zRot = 0F;
-
-        //Flapping in air
-        if (!quail.onGround())
-        {
-            wingR.zRot = ageInTicks;
-            wingL.zRot = -ageInTicks;
-        }
+        wingR.zRot = 0F; wingL.zRot = 0F;
+        if (!state.isOnGround) { wingR.zRot = state.ageInTicks; wingL.zRot = -state.ageInTicks; }
     }
 
-    @Override
-    protected Iterable<ModelPart> headParts()
-    {
-        return ImmutableList.of();
-    }
 
-    @Override
-    protected Iterable<ModelPart> bodyParts()
-    {
-        return ImmutableList.of(this.body);
-    }
 }

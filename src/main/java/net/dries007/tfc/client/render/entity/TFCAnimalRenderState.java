@@ -30,6 +30,13 @@ public class TFCAnimalRenderState extends LivingEntityRenderState
 
     public float landSpeed;
     public float headRollAngle;
+    public float geneticScale = 1.0F;
+    public float flap;
+    public float flapSpeed;
+
+    public boolean hasProduct;
+    public boolean displayMaleCharacteristics;
+    public boolean displayFemaleCharacteristics;
 
     public final AnimationState sleepingAnimation = new AnimationState();
     public final AnimationState attackingAnimation = new AnimationState();
