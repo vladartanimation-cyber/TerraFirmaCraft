@@ -17,16 +17,11 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Supplier;
 import com.google.common.collect.ImmutableMap;
-import com.google.gson.Gson;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonParseException;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.JsonOps;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -41,7 +36,6 @@ import net.dries007.tfc.util.SelfTests;
 public class DataManager<T> extends SimpleJsonResourceReloadListener<T>
 {
     private static final Logger LOGGER = LogUtils.getLogger();
-""
     private final String registryName;
     private final Codec<T> codec;
     private final @Nullable StreamCodec<RegistryFriendlyByteBuf, T> streamCodec;
