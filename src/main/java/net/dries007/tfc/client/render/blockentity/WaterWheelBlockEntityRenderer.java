@@ -8,14 +8,16 @@ package net.dries007.tfc.client.render.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.client.RenderHelpers;
@@ -23,7 +25,7 @@ import net.dries007.tfc.client.model.entity.WaterWheelModel;
 import net.dries007.tfc.common.blockentities.rotation.WaterWheelBlockEntity;
 import net.dries007.tfc.common.blocks.rotation.WaterWheelBlock;
 
-public class WaterWheelBlockEntityRenderer implements BlockEntityRenderer<WaterWheelBlockEntity>
+public class WaterWheelBlockEntityRenderer implements BlockEntityRenderer<WaterWheelBlockEntity, WaterWheelBlockEntityRenderer.RenderState>
 {
     private final WaterWheelModel model;
 
@@ -33,12 +35,27 @@ public class WaterWheelBlockEntityRenderer implements BlockEntityRenderer<WaterW
     }
 
     @Override
-    public void render(WaterWheelBlockEntity wheel, float partialTick, PoseStack stack, MultiBufferSource buffer, int packedLight, int packedOverlay)
+    public RenderState createRenderState()
     {
-        final Block block = wheel.getBlockState().getBlock();
-        assert block instanceof WaterWheelBlock;
-        final @Nullable ResourceLocation texture = ((WaterWheelBlock) block).getTextureLocation();
-        if (wheel.getLevel() == null || texture == null)
+        return new RenderState();
+    }
+
+    @Override
+    public void extractRenderState(WaterWheelBlockEntity wheel, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
+    {
+        super.extractRenderState(wheel, state, partialTick, cameraPosition, breakProgress);
+        if (wheel.getBlockState().getBlock() instanceof WaterWheelBlock block)
+        {
+            state.texture = block.getTextureLocation();
+        }
+        state.rotationAngle = wheel.getRotationAngle(partialTick);
+        state.rotateAxisZ = wheel.getBlockState().getValue(WaterWheelBlock.AXIS) == Direction.Axis.Z;
+    }
+
+    @Override
+    public void submit(RenderState state, PoseStack stack, SubmitNodeCollector collector, CameraRenderState camera)
+    {
+        if (state.texture == null)
         {
             return;
         }
@@ -46,19 +63,18 @@ public class WaterWheelBlockEntityRenderer implements BlockEntityRenderer<WaterW
         stack.pushPose();
         stack.translate(0.5f, -0.5f, 0.5f);
 
-        if (wheel.getBlockState().getValue(WaterWheelBlock.AXIS) == Direction.Axis.Z)
+        if (state.rotateAxisZ)
         {
             stack.mulPose(Axis.YN.rotationDegrees(90f));
         }
 
-        model.setupAnim(wheel, partialTick);
-        model.renderToBuffer(stack, buffer.getBuffer(RenderType.entityCutout(texture)), packedLight, packedOverlay, -1);
-
+        model.setupAnim(state);
+        collector.submitModel(model, state, stack, state.texture, state.lightCoords, 0, 0);
         stack.popPose();
     }
 
     @Override
-    public boolean shouldRenderOffScreen(WaterWheelBlockEntity entity)
+    public boolean shouldRenderOffScreen()
     {
         return true;
     }
@@ -67,5 +83,13 @@ public class WaterWheelBlockEntityRenderer implements BlockEntityRenderer<WaterW
     public AABB getRenderBoundingBox(WaterWheelBlockEntity blockEntity)
     {
         return AABB.INFINITE;
+    }
+
+    public static class RenderState extends BlockEntityRenderState
+    {
+        @Nullable
+        public Identifier texture;
+        public float rotationAngle;
+        public boolean rotateAxisZ;
     }
 }
