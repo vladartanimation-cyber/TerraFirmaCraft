@@ -6,13 +6,12 @@
 
 package net.dries007.tfc.common.entities.ai.predator;
 
-import com.mojang.serialization.Dynamic;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -24,6 +23,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.Brain;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.ConversionParams;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -105,7 +106,7 @@ public class PackPredator extends Predator implements Temptable
 
     public void setFamiliarity(float amount)
     {
-        entityData.set(DATA_FAMILIARITY, Mth.clamp(amount, 0f, 1f));
+        entityData.set(DATA_FAMILIARITY, Math.clamp(amount, 0f, 1f));
     }
 
     public void addFamiliarity(float amount)
@@ -122,7 +123,7 @@ public class PackPredator extends Predator implements Temptable
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag)
+    protected void addAdditionalSaveData(ValueOutput tag)
     {
         super.addAdditionalSaveData(tag);
         tag.putInt("respect", getRespect());
@@ -131,30 +132,24 @@ public class PackPredator extends Predator implements Temptable
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag)
+    protected void readAdditionalSaveData(ValueInput tag)
     {
         super.readAdditionalSaveData(tag);
-        setRespect(EntityHelpers.getIntOrDefault(tag, "respect", 0));
-        setFamiliarity(EntityHelpers.getFloatOrDefault(tag, "familiarity", 0f));
-        nextFeedTime = EntityHelpers.getLongOrDefault(tag, "nextFeed", Long.MIN_VALUE);
+        setRespect(tag.getIntOr("respect", 0));
+        setFamiliarity(tag.getFloatOr("familiarity", 0f));
+        nextFeedTime = tag.getLongOr("nextFeed", Long.MIN_VALUE);
     }
 
     @Override
-    protected Brain.Provider<? extends Predator> brainProvider()
+    protected Brain<Predator> makeBrain(Brain.Packed packedBrain)
     {
-        return Brain.provider(PackPredatorAi.MEMORY_TYPES, PackPredatorAi.SENSOR_TYPES);
+        return PackPredatorAi.makeBrain(this, packedBrain);
     }
 
     @Override
-    protected Brain<?> makeBrain(Dynamic<?> dynamic)
+    public boolean doHurtTarget(ServerLevel level, Entity target)
     {
-        return PackPredatorAi.makeBrain(brainProvider().makeBrain(dynamic), this);
-    }
-
-    @Override
-    public boolean doHurtTarget(Entity target)
-    {
-        if (super.doHurtTarget(target))
+        if (super.doHurtTarget(level, target))
         {
             if (!target.isAlive())
             {
@@ -166,17 +161,17 @@ public class PackPredator extends Predator implements Temptable
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount)
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount)
     {
-        if (!level().isClientSide && source.getEntity() instanceof LivingEntity livingEntity && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(livingEntity))
+        if (source.getEntity() instanceof LivingEntity livingEntity && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(livingEntity))
         {
             PackPredatorAi.alertOthers(this, livingEntity);
         }
-        else if (!level().isClientSide && isSleeping())
+        else if (isSleeping())
         {
             PackPredatorAi.alertOthers(this, null);
         }
-        return super.hurt(source, amount);
+        return super.hurtServer(level, source, amount);
     }
 
     @Override
@@ -184,7 +179,7 @@ public class PackPredator extends Predator implements Temptable
     {
         super.tick();
         final long time = level().getDayTime() % 24000;
-        if (!howled && isHowlingWolf && time > 18000 && time < 19000 && random.nextInt(10) == 0)
+        if (!howled && isHowlingWolf && time > 18000 && time < 19000 && getRandom().nextInt(10) == 0)
         {
             playSound(SoundEvents.WOLF_HOWL, getSoundVolume() * 1.2f, getVoicePitch());
             howled = true;
@@ -214,7 +209,7 @@ public class PackPredator extends Predator implements Temptable
         final ItemStack held = player.getItemInHand(hand);
         if (isFood(held))
         {
-            if (!level().isClientSide)
+            if (!level().isClientSide())
             {
                 final long ticks = Calendars.SERVER.getTicks();
                 if (ticks > nextFeedTime)
@@ -226,7 +221,7 @@ public class PackPredator extends Predator implements Temptable
                     if (getFamiliarity() > 0.99f)
                     {
                         final boolean wasBaby = isBaby();
-                        final Dog dog = convertTo(TFCEntities.DOG.get(), false);
+                        final Dog dog = convertTo(TFCEntities.DOG.get(), ConversionParams.single(this, false, false), EntitySpawnReason.CONVERSION, null);
                         if (dog != null && level() instanceof ServerLevelAccessor server)
                         {
                             dog.finalizeSpawn(server, level().getCurrentDifficultyAt(blockPosition()), EntitySpawnReason.CONVERSION, null);
@@ -239,7 +234,7 @@ public class PackPredator extends Predator implements Temptable
                     }
                 }
             }
-            return InteractionResult.sidedSuccess(level().isClientSide);
+            return level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
         }
         return super.mobInteract(player, hand);
     }
