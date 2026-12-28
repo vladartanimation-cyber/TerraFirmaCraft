@@ -130,7 +130,7 @@ public class LampBlockEntity extends TickCounterBlockEntity implements FluidTank
 
         final BlockState state = getBlockState();
         final @Nullable LampFuel fuel = getFuel();
-        if (!level.isClientSide && fuel != null && !state.getValue(LampBlock.LIT) && (state.getValue(LampBlock.POWERED) || fuel.burnRate() == -1))
+        if (!level.isClientSide() && fuel != null && !state.getValue(LampBlock.LIT) && (state.getValue(LampBlock.POWERED) || fuel.burnRate() == -1))
         {
             level.setBlockAndUpdate(worldPosition, state.setValue(LampBlock.LIT, true));
             resetCounter();
@@ -140,7 +140,7 @@ public class LampBlockEntity extends TickCounterBlockEntity implements FluidTank
     @Override
     protected void loadAdditional(ValueInput input)
     {
-        tank.deserialize(input.child("tank"));
+        tank.deserialize(input.childOrEmpty("tank"));
         cachedFuel = getFuel();
         super.loadAdditional(input);
     }

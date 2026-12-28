@@ -8,9 +8,8 @@ package net.dries007.tfc.common.blockentities;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.Mth;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -35,24 +34,24 @@ public class BloomBlockEntity extends TFCBlockEntity
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        super.saveAdditional(tag, provider);
+        super.saveAdditional(output);
         if (!item.isEmpty())
         {
-            tag.put("item", item.save(provider));
+            output.store("item", ItemStack.CODEC, item);
         }
-        tag.putInt("count", count);
-        tag.putInt("maxCount", maxCount);
+        output.putInt("count", count);
+        output.putInt("maxCount", maxCount);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        super.loadAdditional(tag, provider);
-        item = ItemStack.parseOptional(provider, tag.getCompound("item"));
-        count = tag.getInt("count");
-        maxCount = tag.getInt("maxCount");
+        super.loadAdditional(input);
+        item = input.read("item", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+        count = input.getIntOr("count", 0);
+        maxCount = input.getIntOr("maxCount", 0);
     }
 
     public void setBloom(ItemStack item, int count)
@@ -87,7 +86,7 @@ public class BloomBlockEntity extends TFCBlockEntity
         ItemStack item = this.item.copy();
         item.setCount(1);
         Helpers.spawnItem(level, dropPos, item);
-        return level.setBlock(worldPosition, getState(), level.isClientSide ? 11 : 3);
+        return level.setBlock(worldPosition, getState(), level.isClientSide() ? 11 : 3);
     }
 
     public BlockState getState()
@@ -99,7 +98,7 @@ public class BloomBlockEntity extends TFCBlockEntity
         }
         final int layers = maxCount <= TOTAL_LAYERS
             ? count // Must be in [1, TOTAL_LAYERS], so we use the count directly
-            : Mth.clamp(TOTAL_LAYERS * count / maxCount, 1, TOTAL_LAYERS); // Otherwise, scale based on the max count to discrete layers
+            : Math.clamp(TOTAL_LAYERS * count / maxCount, 1, TOTAL_LAYERS); // Otherwise, scale based on the max count to discrete layers
 
         return getBlockState().setValue(BloomBlock.LAYERS, layers);
     }

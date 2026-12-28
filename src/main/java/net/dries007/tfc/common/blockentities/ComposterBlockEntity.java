@@ -8,8 +8,8 @@ package net.dries007.tfc.common.blockentities;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionResult;
@@ -115,21 +115,21 @@ public class ComposterBlockEntity extends InventoryBlockEntity<InventoryItemHand
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        green = nbt.getInt("green");
-        brown = nbt.getInt("brown");
-        lastUpdateTick = nbt.getLong("tick");
-        super.loadAdditional(nbt, provider);
+        green = input.getIntOr("green", 0);
+        brown = input.getIntOr("brown", 0);
+        lastUpdateTick = input.getLongOr("tick", Integer.MIN_VALUE);
+        super.loadAdditional(input);
     }
 
     @Override
-    public void saveAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        nbt.putInt("green", getGreen());
-        nbt.putInt("brown", getBrown());
-        nbt.putLong("tick", lastUpdateTick);
-        super.saveAdditional(nbt, provider);
+        output.putInt("green", getGreen());
+        output.putInt("brown", getBrown());
+        output.putLong("tick", lastUpdateTick);
+        super.saveAdditional(output);
     }
 
     public InteractionResult use(ItemStack stack, Player player, boolean client)
@@ -150,14 +150,14 @@ public class ComposterBlockEntity extends InventoryBlockEntity<InventoryItemHand
                 Helpers.spawnItem(level, pos.above(), inventory.extractItem(0, getRottenCount(), false));
             }
             reset();
-            Helpers.playSound(level, pos, SoundEvents.ROOTED_DIRT_BREAK);
+            Helpers.playSound(level, pos, SoundEvents.ROOTED_DIRT.breakSound().orElseThrow().value());
             return finishUse(client);
         }
         else if (green <= MAX_AMOUNT && compost.type == AdditionType.GREEN)
         {
             if (green == MAX_AMOUNT)
             {
-                if (!client) player.displayClientMessage(Component.translatable("tfc.composter.too_many_greens"), true);
+                if (!client) player.sendOverlayMessage(Component.translatable("tfc.composter.too_many_greens"));
             }
             else
             {
@@ -165,7 +165,7 @@ public class ComposterBlockEntity extends InventoryBlockEntity<InventoryItemHand
                 if (!client)
                 {
                     if (!player.isCreative()) stack.shrink(1);
-                    Helpers.playSound(level, pos, SoundEvents.HOE_TILL);
+                    Helpers.playSound(level, pos, SoundEvents.HOE_TILL.value());
                     resetCounter();
                 }
             }
@@ -175,7 +175,7 @@ public class ComposterBlockEntity extends InventoryBlockEntity<InventoryItemHand
         {
             if (brown == MAX_AMOUNT)
             {
-                if (!client) player.displayClientMessage(Component.translatable("tfc.composter.too_many_browns"), true);
+                if (!client) player.sendOverlayMessage(Component.translatable("tfc.composter.too_many_browns"));
             }
             else
             {
@@ -183,7 +183,7 @@ public class ComposterBlockEntity extends InventoryBlockEntity<InventoryItemHand
                 if (!client)
                 {
                     if (!player.isCreative()) stack.shrink(1);
-                    Helpers.playSound(level, pos, SoundEvents.HOE_TILL);
+                    Helpers.playSound(level, pos, SoundEvents.HOE_TILL.value());
                     resetCounter();
                 }
             }
@@ -191,14 +191,14 @@ public class ComposterBlockEntity extends InventoryBlockEntity<InventoryItemHand
         }
         else if (rotten)
         {
-            if (!client) player.displayClientMessage(Component.translatable("tfc.composter.rotten"), true);
+            if (!client) player.sendOverlayMessage(Component.translatable("tfc.composter.rotten"));
             return finishUse(client);
         }
         else if (compost.type == AdditionType.POISON)
         {
             if (!client) setState(TFCComposterBlock.CompostType.ROTTEN);
             if (!player.isCreative()) stack.shrink(1);
-            Helpers.playSound(level, pos, SoundEvents.HOE_TILL);
+            Helpers.playSound(level, pos, SoundEvents.HOE_TILL.value());
             return finishUse(client);
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;

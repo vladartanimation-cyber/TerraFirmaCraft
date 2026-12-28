@@ -9,8 +9,6 @@ package net.dries007.tfc.common.blockentities;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
@@ -19,6 +17,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -82,7 +82,7 @@ public class SluiceBlockEntity extends TickableInventoryBlockEntity<InventoryIte
                     final LootTable table = serverLevel.getServer().reloadableRegistries().getLootTable(deposit.lootTable());
                     final List<ItemStack> items = table.getRandomItems(builder.create(LootContextParamSets.EMPTY));
                     final Direction dir = state.getValue(SluiceBlock.FACING);
-                    items.forEach(item -> Helpers.spawnItem(level, sluice.getWaterOutputPos(), item, 1.125, dir.getStepX() * 0.12 * level.random.nextFloat(), 0, dir.getStepZ() * 0.12 * level.random.nextFloat()));
+                    items.forEach(item -> Helpers.spawnItem(level, sluice.getWaterOutputPos(), item, 1.125, dir.getStepX() * 0.12 * level.getRandom().nextFloat(), 0, dir.getStepZ() * 0.12 * level.getRandom().nextFloat()));
                 }
                 stack.setCount(0);
                 itemUsed = true;
@@ -100,7 +100,7 @@ public class SluiceBlockEntity extends TickableInventoryBlockEntity<InventoryIte
         if (sluiceState == State.INPUT_ONLY)
         {
             final Fluid fluid = level.getFluidState(sluice.getWaterInputPos()).getType();
-            if (!fluid.isSame(Fluids.EMPTY) && sluice.isFluidValid(fluid))
+            if (fluid != Fluids.EMPTY && sluice.isFluidValid(fluid))
             {
                 final BlockPos outputPos = sluice.getWaterOutputPos();
                 if (level.getBlockState(outputPos).canBeReplaced())
@@ -137,17 +137,17 @@ public class SluiceBlockEntity extends TickableInventoryBlockEntity<InventoryIte
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        ticksRemaining = nbt.getInt("ticksRemaining");
-        super.loadAdditional(nbt, provider);
+        ticksRemaining = input.getIntOr("ticksRemaining", 0);
+        super.loadAdditional(input);
     }
 
     @Override
-    public void saveAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        nbt.putInt("ticksRemaining", ticksRemaining);
-        super.saveAdditional(nbt, provider);
+        output.putInt("ticksRemaining", ticksRemaining);
+        super.saveAdditional(output);
     }
 
     @Override
@@ -194,7 +194,7 @@ public class SluiceBlockEntity extends TickableInventoryBlockEntity<InventoryIte
         final Fluid output = level.getFluidState(getWaterOutputPos()).getType();
         if (inputState.hasProperty(FlowingFluid.LEVEL) && inputState.getValue(FlowingFluid.LEVEL) == 1)
         {
-            if (isFluidValid(input) && output.isSame(input))
+            if (isFluidValid(input) && output == input)
             {
                 return input;
             }
@@ -214,7 +214,7 @@ public class SluiceBlockEntity extends TickableInventoryBlockEntity<InventoryIte
         final boolean isOutputValid = isFluidValid(output);
 
         return isInputValid ?
-            (isOutputValid && output.isSame(input) ? State.BOTH : State.INPUT_ONLY) :
+            (isOutputValid && output == input ? State.BOTH : State.INPUT_ONLY) :
             (isOutputValid ? State.OUTPUT_ONLY : State.NONE);
     }
 
