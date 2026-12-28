@@ -6,11 +6,14 @@
 
 package net.dries007.tfc.common.entities.ai.prey;
 
-import net.minecraft.nbt.CompoundTag;
+import java.util.function.Predicate;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.util.Mth;
+import net.minecraft.world.entity.ConversionParams;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
@@ -21,10 +24,8 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.feline.Ocelot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.ServerLevelAccessor;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.TFCTags;
@@ -56,8 +57,8 @@ public class TFCOcelot extends Ocelot
         EntityHelpers.removeGoalOfPriority(goalSelector, 9); // breed goal
         EntityHelpers.removeGoalOfPriority(targetSelector, 1); // avoid / attack goals
 
-        goalSelector.addGoal(3, new OcelotTemptGoal(this, 0.6, Ingredient.of(TFCTags.Items.CAT_FOOD), true));
-        targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, LivingEntity.class, true, e -> !(e instanceof Player) && Helpers.isEntity(e, TFCTags.Entities.HUNTED_BY_CATS)));
+        goalSelector.addGoal(3, new OcelotTemptGoal(this, 0.6, stack -> Helpers.isItem(stack, TFCTags.Items.CAT_FOOD), true));
+        targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, LivingEntity.class, true, (LivingEntity e) -> !(e instanceof Player) && Helpers.isEntity(e, TFCTags.Entities.HUNTED_BY_CATS)));
     }
 
     @Override
@@ -73,7 +74,7 @@ public class TFCOcelot extends Ocelot
 
     public void setFamiliarity(float amount)
     {
-        entityData.set(DATA_FAMILIARITY, Mth.clamp(amount, 0f, 1f));
+        entityData.set(DATA_FAMILIARITY, Math.clamp(amount, 0f, 1f));
     }
 
     public void addFamiliarity(float amount)
@@ -89,19 +90,19 @@ public class TFCOcelot extends Ocelot
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag)
+    protected void addAdditionalSaveData(ValueOutput output)
     {
-        super.addAdditionalSaveData(tag);
-        tag.putFloat("familiarity", getFamiliarity());
-        tag.putLong("nextFeed", nextFeedTime);
+        super.addAdditionalSaveData(output);
+        output.putFloat("familiarity", getFamiliarity());
+        output.putLong("nextFeed", nextFeedTime);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag)
+    protected void readAdditionalSaveData(ValueInput input)
     {
-        super.readAdditionalSaveData(tag);
-        setFamiliarity(EntityHelpers.getFloatOrDefault(tag, "familiarity", 0f));
-        nextFeedTime = EntityHelpers.getLongOrDefault(tag, "nextFeed", Long.MIN_VALUE);
+        super.readAdditionalSaveData(input);
+        setFamiliarity(input.getFloatOr("familiarity", 0f));
+        nextFeedTime = input.getLongOr("nextFeed", Long.MIN_VALUE);
     }
 
     @Override
@@ -110,7 +111,7 @@ public class TFCOcelot extends Ocelot
         final ItemStack held = player.getItemInHand(hand);
         if (isFood(held))
         {
-            if (!level().isClientSide)
+            if (!level().isClientSide())
             {
                 final long ticks = Calendars.SERVER.getTicks();
                 if (ticks > nextFeedTime)
@@ -119,14 +120,14 @@ public class TFCOcelot extends Ocelot
                     ((OcelotAccessor) this).invoke$setTrusting(true);
                     nextFeedTime = ticks + ICalendar.TICKS_IN_DAY;
                     if (!player.isCreative()) held.shrink(1);
-                    playSound(getEatingSound(held), getSoundVolume(), getVoicePitch());
+                    playSound(getEatingSound(), getSoundVolume(), getVoicePitch());
                     if (getFamiliarity() > 0.99f)
                     {
                         final boolean wasBaby = isBaby();
-                        final TFCCat cat = convertTo(TFCEntities.CAT.get(), false);
-                        if (cat != null && level() instanceof ServerLevelAccessor server)
+                        final TFCCat cat = convertTo(TFCEntities.CAT.get(), ConversionParams.single(this, false, false), EntitySpawnReason.CONVERSION, null);
+                        if (cat != null && level() instanceof ServerLevel server)
                         {
-                            cat.finalizeSpawn(server, level().getCurrentDifficultyAt(blockPosition()), EntitySpawnReason.CONVERSION, null);
+                            cat.finalizeSpawn(server, server.getCurrentDifficultyAt(blockPosition()), EntitySpawnReason.CONVERSION, null);
                             if (!wasBaby)
                             {
                                 cat.setBirthTickToALongTimeAgo();
@@ -135,7 +136,7 @@ public class TFCOcelot extends Ocelot
                     }
                 }
             }
-            return InteractionResult.sidedSuccess(level().isClientSide);
+            return level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
         }
         return super.mobInteract(player, hand);
     }
@@ -160,9 +161,9 @@ public class TFCOcelot extends Ocelot
     {
         private final Ocelot ocelot;
 
-        public OcelotTemptGoal(Ocelot ocelot, double speedMod, Ingredient ingredient, boolean canScare)
+        public OcelotTemptGoal(Ocelot ocelot, double speedMod, Predicate<ItemStack> itemPredicate, boolean canScare)
         {
-            super(ocelot, speedMod, ingredient, canScare);
+            super(ocelot, speedMod, itemPredicate, canScare);
             this.ocelot = ocelot;
         }
 

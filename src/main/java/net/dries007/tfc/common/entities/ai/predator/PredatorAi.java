@@ -108,7 +108,7 @@ public class PredatorAi
      */
     public static void updateDayNightActivity(Predator predator)
     {
-        final long dayTime = Math.floorMod(predator.level().getDayTime(), 24000L);
+        final long dayTime = Math.floorMod(predator.level().getDefaultClockTime(), 24000L);
         final boolean isDay = dayTime < 11000L;
         final boolean shouldHunt = predator.diurnal == isDay;
         predator.getBrain().setActiveActivityIfPossible(shouldHunt ? TFCBrain.HUNT.get() : Activity.REST);

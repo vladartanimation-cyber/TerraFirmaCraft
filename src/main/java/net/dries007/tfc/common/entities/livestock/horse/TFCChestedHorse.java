@@ -9,13 +9,14 @@ package net.dries007.tfc.common.entities.livestock.horse;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.Container;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -34,7 +35,6 @@ import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -107,14 +107,7 @@ public abstract class TFCChestedHorse extends AbstractChestedHorse implements Ho
     @Override
     public boolean hasChest()
     {
-        return !getChestItem().isEmpty() && Helpers.isItem(getChestItem(), Tags.Items.CHESTS_WOODEN);
-    }
-
-    @Override
-    public void containerChanged(Container container)
-    {
-        super.containerChanged(container);
-        overburdened = Helpers.getCarryCount(container).isNonZero();
+        return !getChestItem().isEmpty() && Helpers.isItem(getChestItem(), Tags.BlockItems.CHESTS_WOODEN.item());
     }
 
     @Override
@@ -122,7 +115,7 @@ public abstract class TFCChestedHorse extends AbstractChestedHorse implements Ho
     {
         super.registerGoals();
         EntityHelpers.removeGoalOfPriority(goalSelector, 3);
-        goalSelector.addGoal(3, new TemptGoal(this, 1.25f, Ingredient.of(getFoodTag()), false));
+        goalSelector.addGoal(3, new TemptGoal(this, 1.25f, stack -> Helpers.isItem(stack, getFoodTag()), false));
         goalSelector.addGoal(5, new TFCAvoidEntityGoal<>(this, PathfinderMob.class, 8f, 1.6f, 1.4f, TFCTags.Entities.LAND_PREDATORS));
     }
 
@@ -131,7 +124,7 @@ public abstract class TFCChestedHorse extends AbstractChestedHorse implements Ho
     {
         if (!getChestItem().isEmpty())
         {
-            if (!level().isClientSide)
+            if (!level().isClientSide())
             {
                 spawnAtLocation(getChestItem());
             }
@@ -166,7 +159,7 @@ public abstract class TFCChestedHorse extends AbstractChestedHorse implements Ho
                         {
                             Helpers.giveItemToPlayer(player, getChestItem().copy());
                             setChestItem(ItemStack.EMPTY);
-                            return InteractionResult.sidedSuccess(this.level().isClientSide);
+                            return (this.level().isClientSide()() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                         }
                         else
                         {
@@ -176,14 +169,14 @@ public abstract class TFCChestedHorse extends AbstractChestedHorse implements Ho
                             {
                                 if (FluidHelpers.transferBetweenItemAndOther(stack, destFluidItemHandler, sourceFluidItemHandler, destFluidItemHandler, FluidHelpers.Transfer.FILL, level(), blockPosition(), FluidHelpers.with(player, hand)))
                                 {
-                                    return InteractionResult.sidedSuccess(level().isClientSide);
+                                    return InteractionResult.sidedSuccess(level().isClientSide());
                                 }
                             }
 
                         }
                     }
                     this.openCustomInventoryScreen(player);
-                    return InteractionResult.sidedSuccess(this.level().isClientSide);
+                    return (this.level().isClientSide()() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
 
                 if (this.isVehicle())
@@ -199,7 +192,7 @@ public abstract class TFCChestedHorse extends AbstractChestedHorse implements Ho
                 if (!this.isTamed())
                 {
                     this.makeMad();
-                    return InteractionResult.sidedSuccess(this.level().isClientSide);
+                    return (this.level().isClientSide()() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
 
                 if (this.getChestItem().isEmpty() && Helpers.isItem(stack, TFCTags.Items.CARRIED_BY_HORSE))
@@ -212,13 +205,13 @@ public abstract class TFCChestedHorse extends AbstractChestedHorse implements Ho
                     }
 
                     this.createInventory();
-                    return InteractionResult.sidedSuccess(this.level().isClientSide);
+                    return (this.level().isClientSide()() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
 
                 if (!this.isBaby() && !this.isSaddled() && stack.is(Items.SADDLE))
                 {
                     this.openCustomInventoryScreen(player);
-                    return InteractionResult.sidedSuccess(this.level().isClientSide);
+                    return (this.level().isClientSide()() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
             }
 
@@ -233,7 +226,7 @@ public abstract class TFCChestedHorse extends AbstractChestedHorse implements Ho
                     tameWithName(player);
                 }
                 this.doPlayerRide(player);
-                return InteractionResult.sidedSuccess(this.level().isClientSide);
+                return (this.level().isClientSide()() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
         }
         return result;
@@ -378,27 +371,21 @@ public abstract class TFCChestedHorse extends AbstractChestedHorse implements Ho
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag nbt)
+    protected void addAdditionalSaveData(ValueOutput output)
     {
-        nbt.put("chestItem", getChestItem().saveOptional(registryAccess()));
-        super.addAdditionalSaveData(nbt);
-        saveCommonAnimalData(nbt);
-        nbt.putBoolean("overburdened", overburdened);
+        output.store("chestItem", ItemStack.OPTIONAL_CODEC, getChestItem());
+        super.addAdditionalSaveData(output);
+        saveCommonAnimalData(output);
+        output.putBoolean("overburdened", overburdened);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag nbt)
+    protected void readAdditionalSaveData(ValueInput input)
     {
-        setChestItem(ItemStack.parseOptional(registryAccess(), nbt.getCompound("chestItem")));
-        super.readAdditionalSaveData(nbt);
-        readCommonAnimalData(nbt);
-        overburdened = nbt.getBoolean("overburdened");
-    }
-
-    @Override
-    public boolean isBaby()
-    {
-        return getAgeType() == Age.CHILD;
+        input.read("chestItem", ItemStack.OPTIONAL_CODEC).ifPresent(this::setChestItem);
+        super.readAdditionalSaveData(input);
+        readCommonAnimalData(input);
+        overburdened = input.getBooleanOr("overburdened", false);
     }
 
     @Override
@@ -410,7 +397,7 @@ public abstract class TFCChestedHorse extends AbstractChestedHorse implements Ho
     @Override
     public int getAge()
     {
-        return isBaby() ? -24000 : 0;
+        return getAgeType() == Age.CHILD ? -24000 : 0;
     }
 
     @Nullable
@@ -436,6 +423,7 @@ public abstract class TFCChestedHorse extends AbstractChestedHorse implements Ho
         super.tick();
         if (level().getGameTime() % 20 == 0)
         {
+            overburdened = Helpers.getCarryCount(getInventory()).isNonZero();
             tickAnimalData();
             if (overburdened)
             {
@@ -500,12 +488,12 @@ public abstract class TFCChestedHorse extends AbstractChestedHorse implements Ho
     @Override
     public boolean isInWall()
     {
-        return !level().isClientSide && super.isInWall();
+        return !level().isClientSide() && super.isInWall();
     }
 
     @Override
     protected void pushEntities()
     {
-        if (!level().isClientSide) super.pushEntities();
+        if (!level().isClientSide()) super.pushEntities();
     }
 }

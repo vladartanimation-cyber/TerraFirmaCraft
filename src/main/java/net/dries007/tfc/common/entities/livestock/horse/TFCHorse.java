@@ -10,6 +10,8 @@ import java.util.function.Supplier;
 import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -38,7 +40,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -122,11 +123,11 @@ public class TFCHorse extends Horse implements HorseProperties
             final int i = this.random.nextInt(9);
             if (i < 4)
             {
-                variant = Variant.byId(tag.getInt("variant1"));
+                variant = Variant.byId(tag.getIntOr("variant1", 0));
             }
             else if (i < 8)
             {
-                variant = Variant.byId(tag.getInt("variant2"));
+                variant = Variant.byId(tag.getIntOr("variant2", 0));
             }
             else
             {
@@ -137,11 +138,11 @@ public class TFCHorse extends Horse implements HorseProperties
             Markings markings;
             if (j < 2)
             {
-                markings = Markings.byId(tag.getInt("markings1"));
+                markings = Markings.byId(tag.getIntOr("markings1", 0));
             }
             else if (j < 4)
             {
-                markings = Markings.byId(tag.getInt("markings2"));
+                markings = Markings.byId(tag.getIntOr("markings2", 0));
             }
             else
             {
@@ -163,7 +164,7 @@ public class TFCHorse extends Horse implements HorseProperties
     {
         super.registerGoals();
         EntityHelpers.removeGoalOfPriority(goalSelector, 3);
-        goalSelector.addGoal(3, new TemptGoal(this, 1.25f, Ingredient.of(getFoodTag()), false));
+        goalSelector.addGoal(3, new TemptGoal(this, 1.25f, stack -> Helpers.isItem(stack, getFoodTag()), false));
         goalSelector.addGoal(5, new TFCAvoidEntityGoal<>(this, PathfinderMob.class, 8f, 1.6f, 1.4f, TFCTags.Entities.LAND_PREDATORS));
     }
 
@@ -171,7 +172,7 @@ public class TFCHorse extends Horse implements HorseProperties
     public EntityType<?> getEntityTypeForBaby()
     {
         final CompoundTag genes = getGenes();
-        return genes != null && genes.contains("isMule") && genes.getBoolean("isMule") ? TFCEntities.MULE.get() : TFCEntities.HORSE.get();
+        return genes != null && genes.getBooleanOr("isMule", false) ? TFCEntities.MULE.get() : TFCEntities.HORSE.get();
     }
 
     @Override
@@ -204,7 +205,7 @@ public class TFCHorse extends Horse implements HorseProperties
                 if (this.isTamed() && player.isSecondaryUseActive())
                 {
                     this.openCustomInventoryScreen(player);
-                    return InteractionResult.sidedSuccess(this.level().isClientSide);
+                    return (this.level().isClientSide()() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
 
                 if (this.isVehicle())
@@ -227,14 +228,14 @@ public class TFCHorse extends Horse implements HorseProperties
                 if (!this.isTamed())
                 {
                     this.makeMad();
-                    return InteractionResult.sidedSuccess(this.level().isClientSide);
+                    return (this.level().isClientSide()() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
 
                 final boolean canBeSaddled = !this.isBaby() && !this.isSaddled() && stack.is(Items.SADDLE);
                 if (this.isBodyArmorItem(stack) || canBeSaddled)
                 {
                     this.openCustomInventoryScreen(player);
-                    return InteractionResult.sidedSuccess(this.level().isClientSide);
+                    return (this.level().isClientSide()() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
             }
 
@@ -249,7 +250,7 @@ public class TFCHorse extends Horse implements HorseProperties
                     tameWithName(player);
                 }
                 this.doPlayerRide(player);
-                return InteractionResult.sidedSuccess(this.level().isClientSide);
+                return (this.level().isClientSide()() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
         }
         return result;
@@ -346,23 +347,17 @@ public class TFCHorse extends Horse implements HorseProperties
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag nbt)
+    protected void addAdditionalSaveData(ValueOutput output)
     {
-        super.addAdditionalSaveData(nbt);
-        saveCommonAnimalData(nbt);
+        super.addAdditionalSaveData(output);
+        saveCommonAnimalData(output);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag nbt)
+    protected void readAdditionalSaveData(ValueInput input)
     {
-        super.readAdditionalSaveData(nbt);
-        readCommonAnimalData(nbt);
-    }
-
-    @Override
-    public boolean isBaby()
-    {
-        return getAgeType() == Age.CHILD;
+        super.readAdditionalSaveData(input);
+        readCommonAnimalData(input);
     }
 
     @Override
@@ -374,7 +369,7 @@ public class TFCHorse extends Horse implements HorseProperties
     @Override
     public int getAge()
     {
-        return isBaby() ? -24000 : 0;
+        return getAgeType() == Age.CHILD ? -24000 : 0;
     }
 
     @Nullable
@@ -459,12 +454,12 @@ public class TFCHorse extends Horse implements HorseProperties
     @Override
     public boolean isInWall()
     {
-        return !level().isClientSide && super.isInWall();
+        return !level().isClientSide() && super.isInWall();
     }
 
     @Override
     protected void pushEntities()
     {
-        if (!level().isClientSide) super.pushEntities();
+        if (!level().isClientSide()) super.pushEntities();
     }
 }

@@ -178,10 +178,14 @@ public class PackPredator extends Predator implements Temptable
     public void tick()
     {
         super.tick();
-        final long time = level().getDayTime() % 24000;
+        final long time = level().getDefaultClockTime() % 24000;
         if (!howled && isHowlingWolf && time > 18000 && time < 19000 && getRandom().nextInt(10) == 0)
         {
-            playSound(SoundEvents.WOLF_HOWL, getSoundVolume() * 1.2f, getVoicePitch());
+            final var howlSound = getAmbientSound();
+            if (howlSound != null)
+            {
+                playSound(howlSound, getSoundVolume() * 1.2f, getVoicePitch());
+            }
             howled = true;
         }
         if (time > 19000)
@@ -217,14 +221,14 @@ public class PackPredator extends Predator implements Temptable
                     addFamiliarity(0.1f);
                     nextFeedTime = ticks + ICalendar.TICKS_IN_DAY;
                     if (!player.isCreative()) held.shrink(1);
-                    playSound(getEatingSound(held), getSoundVolume(), getVoicePitch());
+                    playSound(getEatingSound(), getSoundVolume(), getVoicePitch());
                     if (getFamiliarity() > 0.99f)
                     {
                         final boolean wasBaby = isBaby();
                         final Dog dog = convertTo(TFCEntities.DOG.get(), ConversionParams.single(this, false, false), EntitySpawnReason.CONVERSION, null);
                         if (dog != null && level() instanceof ServerLevelAccessor server)
                         {
-                            dog.finalizeSpawn(server, level().getCurrentDifficultyAt(blockPosition()), EntitySpawnReason.CONVERSION, null);
+                            dog.finalizeSpawn(server, server.getCurrentDifficultyAt(blockPosition()), EntitySpawnReason.CONVERSION, null);
                             dog.setGender(isMale() ? Gender.MALE : Gender.FEMALE);
                             if (!wasBaby)
                             {
