@@ -147,7 +147,7 @@ public class TFCFeatures
     public static final Id<IceAndSnowFeature> ICE_AND_SNOW = register("ice_and_snow", IceAndSnowFeature::new, TFCEmptyFeatureConfig.CODEC);
 
     public static final Id<FloodFillLakeFeature> FLOOD_FILL_LAKE = register("flood_fill_lake", FloodFillLakeFeature::new, FloodFillLakeConfig.CODEC);
-    public static final Id<SpringFeature> SPRING = register("spring", net.minecraft.world.level.levelgen.feature.SpringFeature.CODEC);
+    public static final Id<SpringFeature> SPRING = register("spring", SpringFeature::new, net.minecraft.world.level.levelgen.feature.SpringFeature.CODEC.codec());
 
     public static final Id<SoilDiscFeature> SOIL_DISC = register("soil_disc", SoilDiscFeature::new, SoilDiscConfig.CODEC);
     public static final Id<SoilForestAreaFeature> SOIL_FOREST_AREA = register("soil_forest_area", SoilForestAreaFeature::new, SoilForestAreaConfig.CODEC);
