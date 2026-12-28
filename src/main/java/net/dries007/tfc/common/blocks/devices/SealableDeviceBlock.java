@@ -8,6 +8,9 @@ package net.dries007.tfc.common.blocks.devices;
 
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -23,7 +26,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -110,15 +112,20 @@ public class SealableDeviceBlock extends DeviceBlock implements IItemSize, Toolt
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player)
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player)
     {
-        final ItemStack stack = super.getCloneItemStack(state, target, level, pos, player);
+        final ItemStack stack = super.getCloneItemStack(level, pos, state, includeData, player);
         if (state.getValue(SEALED))
         {
             final BlockEntity entity = level.getBlockEntity(pos);
             if (entity instanceof InventoryBlockEntity<?> inv)
             {
-                inv.saveToItem(stack, level.registryAccess());
+                if (includeData)
+                {
+                    final TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+                    inv.saveCustomOnly(output);
+                    BlockItem.setBlockEntityData(stack, inv.getType(), output);
+                }
                 modifyWeight(stack);
             }
         }
