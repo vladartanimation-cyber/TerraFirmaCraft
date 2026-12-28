@@ -6,6 +6,8 @@
 
 package net.dries007.tfc.common.entities.misc;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -96,7 +98,7 @@ public class ThrownJavelin extends AbstractArrow
         this.dealtDamage = true;
         if (hitSuccessfully)
         {
-            if (entity.getType() == EntityType.ENDERMAN)
+            if (entity.getType() == BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("enderman")))
             {
                 return;
             }
