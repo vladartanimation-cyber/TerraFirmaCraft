@@ -59,11 +59,10 @@ public class TFCArmadillo extends Armadillo implements Temptable, Scareable
     }
 
     @Override
-    @SuppressWarnings({"unchecked", "rawtypes"})
+    @Override
     protected Brain<Armadillo> makeBrain(Brain.Packed packedBrain)
     {
-        final Brain.Provider provider = TFCArmadilloAi.brainProvider();
-        return (Brain<Armadillo>) (Brain<?>) TFCArmadilloAi.makeBrain(provider.makeBrain(this, packedBrain));
+        return (Brain<Armadillo>) (Brain<?>) TFCArmadilloAi.makeBrain(TFCArmadilloAi.brainProvider().makeBrain(this, packedBrain));
     }
 
     @Nullable
