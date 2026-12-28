@@ -134,7 +134,7 @@ public class EmiSewingRecipe extends AutoLayoutRecipe<SewingRecipe>
         }
 
         @Override
-        public void render(GuiGraphicsExtractor draw, int mouseX, int mouseY, float delta)
+        public void extractRenderState(GuiGraphicsExtractor draw, int mouseX, int mouseY, float delta)
         {
             drawTex(draw, 0, 0, 8, 14, width, height);
 
