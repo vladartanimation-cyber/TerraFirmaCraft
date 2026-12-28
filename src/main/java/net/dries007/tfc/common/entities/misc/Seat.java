@@ -1,5 +1,6 @@
 /*
  * Licensed under the EUPL, Version 1.2.
+ * You may not use this file except in compliance with the Licence.
  * You may obtain a copy of the Licence at:
  * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  */
@@ -8,14 +9,16 @@ package net.dries007.tfc.common.entities.misc;
 
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.entities.TFCEntities;
@@ -24,9 +27,9 @@ public class Seat extends Entity
 {
     public static void sit(Level level, BlockPos pos, Entity sitter)
     {
-        if (!level.isClientSide)
+        if (!level.isClientSide())
         {
-            Seat seat = TFCEntities.SEAT.get().create(level);
+            Seat seat = TFCEntities.SEAT.get().create(level, EntitySpawnReason.TRIGGERED);
             assert seat != null;
             seat.moveTo(pos, 0f, 0f);
             level.addFreshEntity(seat);
@@ -83,8 +86,8 @@ public class Seat extends Entity
     protected void defineSynchedData(SynchedEntityData.Builder builder) {}
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {}
+    protected void readAdditionalSaveData(ValueInput input) {}
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {}
+    protected void addAdditionalSaveData(ValueOutput output) {}
 }
