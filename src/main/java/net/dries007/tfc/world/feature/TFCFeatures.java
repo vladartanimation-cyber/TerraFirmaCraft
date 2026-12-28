@@ -118,14 +118,14 @@ public class TFCFeatures
     public static final Id<TallWildCropFeature> TALL_WILD_CROP = register("tall_wild_crop", TallWildCropFeature::new, TallWildCropFeature.CODEC);
     public static final Id<SpreadingCropFeature> SPREADING_CROP = register("spreading_crop", SpreadingCropFeature::new, SpreadingCropFeature.CODEC);
     public static final Id<SpreadingBushFeature> SPREADING_BUSH = register("spreading_bush", SpreadingBushFeature::new, SpreadingBushFeature.CODEC);
-    public static final Id<BlockWithFluidFeature> BLOCK_WITH_FLUID = register("block_with_fluid", BlockWithFluidFeature::new, SimpleBlockFeature.CODEC);
+    public static final Id<BlockWithFluidFeature> BLOCK_WITH_FLUID = register("block_with_fluid", BlockWithFluidFeature::new, SimpleBlockFeature.CODEC.codec());
     public static final Id<BranchingCactusFeature> BRANCHING_CACTUS = register("branching_cactus", BranchingCactusFeature::new, BranchingCactusFeature.CODEC);
     public static final Id<CreepingOceanPlantFeature> CREEPING_OCEAN_PLANT = register("creeping_ocean_plant", CreepingOceanPlantFeature::new, CreepingPlantConfig.CODEC);
     public static final Id<RotatableWaterPlantFeature> ROTATABLE_WATER_PLANT = register("rotatable_water_plant", RotatableWaterPlantFeature::new, RotatableWaterPlantFeature.CODEC);
 
-    public static final Id<TFCCoralClawFeature> CORAL_CLAW = register("coral_claw", CoralClawFeature.CODEC);
-    public static final Id<TFCCoralMushroomFeature> CORAL_MUSHROOM = register("coral_mushroom", OverlayFeature.CODEC);
-    public static final Id<TFCCoralTreeFeature> CORAL_TREE = register("coral_tree", CoralTreeFeature.CODEC);
+    public static final Id<CoralClawFeature> CORAL_CLAW = register("coral_claw", CoralClawFeature.CODEC);
+    public static final Id<OverlayFeature> CORAL_MUSHROOM = register("coral_mushroom", OverlayFeature.CODEC);
+    public static final Id<CoralTreeFeature> CORAL_TREE = register("coral_tree", CoralTreeFeature.CODEC);
 
     public static final Id<CaveVegetationFeature> CAVE_VEGETATION = register("cave_vegetation", CaveVegetationFeature::new, CaveVegetationConfig.CODEC);
     public static final Id<TFCVinesFeature> VINES = register("vines", TFCVinesFeature::new, TFCBlockStateConfig.CODEC);
@@ -147,15 +147,15 @@ public class TFCFeatures
     public static final Id<IceAndSnowFeature> ICE_AND_SNOW = register("ice_and_snow", IceAndSnowFeature::new, TFCEmptyFeatureConfig.CODEC);
 
     public static final Id<FloodFillLakeFeature> FLOOD_FILL_LAKE = register("flood_fill_lake", FloodFillLakeFeature::new, FloodFillLakeConfig.CODEC);
-    public static final Id<SpringFeature> SPRING = register("spring", SpringFeature::new, net.minecraft.world.level.levelgen.feature.SpringFeature.CODEC);
+    public static final Id<SpringFeature> SPRING = register("spring", SpringFeature.CODEC);
 
     public static final Id<SoilDiscFeature> SOIL_DISC = register("soil_disc", SoilDiscFeature::new, SoilDiscConfig.CODEC);
     public static final Id<SoilForestAreaFeature> SOIL_FOREST_AREA = register("soil_forest_area", SoilForestAreaFeature::new, SoilForestAreaConfig.CODEC);
     public static final Id<PowderSnowFeature> POWDER_SNOW = register("powder_snow", PowderSnowFeature::new, TFCBlockStateConfig.CODEC);
 
     public static final Id<IfThenFeature> IF_THEN = register("if_then", IfThenFeature::new, IfThenConfig.CODEC);
-    public static final Id<MultipleFeature> MULTIPLE = register("multiple", MultipleFeature::new, SimpleRandomSelectorFeature.CODEC);
-    public static final Id<NoisyMultipleFeature> NOISY_MULTIPLE = register("noisy_multiple", NoisyMultipleFeature::new, SimpleRandomSelectorFeature.CODEC);
+    public static final Id<MultipleFeature> MULTIPLE = register("multiple", MultipleFeature::new, SimpleRandomSelectorFeature.CODEC.codec());
+    public static final Id<NoisyMultipleFeature> NOISY_MULTIPLE = register("noisy_multiple", NoisyMultipleFeature::new, SimpleRandomSelectorFeature.CODEC.codec());
     public static final Id<DynamicDensityRandomPatchFeature> DYNAMIC_RANDOM_PATCH = register("dynamic_random_patch", DynamicDensityRandomPatchFeature::new, TFCRandomPatchConfig.CODEC);
 
     private static <C, F extends TFCFeature<C>> Id<F> register(String name, Function<C, F> factory, Codec<C> configCodec)
