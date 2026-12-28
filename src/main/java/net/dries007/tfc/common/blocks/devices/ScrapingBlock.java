@@ -9,6 +9,10 @@ package net.dries007.tfc.common.blocks.devices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -18,7 +22,6 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -53,7 +56,7 @@ public class ScrapingBlock extends DeviceBlock
     }
 
     @Override
-    protected BlockState updateShape(BlockState stateIn, Direction facing, BlockState facingState, LevelAccessor worldIn, BlockPos currentPos, BlockPos facingPos)
+    protected BlockState updateShape(BlockState stateIn, LevelReader level, ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random)
     {
         if (facing == Direction.DOWN && !Helpers.isBlock(facingState, TFCTags.Blocks.SCRAPING_SURFACE))
         {
@@ -69,7 +72,7 @@ public class ScrapingBlock extends DeviceBlock
         {
             if (!player.isCreative()) stack.shrink(1);
             level.setBlockAndUpdate(pos, state.setValue(WAXED, true));
-            return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+            return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
         if (level.getBlockEntity(pos) instanceof ScrapingBlockEntity scraping)
         {
@@ -81,7 +84,7 @@ public class ScrapingBlock extends DeviceBlock
                 {
                     doParticles(level, pos, scraping, point);
                     if (!player.isCreative()) stack.shrink(1);
-                    return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                    return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
             }
             else if (Helpers.isItem(stack.getItem(), TFCTags.Items.TOOLS_KNIFE))
@@ -90,7 +93,7 @@ public class ScrapingBlock extends DeviceBlock
                 {
                     Helpers.damageItem(stack, player, hand);
                     doParticles(level, pos, scraping, point);
-                    return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                    return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
                 else
                 {
@@ -105,7 +108,7 @@ public class ScrapingBlock extends DeviceBlock
     {
         if (level instanceof ServerLevel server)
         {
-            server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, scraping.getInventory().getStackInSlot(0)), pos.getX() + point.x, pos.getY() + 0.0625, pos.getZ() + point.z, 2, Helpers.triangle(level.random) / 2.0D, level.random.nextDouble() / 4.0D, Helpers.triangle(level.random) / 2.0D, 0.15f);
+            server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromStack(scraping.getInventory().getStackInSlot(0))), pos.getX() + point.x, pos.getY() + 0.0625, pos.getZ() + point.z, 2, Helpers.triangle(level.getRandom()) / 2.0D, level.getRandom().nextDouble() / 4.0D, Helpers.triangle(level.getRandom()) / 2.0D, 0.15f);
         }
     }
 
