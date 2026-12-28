@@ -20,9 +20,7 @@ import net.dries007.tfc.common.capabilities.PartialItemHandler;
 import net.dries007.tfc.config.TFCConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
@@ -30,6 +28,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -112,7 +112,7 @@ public class FireboxBlockEntity extends TickableInventoryBlockEntity<InventoryIt
     {
         record Path(BlockPos pos, int cost) {}
 
-        if (level.isClientSide || firebox.temperature <= 0f)
+        if (level.isClientSide() || firebox.temperature <= 0f)
         {
             return new ArrayList<>();
         }
@@ -184,7 +184,7 @@ public class FireboxBlockEntity extends TickableInventoryBlockEntity<InventoryIt
         filled.forEach(testPos -> {
             if (level.getBlockEntity(testPos) instanceof PlacedItemBlockEntity placedItem)
             {
-                if (level instanceof ServerLevel server && level.random.nextFloat() < 0.01f)
+                if (level instanceof ServerLevel server && level.getRandom().nextFloat() < 0.01f)
                     server.sendParticles(ParticleTypes.FLAME, testPos.getX() + 0.5, testPos.getY() + 0.5, testPos.getZ() + 0.5, 1, 0, 0, 0, 0.01);
                 final TFCItemHandler inv = placedItem.getInventory();
                 for (int i = 0; i < inv.getSlots(); i++)
@@ -447,20 +447,20 @@ public class FireboxBlockEntity extends TickableInventoryBlockEntity<InventoryIt
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput nbt)
     {
-        temperature = nbt.getFloat("temperature");
-        burnTicks = nbt.getInt("burnTicks");
-        airTicks = nbt.getInt("airTicks");
-        heatingCount = nbt.getInt("heatingCount");
-        burnTemperature = nbt.getFloat("burnTemperature");
-        lastPlayerTick = nbt.getLong("lastPlayerTick");
-        heatingTimestamp = nbt.getLong("heatingTimestamp");
-        super.loadAdditional(nbt, provider);
+        temperature = nbt.getFloatOr("temperature", 0f);
+        burnTicks = nbt.getIntOr("burnTicks", 0);
+        airTicks = nbt.getIntOr("airTicks", 0);
+        heatingCount = nbt.getIntOr("heatingCount", 0);
+        burnTemperature = nbt.getFloatOr("burnTemperature", 0f);
+        lastPlayerTick = nbt.getLongOr("lastPlayerTick", 0L);
+        heatingTimestamp = nbt.getLongOr("heatingTimestamp", 0L);
+        super.loadAdditional(nbt);
     }
 
     @Override
-    public void saveAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput nbt)
     {
         nbt.putFloat("temperature", temperature);
         nbt.putInt("burnTicks", burnTicks);
@@ -469,7 +469,7 @@ public class FireboxBlockEntity extends TickableInventoryBlockEntity<InventoryIt
         nbt.putFloat("burnTemperature", burnTemperature);
         nbt.putLong("lastPlayerTick", lastPlayerTick);
         nbt.putLong("heatingTimestamp", heatingTimestamp);
-        super.saveAdditional(nbt, provider);
+        super.saveAdditional(nbt);
     }
 
     @Override
