@@ -125,50 +125,6 @@ public class AmphibiousPredatorAi
         predator.setAggressive(brain.hasMemoryValue(MemoryModuleType.ATTACK_TARGET));
     }
 
-    public static void initCoreActivity(Brain<? extends Predator> brain)
-    {
-        brain.addActivity(Activity.CORE, 0, ImmutableList.of(
-            new LookAtTargetSink(45, 90),
-            new MoveToTargetSinkIfNotSleeping(),
-            new CountDownCooldownTicks(TFCBrain.WAKEUP_TICKS.get())
-        ));
-    }
-
-    public static void initHuntActivity(Brain<? extends Predator> brain)
-    {
-        brain.addActivity(TFCBrain.HUNT.get(), ImmutableList.of(
-            Pair.of(0, PredatorBehaviors.becomePassiveIf(p -> p.getHealth() < 5f, 200)),
-            Pair.of(1, StartAttacking.create((level, predator) -> getAttackTarget(predator))),
-            Pair.of(2, SetLookTarget.create(8.0F, UniformInt.of(30, 60))),
-            Pair.of(3, TryFindLiquid.create(6, 1F, FluidTags.WATER)),
-            Pair.of(5, RandomStroll.swim(1.0F)),
-            Pair.of(6, RandomStroll.stroll(1F, false)),
-            Pair.of(7, SetWalkTargetFromLookTarget.create(AmphibiousPredatorAi::canSetWalkTargetFromLookTarget, AmphibiousPredatorAi::getSpeedModifier, 3)),
-            Pair.of(10, BabyFollowAdult.create(UniformInt.of(5, 16), 1.25F)), // babies follow any random adult around
-            Pair.of(11, createIdleMovementBehaviors()),
-            Pair.of(12, PredatorBehaviors.tickScheduleAndWake())
-        ));
-    }
-
-    public static void initRetreatActivity(Brain<? extends Predator> brain)
-    {
-        brain.addActivityAndRemoveMemoryWhenStopped(Activity.AVOID, 10, ImmutableList.of(
-            BehaviorBuilder.triggerIf(PredatorAi::hasNearbyAttacker, SetWalkTargetAwayFrom.entity(MemoryModuleType.HURT_BY_ENTITY, 1.2f, 16, true)),
-            StrollToPoi.create(MemoryModuleType.HOME, 0.7f, 5, MAX_WANDER_DISTANCE),
-            createIdleMovementBehaviors()
-        ), MemoryModuleType.PACIFIED);
-    }
-
-    public static void initFightActivity(Brain<? extends Predator> brain)
-    {
-        brain.addActivityAndRemoveMemoryWhenStopped(Activity.FIGHT, 10, ImmutableList.of(
-            PredatorBehaviors.becomePassiveIf(p -> p.getHealth() < 5f, 200),
-            SetWalkTargetFromAttackTargetIfTargetOutOfReach.create(AmphibiousPredatorAi::getSpeedModifier),
-            MeleeAttack.create(40),
-            PredatorBehaviors.stopAttackingIfTooFarFromHome()
-        ), MemoryModuleType.ATTACK_TARGET);
-    }
-
     private static float getSpeedModifier(LivingEntity entity)
     {
         return entity.isInWater() ? 1.6F : 1.0F;
