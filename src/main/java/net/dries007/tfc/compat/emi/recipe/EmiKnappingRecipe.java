@@ -129,7 +129,7 @@ public class EmiKnappingRecipe extends BasicRecipe<KnappingRecipe>
         }
 
         @Override
-        public void render(GuiGraphicsExtractor draw, int mouseX, int mouseY, float delta)
+        public void extractRenderState(GuiGraphicsExtractor draw, int mouseX, int mouseY, float delta)
         {
             cycleTextures();
             draw.fill(x - 1, y - 1, x + width * 16 + 1, y + height * 16 + 1, 0xffaaaaaa);
@@ -195,7 +195,7 @@ public class EmiKnappingRecipe extends BasicRecipe<KnappingRecipe>
     private record StackTooltip(ItemStack stack) implements ClientTooltipComponent
     {
         @Override
-        public int getHeight()
+        public int getHeight(Font font)
         {
             return 18;
         }
@@ -213,12 +213,9 @@ public class EmiKnappingRecipe extends BasicRecipe<KnappingRecipe>
 
             String amount = String.valueOf(stack.getCount());
             int xp = x + getWidth(font) - Math.min(14, font.width(amount));
-            int yp = y + getHeight() - font.lineHeight;
+            int yp = y + getHeight(font) - font.lineHeight;
 
-            draw.pose().pushPose();
-            draw.pose().translate(0, 0, 300); // Try to position the text in front of the item
             draw.drawString(font, amount, xp, yp, 0xffffffff, true);
-            draw.pose().popPose();
         }
     }
 }
