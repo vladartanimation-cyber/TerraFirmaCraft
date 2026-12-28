@@ -7,6 +7,7 @@
 package net.dries007.tfc.common.entities.ai.predator;
 
 import java.util.List;
+import java.util.Collection;
 import java.util.Optional;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
@@ -15,7 +16,13 @@ import net.minecraft.util.Util;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
+import net.minecraft.world.entity.ai.ActivityData;
 import net.minecraft.world.entity.ai.behavior.BabyFollowAdult;
+import net.minecraft.world.entity.ai.behavior.BehaviorBuilder;
+import net.minecraft.world.entity.ai.behavior.SetWalkTargetAwayFrom;
+import net.minecraft.world.entity.ai.behavior.StrollToPoi;
+import net.minecraft.world.entity.ai.behavior.SetWalkTargetFromAttackTargetIfTargetOutOfReach;
+import net.minecraft.world.entity.ai.behavior.MeleeAttack;
 import net.minecraft.world.entity.ai.behavior.CountDownCooldownTicks;
 import net.minecraft.world.entity.ai.behavior.FollowTemptation;
 import net.minecraft.world.entity.ai.behavior.LookAtTargetSink;
@@ -52,47 +59,64 @@ public class PackPredatorAi
         return ImmutableList.copyOf(list);
     });
 
-    public static Brain<?> makeBrain(Brain<? extends Predator> brain, Predator predator)
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static Brain.Provider<Predator> provider()
     {
-        initCoreActivity(brain);
-        initHuntActivity(brain);
-        PredatorAi.initRetreatActivity(brain);
-        PredatorAi.initRestActivity(brain);
-        PredatorAi.initFightActivity(brain);
+        // This provider is installed only on PackPredator instances. Its additional sensor is subtype-specific.
+        return Brain.provider(MEMORY_TYPES, (Collection) SENSOR_TYPES, PackPredatorAi::createActivities);
+    }
 
-        brain.setSchedule(predator.diurnal ? TFCBrain.DIURNAL.get() : TFCBrain.NOCTURNAL.get());
+    private static List<ActivityData<Predator>> createActivities(Predator predator)
+    {
+        return ImmutableList.of(
+            ActivityData.create(Activity.CORE, 0, ImmutableList.of(
+                new AggressiveSwim(0.8F),
+                new LookAtTargetSink(45, 90),
+                new MoveToTargetSinkIfNotSleeping(),
+                new CountDownCooldownTicks(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS)
+            )),
+            ActivityData.create(TFCBrain.HUNT.get(), 10, ImmutableList.of(
+                PredatorBehaviors.becomePassiveIf(p -> p.getHealth() < 5f || isAlphaPassive(p), 200),
+                PredatorBehaviors.becomePassiveIf(p -> p.getBrain().hasMemoryValue(MemoryModuleType.TEMPTING_PLAYER), 400),
+                StartAttacking.create(PackPredatorAi::getAttackTarget),
+                SetLookTarget.create(8.0F, UniformInt.of(30, 60)),
+                PredatorBehaviors.findNewHome(),
+                PredatorBehaviors.listenToAlpha(),
+                new FollowTemptation(e -> e.isBaby() ? 1.5f : 1.2f),
+                BabyFollowAdult.create(UniformInt.of(5, 16), 1.25F),
+                PredatorAi.createIdleMovementBehaviors(),
+                PredatorBehaviors.tickScheduleAndWake()
+            )),
+            ActivityData.create(Activity.AVOID, 10, ImmutableList.of(
+                BehaviorBuilder.triggerIf(PredatorAi::hasNearbyAttacker, SetWalkTargetAwayFrom.entity(MemoryModuleType.HURT_BY_ENTITY, 1.2f, 16, true)),
+                StrollToPoi.create(MemoryModuleType.HOME, 1.2f, 5, PredatorAi.MAX_WANDER_DISTANCE),
+                PredatorAi.createIdleMovementBehaviors()
+            ), MemoryModuleType.PACIFIED),
+            ActivityData.create(Activity.REST, 10, ImmutableList.of(
+                StartAttacking.create(PredatorAi::getDisturbedAttackTarget),
+                PredatorBehaviors.findNewHome(),
+                StrollToPoi.create(MemoryModuleType.HOME, 1.2F, 5, PredatorAi.MAX_WANDER_DISTANCE),
+                PredatorBehaviors.startSleeping(),
+                PredatorBehaviors.tickScheduleAndWake(),
+                PredatorBehaviors.wakeFromDisturbance()
+            )),
+            ActivityData.create(Activity.FIGHT, 10, ImmutableList.of(
+                PredatorBehaviors.becomePassiveIf(p -> p.getHealth() < 5f, 200),
+                SetWalkTargetFromAttackTargetIfTargetOutOfReach.create(1.15F),
+                MeleeAttack.create(40),
+                PredatorBehaviors.stopAttackingIfTooFarFromHome()
+            ), MemoryModuleType.ATTACK_TARGET)
+        );
+    }
+
+    public static Brain<Predator> makeBrain(Predator predator, Brain.Packed packedBrain)
+    {
+        Brain<Predator> brain = provider().makeBrain(predator, packedBrain);
         brain.setCoreActivities(ImmutableSet.of(Activity.CORE));
         brain.setDefaultActivity(TFCBrain.HUNT.get());
         brain.setActiveActivityIfPossible(TFCBrain.HUNT.get());
-        brain.updateActivityFromSchedule(predator.level().getDayTime(), predator.level().getGameTime());
-
+        PredatorAi.updateDayNightActivity(predator);
         return brain;
-    }
-
-    public static void initCoreActivity(Brain<? extends Predator> brain)
-    {
-        brain.addActivity(Activity.CORE, 0, ImmutableList.of(
-            new AggressiveSwim(0.8F),
-            new LookAtTargetSink(45, 90),
-            new MoveToTargetSinkIfNotSleeping(),
-            new CountDownCooldownTicks(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS)
-        ));
-    }
-
-    public static void initHuntActivity(Brain<? extends Predator> brain)
-    {
-        brain.addActivity(TFCBrain.HUNT.get(), 10, ImmutableList.of(
-            PredatorBehaviors.becomePassiveIf(p -> p.getHealth() < 5f || isAlphaPassive(p), 200),
-            PredatorBehaviors.becomePassiveIf(p -> p.getBrain().hasMemoryValue(MemoryModuleType.TEMPTING_PLAYER), 400),
-            StartAttacking.create(PackPredatorAi::getAttackTarget),
-            SetLookTarget.create(8.0F, UniformInt.of(30, 60)),
-            PredatorBehaviors.findNewHome(),
-            PredatorBehaviors.listenToAlpha(),
-            new FollowTemptation(e -> e.isBaby() ? 1.5f : 1.2f),
-            BabyFollowAdult.create(UniformInt.of(5, 16), 1.25F), // babies follow any random adult around
-            PredatorAi.createIdleMovementBehaviors(),
-            PredatorBehaviors.tickScheduleAndWake()
-        ));
     }
 
     public static boolean isAlphaPassive(Predator predator)
