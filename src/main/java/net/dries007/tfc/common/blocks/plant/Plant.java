@@ -483,9 +483,9 @@ public enum Plant implements RegistryPlant
         PASSABLE_CACTUS((plant, type) -> TFCPassableCactusBlock.create(plant, fire(nonSolid(plant).strength(0.25F).sound(BlockSoundSets.WOOL)).pathType(PathType.DAMAGING))),
         DRY((plant, type) -> PlantBlock.createDry(plant, fire(nonSolid(plant).offsetType(BlockBehaviour.OffsetType.XZ)))),
         DEAD_BUSH((plant, type) -> PlantBlock.createDeadBush(plant, fire(nonSolid(plant).offsetType(BlockBehaviour.OffsetType.XZ)))),
-        CREEPING((plant, type) -> CreepingPlantBlock.create(plant, fire(nonSolid(plant)).hasPostProcess(TFCBlocks::always))), // Post process ensures shape is updated after world gen
-        CREEPING_STONE((plant, type) -> CreepingPlantBlock.createStone(plant, fire(nonSolid(plant)).hasPostProcess(TFCBlocks::always))),
-        EPIPHYTE((plant, type) -> EpiphytePlantBlock.create(plant, fire(nonSolid(plant).hasPostProcess(TFCBlocks::always)))),
+        CREEPING((plant, type) -> CreepingPlantBlock.create(plant, fire(nonSolid(plant)).postProcess((state, level, pos) -> pos))), // Post process ensures shape is updated after world gen
+        CREEPING_STONE((plant, type) -> CreepingPlantBlock.createStone(plant, fire(nonSolid(plant)).postProcess((state, level, pos) -> pos))),
+        EPIPHYTE((plant, type) -> EpiphytePlantBlock.create(plant, fire(nonSolid(plant).postProcess((state, level, pos) -> pos)))),
         PERCHED_EPIPHYTE((plant, type) -> PlantBlock.createPerchedEpiphyte(plant, fire(nonSolid(plant)).offsetType(BlockBehaviour.OffsetType.XZ))),
         SHORT_GRASS((plant, type) -> ShortGrassBlock.create(plant, fire(nonSolid(plant)).offsetType(BlockBehaviour.OffsetType.XZ))),
         BEACH_GRASS((plant, type) -> ShortGrassBlock.createBeachGrass(plant, fire(nonSolid(plant)).offsetType(BlockBehaviour.OffsetType.XZ))),
