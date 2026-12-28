@@ -15,7 +15,8 @@ import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.util.valueproviders.UniformInt;import net.minecraft.tags.FluidTags;
+
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.ActivityData;
@@ -63,9 +64,9 @@ public class AmphibiousPredatorAi
             )),
             ActivityData.create(TFCBrain.HUNT.get(), ImmutableList.of(
                 Pair.of(0, PredatorBehaviors.becomePassiveIf(p -> p.getHealth() < 5f, 200)),
-                Pair.of(1, StartAttacking.create(PredatorAi::getAttackTarget)),
+                Pair.of(1, StartAttacking.create((level, predator) -> getAttackTarget(predator))),
                 Pair.of(2, SetLookTarget.create(8.0F, UniformInt.of(30, 60))),
-                Pair.of(3, TryFindWater.create(6, 1F)),
+                Pair.of(3, TryFindLiquid.create(6, 1F, FluidTags.WATER)),
                 Pair.of(5, RandomStroll.swim(1.0F)),
                 Pair.of(6, RandomStroll.stroll(1F, false)),
                 Pair.of(7, SetWalkTargetFromLookTarget.create(AmphibiousPredatorAi::canSetWalkTargetFromLookTarget, AmphibiousPredatorAi::getSpeedModifier, 3)),
@@ -79,7 +80,7 @@ public class AmphibiousPredatorAi
                 createIdleMovementBehaviors()
             ), MemoryModuleType.PACIFIED),
             ActivityData.create(Activity.REST, 10, ImmutableList.of(
-                StartAttacking.create(PredatorAi::getDisturbedAttackTarget),
+                StartAttacking.create((level, predator) -> getDisturbedAttackTarget(predator)),
                 PredatorBehaviors.findNewHome(),
                 StrollToPoi.create(MemoryModuleType.HOME, 1.2F, 5, MAX_WANDER_DISTANCE),
                 PredatorBehaviors.startSleeping(),
@@ -114,11 +115,11 @@ public class AmphibiousPredatorAi
             Activity current = brain.getActiveNonCoreActivity().get();
             if (current == Activity.FIGHT && !brain.hasMemoryValue(MemoryModuleType.ATTACK_TARGET))
             {
-                brain.updateActivityFromSchedule(predator.level().getDayTime(), predator.level().getGameTime());
+                PredatorAi.updateDayNightActivity(predator);
             }
             else if (current == Activity.AVOID && !brain.hasMemoryValue(MemoryModuleType.PACIFIED))
             {
-                brain.updateActivityFromSchedule(predator.level().getDayTime(), predator.level().getGameTime());
+                PredatorAi.updateDayNightActivity(predator);
             }
         }
         predator.setAggressive(brain.hasMemoryValue(MemoryModuleType.ATTACK_TARGET));
@@ -137,9 +138,9 @@ public class AmphibiousPredatorAi
     {
         brain.addActivity(TFCBrain.HUNT.get(), ImmutableList.of(
             Pair.of(0, PredatorBehaviors.becomePassiveIf(p -> p.getHealth() < 5f, 200)),
-            Pair.of(1, StartAttacking.create(PredatorAi::getAttackTarget)),
+            Pair.of(1, StartAttacking.create((level, predator) -> getAttackTarget(predator))),
             Pair.of(2, SetLookTarget.create(8.0F, UniformInt.of(30, 60))),
-            Pair.of(3, TryFindWater.create(6, 1F)),
+            Pair.of(3, TryFindLiquid.create(6, 1F, FluidTags.WATER)),
             Pair.of(5, RandomStroll.swim(1.0F)),
             Pair.of(6, RandomStroll.stroll(1F, false)),
             Pair.of(7, SetWalkTargetFromLookTarget.create(AmphibiousPredatorAi::canSetWalkTargetFromLookTarget, AmphibiousPredatorAi::getSpeedModifier, 3)),

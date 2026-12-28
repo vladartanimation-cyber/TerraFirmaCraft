@@ -15,7 +15,8 @@ import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.ActivityData;
-import net.minecraft.world.entity.ai.behavior.AnimalPanic;
+import net.minecraft.world.entity.ai.behavior.AnimalPanic;import net.minecraft.world.entity.ai.behavior.BehaviorControl;
+
 import net.minecraft.world.entity.ai.behavior.BabyFollowAdult;
 import net.minecraft.world.entity.ai.behavior.CountDownCooldownTicks;
 import net.minecraft.world.entity.ai.behavior.DoNothing;
@@ -62,13 +63,13 @@ public class LivestockAi
     private static java.util.List<ActivityData<TFCAnimal>> createActivities(TFCAnimal animal)
     {
         return ImmutableList.of(
-            ActivityData.create(Activity.CORE, 0, ImmutableList.of(
+            ActivityData.create(Activity.CORE, 0, ImmutableList.<BehaviorControl<? super TFCAnimal>>of(
                 new Swim(0.8F),
                 new LookAtTargetSink(45, 90),
                 new MoveToTargetSink(),
                 new CountDownCooldownTicks(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS)
             )),
-            ActivityData.create(Activity.IDLE, 0, ImmutableList.of(
+            ActivityData.create(Activity.IDLE, 0, ImmutableList.<BehaviorControl<? super TFCAnimal>>of(
                 SetLookTarget.create(Player.class, 6.0F, UniformInt.of(30, 60)),
                 AvoidPredatorAndRammersBehavior.create(true),
                 new BreedBehavior<>(1.0F),
@@ -77,7 +78,7 @@ public class LivestockAi
                 BabyFollowAdult.create(UniformInt.of(5, 16), 1.25F),
                 createIdleMovementBehaviors()
             )),
-            ActivityData.create(Activity.AVOID, 10, ImmutableList.of(
+            ActivityData.create(Activity.AVOID, 10, ImmutableList.<BehaviorControl<? super TFCAnimal>>of(
                 SetWalkTargetAwayFrom.entity(MemoryModuleType.AVOID_TARGET, 1.3F, 15, false),
                 createIdleMovementBehaviors(),
                 SetLookTarget.create(8.0F, UniformInt.of(30, 60)),

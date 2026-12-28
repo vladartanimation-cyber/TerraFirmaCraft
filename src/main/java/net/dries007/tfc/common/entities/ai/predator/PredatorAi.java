@@ -64,7 +64,7 @@ public class PredatorAi
             )),
             ActivityData.create(TFCBrain.HUNT.get(), 10, ImmutableList.of(
                 PredatorBehaviors.becomePassiveIf(p -> p.getHealth() < 5f, 200),
-                StartAttacking.create(PredatorAi::getAttackTarget),
+                StartAttacking.create((level, predator) -> getAttackTarget(predator)),
                 SetLookTarget.create(8.0F, UniformInt.of(30, 60)),
                 BabyFollowAdult.create(UniformInt.of(5, 16), 1.25F),
                 createIdleMovementBehaviors(),
@@ -76,7 +76,7 @@ public class PredatorAi
                 createIdleMovementBehaviors()
             ), MemoryModuleType.PACIFIED),
             ActivityData.create(Activity.REST, 10, ImmutableList.of(
-                StartAttacking.create(PredatorAi::getDisturbedAttackTarget),
+                StartAttacking.create((level, predator) -> getDisturbedAttackTarget(predator)),
                 PredatorBehaviors.findNewHome(),
                 StrollToPoi.create(MemoryModuleType.HOME, 1.2F, 5, MAX_WANDER_DISTANCE),
                 PredatorBehaviors.startSleeping(),
