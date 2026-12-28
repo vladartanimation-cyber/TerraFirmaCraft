@@ -9,7 +9,8 @@ package net.dries007.tfc.common.entities.prey;
 import java.util.Optional;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.animal.frog.FrogVariants;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -66,7 +67,7 @@ public class TFCFrog extends Frog implements Temptable, BrainAnimalBehavior
     @SuppressWarnings("unchecked")
     protected Brain<Frog> makeBrain(Brain.Packed packedBrain)
     {
-        return (Brain<Frog>) TFCFrogAi.makeBrain((Brain<TFCFrog>) super.makeBrain(packedBrain));
+        return (Brain<Frog>) (Brain<?>) TFCFrogAi.makeBrain((Brain<TFCFrog>) (Brain<?>) super.makeBrain(packedBrain));
     }
 
     @Override
@@ -156,7 +157,7 @@ public class TFCFrog extends Frog implements Temptable, BrainAnimalBehavior
         final ChunkData data = ChunkData.get(level, pos);
         final float temp = data.getAverageSeaLevelTemp(pos);
 
-        setVariant(BuiltInRegistries.FROG_VARIANT.getOrThrow(temp < 0 ? FrogVariant.COLD : temp > 18 ? FrogVariant.WARM : FrogVariant.TEMPERATE));
+        setVariant(level.registryAccess().lookupOrThrow(Registries.FROG_VARIANT).getOrThrow(temp < 0 ? FrogVariants.COLD : temp > 18 ? FrogVariants.WARM : FrogVariants.TEMPERATE));
         setIsMale(random.nextBoolean());
         return spawnData;
     }
