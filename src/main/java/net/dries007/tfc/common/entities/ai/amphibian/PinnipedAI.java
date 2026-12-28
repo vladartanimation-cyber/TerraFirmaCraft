@@ -15,6 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
+import net.minecraft.world.entity.ai.ActivityData;
 import net.minecraft.world.entity.ai.behavior.BabyFollowAdult;
 import net.minecraft.world.entity.ai.behavior.CountDownCooldownTicks;
 import net.minecraft.world.entity.ai.behavior.DoNothing;
@@ -62,65 +63,49 @@ public class PinnipedAI
 
     public static final int MAX_WANDER_DISTANCE = 100 * 100;
 
-    public static Brain<?> makeBrain(Brain<? extends AmphibiousAnimal> brain)
+    public static Brain.Provider<AmphibiousAnimal> provider()
     {
-        initCoreActivity(brain);
-        initIdleActivity(brain);
-        initRetreatActivity(brain);
-        initFightActivity(brain);
+        return Brain.provider(MEMORY_TYPES, SENSOR_TYPES, PinnipedAI::createActivities);
+    }
 
+    private static java.util.List<ActivityData<AmphibiousAnimal>> createActivities(AmphibiousAnimal entity)
+    {
+        return ImmutableList.of(
+            ActivityData.create(Activity.CORE, 0, ImmutableList.of(
+                new LookAtTargetSink(45, 90),
+                new MoveToTargetSink(),
+                new CountDownCooldownTicks(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS)
+            )),
+            ActivityData.create(Activity.IDLE, ImmutableList.of(
+                Pair.of(0, SetLookTarget.create(TFCTags.Entities.TURTLE_FRIENDS, 6.0F, UniformInt.of(30, 60))),
+                Pair.of(2, new RunOne<>(ImmutableList.of(
+                    Pair.of(BabyFollowAdult.create(ADULT_FOLLOW_RANGE, PinnipedAI::getChasingSpeedModifier), 1),
+                    Pair.of(new FollowTemptation(PinnipedAI::getSpeedModifier), 1)
+                ))),
+                Pair.of(3, TryFindLiquid.create(6, 0.15F, FluidTags.WATER)),
+                Pair.of(4, createIdleMovementBehaviors())
+            )),
+            ActivityData.create(Activity.AVOID, 10, ImmutableList.of(
+                BehaviorBuilder.triggerIf(PredatorAi::hasNearbyAttacker, AmphibiousSetWalkTargetAwayFrom.entity(MemoryModuleType.HURT_BY_ENTITY, PinnipedAI::getFleeingSpeedModifier, 16, true)),
+                AmphibiousStrollToPoi.create(MemoryModuleType.HOME, PinnipedAI::getSpeedModifier, 5, MAX_WANDER_DISTANCE),
+                createIdleMovementBehaviors()
+            ), MemoryModuleType.HURT_BY_ENTITY),
+            ActivityData.create(Activity.FIGHT, 0, ImmutableList.of(
+                StopAttackingIfTargetInvalid.create(),
+                SetWalkTargetFromAttackTargetIfTargetOutOfReach.create(PinnipedAI::getChasingSpeedModifier),
+                MeleeAttack.create(20),
+                EraseMemoryIf.create(PinnipedAI::isTempted, MemoryModuleType.ATTACK_TARGET)
+            ), MemoryModuleType.ATTACK_TARGET)
+        );
+    }
+
+    public static Brain<AmphibiousAnimal> makeBrain(AmphibiousAnimal entity, Brain.Packed packedBrain)
+    {
+        Brain<AmphibiousAnimal> brain = provider().makeBrain(entity, packedBrain);
         brain.setCoreActivities(ImmutableSet.of(Activity.CORE));
         brain.setDefaultActivity(Activity.IDLE);
         brain.useDefaultActivity();
-
         return brain;
-    }
-
-    /**
-     * These activities are always active. So, expect them to run every tick.
-     */
-    private static void initCoreActivity(Brain<? extends AmphibiousAnimal> brain)
-    {
-        brain.addActivity(Activity.CORE, 0, ImmutableList.of(
-            new LookAtTargetSink(45, 90),
-            new MoveToTargetSink(),
-            new CountDownCooldownTicks(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS)
-        ));
-    }
-
-    /**
-     * These will run whenever we don't have something better to do. Essentially walk and swim randomly, or do nothing.
-     */
-    private static void initIdleActivity(Brain<? extends AmphibiousAnimal> brain)
-    {
-        brain.addActivity(Activity.IDLE, ImmutableList.of(
-            Pair.of(0, SetLookTarget.create(TFCTags.Entities.TURTLE_FRIENDS, 6.0F, UniformInt.of(30, 60))),
-            Pair.of(2, new RunOne<>(ImmutableList.of(
-                Pair.of(BabyFollowAdult.create(ADULT_FOLLOW_RANGE, PinnipedAI::getChasingSpeedModifier), 1),
-                Pair.of(new FollowTemptation(PinnipedAI::getSpeedModifier), 1)
-            ))),
-            Pair.of(3, TryFindLiquid.create(6, 0.15F, FluidTags.WATER)),
-            Pair.of(4, createIdleMovementBehaviors())
-        ));
-    }
-
-    public static void initRetreatActivity(Brain<? extends AmphibiousAnimal> brain)
-    {
-        brain.addActivityAndRemoveMemoryWhenStopped(Activity.AVOID, 10, ImmutableList.of(
-            BehaviorBuilder.triggerIf(PredatorAi::hasNearbyAttacker, AmphibiousSetWalkTargetAwayFrom.entity(MemoryModuleType.HURT_BY_ENTITY, PinnipedAI::getFleeingSpeedModifier, 16, true)),
-            AmphibiousStrollToPoi.create(MemoryModuleType.HOME, PinnipedAI::getSpeedModifier, 5, MAX_WANDER_DISTANCE),
-            createIdleMovementBehaviors()
-        ), MemoryModuleType.HURT_BY_ENTITY);
-    }
-
-    private static void initFightActivity(Brain<? extends AmphibiousAnimal> brain)
-    {
-        brain.addActivityAndRemoveMemoryWhenStopped(Activity.FIGHT, 0, ImmutableList.of(
-            StopAttackingIfTargetInvalid.create(),
-            SetWalkTargetFromAttackTargetIfTargetOutOfReach.create(PinnipedAI::getChasingSpeedModifier),
-            MeleeAttack.create(20),
-            EraseMemoryIf.create(PinnipedAI::isTempted, MemoryModuleType.ATTACK_TARGET)
-        ), MemoryModuleType.ATTACK_TARGET);
     }
 
     public static void updateActivity(AmphibiousAnimal animal)
@@ -174,7 +159,7 @@ public class PinnipedAI
         if (tracker.isPresent())
         {
             BlockPos pos = tracker.get().currentBlockPosition();
-            return EnvironmentHelpers.isWaterAt(level, pos) == entity.isInWaterOrBubble();
+            return EnvironmentHelpers.isWaterAt(level, pos) == entity.isInWater();
         }
         return false;
     }
