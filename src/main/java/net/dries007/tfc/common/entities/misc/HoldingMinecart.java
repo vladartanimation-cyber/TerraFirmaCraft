@@ -9,7 +9,9 @@ package net.dries007.tfc.common.entities.misc;
 import java.util.function.IntConsumer;
 
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -24,6 +26,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.minecart.Minecart;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -40,7 +43,6 @@ import net.dries007.tfc.common.blocks.devices.PowderkegBlock;
 import net.dries007.tfc.common.blocks.devices.SealableDeviceBlock;
 import net.dries007.tfc.common.component.TFCComponents;
 import net.dries007.tfc.common.component.item.ItemListComponent;
-import net.dries007.tfc.common.entities.EntityHelpers;
 import net.dries007.tfc.common.entities.TFCEntities;
 import net.dries007.tfc.config.TFCConfig;
 import net.dries007.tfc.util.Helpers;
@@ -70,42 +72,47 @@ public class HoldingMinecart extends AbstractMinecart
 
     public HoldingMinecart(Level level, double x, double y, double z)
     {
-        super(TFCEntities.HOLDING_MINECART.get(), level, x, y, z);
+        this(TFCEntities.HOLDING_MINECART.get(), level);
+        setPos(x, y, z);
     }
 
     @Override
-    public InteractionResult interact(Player player, InteractionHand hand)
+    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location)
     {
         // Always check the main hand. If the player has items in their main hand but not in their
         // offhand, then the passed in hand will be the offhand.
-        if (player.isSecondaryUseActive() && player.isShiftKeyDown() && player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty() && !level().isClientSide)
+        if (player.isSecondaryUseActive() && player.isShiftKeyDown() && player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty() && !level().isClientSide())
         {
             Helpers.giveItemToPlayer(player, getPickResult());
             setHoldItem(ItemStack.EMPTY);
 
-            final Minecart minecart = new Minecart(level(), getX(), getY(), getZ());
+            final Minecart minecart = new Minecart(EntityType.MINECART, level());
+            minecart.setPos(getX(), getY(), getZ());
             copyMinecart(this, minecart);
             discard();
             level().addFreshEntity(minecart);
-            return InteractionResult.sidedSuccess(level().isClientSide);
+            return level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
         }
         return InteractionResult.PASS;
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag)
+    protected void addAdditionalSaveData(ValueOutput output)
     {
-        super.addAdditionalSaveData(tag);
-        tag.put("holdItem", getHoldItem().saveOptional(registryAccess()));
-        tag.putInt("TNTFuse", fuse);
+        super.addAdditionalSaveData(output);
+        if (!getHoldItem().isEmpty())
+        {
+            output.store("holdItem", ItemStack.CODEC, getHoldItem());
+        }
+        output.putInt("TNTFuse", fuse);
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag)
+    protected void readAdditionalSaveData(ValueInput input)
     {
-        super.readAdditionalSaveData(tag);
-        setHoldItem(ItemStack.parseOptional(registryAccess(), tag.getCompound("holdItem")));
-        fuse = EntityHelpers.getIntOrDefault(tag, "TNTFuse", -1);
+        super.readAdditionalSaveData(input);
+        input.read("holdItem", ItemStack.CODEC).ifPresent(this::setHoldItem);
+        fuse = input.getIntOr("TNTFuse", -1);
     }
 
     @Override
@@ -133,7 +140,7 @@ public class HoldingMinecart extends AbstractMinecart
     }
 
     @Override
-    public BlockState getDisplayBlockState()
+    public BlockState getDefaultDisplayBlockState()
     {
         final ItemStack stack = getHoldItem();
         if (stack.getItem() instanceof BlockItem blockItem)
@@ -153,19 +160,19 @@ public class HoldingMinecart extends AbstractMinecart
     }
 
     @Override
-    public void destroy(DamageSource source)
+    protected void destroy(ServerLevel level, DamageSource source)
     {
-        super.destroy(source);
+        super.destroy(level, source);
         if (Helpers.isDamageSource(source, DamageTypeTags.IS_FIRE) || Helpers.isDamageSource(source, DamageTypeTags.IS_EXPLOSION))
         {
-            if (ifPowderkeg(this::explode))
+            if (ifPowderkeg(strength -> explode(level, strength)))
             {
                 return;
             }
         }
-        if (level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS))
+        if (level.getGameRules().get(GameRules.ENTITY_DROPS))
         {
-            spawnAtLocation(getHoldItem().copy());
+            spawnAtLocation(level, getHoldItem().copy());
         }
     }
 
@@ -176,13 +183,7 @@ public class HoldingMinecart extends AbstractMinecart
     }
 
     @Override
-    public boolean hasCustomDisplay()
-    {
-        return true; // tells vanilla to render getDisplayBlockState
-    }
-
-    @Override
-    public boolean causeFallDamage(float distance, float multiplier, DamageSource source)
+    public boolean causeFallDamage(double distance, float multiplier, DamageSource source)
     {
         if (distance >= 3.0F)
         {
@@ -192,7 +193,7 @@ public class HoldingMinecart extends AbstractMinecart
     }
 
     @Override
-    public void activateMinecart(int x, int y, int z, boolean powered)
+    public void activateMinecart(ServerLevel level, int x, int y, int z, boolean powered)
     {
         if (powered && this.fuse < 0)
         {
@@ -211,7 +212,7 @@ public class HoldingMinecart extends AbstractMinecart
     {
         ifPowderkeg(str -> {
             this.fuse = 80;
-            if (!this.level().isClientSide)
+            if (!this.level().isClientSide())
             {
                 this.level().broadcastEntityEvent(this, (byte) 10);
                 if (!this.isSilent())
@@ -255,25 +256,28 @@ public class HoldingMinecart extends AbstractMinecart
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount)
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount)
     {
         if (source.getDirectEntity() instanceof AbstractArrow arrow && arrow.isOnFire())
         {
-            ifPowderkeg(this::explode);
+            ifPowderkeg(strength -> explode(level, strength));
         }
-        return super.hurt(source, amount);
+        return super.hurtServer(level, source, amount);
     }
 
     protected void explode(int strength)
     {
-        if (!this.level().isClientSide)
+        if (level() instanceof ServerLevel serverLevel)
         {
-            final PowderKegExplosion explosion = new PowderKegExplosion(level(), null, getX(), getY(), getZ(), strength);
-            explosion.explode();
-            explosion.finalizeExplosion(true);
-            explosion.sendExplosionPacketToClients();
-            this.discard();
+            explode(serverLevel, strength);
         }
+    }
+
+    private void explode(ServerLevel level, int strength)
+    {
+        final PowderKegExplosion explosion = new PowderKegExplosion(level, null, getX(), getY(), getZ(), strength);
+        explosion.explode();
+        this.discard();
     }
 
     public boolean ifPowderkeg(IntConsumer toRun)
