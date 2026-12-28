@@ -161,7 +161,7 @@ public class EmiGlassworkingRecipe extends BasicRecipe<GlassworkingRecipe>
 
     private void playClick()
     {
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f, 1.0f));
     }
 
     private static class GlassworkingStepWidget extends SlotWidget
