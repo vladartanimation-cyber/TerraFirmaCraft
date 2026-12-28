@@ -15,7 +15,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.ARGB;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -149,7 +148,7 @@ public class FirepitBlock extends BottomSupportedDeviceBlock implements IGhostBl
         if (random.nextInt(4) == 0 && level.getBlockEntity(pos) instanceof FirepitBlockEntity firepit && firepit.getAsh() > 0)
         {
             for (int i = 0; i < firepit.getAsh(); i++)
-                level.addParticle(new DustParticleOptions(ARGB.vector3fFromRGB24(0xe0cf94), 1f), x + Helpers.triangle(random) * 0.5f, y - getParticleHeightOffset() + 0.25, z + Helpers.triangle(random) * 0.5f, 0, 0, 0);
+                level.addParticle(new DustParticleOptions(0xe0cf94, 1f), x + Helpers.triangle(random) * 0.5f, y - getParticleHeightOffset() + 0.25, z + Helpers.triangle(random) * 0.5f, 0, 0, 0);
         }
     }
 
@@ -231,7 +230,7 @@ public class FirepitBlock extends BottomSupportedDeviceBlock implements IGhostBl
             {
                 if (player instanceof ServerPlayer serverPlayer)
                 {
-                    serverPlayer.openMenu(firepit, pos);
+                    serverPlayer.openMenu(firepit);
                 }
                 return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
