@@ -200,12 +200,12 @@ public class EmiGlassworkingRecipe extends BasicRecipe<GlassworkingRecipe>
         }
 
         @Override
-        public void render(GuiGraphicsExtractor draw, int mouseX, int mouseY, float delta)
+        public void extractRenderState(GuiGraphicsExtractor draw, int mouseX, int mouseY, float delta)
         {
-            super.render(draw, mouseX, mouseY, delta);
+            super.extractRenderState(draw, mouseX, mouseY, delta);
             if (label != null)
             {
-                label.render(draw, mouseX, mouseY, delta);
+                label.extractRenderState(draw, mouseX, mouseY, delta);
             }
         }
     }
@@ -290,16 +290,16 @@ public class EmiGlassworkingRecipe extends BasicRecipe<GlassworkingRecipe>
         }
 
         @Override
-        public void render(GuiGraphicsExtractor draw, int mouseX, int mouseY, float delta)
+        public void extractRenderState(GuiGraphicsExtractor draw, int mouseX, int mouseY, float delta)
         {
-            text.render(draw, mouseX, mouseY, delta);
+            text.extractRenderState(draw, mouseX, mouseY, delta);
             if (prevButton != null)
             {
-                prevButton.render(draw, mouseX, mouseY, delta);
+                prevButton.extractRenderState(draw, mouseX, mouseY, delta);
             }
             if (nextButton != null)
             {
-                nextButton.render(draw, mouseX, mouseY, delta);
+                nextButton.extractRenderState(draw, mouseX, mouseY, delta);
             }
         }
 
