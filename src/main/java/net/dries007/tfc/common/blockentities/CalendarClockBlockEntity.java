@@ -8,8 +8,8 @@ package net.dries007.tfc.common.blockentities;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -144,21 +144,21 @@ public class CalendarClockBlockEntity extends TickableBlockEntity
     }
 
     @Override
-    public void saveAdditional(CompoundTag tag, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        super.saveAdditional(tag, provider);
-        tag.putFloat("minuteAngle", minuteAngle);
-        tag.putFloat("hourAngle", hourAngle);
-        tag.putFloat("monthAngle", monthAngle);
+        super.saveAdditional(output);
+        output.putFloat("minuteAngle", minuteAngle);
+        output.putFloat("hourAngle", hourAngle);
+        output.putFloat("monthAngle", monthAngle);
     }
 
     @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        super.loadAdditional(tag, provider);
-        hourAngle = tag.getFloat("hourAngle");
-        minuteAngle = tag.getFloat("minuteAngle");
-        monthAngle = tag.getFloat("monthAngle");
+        super.loadAdditional(input);
+        hourAngle = input.getFloatOr("hourAngle", 0f);
+        minuteAngle = input.getFloatOr("minuteAngle", 0f);
+        monthAngle = input.getFloatOr("monthAngle", 0f);
         needsUpdate = true;
     }
 }

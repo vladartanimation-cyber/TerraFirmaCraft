@@ -7,8 +7,8 @@
 package net.dries007.tfc.common.blockentities;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -48,19 +48,19 @@ public class TickingPlantBlockEntity extends TickCounterBlockEntity
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        stemPos = nbt.contains("stemPos", CompoundTag.TAG_LONG) ? BlockPos.of(nbt.getLong("stemPos")) : worldPosition;
-        lastPickedTick = nbt.getLong("lastPickedTick");
-        super.loadAdditional(nbt, provider);
+        stemPos = BlockPos.of(input.getLongOr("stemPos", worldPosition.asLong()));
+        lastPickedTick = input.getLongOr("lastPickedTick", Integer.MIN_VALUE);
+        super.loadAdditional(input);
     }
 
     @Override
-    public void saveAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        nbt.putLong("stemPos", stemPos.asLong());
-        nbt.putLong("lastPickedTick", lastPickedTick);
-        super.saveAdditional(nbt, provider);
+        output.putLong("stemPos", stemPos.asLong());
+        output.putLong("lastPickedTick", lastPickedTick);
+        super.saveAdditional(output);
     }
 
     public void setStemPos(BlockPos stemPos)

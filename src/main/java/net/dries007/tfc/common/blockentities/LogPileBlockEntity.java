@@ -9,8 +9,8 @@ package net.dries007.tfc.common.blockentities;
 import net.dries007.tfc.common.capabilities.InventoryItemHandler;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -175,19 +175,19 @@ public class LogPileBlockEntity extends InventoryBlockEntity<InventoryItemHandle
     }
 
     @Override
-    public void saveAdditional(CompoundTag tag, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        tag.putBoolean("placement", isLastClickPlacement);
-        tag.putLong("tick", lastClickTick);
-        super.saveAdditional(tag, provider);
+        output.putBoolean("placement", isLastClickPlacement);
+        output.putLong("tick", lastClickTick);
+        super.saveAdditional(output);
     }
 
     @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        isLastClickPlacement = tag.getBoolean("placement");
-        lastClickTick = tag.getLong("tick");
-        super.loadAdditional(tag, provider);
+        isLastClickPlacement = input.getBooleanOr("placement", false);
+        lastClickTick = input.getLongOr("tick", NO_CLICK);
+        super.loadAdditional(input);
     }
 
     @Override

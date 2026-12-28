@@ -7,8 +7,8 @@
 package net.dries007.tfc.common.blockentities;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -39,17 +39,17 @@ public class BerryBushBlockEntity extends TickingPlantBlockEntity
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        growthsRemaining = nbt.getInt("growthsRemaining");
-        super.loadAdditional(nbt, provider);
+        growthsRemaining = input.getIntOr("growthsRemaining", 24);
+        super.loadAdditional(input);
     }
 
     @Override
-    public void saveAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        nbt.putInt("growthsRemaining", growthsRemaining);
-        super.saveAdditional(nbt, provider);
+        output.putInt("growthsRemaining", growthsRemaining);
+        super.saveAdditional(output);
     }
 
     /**
