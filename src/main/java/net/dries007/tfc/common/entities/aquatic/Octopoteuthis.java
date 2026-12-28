@@ -11,7 +11,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -78,19 +80,19 @@ public class Octopoteuthis extends TFCSquid implements IGlow
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag)
+    protected void addAdditionalSaveData(ValueOutput output)
     {
-        super.addAdditionalSaveData(tag);
-        tag.putInt("DarkTicksRemaining", this.getDarkTicksRemaining());
-        saveLight(tag);
+        super.addAdditionalSaveData(output);
+        output.putInt("DarkTicksRemaining", this.getDarkTicksRemaining());
+        saveLight(output);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag)
+    protected void readAdditionalSaveData(ValueInput input)
     {
-        super.readAdditionalSaveData(tag);
-        this.setDarkTicks(tag.getInt("DarkTicksRemaining"));
-        readLight(tag);
+        super.readAdditionalSaveData(input);
+        this.setDarkTicks(input.getIntOr("DarkTicksRemaining", 0));
+        readLight(input);
     }
 
     @Override
@@ -103,7 +105,7 @@ public class Octopoteuthis extends TFCSquid implements IGlow
     @Override
     public int getLightLevel()
     {
-        return (int) Mth.clamp(getSize() * 0.234375F, 1, 15);
+        return Math.clamp((int) (getSize() * 0.234375F), 1, 15);
     }
 
     @Override
@@ -127,16 +129,16 @@ public class Octopoteuthis extends TFCSquid implements IGlow
 
     @Nullable
     @Override
-    public Entity changeDimension(TeleportTransition transition)
+    public Entity teleport(TeleportTransition transition)
     {
         tryRemoveLight();
-        return super.changeDimension(transition);
+        return super.teleport(transition);
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount)
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount)
     {
-        boolean hurt = super.hurt(source, amount);
+        boolean hurt = super.hurtServer(level, source, amount);
         if (hurt) setDarkTicks(100);
         return hurt;
     }
