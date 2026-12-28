@@ -7,6 +7,7 @@
 package net.dries007.tfc.util.tracker;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import com.mojang.serialization.Codec;
 import java.util.Collection;
 import java.util.HashSet;
