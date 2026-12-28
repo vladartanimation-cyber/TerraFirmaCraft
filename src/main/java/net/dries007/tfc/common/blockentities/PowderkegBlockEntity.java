@@ -174,8 +174,8 @@ public class PowderkegBlockEntity extends TickableInventoryBlockEntity<Powderkeg
     {
         if (!TFCConfig.SERVER.powderKegEnabled.get())
         {
-            if (igniter instanceof Player player)
-                player.displayClientMessage(Component.translatable("tfc.tooltip.powderkeg.disabled"), true);
+            if (igniter instanceof ServerPlayer serverPlayer)
+                serverPlayer.sendSystemMessage(Component.translatable("tfc.tooltip.powderkeg.disabled"), true);
             return;
         }
         isLit = lit;
