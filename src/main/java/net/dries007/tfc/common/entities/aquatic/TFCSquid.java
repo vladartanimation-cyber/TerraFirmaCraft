@@ -11,8 +11,10 @@ import com.mojang.datafixers.util.Pair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.ValueInput;
+import net.dries007.tfc.mixin.accessor.SquidAccessor;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
@@ -63,11 +65,11 @@ public class TFCSquid extends Squid implements AquaticMob
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount)
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount)
     {
-        if (super.hurt(source, amount))
+        if (super.hurtServer(level, source, amount))
         {
-            if (!level().isClientSide && getLastHurtByMob() instanceof Player player && random.nextInt(3) == 0 && player.distanceToSqr(this) < 64)
+            if (getLastHurtByMob() instanceof Player player && level.getRandom().nextInt(3) == 0 && player.distanceToSqr(this) < 64)
             {
                 player.addEffect(new MobEffectInstance(getInkEffect(), 100));
             }
@@ -121,7 +123,7 @@ public class TFCSquid extends Squid implements AquaticMob
 
     public void setSize(int size, boolean heal)
     {
-        size = Mth.clamp(size, MIN_SIZE, MAX_SIZE);
+        size = Math.clamp(size, MIN_SIZE, MAX_SIZE);
         Objects.requireNonNull(getAttribute(Attributes.MAX_HEALTH)).setBaseValue(size);
         if (heal) setHealth(getMaxHealth());
         final AttributeInstance instance = getAttribute(Attributes.SCALE);
@@ -133,9 +135,9 @@ public class TFCSquid extends Squid implements AquaticMob
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag)
+    protected void readAdditionalSaveData(ValueInput input)
     {
-        super.readAdditionalSaveData(tag);
+        super.readAdditionalSaveData(input);
         applyScale();
     }
 
@@ -144,8 +146,12 @@ public class TFCSquid extends Squid implements AquaticMob
      */
     private void applyScale()
     {
-        appliedScale = getScale();
         refreshDimensions();
+    }
+
+    private void setTFCMovementVector(float x, float y, float z)
+    {
+        ((SquidAccessor) this).tfc$setMovementVector(new Vec3(x, y, z));
     }
 
     public static class RandomMovementGoal extends Goal
@@ -169,15 +175,15 @@ public class TFCSquid extends Squid implements AquaticMob
             int ticks = squid.getNoActionTime();
             if (ticks > 100)
             {
-                squid.setMovementVector(0.0F, 0.0F, 0.0F);
+                squid.setTFCMovementVector(0.0F, 0.0F, 0.0F);
             }
-            else if (squid.getRandom().nextInt(reducedTickDelay(50)) == 0 || !squid.wasTouchingWater || !squid.hasMovementVector())
+            else if (squid.getRandom().nextInt(reducedTickDelay(50)) == 0 || !squid.isInWater() || !squid.hasMovementVector())
             {
                 float f = this.squid.getRandom().nextFloat() * ((float) Math.PI * 2F);
                 float f1 = Mth.cos(f) * 0.2F;
                 float f2 = -0.1F + this.squid.getRandom().nextFloat() * 0.2F;
                 float f3 = Mth.sin(f) * 0.2F;
-                this.squid.setMovementVector(f1, f2, f3);
+                this.squid.setTFCMovementVector(f1, f2, f3);
             }
 
         }
@@ -253,7 +259,7 @@ public class TFCSquid extends Squid implements AquaticMob
                         vec3 = vec3.subtract(0.0D, vec3.y, 0.0D);
                     }
 
-                    squid.setMovementVector((float) vec3.x / 20.0F, (float) vec3.y / 20.0F, (float) vec3.z / 20.0F);
+                    squid.setTFCMovementVector((float) vec3.x / 20.0F, (float) vec3.y / 20.0F, (float) vec3.z / 20.0F);
                 }
 
                 if (this.fleeTicks % 10 == 5)
