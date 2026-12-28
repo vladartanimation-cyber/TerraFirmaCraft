@@ -9,6 +9,7 @@ package net.dries007.tfc.world.structure;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -19,7 +20,7 @@ public final class TFCStructureHooks
 {
     public static final DeferredRegister<MapCodec<? extends StructurePlacement>> STRUCTURE_PLACEMENTS = DeferredRegister.create(Registries.STRUCTURE_PLACEMENT, TerraFirmaCraft.MOD_ID);
 
-    public static final Id<ClimateStructurePlacement> CLIMATE = register("climate", ClimateStructurePlacement.PLACEMENT_CODEC);
+    public static final Id<RandomSpreadStructurePlacement> CLIMATE = register("climate", ClimateStructurePlacement.PLACEMENT_CODEC);
 
     private static <T extends StructurePlacement> Id<T> register(String name, MapCodec<T> codec)
     {
