@@ -6,7 +6,8 @@
 
 package net.dries007.tfc.common.entities.aquatic;
 
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -84,23 +85,23 @@ public class Manatee extends WaterAnimal implements AquaticMob
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag)
+    protected void addAdditionalSaveData(ValueOutput tag)
     {
         super.addAdditionalSaveData(tag);
         tag.putLong("birth", entityData.get(DATA_BIRTH_TICK));
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag)
+    protected void readAdditionalSaveData(ValueInput tag)
     {
         super.readAdditionalSaveData(tag);
-        entityData.set(DATA_BIRTH_TICK, tag.contains("birth") ? tag.getLong("birth") : Calendars.SERVER.getTicks());
+        entityData.set(DATA_BIRTH_TICK, tag.getLongOr("birth", Calendars.SERVER.getTicks()));
     }
 
     @Override
     public void tick()
     {
-        if (level().isClientSide)
+        if (level().isClientSide())
         {
             final boolean moving = getDeltaMovement().lengthSqr() > 1.0E-4D;
             EntityHelpers.startOrStop(swimmingAnimation, moving, tickCount);
