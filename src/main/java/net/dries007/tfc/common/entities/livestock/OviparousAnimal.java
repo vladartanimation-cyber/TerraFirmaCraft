@@ -204,7 +204,7 @@ public abstract class OviparousAnimal extends ProducingAnimal implements Pluckab
     }
 
     @Override
-    public boolean causeFallDamage(float amount, float speed, DamageSource src)
+    public boolean causeFallDamage(double amount, float speed, DamageSource src)
     {
         return false;
     }

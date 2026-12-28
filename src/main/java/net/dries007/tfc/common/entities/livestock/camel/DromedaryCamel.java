@@ -6,7 +6,8 @@
 
 package net.dries007.tfc.common.entities.livestock.camel;
 
-import com.mojang.serialization.Dynamic;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.entities.ai.TFCGroundPathNavigation;
@@ -31,6 +32,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.Brain;
@@ -73,9 +75,10 @@ public class DromedaryCamel extends AbstractCamel implements HorseProperties
     }
 
     @Override
-    protected Brain<?> makeBrain(Dynamic<?> dynamic)
+    @SuppressWarnings("unchecked")
+    protected Brain<Camel> makeBrain(Brain.Packed packedBrain)
     {
-        return TFCCamelAi.makeBrain(TFCCamelAi.brainProvider().makeBrain(dynamic));
+        return (Brain<Camel>) (Brain<?>) TFCCamelAi.makeBrain(TFCCamelAi.brainProvider().makeBrain(this, packedBrain));
     }
 
     @Override
@@ -125,7 +128,7 @@ public class DromedaryCamel extends AbstractCamel implements HorseProperties
                 if (this.isTamed() && player.isSecondaryUseActive())
                 {
                     this.openCustomInventoryScreen(player);
-                    return InteractionResult.sidedSuccess(this.level().isClientSide);
+                    return (this.level().isClientSide()() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
 
                 if (this.isVehicle())
@@ -145,14 +148,14 @@ public class DromedaryCamel extends AbstractCamel implements HorseProperties
                 if (!this.isTamed())
                 {
                     this.makeMad();
-                    return InteractionResult.sidedSuccess(this.level().isClientSide);
+                    return (this.level().isClientSide()() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
 
                 final boolean canBeSaddled = !this.isBaby() && !this.isSaddled() && stack.is(Items.SADDLE);
-                if (this.isBodyArmorItem(stack) || canBeSaddled)
+                if (this.isEquippableInSlot(stack, EquipmentSlot.BODY) || canBeSaddled)
                 {
                     this.openCustomInventoryScreen(player);
-                    return InteractionResult.sidedSuccess(this.level().isClientSide);
+                    return (this.level().isClientSide()() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
             }
 
@@ -162,7 +165,7 @@ public class DromedaryCamel extends AbstractCamel implements HorseProperties
             }
             else
             {
-                if (isTamed() && getOwnerUUID() == null)
+                if (isTamed() && getOwnerReference() == null)
                 {
                     tameWithName(player);
                 }
@@ -170,7 +173,7 @@ public class DromedaryCamel extends AbstractCamel implements HorseProperties
                 {
                     this.doPlayerRide(player);
                 }
-                return InteractionResult.sidedSuccess(this.level().isClientSide);
+                return (this.level().isClientSide()() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
         }
         return result;
@@ -245,23 +248,17 @@ public class DromedaryCamel extends AbstractCamel implements HorseProperties
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag nbt)
+    protected void addAdditionalSaveData(ValueOutput output)
     {
-        super.addAdditionalSaveData(nbt);
-        saveCommonAnimalData(nbt);
+        super.addAdditionalSaveData(output);
+        saveCommonAnimalData(output);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag nbt)
+    protected void readAdditionalSaveData(ValueInput input)
     {
-        super.readAdditionalSaveData(nbt);
-        readCommonAnimalData(nbt);
-    }
-
-    @Override
-    public boolean isBaby()
-    {
-        return getAgeType() == Age.CHILD;
+        super.readAdditionalSaveData(input);
+        readCommonAnimalData(input);
     }
 
     @Override
@@ -273,7 +270,7 @@ public class DromedaryCamel extends AbstractCamel implements HorseProperties
     @Override
     public int getAge()
     {
-        return isBaby() ? -24000 : 0;
+        return getAgeType() == Age.CHILD ? -24000 : 0;
     }
 
     @Nullable
@@ -295,10 +292,10 @@ public class DromedaryCamel extends AbstractCamel implements HorseProperties
     }
 
     @Override
-    protected void customServerAiStep()
+    protected void customServerAiStep(ServerLevel level)
     {
         // Don't want to call super.customServerAiStep() here because of CamelAi.updateActivity(this)
-        ((Brain<DromedaryCamel>) getBrain()).tick((ServerLevel) level(), this);
+        getBrain().tick(level, this);
         TFCCamelAi.updateActivity(this);
     }
 
@@ -313,9 +310,9 @@ public class DromedaryCamel extends AbstractCamel implements HorseProperties
     }
 
     @Override
-    public boolean isInvulnerableTo(DamageSource src)
+    public boolean isInvulnerableTo(ServerLevel level, DamageSource src)
     {
-        return src.is(DamageTypes.CACTUS) || super.isInvulnerableTo(src);
+        return src.is(DamageTypes.CACTUS) || super.isInvulnerableTo(level, src);
     }
 
     @Override
@@ -333,12 +330,12 @@ public class DromedaryCamel extends AbstractCamel implements HorseProperties
     @Override
     public boolean isInWall()
     {
-        return !level().isClientSide && super.isInWall();
+        return !level().isClientSide() && super.isInWall();
     }
 
     @Override
     protected void pushEntities()
     {
-        if (!level().isClientSide) super.pushEntities();
+        if (!level().isClientSide()) super.pushEntities();
     }
 }

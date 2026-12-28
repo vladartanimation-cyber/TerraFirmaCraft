@@ -8,7 +8,8 @@ package net.dries007.tfc.common.entities.livestock.camel;
 
 import java.util.List;
 import java.util.function.Supplier;
-import com.mojang.serialization.Dynamic;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -25,6 +26,7 @@ import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.Brain;
@@ -83,9 +85,10 @@ public class BactrianCamel extends AbstractCamel implements HorseProperties, ISh
     }
 
     @Override
-    protected Brain<?> makeBrain(Dynamic<?> dynamic)
+    @SuppressWarnings("unchecked")
+    protected Brain<Camel> makeBrain(Brain.Packed packedBrain)
     {
-        return TFCCamelAi.makeBrain(TFCCamelAi.brainProvider().makeBrain(dynamic));
+        return (Brain<Camel>) (Brain<?>) TFCCamelAi.makeBrain(TFCCamelAi.brainProvider().makeBrain(this, packedBrain));
     }
 
     @Override
@@ -201,7 +204,7 @@ public class BactrianCamel extends AbstractCamel implements HorseProperties, ISh
                 if (this.isTamed() && player.isSecondaryUseActive())
                 {
                     this.openCustomInventoryScreen(player);
-                    return InteractionResult.sidedSuccess(this.level().isClientSide);
+                    return (this.level().isClientSide()() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
 
                 if (this.isVehicle())
@@ -221,14 +224,14 @@ public class BactrianCamel extends AbstractCamel implements HorseProperties, ISh
                 if (!this.isTamed())
                 {
                     this.makeMad();
-                    return InteractionResult.sidedSuccess(this.level().isClientSide);
+                    return (this.level().isClientSide()() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
 
                 final boolean canBeSaddled = !this.isBaby() && !this.isSaddled() && stack.is(Items.SADDLE);
-                if (this.isBodyArmorItem(stack) || canBeSaddled)
+                if (this.isEquippableInSlot(stack, EquipmentSlot.BODY) || canBeSaddled)
                 {
                     this.openCustomInventoryScreen(player);
-                    return InteractionResult.sidedSuccess(this.level().isClientSide);
+                    return (this.level().isClientSide()() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
             }
 
@@ -238,7 +241,7 @@ public class BactrianCamel extends AbstractCamel implements HorseProperties, ISh
             }
             else
             {
-                if (isTamed() && getOwnerUUID() == null)
+                if (isTamed() && getOwnerReference() == null)
                 {
                     tameWithName(player);
                 }
@@ -246,7 +249,7 @@ public class BactrianCamel extends AbstractCamel implements HorseProperties, ISh
                 {
                     this.doPlayerRide(player);
                 }
-                return InteractionResult.sidedSuccess(this.level().isClientSide);
+                return (this.level().isClientSide()() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
         }
         return result;
@@ -336,25 +339,19 @@ public class BactrianCamel extends AbstractCamel implements HorseProperties, ISh
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag nbt)
+    protected void addAdditionalSaveData(ValueOutput output)
     {
-        super.addAdditionalSaveData(nbt);
-        saveCommonAnimalData(nbt);
-        nbt.putLong("produced", getProducedTick());
+        super.addAdditionalSaveData(output);
+        saveCommonAnimalData(output);
+        output.putLong("produced", getProducedTick());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag nbt)
+    protected void readAdditionalSaveData(ValueInput input)
     {
-        super.readAdditionalSaveData(nbt);
-        readCommonAnimalData(nbt);
-        setProducedTick(nbt.getLong("produced"));
-    }
-
-    @Override
-    public boolean isBaby()
-    {
-        return getAgeType() == Age.CHILD;
+        super.readAdditionalSaveData(input);
+        readCommonAnimalData(input);
+        setProducedTick(input.getLongOr("produced", 0L));
     }
 
     @Override
@@ -366,7 +363,7 @@ public class BactrianCamel extends AbstractCamel implements HorseProperties, ISh
     @Override
     public int getAge()
     {
-        return isBaby() ? -24000 : 0;
+        return getAgeType() == Age.CHILD ? -24000 : 0;
     }
 
     @Override
@@ -387,9 +384,9 @@ public class BactrianCamel extends AbstractCamel implements HorseProperties, ISh
     }
 
     @Override
-    protected void customServerAiStep()
+    protected void customServerAiStep(ServerLevel level)
     {
-        ((Brain<BactrianCamel>) getBrain()).tick((ServerLevel) level(), this);
+        getBrain().tick(level, this);
         TFCCamelAi.updateActivity(this);
     }
 
@@ -427,12 +424,12 @@ public class BactrianCamel extends AbstractCamel implements HorseProperties, ISh
     @Override
     public boolean isInWall()
     {
-        return !level().isClientSide && super.isInWall();
+        return !level().isClientSide() && super.isInWall();
     }
 
     @Override
     protected void pushEntities()
     {
-        if (!level().isClientSide) super.pushEntities();
+        if (!level().isClientSide()) super.pushEntities();
     }
 }
