@@ -124,7 +124,7 @@ public final class ItemCapabilities
             TFCItems.OLIVINE_GLASS_BOTTLE,
             TFCItems.SILICA_GLASS_BOTTLE,
             TFCItems.VOLCANIC_GLASS_BOTTLE);
-        event.registerItem(FLUID_ITEM, ItemCapabilities::forBucket,
+        event.registerItem(FLUID_ITEM, (stack, access) -> ItemCapabilities.forBucket(stack, null),
             TFCItems.JUG,
             TFCItems.WOODEN_BUCKET,
             TFCItems.RED_STEEL_BUCKET,
