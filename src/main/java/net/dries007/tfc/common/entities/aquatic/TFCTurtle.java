@@ -34,7 +34,7 @@ public class TFCTurtle extends AmphibiousAnimal
     @Override
     public void tick()
     {
-        if (level().isClientSide)
+        if (level().isClientSide())
         {
             EntityHelpers.startOrStop(hidingAnimation, isPlayingDead(), tickCount);
         }
