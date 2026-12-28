@@ -42,10 +42,10 @@ public class HotPouredGlassBlockEntity extends TickableBlockEntity
         glass.checkForLastTickSync();
         if (!glass.initialized)
         {
-            if (!level.isClientSide && Calendars.SERVER.getTicks() - glass.created > TICKS_TO_DESTROY)
+            if (!level.isClientSide() && Calendars.SERVER.getTicks() - glass.created > TICKS_TO_DESTROY)
             {
                 level.destroyBlock(pos, false);
-                Helpers.playSound(level, pos, SoundEvents.GLASS_BREAK);
+                Helpers.playSound(level, pos, SoundEvents.GLASS.breakSound().orElseThrow().value());
             }
             return;
         }
@@ -80,7 +80,7 @@ public class HotPouredGlassBlockEntity extends TickableBlockEntity
     {
         record Path(BlockPos pos, int cost) {}
 
-        if (level.isClientSide)
+        if (level.isClientSide())
         {
             return;
         }

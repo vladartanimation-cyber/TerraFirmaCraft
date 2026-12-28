@@ -9,8 +9,8 @@ package net.dries007.tfc.common.blockentities;
 
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -230,25 +230,25 @@ public class PlacedItemBlockEntity extends InventoryBlockEntity<InventoryItemHan
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        isHoldingLargeItem = nbt.getBoolean("isHoldingLargeItem");
-        rotations[0] = nbt.getFloat("rotation1");
-        rotations[1] = nbt.getFloat("rotation2");
-        rotations[2] = nbt.getFloat("rotation3");
-        rotations[3] = nbt.getFloat("rotation4");
-        super.loadAdditional(nbt, provider);
+        isHoldingLargeItem = input.getBooleanOr("isHoldingLargeItem", false);
+        rotations[0] = input.getFloatOr("rotation1", 0f);
+        rotations[1] = input.getFloatOr("rotation2", 0f);
+        rotations[2] = input.getFloatOr("rotation3", 0f);
+        rotations[3] = input.getFloatOr("rotation4", 0f);
+        super.loadAdditional(input);
     }
 
     @Override
-    public void saveAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        nbt.putBoolean("isHoldingLargeItem", isHoldingLargeItem);
-        nbt.putFloat("rotation1", rotations[0]);
-        nbt.putFloat("rotation2", rotations[1]);
-        nbt.putFloat("rotation3", rotations[2]);
-        nbt.putFloat("rotation4", rotations[3]);
-        super.saveAdditional(nbt, provider);
+        output.putBoolean("isHoldingLargeItem", isHoldingLargeItem);
+        output.putFloat("rotation1", rotations[0]);
+        output.putFloat("rotation2", rotations[1]);
+        output.putFloat("rotation3", rotations[2]);
+        output.putFloat("rotation4", rotations[3]);
+        super.saveAdditional(output);
     }
 
     protected void updateBlock()
