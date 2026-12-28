@@ -7,7 +7,10 @@
 package net.dries007.tfc.common.entities.misc;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -61,11 +64,11 @@ public class RopeKnot extends LeashFenceKnotEntity implements Leashable
     }
 
     @Override
-    public @Nullable ItemEntity spawnAtLocation(ItemStack stack, float y)
+    public @Nullable ItemEntity spawnAtLocation(ServerLevel level, ItemStack stack, float y)
     {
         if (stack.getItem() == Items.LEAD)
             return null;
-        return super.spawnAtLocation(stack);
+        return super.spawnAtLocation(level, stack, y);
     }
 
     @Override
@@ -75,7 +78,7 @@ public class RopeKnot extends LeashFenceKnotEntity implements Leashable
     }
 
     @Override
-    public InteractionResult interact(Player player, InteractionHand hand)
+    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location)
     {
         return InteractionResult.PASS;
     }
@@ -110,28 +113,30 @@ public class RopeKnot extends LeashFenceKnotEntity implements Leashable
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound)
+    protected void addAdditionalSaveData(ValueOutput output)
     {
-        this.writeLeashData(compound, this.leashData);
+        super.addAdditionalSaveData(output);
+        this.writeLeashData(output, this.leashData);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound)
+    protected void readAdditionalSaveData(ValueInput input)
     {
-        this.leashData = this.readLeashData(compound);
+        super.readAdditionalSaveData(input);
+        this.readLeashData(input);
     }
 
     @Override
     public void remove(Entity.RemovalReason reason)
     {
-        if (!this.level().isClientSide && reason.shouldDestroy() && this.isLeashed())
-            this.dropLeash(true, false);
+        if (this.level() instanceof ServerLevel && reason.shouldDestroy() && this.isLeashed())
+            this.dropLeash();
 
         super.remove(reason);
     }
 
     @Override
-    public void elasticRangeLeashBehaviour(Entity leashHolder, float distance)
+    public void onElasticLeashPull()
     {
         // no-op
     }
