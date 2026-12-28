@@ -57,7 +57,7 @@ public class TFCTropicalFish extends TropicalFish implements AquaticMob
     @Override
     public boolean canSpawnIn(Fluid fluid)
     {
-        return fluid.isSame(TFCFluids.SALT_WATER.getSource());
+        return fluid == TFCFluids.SALT_WATER.getSource();
     }
 
     @Override
