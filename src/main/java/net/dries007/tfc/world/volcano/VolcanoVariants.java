@@ -313,7 +313,7 @@ public class VolcanoVariants
                     // We swap out the fluid for a variant inspired by Kawah Ijen
                     // Need to use the same hash as the feature placement to make sure things line up
                     final double featurePlacementHash = Helpers.hashDouble(cell.noise(), 3199);
-                    final BlockState fluid = featurePlacementHash < 0.83 ? Fluids.WATER.getSource().createLegacyBlock() : TFCFluids.SPRING_WATER.getSource().createLegacyBlock();
+                    final BlockState fluid = featurePlacementHash < 0.83 ? Fluids.WATER.getSource().createLegacyBlock() : TFCFluids.SPRING_WATER.createSourceBlock();
                     buildNormalSurfaceWithStrata(context, unerodedHeight, preVolcanicHeight, Math.max(landHeight, Math.min(oceanFloorHeight, context.getSeaLevel())), waterHeight, noise, seed, SurfaceStates.VOLCANIC_TOP_GRASS_TO_TUFF_GRAVEL, SurfaceStates.VOLCANIC_MID_DIRT_TO_TUFF_GRAVEL, fluid);
                 }
                 return true;
