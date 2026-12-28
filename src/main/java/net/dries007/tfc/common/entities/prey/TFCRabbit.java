@@ -81,7 +81,7 @@ public class TFCRabbit extends Rabbit implements MammalProperties
     }
 
     @Override
-    protected void customServerAiStep(ServerLevel level)
+    public void customServerAiStep(ServerLevel level)
     {
         super.customServerAiStep(level);
         if (moreCarrotTicks > 0)
