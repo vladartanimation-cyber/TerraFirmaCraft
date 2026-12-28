@@ -55,7 +55,6 @@ public class PackPredatorAi
         list.add(MemoryModuleType.TEMPTING_PLAYER);
         list.add(MemoryModuleType.IS_PANICKING);
         list.add(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS);
-        list.add(MemoryModuleType.IS_TEMPTED);
         return ImmutableList.copyOf(list);
     });
 
@@ -78,7 +77,7 @@ public class PackPredatorAi
             ActivityData.create(TFCBrain.HUNT.get(), 10, ImmutableList.of(
                 PredatorBehaviors.becomePassiveIf(p -> p.getHealth() < 5f || isAlphaPassive(p), 200),
                 PredatorBehaviors.becomePassiveIf(p -> p.getBrain().hasMemoryValue(MemoryModuleType.TEMPTING_PLAYER), 400),
-                StartAttacking.create(PackPredatorAi::getAttackTarget),
+                StartAttacking.create((level, mob) -> getAttackTarget(mob)),
                 SetLookTarget.create(8.0F, UniformInt.of(30, 60)),
                 PredatorBehaviors.findNewHome(),
                 PredatorBehaviors.listenToAlpha(),
@@ -93,7 +92,7 @@ public class PackPredatorAi
                 PredatorAi.createIdleMovementBehaviors()
             ), MemoryModuleType.PACIFIED),
             ActivityData.create(Activity.REST, 10, ImmutableList.of(
-                StartAttacking.create(PredatorAi::getDisturbedAttackTarget),
+                StartAttacking.create((level, mob) -> PredatorAi.getDisturbedAttackTarget(mob)),
                 PredatorBehaviors.findNewHome(),
                 StrollToPoi.create(MemoryModuleType.HOME, 1.2F, 5, PredatorAi.MAX_WANDER_DISTANCE),
                 PredatorBehaviors.startSleeping(),

@@ -65,7 +65,7 @@ public class AmphibiousPredatorAi
             )),
             ActivityData.create(TFCBrain.HUNT.get(), ImmutableList.of(
                 Pair.of(0, PredatorBehaviors.becomePassiveIf(p -> p.getHealth() < 5f, 200)),
-                Pair.of(1, StartAttacking.create((level, predator) -> getAttackTarget(predator))),
+                Pair.of(1, StartAttacking.create((level, mob) -> getAttackTarget(mob))),
                 Pair.of(2, SetLookTarget.create(8.0F, UniformInt.of(30, 60))),
                 Pair.of(3, TryFindLiquid.create(6, 1F, FluidTags.WATER)),
                 Pair.of(5, RandomStroll.swim(1.0F)),
@@ -81,7 +81,7 @@ public class AmphibiousPredatorAi
                 createIdleMovementBehaviors()
             ), MemoryModuleType.PACIFIED),
             ActivityData.create(Activity.REST, 10, ImmutableList.of(
-                StartAttacking.create((level, predator) -> getDisturbedAttackTarget(predator)),
+                StartAttacking.create((level, mob) -> getDisturbedAttackTarget(mob)),
                 PredatorBehaviors.findNewHome(),
                 StrollToPoi.create(MemoryModuleType.HOME, 1.2F, 5, MAX_WANDER_DISTANCE),
                 PredatorBehaviors.startSleeping(),

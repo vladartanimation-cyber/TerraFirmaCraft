@@ -14,7 +14,7 @@ import net.minecraft.world.entity.ai.ActivityData;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.util.TimeUtil;
 import net.minecraft.util.valueproviders.UniformInt;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.AnimalPanic;
@@ -22,6 +22,7 @@ import net.minecraft.world.entity.ai.behavior.BabyFollowAdult;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.ai.behavior.DoNothing;
 import net.minecraft.world.entity.ai.behavior.EraseMemoryIf;
+import net.minecraft.world.entity.ai.behavior.BehaviorControl;
 import net.minecraft.world.entity.ai.behavior.LookAtTargetSink;
 import net.minecraft.world.entity.ai.behavior.MoveToTargetSink;
 import net.minecraft.world.entity.ai.behavior.RandomStroll;
@@ -62,19 +63,19 @@ public class PreyAi
     private static List<ActivityData<Prey>> createActivities(Prey prey)
     {
         return ImmutableList.of(
-            ActivityData.create(Activity.CORE, 0, ImmutableList.of(
+            ActivityData.create(Activity.CORE, 0, ImmutableList.<BehaviorControl<? super Prey>>of(
                 new Swim(0.7F),
                 new AnimalPanic<>(2.0F),
                 new LookAtTargetSink(45, 90),
                 new MoveToTargetSink()
             )),
-            ActivityData.create(Activity.IDLE, 0, ImmutableList.of(
-                SetLookTarget.create(EntityType.PLAYER, 6.0F, UniformInt.of(30, 60)),
+            ActivityData.create(Activity.IDLE, 0, ImmutableList.<BehaviorControl<? super Prey>>of(
+                SetLookTarget.create(Player.class, 6.0F, UniformInt.of(30, 60)),
                 AvoidPredatorAndRammersBehavior.create(false),
                 BabyFollowAdult.create(UniformInt.of(5, 16), 1.25F),
                 createIdleMovementBehaviors()
             )),
-            ActivityData.create(Activity.AVOID, 10, ImmutableList.of(
+            ActivityData.create(Activity.AVOID, 10, ImmutableList.<BehaviorControl<? super Prey>>of(
                 SetWalkTargetAwayFrom.entity(MemoryModuleType.AVOID_TARGET, 1.1F, 15, false),
                 createIdleMovementBehaviors(),
                 SetLookTarget.create(8.0F, UniformInt.of(30, 60)),
