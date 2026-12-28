@@ -7,11 +7,12 @@
 package net.dries007.tfc.common.entities.prey;
 
 import java.util.Optional;
-import com.mojang.serialization.Dynamic;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -62,16 +63,10 @@ public class TFCFrog extends Frog implements Temptable, BrainAnimalBehavior
     }
 
     @Override
-    protected Brain.Provider<Frog> brainProvider()
-    {
-        return Brain.provider(MEMORY_TYPES, TFCFrogAi.SENSOR_TYPES);
-    }
-
-    @Override
     @SuppressWarnings("unchecked")
-    protected Brain<?> makeBrain(Dynamic<?> dynamic)
+    protected Brain<Frog> makeBrain(Brain.Packed packedBrain)
     {
-        return TFCFrogAi.makeBrain((Brain<? extends Frog>) super.makeBrain(dynamic));
+        return (Brain<Frog>) TFCFrogAi.makeBrain((Brain<TFCFrog>) super.makeBrain(packedBrain));
     }
 
     @Override
@@ -83,17 +78,17 @@ public class TFCFrog extends Frog implements Temptable, BrainAnimalBehavior
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag)
+    protected void readAdditionalSaveData(ValueInput tag)
     {
         super.readAdditionalSaveData(tag);
-        setFamiliarity(tag.getFloat("familiarity"));
-        setIsMale(tag.getBoolean("male"));
-        lastMated = tag.getLong("lastMated");
-        nextFeedTime = tag.getLong("nextFeed");
+        setFamiliarity(tag.getFloatOr("familiarity", 0f));
+        setIsMale(tag.getBooleanOr("male", true));
+        lastMated = tag.getLongOr("lastMated", Long.MIN_VALUE);
+        nextFeedTime = tag.getLongOr("nextFeed", Long.MIN_VALUE);
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag)
+    protected void addAdditionalSaveData(ValueOutput tag)
     {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("male", isMale());
@@ -161,7 +156,7 @@ public class TFCFrog extends Frog implements Temptable, BrainAnimalBehavior
         final ChunkData data = ChunkData.get(level, pos);
         final float temp = data.getAverageSeaLevelTemp(pos);
 
-        setVariant(BuiltInRegistries.FROG_VARIANT.getHolderOrThrow(temp < 0 ? FrogVariant.COLD : temp > 18 ? FrogVariant.WARM : FrogVariant.TEMPERATE));
+        setVariant(BuiltInRegistries.FROG_VARIANT.getOrThrow(temp < 0 ? FrogVariant.COLD : temp > 18 ? FrogVariant.WARM : FrogVariant.TEMPERATE));
         setIsMale(random.nextBoolean());
         return spawnData;
     }
@@ -172,7 +167,7 @@ public class TFCFrog extends Frog implements Temptable, BrainAnimalBehavior
     {
         if (mob == this)
         {
-            TFCFrog frog = TFCEntities.FROG.get().create(level);
+            TFCFrog frog = TFCEntities.FROG.get().create(level, EntitySpawnReason.BREEDING);
             if (frog != null)
             {
                 frog.getBrain().setMemory(MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS, UniformInt.of(100, 140).sample(random));
@@ -204,7 +199,7 @@ public class TFCFrog extends Frog implements Temptable, BrainAnimalBehavior
         final ItemStack held = player.getItemInHand(hand);
         if (isFood(held))
         {
-            if (!level().isClientSide)
+            if (!level().isClientSide())
             {
                 final long ticks = Calendars.SERVER.getTicks();
                 if (ticks > nextFeedTime)
@@ -215,7 +210,7 @@ public class TFCFrog extends Frog implements Temptable, BrainAnimalBehavior
                     playSound(SoundEvents.FROG_EAT);
                 }
             }
-            return InteractionResult.sidedSuccess(level().isClientSide);
+            return level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
         }
         return super.mobInteract(player, hand);
     }
