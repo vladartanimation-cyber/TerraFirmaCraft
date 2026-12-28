@@ -9,6 +9,7 @@ package net.dries007.tfc.common.entities.aquatic;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
@@ -32,10 +33,10 @@ public class TFCDolphin extends Dolphin implements AquaticMob
     }
 
     @Override
-    public boolean doHurtTarget(Entity target)
+    public boolean doHurtTarget(ServerLevel level, Entity target)
     {
-        final boolean hurt = super.doHurtTarget(target);
-        level().broadcastEntityEvent(this, (byte) 4);
+        final boolean hurt = super.doHurtTarget(level, target);
+        level.broadcastEntityEvent(this, (byte) 4);
         return hurt;
     }
 
@@ -68,7 +69,7 @@ public class TFCDolphin extends Dolphin implements AquaticMob
         goalSelector.addGoal(5, new DolphinJumpGoal(this, 10));
         goalSelector.addGoal(8, new FollowBoatGoal(this));
 
-        targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 1000, true, false, e -> Helpers.isEntity(e, TFCTags.Entities.HUNTED_BY_OCEAN_PREDATORS)));
+        targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 1000, true, false, (target, serverLevel) -> Helpers.isEntity(target, TFCTags.Entities.HUNTED_BY_OCEAN_PREDATORS)));
     }
 
     @Override
