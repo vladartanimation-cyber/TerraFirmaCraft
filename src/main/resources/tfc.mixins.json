@@ -50,6 +50,7 @@
     "accessor.PoiSectionAccessor",
     "accessor.RecipeManagerAccessor",
     "accessor.SectionStorageAccessor",
+    "accessor.SquidAccessor",
     "accessor.StructureTemplateAccessor"
   ],
   "client": [
