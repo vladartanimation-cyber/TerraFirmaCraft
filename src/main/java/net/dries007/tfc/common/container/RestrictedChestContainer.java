@@ -51,7 +51,7 @@ public class RestrictedChestContainer extends ChestMenu
         {
             for (int col = 0; col < 9; ++col)
             {
-                this.addSlot(new RestrictedSlot(container, col + row * 9, 8 + col * 18, 18 + row * 18));
+                this.addSlot(new RestrictedSlot(container, col + row * 9, 8 + col * 18, 18 + row * 18, Slot.Section.CONTAINER));
             }
         }
 
@@ -61,13 +61,13 @@ public class RestrictedChestContainer extends ChestMenu
         {
             for (int col = 0; col < 9; ++col)
             {
-                this.addSlot(new Slot(inv, col + row * 9 + 9, 8 + col * 18, 103 + row * 18 + yOffset));
+                this.addSlot(new Slot(inv, col + row * 9 + 9, 8 + col * 18, 103 + row * 18 + yOffset, Slot.Section.INVENTORY));
             }
         }
 
         for (int col = 0; col < 9; ++col)
         {
-            this.addSlot(new Slot(inv, col, 8 + col * 18, 161 + yOffset));
+            this.addSlot(new Slot(inv, col, 8 + col * 18, 161 + yOffset, Slot.Section.HOTBAR));
         }
     }
 
@@ -94,9 +94,9 @@ public class RestrictedChestContainer extends ChestMenu
 
     private static class RestrictedSlot extends Slot
     {
-        public RestrictedSlot(Container container, int slot, int x, int y)
+        public RestrictedSlot(Container container, int slot, int x, int y, Slot.Section section)
         {
-            super(container, slot, x, y);
+            super(container, slot, x, y, section);
         }
 
         @Override
