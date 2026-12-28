@@ -87,7 +87,6 @@ public class ThrownJavelin extends AbstractArrow
         boolean hitSuccessfully = false;
         if (level instanceof ServerLevel server)
         {
-            dmg = EnchantmentHelper.modifyDamage(server, this.getWeaponItem(), entity, src, dmg);
             hitSuccessfully = entity.hurtServer(server, src, dmg);
         }
         else
@@ -95,7 +94,6 @@ public class ThrownJavelin extends AbstractArrow
             hitSuccessfully = entity.hurtClient(src);
         }
 
-        this.dealtDamage = true;
         if (hitSuccessfully)
         {
             if (entity.getType() == BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("enderman")))
