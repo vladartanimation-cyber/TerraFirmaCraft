@@ -6,7 +6,6 @@
 
 package net.dries007.tfc.common.entities.prey;
 
-import com.mojang.serialization.Dynamic;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AnimationState;
@@ -42,21 +41,15 @@ public class Prey extends WildAnimal
     }
 
     @Override
-    protected Brain.Provider<? extends Prey> brainProvider()
+    protected Brain<Prey> makeBrain(Brain.Packed packedBrain)
     {
-        return Brain.provider(PreyAi.MEMORY_TYPES, PreyAi.SENSOR_TYPES);
+        return PreyAi.provider().makeBrain(this, packedBrain);
     }
 
     @Override
-    protected Brain<?> makeBrain(Dynamic<?> dynamic)
+    protected void customServerAiStep(ServerLevel level)
     {
-        return PreyAi.makeBrain(brainProvider().makeBrain(dynamic));
-    }
-
-    @Override
-    protected void customServerAiStep()
-    {
-        getBrain().tick((ServerLevel) level(), this);
+        getBrain().tick(level, this);
         PreyAi.updateActivity(this);
     }
 
@@ -68,27 +61,20 @@ public class Prey extends WildAnimal
     }
 
     @Override
-    public boolean hurt(DamageSource src, float amount)
+    public boolean hurtServer(ServerLevel level, DamageSource src, float amount)
     {
-        final boolean hurt = super.hurt(src, amount);
-        if (this.level().isClientSide)
+        final boolean hurt = super.hurtServer(level, src, amount);
+        if (hurt && src.getEntity() instanceof LivingEntity living)
         {
-            return false;
+            PreyAi.wasHurtBy(this, living);
         }
-        else
-        {
-            if (hurt && src.getEntity() instanceof LivingEntity living)
-            {
-                PreyAi.wasHurtBy(this, living);
-            }
-            return hurt;
-        }
+        return hurt;
     }
 
     @Override
     public void tick()
     {
-        if (level().isClientSide)
+        if (level().isClientSide())
         {
             EntityHelpers.startOrStop(walkingAnimation, EntityHelpers.isMovingOnLand(this), tickCount);
         }

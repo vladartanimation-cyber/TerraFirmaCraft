@@ -9,7 +9,8 @@ package net.dries007.tfc.common.entities.ai.prey;
 import com.google.common.collect.ImmutableMap;
 import java.util.Optional;
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableSet;
+import java.util.List;
+import net.minecraft.world.entity.ai.ActivityData;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.util.TimeUtil;
 import net.minecraft.util.valueproviders.UniformInt;
@@ -53,53 +54,32 @@ public class PreyAi
         MemoryModuleType.IS_PANICKING
     );
 
-    public static Brain<?> makeBrain(Brain<? extends Prey> brain)
+    public static Brain.Provider<Prey> provider()
     {
-        initCoreActivity(brain);
-        initIdleActivity(brain);
-        initRetreatActivity(brain);
-
-        brain.setCoreActivities(ImmutableSet.of(Activity.CORE));
-        brain.setDefaultActivity(Activity.IDLE);
-        brain.useDefaultActivity();
-
-        return brain;
+        return Brain.provider(MEMORY_TYPES, SENSOR_TYPES, PreyAi::createActivities);
     }
 
-    public static void initCoreActivity(Brain<? extends Prey> brain)
+    private static List<ActivityData<Prey>> createActivities(Prey prey)
     {
-        brain.addActivity(Activity.CORE, 0, ImmutableList.of(
-            new Swim(0.7F), // float in water
-            new AnimalPanic<>(2.0F), // if memory of being hit, runs away
-            new LookAtTargetSink(45, 90), // if memory of look target, looks at that
-            new MoveToTargetSink() // tries to walk to its internal walk target. This could just be a random block.
-        ));
-    }
-
-    public static void initIdleActivity(Brain<? extends Prey> brain)
-    {
-        brain.addActivity(Activity.IDLE, ImmutableList.of(
-            Pair.of(0, SetLookTarget.create(EntityType.PLAYER, 6.0F, UniformInt.of(30, 60))), // looks at player, but its only try it every so often -- "Run Sometimes"
-            Pair.of(1, AvoidPredatorAndRammersBehavior.create(false)),
-            Pair.of(2, BabyFollowAdult.create(UniformInt.of(5, 16), 1.25F)), // babies follow any random adult around
-            Pair.of(3, createIdleMovementBehaviors())
-        ));
-    }
-
-    /**
-     * Focuses on retreating from the avoiding target.
-     * What the name "addActivityAndRemoveMemoryWhenStopped" does not say is that the erased memory is REQUIRED to start this activity
-     * In other words, this is triggered automatically by updateActivity if AVOID_TARGET is present.
-     */
-    public static void initRetreatActivity(Brain<? extends Prey> brain)
-    {
-        brain.addActivityAndRemoveMemoryWhenStopped(Activity.AVOID, 10, ImmutableList.of(
-            SetWalkTargetAwayFrom.entity(MemoryModuleType.AVOID_TARGET, 1.1F, 15, false),
-            createIdleMovementBehaviors(),
-            SetLookTarget.create(8.0F, UniformInt.of(30, 60)),
-            EraseMemoryIf.create(PreyAi::wantsToStopFleeing, MemoryModuleType.AVOID_TARGET) // essentially ends the activity
-            ),
-            MemoryModuleType.AVOID_TARGET
+        return ImmutableList.of(
+            ActivityData.create(Activity.CORE, 0, ImmutableList.of(
+                new Swim(0.7F),
+                new AnimalPanic<>(2.0F),
+                new LookAtTargetSink(45, 90),
+                new MoveToTargetSink()
+            )),
+            ActivityData.create(Activity.IDLE, 0, ImmutableList.of(
+                SetLookTarget.create(EntityType.PLAYER, 6.0F, UniformInt.of(30, 60)),
+                AvoidPredatorAndRammersBehavior.create(false),
+                BabyFollowAdult.create(UniformInt.of(5, 16), 1.25F),
+                createIdleMovementBehaviors()
+            )),
+            ActivityData.create(Activity.AVOID, 10, ImmutableList.of(
+                SetWalkTargetAwayFrom.entity(MemoryModuleType.AVOID_TARGET, 1.1F, 15, false),
+                createIdleMovementBehaviors(),
+                SetLookTarget.create(8.0F, UniformInt.of(30, 60)),
+                EraseMemoryIf.create(PreyAi::wantsToStopFleeing, MemoryModuleType.AVOID_TARGET)
+            ), MemoryModuleType.AVOID_TARGET)
         );
     }
 

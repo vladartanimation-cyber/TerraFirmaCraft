@@ -8,7 +8,6 @@ package net.dries007.tfc.common.entities.prey;
 
 import java.util.function.Supplier;
 import com.google.common.collect.ImmutableList;
-import com.mojang.serialization.Dynamic;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
@@ -87,21 +86,15 @@ public class RammingPrey extends WildAnimal
     }
 
     @Override
-    protected Brain.Provider<? extends RammingPrey> brainProvider()
+    protected Brain<RammingPrey> makeBrain(Brain.Packed packedBrain)
     {
-        return Brain.provider(RammingPrey.MEMORY_TYPES, RammingPrey.SENSOR_TYPES);
+        return RammingPreyAi.provider().makeBrain(this, packedBrain);
     }
 
     @Override
-    protected Brain<?> makeBrain(Dynamic<?> dynamic)
+    protected void customServerAiStep(ServerLevel level)
     {
-        return RammingPreyAi.makeBrain(brainProvider().makeBrain(dynamic));
-    }
-
-    @Override
-    protected void customServerAiStep()
-    {
-        getBrain().tick((ServerLevel) level(), this);
+        getBrain().tick(level, this);
         RammingPreyAi.updateActivity(this);
     }
 
@@ -113,10 +106,10 @@ public class RammingPrey extends WildAnimal
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount)
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount)
     {
-        boolean hurt = super.hurt(source, amount);
-        if (!level().isClientSide && isAlive())
+        final boolean hurt = super.hurtServer(level, source, amount);
+        if (hurt && isAlive())
         {
             brain.eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
         }
@@ -126,7 +119,7 @@ public class RammingPrey extends WildAnimal
     @Override
     public void tick()
     {
-        if (level().isClientSide)
+        if (level().isClientSide())
         {
             EntityHelpers.startOrStop(walkingAnimation, EntityHelpers.isMovingOnLand(this), tickCount);
         }
@@ -166,7 +159,7 @@ public class RammingPrey extends WildAnimal
             this.telegraphAttackTick = 0;
         }
 
-        this.telegraphAttackTick = Mth.clamp(this.telegraphAttackTick, 0, 20);
+        this.telegraphAttackTick = Math.clamp(this.telegraphAttackTick, 0, 20);
         super.aiStep();
     }
 
