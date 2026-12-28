@@ -139,7 +139,7 @@ public class BellowsBlockEntity extends TFCBlockEntity
         final CrankshaftBlockEntity entity = getCrankBlockEntity();
         if (entity != null)
         {
-            return Mth.clamp(MIN_EXTENSION + entity.getExtensionLength(partialTick), MIN_EXTENSION, MAX_EXTENSION);
+            return Math.clamp(MIN_EXTENSION + entity.getExtensionLength(partialTick), MIN_EXTENSION, MAX_EXTENSION);
         }
 
         // Otherwise, we fall back to the last pushed time, indicating the player is controlling this block
@@ -170,14 +170,14 @@ public class BellowsBlockEntity extends TFCBlockEntity
         doPush();
 
         // Return success in both cases because we want the player's arm to swing, because they 'tried'
-        return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+        return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
     }
 
     private void doPush()
     {
         assert level != null;
 
-        if (level.isClientSide)
+        if (level.isClientSide())
         {
             // Run the effects on server just after we successfully push, as this will reset the lastPushed and justPushed flags
             // Those will be synced to client, and as soon as it receives them, it will run afterPush() through it's tick() method

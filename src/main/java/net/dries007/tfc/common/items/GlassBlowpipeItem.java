@@ -188,7 +188,7 @@ public class GlassBlowpipeItem extends BlowpipeItem
                 {
                     final boolean broken = consumeBlowpipe(player, player.getUsedItemHand(), stack);
                     Helpers.giveItemToPlayer(player, recipe.getResultItem(level.registryAccess()).copy());
-                    level.playSound(null, player.blockPosition(), broken ? SoundEvents.ITEM_BREAK : SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1f, 1f);
+                    level.playSound(null, player.blockPosition(), broken ? SoundEvents.ITEM_BREAK.value() : SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1f, 1f);
                 }
             }
             player.awardStat(Stats.ITEM_USED.get(stack.getItem()));

@@ -49,7 +49,7 @@ public class PlacedItemBlockEntity extends InventoryBlockEntity<InventoryItemHan
             level.setBlockAndUpdate(pos, TFCBlocks.PIT_KILN.get().defaultBlockState().setValue(PitKilnBlock.STAGE, stage));
             placedItem.setRemoved();
             // Play placement sound
-            level.playSound(null, pos, SoundEvents.GRASS_PLACE, SoundSource.BLOCKS, 0.5f, 1.0f);
+            level.playSound(null, pos, SoundEvents.GRASS.placeSound().orElseThrow().value(), SoundSource.BLOCKS, 0.5f, 1.0f);
             // Copy TE data
             level.getBlockEntity(pos, TFCBlockEntities.PIT_KILN.get()).ifPresent(pitKiln -> {
                 // Copy inventory
