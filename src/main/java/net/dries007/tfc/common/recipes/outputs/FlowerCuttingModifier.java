@@ -7,6 +7,7 @@
 package net.dries007.tfc.common.recipes.outputs;
 
 import java.util.List;
+import java.util.stream.StreamSupport;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.BlockTags;
@@ -42,7 +43,7 @@ public enum FlowerCuttingModifier implements ItemStackModifier
             return List.of(input);
         }
         // Cuttings are only ever obtained with a plant attached, from shearing a flower, so display one cutting per flower
-        return BuiltInRegistries.BLOCK.getTagOrEmpty(BlockTags.FLOWERS).stream()
+        return StreamSupport.stream(BuiltInRegistries.BLOCK.getTagOrEmpty(BlockTags.FLOWERS).spliterator(), false)
             .map(Holder::value)
             .filter(block -> block instanceof PlantBlock)
             .map(block -> FlowerCuttingItem.of(new ItemStack(block)))

@@ -8,6 +8,7 @@ package net.dries007.tfc.common.recipes;
 
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.List;
 import java.util.Collections;
 import java.util.function.BiPredicate;
 import java.util.function.Supplier;
