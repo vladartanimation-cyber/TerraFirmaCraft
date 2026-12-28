@@ -9,6 +9,10 @@ package net.dries007.tfc.common.blocks.devices;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -17,7 +21,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
@@ -121,21 +125,20 @@ public class SluiceBlock extends DeviceBlock implements EntityBlockExtension
     }
 
     @Override
-    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity)
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise)
     {
         // 1.13 water physics causes items to fly everywhere, we need them to get 'caught' on the sluice
         if (state.getValue(UPPER) && entity instanceof ItemEntity item)
         {
             item.setDeltaMovement(0D, 0D, 0D);
         }
-        super.entityInside(state, level, pos, entity);
+        super.entityInside(state, level, pos, entity, effectApplier, isPrecise);
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving)
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston)
     {
-        if (!level.isClientSide)
-        {
+                {
             final BlockPos fluidPos = getFluidOutputPos(state, pos);
             final BlockState originalState = level.getBlockState(fluidPos);
             final FluidState fluid = originalState.getFluidState();
@@ -150,11 +153,11 @@ public class SluiceBlock extends DeviceBlock implements EntityBlockExtension
                 }
             }
         }
-        super.onRemove(state, level, pos, newState, isMoving);
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction direction, BlockState facingState, LevelAccessor level, BlockPos pos, BlockPos facingPos)
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction, BlockPos facingPos, BlockState facingState, RandomSource random)
     {
         Direction facing = state.getValue(FACING);
         if (!state.getValue(UPPER) && direction == facing.getOpposite() && !Helpers.isBlock(facingState, this))
@@ -169,7 +172,7 @@ public class SluiceBlock extends DeviceBlock implements EntityBlockExtension
     }
 
     @Override
-    public void wasExploded(Level level, BlockPos pos, Explosion explosion)
+    public void wasExploded(ServerLevel level, BlockPos pos, Explosion explosion)
     {
         final BlockState state = level.getBlockState(pos);
         if (state.hasProperty(FACING))
