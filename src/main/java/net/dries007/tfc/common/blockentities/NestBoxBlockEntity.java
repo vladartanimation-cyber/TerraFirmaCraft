@@ -80,7 +80,7 @@ public class NestBoxBlockEntity extends TickableInventoryBlockEntity<InventoryIt
                 if (egg != null && egg.canHatch(stack))
                 {
                     egg.hatch(level).ifPresent(entity -> {
-                        entity.moveTo(pos, 0f, 0f);
+                        entity.setPos(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D);
                         level.addFreshEntity(entity);
                     });
                     nest.inventory.setStackInSlot(slot, ItemStack.EMPTY);
