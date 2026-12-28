@@ -7,7 +7,6 @@
 package net.dries007.tfc.common.blocks.plant;
 
 import java.util.function.Supplier;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -120,12 +119,6 @@ public class TopPlantBlock extends GrowingPlantHeadBlock implements IForgeBlockE
     protected Block getBodyBlock()
     {
         return bodyBlock.get();
-    }
-
-    @Override
-    protected MapCodec<? extends GrowingPlantHeadBlock> codec()
-    {
-        return fakeBlockCodec();
     }
 
     @Override
