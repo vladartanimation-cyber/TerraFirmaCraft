@@ -8,8 +8,8 @@ package net.dries007.tfc.common.blockentities.rotation;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -198,23 +198,23 @@ public class WaterWheelBlockEntity extends TickableBlockEntity implements Rotati
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        super.saveAdditional(tag, provider);
-        node.rotation().saveToTag(tag);
-        tag.putBoolean("invalid", invalid);
-        tag.putFloat("targetSpeed", targetSpeed);
-        tag.putBoolean("obstructed", obstructed);
+        super.saveAdditional(output);
+        node.rotation().saveToTag(output);
+        output.putBoolean("invalid", invalid);
+        output.putFloat("targetSpeed", targetSpeed);
+        output.putBoolean("obstructed", obstructed);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        super.loadAdditional(tag, provider);
-        node.rotation().loadFromTag(tag);
-        invalid = tag.getBoolean("invalid");
-        targetSpeed = tag.getFloat("targetSpeed");
-        obstructed = tag.getBoolean("obstructed");
+        super.loadAdditional(input);
+        node.rotation().loadFromTag(input);
+        invalid = input.getBooleanOr("invalid", false);
+        targetSpeed = input.getFloatOr("targetSpeed", 0f);
+        obstructed = input.getBooleanOr("obstructed", false);
     }
 
     @Override

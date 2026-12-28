@@ -7,8 +7,8 @@
 package net.dries007.tfc.common.blockentities;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -87,17 +87,17 @@ public class AnemometerBlockEntity extends TickableBlockEntity
     }
 
     @Override
-    public void saveAdditional(CompoundTag tag, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        super.saveAdditional(tag, provider);
-        tag.putFloat("actualSpeed", actualSpeed);
+        super.saveAdditional(output);
+        output.putFloat("actualSpeed", actualSpeed);
     }
 
     @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        super.loadAdditional(tag, provider);
-        actualSpeed = tag.getFloat("actualSpeed");
+        super.loadAdditional(input);
+        actualSpeed = input.getFloatOr("actualSpeed", 0f);
         needsUpdate = true;
     }
 

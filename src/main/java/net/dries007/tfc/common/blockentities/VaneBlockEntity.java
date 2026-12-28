@@ -7,8 +7,8 @@
 package net.dries007.tfc.common.blockentities;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -80,7 +80,7 @@ public class VaneBlockEntity extends TickableBlockEntity
         }
         else
         {
-            float rand = (level.random.nextFloat() - 0.5f);
+            float rand = (level.getRandom().nextFloat() - 0.5f);
             if (Math.abs(rand) < 0.3)
             {
                 rand = rand < 0 ? -0.3f : 0.3f;
@@ -107,19 +107,19 @@ public class VaneBlockEntity extends TickableBlockEntity
     }
 
     @Override
-    public void saveAdditional(CompoundTag tag, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        super.saveAdditional(tag, provider);
-        tag.putFloat("targetAngle", targetAngle);
-        tag.putFloat("angle", angle);
+        super.saveAdditional(output);
+        output.putFloat("targetAngle", targetAngle);
+        output.putFloat("angle", angle);
     }
 
     @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        super.loadAdditional(tag, provider);
-        targetAngle = tag.getFloat("targetAngle");
-        angle = tag.getFloat("angle");
+        super.loadAdditional(input);
+        targetAngle = input.getFloatOr("targetAngle", 0f);
+        angle = input.getFloatOr("angle", 0f);
         needsUpdate = true;
     }
 }
