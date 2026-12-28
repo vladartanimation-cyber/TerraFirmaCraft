@@ -9,6 +9,8 @@ package net.dries007.tfc.common.entities.ai.prey;
 import java.util.List;
 
 import com.google.common.collect.ImmutableList;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.ai.ActivityData;
@@ -16,6 +18,7 @@ import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.AnimalPanic;
 import net.minecraft.world.entity.ai.behavior.BabyFollowAdult;
 import net.minecraft.world.entity.ai.behavior.BehaviorControl;
+import net.minecraft.world.entity.ai.behavior.EraseMemoryIf;
 import net.minecraft.world.entity.ai.behavior.LookAtTargetSink;
 import net.minecraft.world.entity.ai.behavior.MoveToTargetSink;
 import net.minecraft.world.entity.ai.behavior.SetWalkTargetAwayFrom;
@@ -68,9 +71,15 @@ public class PestAi
             ActivityData.create(Activity.AVOID, 10, ImmutableList.<BehaviorControl<? super Pest>>of(
                 SetWalkTargetAwayFrom.entity(MemoryModuleType.AVOID_TARGET, 1.1F, 15, false),
                 PreyAi.createIdleMovementBehaviors(),
-                SetLookTarget.create(8.0F, UniformInt.of(30, 60))
+                SetLookTarget.create(8.0F, UniformInt.of(30, 60)),
+                EraseMemoryIf.create(PreyAi::wantsToStopFleeing, MemoryModuleType.AVOID_TARGET)
             ), MemoryModuleType.AVOID_TARGET)
         );
+    }
+
+    public static void setSmelledPos(Pest pest, BlockPos pos)
+    {
+        pest.getBrain().setMemory(TFCBrain.SMELLY_POS.get(), GlobalPos.of(pest.level().dimension(), pos));
     }
 
     public static void updateActivity(Pest pest)
