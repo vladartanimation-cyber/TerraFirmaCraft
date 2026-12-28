@@ -133,59 +133,6 @@ public class PredatorAi
         predator.setAggressive(brain.hasMemoryValue(MemoryModuleType.ATTACK_TARGET));
     }
 
-    public static void initCoreActivity(Brain<? extends Predator> brain)
-    {
-        brain.addActivity(Activity.CORE, 0, ImmutableList.of(
-            new AggressiveSwim(0.8F),
-            new LookAtTargetSink(45, 90),
-            new MoveToTargetSinkIfNotSleeping(),
-            new CountDownCooldownTicks(TFCBrain.WAKEUP_TICKS.get())
-        ));
-    }
-
-    public static void initHuntActivity(Brain<? extends Predator> brain)
-    {
-        brain.addActivity(TFCBrain.HUNT.get(), 10, ImmutableList.of(
-            PredatorBehaviors.becomePassiveIf(p -> p.getHealth() < 5f, 200),
-            StartAttacking.create(PredatorAi::getAttackTarget),
-            SetLookTarget.create(8.0F, UniformInt.of(30, 60)),
-            BabyFollowAdult.create(UniformInt.of(5, 16), 1.25F), // babies follow any random adult around
-            createIdleMovementBehaviors(),
-            PredatorBehaviors.tickScheduleAndWake()
-        ));
-    }
-
-    public static void initRetreatActivity(Brain<? extends Predator> brain)
-    {
-        brain.addActivityAndRemoveMemoryWhenStopped(Activity.AVOID, 10, ImmutableList.of(
-            BehaviorBuilder.triggerIf(PredatorAi::hasNearbyAttacker, SetWalkTargetAwayFrom.entity(MemoryModuleType.HURT_BY_ENTITY, 1.2f, 16, true)),
-            StrollToPoi.create(MemoryModuleType.HOME, 1.2f, 5, MAX_WANDER_DISTANCE),
-            createIdleMovementBehaviors()
-        ), MemoryModuleType.PACIFIED);
-    }
-
-    public static void initRestActivity(Brain<? extends Predator> brain)
-    {
-        brain.addActivity(Activity.REST, 10, ImmutableList.of(
-            StartAttacking.create(PredatorAi::getDisturbedAttackTarget),
-            PredatorBehaviors.findNewHome(),
-            StrollToPoi.create(MemoryModuleType.HOME, 1.2F, 5, MAX_WANDER_DISTANCE),
-            PredatorBehaviors.startSleeping(),
-            PredatorBehaviors.tickScheduleAndWake(),
-            PredatorBehaviors.wakeFromDisturbance()
-        ));
-    }
-
-    public static void initFightActivity(Brain<? extends Predator> brain)
-    {
-        brain.addActivityAndRemoveMemoryWhenStopped(Activity.FIGHT, 10, ImmutableList.of(
-            PredatorBehaviors.becomePassiveIf(p -> p.getHealth() < 5f, 200),
-            SetWalkTargetFromAttackTargetIfTargetOutOfReach.create(1.15F),
-            MeleeAttack.create(40),
-            PredatorBehaviors.stopAttackingIfTooFarFromHome()
-        ), MemoryModuleType.ATTACK_TARGET);
-    }
-
     public static RunOne<Predator> createIdleMovementBehaviors()
     {
         return new RunOne<>(ImmutableList.of(
