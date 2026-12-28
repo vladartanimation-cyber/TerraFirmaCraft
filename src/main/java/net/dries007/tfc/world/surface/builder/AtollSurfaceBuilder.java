@@ -84,7 +84,7 @@ public class AtollSurfaceBuilder implements SurfaceBuilder
                 // Important that the easing threshold matches the beachDist variable in the atoll shape function
                 if (CenteredFeatureNoise.getAtollIntegrity(cell) >= 1 && easing > 0.58 && context.getBlockState(seaLevel - 1).is(TFCFluids.SALT_WATER.createSourceBlock().getBlock()))
                 {
-                    context.setBlockState(seaLevel - 1, Fluids.WATER.getSource().defaultFluidState().createLegacyBlock());
+                    context.setBlockState(seaLevel - 1, Fluids.WATER.getSource().createLegacyBlock());
                 }
 
                 final int oceanFloorY = context.chunk().getHeight(Heightmap.Types.OCEAN_FLOOR_WG, context.pos().getX(), context.pos().getZ());
