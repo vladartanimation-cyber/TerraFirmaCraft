@@ -17,6 +17,8 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.EmptyLevelChunk;
 import net.minecraft.world.level.chunk.ImposterProtoChunk;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.TFCAttachments;
@@ -326,6 +328,53 @@ public sealed class ChunkData
         this.temperatureLayer = temperatureLayer;
         this.forestType = forestType;
         this.status = Status.CLIENT;
+    }
+
+    public void serialize(ValueOutput output)
+    {
+        output.putByte("status", (byte) status.ordinal());
+        if (status == Status.FULL)
+        {
+            assert aquiferSurfaceHeight != null;
+            output.putIntArray("surfaceHeight", rockData.getSurfaceHeight());
+            output.putIntArray("aquiferSurfaceHeight", aquiferSurfaceHeight);
+        }
+        if (status == Status.FULL || status == Status.PARTIAL)
+        {
+            assert rainfallLayer != null;
+            assert rainVarianceLayer != null;
+            assert baseGroundwaterLayer != null;
+            assert temperatureLayer != null;
+
+            output.store("rainfall", CompoundTag.CODEC, rainfallLayer.write());
+            output.store("rainVariance", CompoundTag.CODEC, rainVarianceLayer.write());
+            output.store("baseGroundwater", CompoundTag.CODEC, baseGroundwaterLayer.write());
+            output.store("temperature", CompoundTag.CODEC, temperatureLayer.write());
+            output.putByte("forestType", (byte) forestType.ordinal());
+            output.putLong("lastRandomTick", lastRandomTick);
+            output.putByte("nextSnowPosition", nextSnowPosition);
+        }
+    }
+
+    public void deserialize(ValueInput input)
+    {
+        status = Status.valueOf(input.getByteOr("status", (byte) 0));
+        if (status == Status.FULL)
+        {
+            assert generator != null;
+            rockData.setSurfaceHeight(input.getIntArray("surfaceHeight").orElseGet(() -> new int[0]));
+            aquiferSurfaceHeight = input.getIntArray("aquiferSurfaceHeight").orElseGet(() -> new int[0]);
+        }
+        if (status == Status.FULL || status == Status.PARTIAL)
+        {
+            rainfallLayer = new LerpFloatLayer(input.read("rainfall", CompoundTag.CODEC).orElseGet(CompoundTag::new));
+            rainVarianceLayer = new LerpFloatLayer(input.read("rainVariance", CompoundTag.CODEC).orElseGet(CompoundTag::new));
+            baseGroundwaterLayer = new LerpFloatLayer(input.read("baseGroundwater", CompoundTag.CODEC).orElseGet(CompoundTag::new));
+            temperatureLayer = new LerpFloatLayer(input.read("temperature", CompoundTag.CODEC).orElseGet(CompoundTag::new));
+            forestType = ForestType.valueOf(input.getByteOr("forestType", (byte) 0));
+            lastRandomTick = input.getLongOr("lastRandomTick", Integer.MIN_VALUE);
+            nextSnowPosition = input.getByteOr("nextSnowPosition", (byte) 0);
+        }
     }
 
     public CompoundTag serializeNBT()
