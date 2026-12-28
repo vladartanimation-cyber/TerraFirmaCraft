@@ -99,7 +99,7 @@ public class TFCCat extends TamableMammal
             ? LEGACY_CAT_VARIANTS
             : LEGACY_CAT_VARIANTS.subList(0, LEGACY_CAT_VARIANTS.size() - 1);
 
-        BuiltInRegistries.CAT_VARIANT.getHolder(variants.get(random.nextInt(variants.size())))
+        catVariantRegistry().get(variants.get(random.nextInt(variants.size())))
             .ifPresent(this::setVariant);
 
         if (serverLevel.structureManager().getStructureWithPieceAt(blockPosition(), StructureTags.CATS_SPAWN_AS_BLACK) != null)
@@ -119,7 +119,7 @@ public class TFCCat extends TamableMammal
     protected void defineSynchedData(SynchedEntityData.Builder builder)
     {
         super.defineSynchedData(builder);
-        builder.define(DATA_VARIANT, BuiltInRegistries.CAT_VARIANT.getHolderOrThrow(CatVariants.BLACK));
+        builder.define(DATA_VARIANT, catVariantRegistry().getOrThrow(CatVariants.BLACK));
     }
 
     private Registry<CatVariant> catVariantRegistry()
@@ -146,7 +146,7 @@ public class TFCCat extends TamableMammal
     protected void addAdditionalSaveData(ValueOutput output)
     {
         super.addAdditionalSaveData(output);
-        Identifier key = BuiltInRegistries.CAT_VARIANT.getKey(this.getVariant());
+        Identifier key = catVariantRegistry().getKey(this.getVariant());
         if (key != null)
         {
             output.putString("variant", key.toString());
