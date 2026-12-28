@@ -9,6 +9,9 @@ package net.dries007.tfc.common.component.mold;
 import java.util.List;
 import java.util.Objects;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.Nullable;
 
@@ -29,7 +32,7 @@ import net.dries007.tfc.util.FluidAlloy;
 import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.util.data.FluidHeat;
 
-public class Vessel implements IMold, ItemContainer, FluidContainer, HeatContainer
+public class Vessel extends SnapshotJournal<VesselComponent> implements IMold, ItemContainer, FluidContainer, HeatContainer
 {
     /**
      * Access a vessel specifically from a given stack. This internally queries that the container exposes itself as a mold. Prefer,
@@ -111,6 +114,95 @@ public class Vessel implements IMold, ItemContainer, FluidContainer, HeatContain
     {
         heat.setTemperature(temperature);
         updateInventoryOnMelt();
+    }
+
+    @Override
+    public int size()
+    {
+        return 1;
+    }
+
+    @Override
+    public FluidResource getResource(int index)
+    {
+        Objects.checkIndex(index, size());
+        final FluidStack contents = vessel.fluidContent().getResult();
+        return contents.isEmpty() ? FluidResource.EMPTY : FluidResource.of(contents);
+    }
+
+    @Override
+    public long getAmountAsLong(int index)
+    {
+        Objects.checkIndex(index, size());
+        return vessel.fluidContent().getAmount();
+    }
+
+    @Override
+    public int insert(int index, FluidResource resource, int amount, TransactionContext transaction)
+    {
+        Objects.checkIndex(index, size());
+        if (resource.isEmpty())
+        {
+            throw new IllegalArgumentException("Cannot insert an empty fluid resource");
+        }
+        if (amount < 0)
+        {
+            throw new IllegalArgumentException("Amount must be non-negative");
+        }
+        if (amount == 0 || !isValid(index, resource))
+        {
+            return 0;
+        }
+
+        final FluidAlloy updated = vessel.fluidContent().copy();
+        final int inserted = updated.fill(resource.toStack(amount), FluidAction.EXECUTE, containerInfo);
+        if (inserted > 0)
+        {
+            updateSnapshots(transaction);
+            updateWith(vessel.with(updated));
+        }
+        return inserted;
+    }
+
+    @Override
+    public int extract(int index, FluidResource resource, int amount, TransactionContext transaction)
+    {
+        Objects.checkIndex(index, size());
+        if (resource.isEmpty())
+        {
+            throw new IllegalArgumentException("Cannot extract an empty fluid resource");
+        }
+        if (amount < 0)
+        {
+            throw new IllegalArgumentException("Amount must be non-negative");
+        }
+        if (amount == 0 || !isMolten() || !resource.equals(getResource(index)))
+        {
+            return 0;
+        }
+
+        final FluidAlloy updated = vessel.fluidContent().copy();
+        final FluidStack drained = updated.drain(amount, FluidAction.EXECUTE);
+        final int extracted = drained.getAmount();
+        if (extracted > 0)
+        {
+            updateSnapshots(transaction);
+            updateWith(vessel.with(updated));
+        }
+        return extracted;
+    }
+
+    @Override
+    protected VesselComponent createSnapshot()
+    {
+        return vessel.copyMut();
+    }
+
+    @Override
+    protected void revertToSnapshot(VesselComponent snapshot)
+    {
+        stack.set(TFCComponents.VESSEL, vessel = snapshot);
+        updateHeatCapacity();
     }
 
     @Override
