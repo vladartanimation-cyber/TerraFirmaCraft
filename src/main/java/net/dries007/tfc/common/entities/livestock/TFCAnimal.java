@@ -6,6 +6,7 @@
 
 package net.dries007.tfc.common.entities.livestock;
 
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -94,9 +95,10 @@ public abstract class TFCAnimal extends Animal implements TFCAnimalProperties, T
         tickBrain(level);
     }
 
+    @SuppressWarnings("unchecked")
     private void tickBrain(ServerLevel level)
     {
-        getBrain().tick(level, this);
+        ((Brain<TFCAnimal>) getBrain()).tick(level, this);
         LivestockAi.updateActivity(this);
     }
 
@@ -261,6 +263,6 @@ public abstract class TFCAnimal extends Animal implements TFCAnimalProperties, T
     @Override
     protected void pushEntities()
     {
-        if (!level().isClientSide) super.pushEntities();
+        if (!level().isClientSide()) super.pushEntities();
     }
 }
