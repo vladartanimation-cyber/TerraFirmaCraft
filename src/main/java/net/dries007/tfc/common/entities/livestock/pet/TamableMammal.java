@@ -96,9 +96,9 @@ public abstract class TamableMammal extends Mammal implements OwnableEntity
 
     @Override
     @SuppressWarnings("unchecked")
-    protected Brain<TamableMammal> makeBrain(Brain.Packed packedBrain)
+    protected Brain<TFCAnimal> makeBrain(Brain.Packed packedBrain)
     {
-        return (Brain<TamableMammal>) TamableAi.provider().makeBrain(this, packedBrain);
+        return (Brain<TFCAnimal>) (Brain<?>) TamableAi.provider().makeBrain(this, packedBrain);
     }
 
     @Override

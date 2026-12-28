@@ -6,7 +6,6 @@
 
 package net.dries007.tfc.common.entities.prey;
 
-import com.mojang.serialization.Dynamic;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -23,6 +22,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.Brain;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
@@ -64,15 +64,10 @@ public class Pest extends Prey
     }
 
     @Override
-    protected Brain.Provider<? extends Pest> brainProvider()
+    @SuppressWarnings("unchecked")
+    protected Brain<Prey> makeBrain(Brain.Packed packedBrain)
     {
-        return Brain.provider(PestAi.MEMORY_TYPES, PestAi.SENSOR_TYPES);
-    }
-
-    @Override
-    protected Brain<?> makeBrain(Dynamic<?> dynamic)
-    {
-        return PestAi.makeBrain(brainProvider().makeBrain(dynamic));
+        return (Brain<Prey>) (Brain<?>) PestAi.provider().makeBrain(this, packedBrain);
     }
 
     @Override
@@ -107,7 +102,7 @@ public class Pest extends Prey
             dragTicks++;
             if (dragTicks < DRAG_TIME)
             {
-                if (level().isClientSide)
+                if (level().isClientSide())
                 {
                     draggingAnimation.startIfStopped(tickCount);
                 }
@@ -119,10 +114,10 @@ public class Pest extends Prey
                     draggingAnimation.stop();
                     eatingAnimation.startIfStopped(tickCount);
                     if (!held.isEmpty())
-                        level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, held), getX(), getEyeY(), getZ(), Helpers.triangle(random), -random.nextFloat(), Helpers.triangle(random));
+                        level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromStack(held)), getX(), getEyeY(), getZ(), Helpers.triangle(random), -random.nextFloat(), Helpers.triangle(random));
                     if (random.nextInt(20) == 0)
                     {
-                        playLocalSound(SoundEvents.GENERIC_EAT);
+                        playLocalSound(SoundEvents.GENERIC_EAT.value());
                     }
                 }
                 if (dragTicks > (DRAG_TIME + EAT_TIME))

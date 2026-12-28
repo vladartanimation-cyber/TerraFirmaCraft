@@ -16,7 +16,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.Behavior;
 import net.minecraft.world.entity.ai.behavior.EntityTracker;
@@ -31,7 +30,7 @@ import net.minecraft.world.phys.Vec3;
 import net.dries007.tfc.common.entities.ai.predator.PredatorAi;
 import net.dries007.tfc.common.entities.prey.RammingPrey;
 
-public class PrepareRamNearestTargetTFC<E extends PathfinderMob> extends Behavior<E>
+public class PrepareRamNearestTargetTFC<E extends RammingPrey> extends Behavior<E>
 {
     private final ToIntFunction<E> getCooldownOnFail;
     private final float walkSpeed;
@@ -49,14 +48,14 @@ public class PrepareRamNearestTargetTFC<E extends PathfinderMob> extends Behavio
         this.getPrepareRamSound = prepareRamSound;
     }
 
-    protected void start(ServerLevel level, PathfinderMob rammingPrey, long time)
+    protected void start(ServerLevel level, E rammingPrey, long time)
     {
         Brain<?> brain = rammingPrey.getBrain();
         final TargetingConditions ramTargeting = ((RammingPrey) rammingPrey).isMale() && !rammingPrey.isBaby() ? RammingPreyAi.RAM_TARGET_CONDITIONS_ADULT_MALE : RammingPreyAi.RAM_TARGET_CONDITIONS;
 
         brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).flatMap((nearestVisibleLivingEntities) -> {
             return nearestVisibleLivingEntities.findClosest((nearestVisibleEntity) -> {
-                return ramTargeting.test(rammingPrey, nearestVisibleEntity);
+                return ramTargeting.test(level, rammingPrey, nearestVisibleEntity);
             });
         }).ifPresent((target) -> {
             this.chooseRamPosition(rammingPrey, target);
@@ -74,7 +73,7 @@ public class PrepareRamNearestTargetTFC<E extends PathfinderMob> extends Behavio
 
     }
 
-    protected boolean canStillUse(ServerLevel level, PathfinderMob rammingPrey, long time)
+    protected boolean canStillUse(ServerLevel level, E rammingPrey, long time)
     {
         return this.ramCandidate.isPresent() && this.ramCandidate.get().getTarget().isAlive();
     }
@@ -135,7 +134,7 @@ public class PrepareRamNearestTargetTFC<E extends PathfinderMob> extends Behavio
     {
         final float dist = (float) startPos.distSqr(finishPos);
         final int maxRamDistance = RammingPreyAi.RAM_MAX_DISTANCE;
-        return Mth.clamp(1.2f * dist / maxRamDistance, 0.25f, 2.0f);
+        return Math.clamp(1.2f * dist / maxRamDistance, 0.25f, 2.0f);
     }
 
     private Vec3 getEdgeOfBlock(BlockPos pos1, BlockPos pos2)
@@ -146,7 +145,7 @@ public class PrepareRamNearestTargetTFC<E extends PathfinderMob> extends Behavio
         return Vec3.atBottomCenterOf(pos2).add(d1, 0.0D, d2);
     }
 
-    private void chooseRamPosition(PathfinderMob rammingPrey, LivingEntity target)
+    private void chooseRamPosition(E rammingPrey, LivingEntity target)
     {
         //Modified from Vanilla behavior. Just use the current position as the starting position
         this.ramCandidate = Optional.of(new PrepareRamNearestTarget.RamCandidate(rammingPrey.blockPosition(), target.blockPosition(), target));

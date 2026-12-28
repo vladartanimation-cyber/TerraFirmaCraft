@@ -6,23 +6,29 @@
 
 package net.dries007.tfc.common.entities.ai.prey;
 
+import java.util.List;
+
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableSet;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.GlobalPos;
 import net.minecraft.util.valueproviders.UniformInt;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.ai.ActivityData;
 import net.minecraft.world.entity.ai.Brain;
+import net.minecraft.world.entity.ai.behavior.AnimalPanic;
 import net.minecraft.world.entity.ai.behavior.BabyFollowAdult;
+import net.minecraft.world.entity.ai.behavior.BehaviorControl;
+import net.minecraft.world.entity.ai.behavior.LookAtTargetSink;
+import net.minecraft.world.entity.ai.behavior.MoveToTargetSink;
+import net.minecraft.world.entity.ai.behavior.SetWalkTargetAwayFrom;
+import net.minecraft.world.entity.ai.behavior.Swim;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.schedule.Activity;
 
-import com.mojang.datafixers.util.Pair;
-
 import net.dries007.tfc.common.entities.ai.SetLookTarget;
 import net.dries007.tfc.common.entities.ai.TFCBrain;
+import net.dries007.tfc.common.entities.ai.prey.AvoidPredatorAndRammersBehavior;
 import net.dries007.tfc.common.entities.prey.Pest;
 
 public class PestAi
@@ -32,47 +38,43 @@ public class PestAi
     );
 
     public static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(
-        MemoryModuleType.LOOK_TARGET, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryModuleType.NEAREST_LIVING_ENTITIES, MemoryModuleType.WALK_TARGET,
-        MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryModuleType.PATH, MemoryModuleType.AVOID_TARGET, MemoryModuleType.NEAREST_VISIBLE_ADULT, TFCBrain.SMELLY_POS.get(),
+        MemoryModuleType.LOOK_TARGET, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryModuleType.NEAREST_LIVING_ENTITIES,
+        MemoryModuleType.WALK_TARGET, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryModuleType.PATH,
+        MemoryModuleType.AVOID_TARGET, MemoryModuleType.NEAREST_VISIBLE_ADULT, TFCBrain.SMELLY_POS.get(),
         MemoryModuleType.IS_PANICKING
     );
 
-    public static Brain<?> makeBrain(Brain<? extends Pest> brain)
+    public static Brain.Provider<Pest> provider()
     {
-        initCoreActivity(brain);
-        initIdleActivity(brain);
-        initRetreatActivity(brain);
-
-        brain.setCoreActivities(ImmutableSet.of(Activity.CORE));
-        brain.setDefaultActivity(Activity.IDLE);
-        brain.useDefaultActivity();
-
-        return brain;
+        return Brain.provider(MEMORY_TYPES, SENSOR_TYPES, PestAi::createActivities);
     }
 
-    public static void initCoreActivity(Brain<? extends Pest> brain)
+    private static List<ActivityData<Pest>> createActivities(Pest pest)
     {
-        PreyAi.initCoreActivity(brain);
+        return ImmutableList.of(
+            ActivityData.create(Activity.CORE, 0, ImmutableList.<BehaviorControl<? super Pest>>of(
+                new Swim(0.7F),
+                new AnimalPanic<>(2.0F),
+                new LookAtTargetSink(45, 90),
+                new MoveToTargetSink()
+            )),
+            ActivityData.create(Activity.IDLE, 0, ImmutableList.<BehaviorControl<? super Pest>>of(
+                SetLookTarget.create(Player.class, 6.0F, UniformInt.of(30, 60)),
+                AvoidPredatorAndRammersBehavior.create(false),
+                new PestFeastBehavior(TFCBrain.SMELLY_POS.get(), false),
+                BabyFollowAdult.create(UniformInt.of(5, 16), 1.25F),
+                PreyAi.createIdleMovementBehaviors()
+            )),
+            ActivityData.create(Activity.AVOID, 10, ImmutableList.<BehaviorControl<? super Pest>>of(
+                SetWalkTargetAwayFrom.entity(MemoryModuleType.AVOID_TARGET, 1.1F, 15, false),
+                PreyAi.createIdleMovementBehaviors(),
+                SetLookTarget.create(8.0F, UniformInt.of(30, 60))
+            ), MemoryModuleType.AVOID_TARGET)
+        );
     }
 
-    public static void initIdleActivity(Brain<? extends Pest> brain)
+    public static void updateActivity(Pest pest)
     {
-        brain.addActivity(Activity.IDLE, ImmutableList.of(
-            Pair.of(0, SetLookTarget.create(EntityType.PLAYER, 6.0F, UniformInt.of(30, 60))), // looks at player, but its only try it every so often -- "Run Sometimes"
-            Pair.of(1, AvoidPredatorAndRammersBehavior.create(false)),
-            Pair.of(2, new PestFeastBehavior(TFCBrain.SMELLY_POS.get(), false)),
-            Pair.of(3, BabyFollowAdult.create(UniformInt.of(5, 16), 1.25F)), // babies follow any random adult around
-            Pair.of(4, PreyAi.createIdleMovementBehaviors())
-        ));
-    }
-
-    public static void initRetreatActivity(Brain<? extends Pest> brain)
-    {
-        PreyAi.initRetreatActivity(brain);
-    }
-
-    public static void setSmelledPos(Pest pest, BlockPos pos)
-    {
-        pest.getBrain().setMemory(TFCBrain.SMELLY_POS.get(), GlobalPos.of(pest.level().dimension(), pos));
+        pest.getBrain().setActiveActivityToFirstValid(ImmutableList.of(Activity.AVOID, Activity.IDLE));
     }
 }
