@@ -7,10 +7,13 @@
 package net.dries007.tfc.common.items;
 
 import java.util.List;
+import java.util.ArrayList;
+import java.util.function.Consumer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.dries007.tfc.common.LevelTier;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.TooltipDisplay;
 
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.component.glass.GlassOperation;
@@ -30,9 +33,11 @@ public class GemSawItem extends ToolItem implements IGlassworkingTool
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag tooltipFlag)
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag tooltipFlag)
     {
-        super.appendHoverText(stack, context, tooltip, tooltipFlag);
-        addToolTooltip(tooltip);
+        final List<Component> lines = new ArrayList<>();
+        super.appendHoverText(stack, context, display, lines::add, tooltipFlag);
+        addToolTooltip(lines);
+        lines.forEach(tooltip);
     }
 }

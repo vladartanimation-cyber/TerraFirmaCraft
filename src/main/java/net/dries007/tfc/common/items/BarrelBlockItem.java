@@ -13,6 +13,8 @@ import net.minecraft.world.InteractionResult;
 
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemInstance;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -108,15 +110,9 @@ public class BarrelBlockItem extends TooltipBlockItem implements Rackable
     }
 
     @Override
-    public boolean hasCraftingRemainingItem(ItemStack stack)
+    public @Nullable ItemStackTemplate getCraftingRemainder(ItemInstance instance)
     {
-        return true;
-    }
-
-    @Override
-    public ItemStack getCraftingRemainingItem(ItemStack itemStack)
-    {
-        return getDefaultInstance();
+        return ItemStackTemplate.fromStack(getDefaultInstance());
     }
 
     public BlockState getStateForPlacement(LevelAccessor level, BlockPos pos)

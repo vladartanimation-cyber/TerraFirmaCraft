@@ -11,7 +11,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -22,6 +21,7 @@ import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.client.RenderHelpers;
@@ -129,7 +129,7 @@ public class GlassBottleItem extends FluidContainerItem
     public int getBarWidth(ItemStack stack)
     {
         final FluidStack fluid = FluidHelpers.getContainedFluid(stack);
-        return fluid.isEmpty() ? 0 : (int) Mth.clamp((float) fluid.getAmount() / containerInfo.fluidCapacity() * 13, 1, 13);
+        return fluid.isEmpty() ? 0 : (int) Math.clamp((float) fluid.getAmount() / containerInfo.fluidCapacity() * 13, 1.0F, 13.0F);
     }
 
     @Override

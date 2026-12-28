@@ -14,6 +14,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.util.Prediction;
 import net.dries007.tfc.common.LevelTier;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
@@ -49,7 +50,7 @@ public class ChiselItem extends ToolItem
                 resultState.getSounds(level, pos, player).hitSound().ifPresent(sound -> player.playSound(sound.value(), 1f, 1f));
 
                 ItemStack held = player.getMainHandItem();
-                if (!level.isClientSide)
+                if (!level.isClientSide())
                 {
                     if (TFCConfig.SERVER.enableChiselsStartCollapses.get())
                     {
@@ -67,7 +68,7 @@ public class ChiselItem extends ToolItem
                         {
                             if (!player.getInventory().add(extraDrop))
                             {
-                                player.drop(extraDrop, false);
+                                player.drop(extraDrop, false, Prediction.SERVER_ONLY);
                             }
                         }
                     }
@@ -80,8 +81,8 @@ public class ChiselItem extends ToolItem
                 }
 
                 Helpers.damageItem(held, player, InteractionHand.MAIN_HAND);
-                player.getCooldowns().addCooldown(this, 10);
-                return InteractionResult.sidedSuccess(level.isClientSide);
+                player.getCooldowns().addCooldown(held, 10);
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }, Function.identity()); // returns the interaction result if we are given one
         }
         return InteractionResult.PASS;

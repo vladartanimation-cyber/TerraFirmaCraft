@@ -184,7 +184,7 @@ public class VesselItem extends Item
                 {
                     if (vessel.getTemperature() > 0)
                     {
-                        player.displayClientMessage(Component.translatable("tfc.tooltip.small_vessel.inventory_too_hot"), true);
+                        player.sendOverlayMessage(Component.translatable("tfc.tooltip.small_vessel.inventory_too_hot"));
                     }
                     else
                     {
@@ -197,11 +197,11 @@ public class VesselItem extends Item
                 }
                 else if (vessel.getTemperature() > 0 && !vessel.hasFluidContent())
                 {
-                    player.displayClientMessage(Component.translatable("tfc.tooltip.small_vessel.inventory_too_hot"), true);
+                    player.sendOverlayMessage(Component.translatable("tfc.tooltip.small_vessel.inventory_too_hot"));
                 }
                 else
                 {
-                    player.displayClientMessage(Component.translatable("tfc.tooltip.small_vessel.alloy_solid"), true);
+                    player.sendOverlayMessage(Component.translatable("tfc.tooltip.small_vessel.alloy_solid"));
                 }
             }
         }

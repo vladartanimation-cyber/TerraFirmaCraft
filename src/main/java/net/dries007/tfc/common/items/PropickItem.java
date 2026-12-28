@@ -24,6 +24,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.TooltipDisplay;
+import java.util.function.Consumer;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -98,7 +100,7 @@ public class PropickItem extends ToolItem
     {
         super(tier, TFCTags.Blocks.MINEABLE_WITH_PROPICK, 0.5f, -2.8f, properties);
 
-        this.falseNegativeChance = 0.3f - Mth.clamp(tier.level(), 0, 5) * (0.3f / 5f);
+        this.falseNegativeChance = 0.3f - Math.clamp(tier.level(), 0, 5) * (0.3f / 5f);
     }
 
     @Override
@@ -117,7 +119,7 @@ public class PropickItem extends ToolItem
             sound.hitSound().ifPresent(hit -> level.playSound(player, pos, hit.value(), SoundSource.PLAYERS, sound.volume(), sound.pitch()));
 
             Helpers.damageItem(context.getItemInHand(), player, context.getHand());
-            player.getCooldowns().addCooldown(this, COOLDOWN);
+            player.getCooldowns().addCooldown(context.getItemInHand(), COOLDOWN);
 
             ProspectResult result;
             Block found = state.getBlock();
@@ -158,15 +160,15 @@ public class PropickItem extends ToolItem
             NeoForge.EVENT_BUS.post(new ProspectedEvent(player, result, found));
             PacketDistributor.sendToPlayer(serverPlayer, new ProspectedPacket(found, result));
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag)
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag)
     {
         if (flag.isAdvanced())
         {
-            tooltip.add(Component.translatable("tfc.tooltip.propick.accuracy", (int) (100 * (1 - falseNegativeChance))).withStyle(ChatFormatting.GRAY));
+            tooltip.accept(Component.translatable("tfc.tooltip.propick.accuracy", (int) (100 * (1 - falseNegativeChance))).withStyle(ChatFormatting.GRAY));
         }
     }
 }
