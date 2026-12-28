@@ -8,8 +8,8 @@ package net.dries007.tfc.common.entities.misc;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.item.FallingBlockEntity;
@@ -18,6 +18,8 @@ import net.minecraft.world.item.context.DirectionalPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FallingBlock;
@@ -156,7 +158,7 @@ public class TFCFallingBlockEntity extends FallingBlockEntity
                 {
                     level().removeBlock(pos, false);
                 }
-                else if (!level().isClientSide)
+                else if (!level().isClientSide())
                 {
                     remove(RemovalReason.DISCARDED);
                 }
@@ -169,13 +171,13 @@ public class TFCFallingBlockEntity extends FallingBlockEntity
             move(MoverType.SELF, getDeltaMovement());
             handlePortal();
 
-            if (!level().isClientSide && (this.isAlive() || this.forceTickAfterTeleportToDuplicate))
+            if (!level().isClientSide() && (this.isAlive() || this.forceTickAfterTeleportToDuplicate))
             {
                 final BlockPos posAt = blockPosition();
                 if (!onGround())
                 {
                     failedBreakCheck = false;
-                    if ((time > 100 && (posAt.getY() < level().getMinBuildHeight() || posAt.getY() > level().getMaxBuildHeight())) || time > 600)
+                    if ((time > 100 && (posAt.getY() < level().getMinY() || posAt.getY() > level().getMaxY())) || time > 600)
                     {
                         attemptToDropAsItem(fallingBlockState);
                         remove(RemovalReason.DISCARDED);
@@ -293,12 +295,10 @@ public class TFCFallingBlockEntity extends FallingBlockEntity
             final BlockEntity blockEntity = level().getBlockEntity(posAt);
             if (blockEntity != null)
             {
-                final CompoundTag blockEntityData = blockEntity.saveWithoutMetadata(level().registryAccess());
-                for (String key : blockEntityData.getAllKeys())
-                {
-                    blockEntityData.put(key, blockData.get(key).copy());
-                }
-                blockEntity.loadWithComponents(blockEntityData, level().registryAccess());
+                final TagValueOutput blockEntityOutput = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level().registryAccess());
+                blockEntity.saveWithoutMetadata(blockEntityOutput);
+                blockEntityOutput.store(blockData);
+                blockEntity.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level().registryAccess(), blockEntityOutput.buildResult()));
                 blockEntity.setChanged();
             }
         }
@@ -306,7 +306,7 @@ public class TFCFallingBlockEntity extends FallingBlockEntity
 
     private void attemptToDropAsItem(BlockState fallingBlockState)
     {
-        if (dropItem && this.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS) && level() instanceof ServerLevel server)
+        if (dropItem && level() instanceof ServerLevel server && server.getGameRules().get(GameRules.ENTITY_DROPS))
         {
             Helpers.dropWithContext(server, fallingBlockState, blockPosition(), p -> {}, true);
         }
