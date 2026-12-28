@@ -18,7 +18,6 @@ import dev.emi.emi.api.widget.Widget;
 import dev.emi.emi.api.widget.WidgetHolder;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -117,10 +116,6 @@ public class EmiKnappingRecipe extends BasicRecipe<KnappingRecipe>
             if (displayStack == null || time > lastGenerate)
             {
                 lastGenerate = time;
-                if (displayStack != null && Screen.hasShiftDown())
-                {
-                    return;
-                }
                 displayIndex = (displayIndex + 1) % stacks.length;
                 displayStack = stacks[displayIndex];
                 high = KnappingScreen.getHighTexture(displayStack);
@@ -207,15 +202,15 @@ public class EmiKnappingRecipe extends BasicRecipe<KnappingRecipe>
         }
 
         @Override
-        public void renderImage(Font font, int x, int y, GuiGraphicsExtractor draw)
+        public void extractImage(Font font, int x, int y, int width, int height, GuiGraphicsExtractor draw)
         {
-            draw.renderItem(stack, x, y);
+            draw.fakeItem(stack, x, y);
 
             String amount = String.valueOf(stack.getCount());
             int xp = x + getWidth(font) - Math.min(14, font.width(amount));
             int yp = y + getHeight(font) - font.lineHeight;
 
-            draw.drawString(font, amount, xp, yp, 0xffffffff, true);
+            draw.text(font, amount, xp, yp, 0xffffffff, true);
         }
     }
 }
