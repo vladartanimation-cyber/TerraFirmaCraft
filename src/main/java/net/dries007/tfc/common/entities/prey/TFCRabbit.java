@@ -283,7 +283,7 @@ public class TFCRabbit extends Rabbit implements MammalProperties
         if (level().getGameTime() % 20 == 0)
         {
             // legacy breeding behavior
-            if (!getEntity().level().isClientSide()() && isMale() && isReadyToMate())
+            if (!getEntity().level().isClientSide() && isMale() && isReadyToMate())
             {
                 EntityHelpers.findFemaleMate((Animal & TFCAnimalProperties) this);
             }
@@ -318,13 +318,13 @@ public class TFCRabbit extends Rabbit implements MammalProperties
     @Override
     public boolean isInWall()
     {
-        return !level().isClientSide()() && super.isInWall();
+        return !level().isClientSide() && super.isInWall();
     }
 
     @Override
     protected void pushEntities()
     {
-        if (!level().isClientSide()()) super.pushEntities();
+        if (!level().isClientSide()) super.pushEntities();
     }
 
     @Override
