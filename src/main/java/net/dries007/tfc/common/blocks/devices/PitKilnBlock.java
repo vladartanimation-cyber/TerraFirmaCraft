@@ -19,7 +19,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -91,7 +91,7 @@ public class PitKilnBlock extends DeviceBlock
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos)
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random)
     {
         if (facing == Direction.DOWN && !facingState.isFaceSturdy(level, facingPos, Direction.UP))
         {
@@ -99,13 +99,23 @@ public class PitKilnBlock extends DeviceBlock
         }
         if (facing == Direction.UP && facingState.getBlock() == Blocks.FIRE && level.getBlockEntity(currentPos) instanceof PitKilnBlockEntity kiln && !kiln.isLit())
         {
-            level.setBlock(facingPos, Blocks.AIR.defaultBlockState(), 3);
+            ticks.scheduleTick(currentPos, this, 1);
+        }
+        return super.updateShape(state, level, ticks, currentPos, facing, facingPos, facingState, random);
+    }
+
+    @Override
+    protected void tick(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, RandomSource random)
+    {
+        final BlockPos firePos = pos.above();
+        if (level.getBlockState(firePos).getBlock() == Blocks.FIRE && level.getBlockEntity(pos) instanceof PitKilnBlockEntity kiln && !kiln.isLit())
+        {
+            level.setBlock(firePos, Blocks.AIR.defaultBlockState(), 3);
             if (kiln.tryLight())
             {
-                return state.setValue(STAGE, LIT);
+                level.setBlock(pos, state.setValue(STAGE, LIT), Block.UPDATE_ALL);
             }
         }
-        return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
     }
 
     @Override
@@ -124,14 +134,14 @@ public class PitKilnBlock extends DeviceBlock
                     level.setBlock(pos, state.setValue(STAGE, stage + strawValue), 10);
                     kiln.addStraw(held.split(1), stage + strawValue);
                     Helpers.playPlaceSound(null, level, pos, BlockSoundSets.GRASS);
-                    return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                    return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
                 else if (stage >= STRAW_END && stage < LIT - 1 && Helpers.isItem(item, TFCTags.Items.PIT_KILN_LOGS))
                 {
                     level.setBlock(pos, state.setValue(STAGE, stage + 1), 10);
                     kiln.addLog(held.split(1), stage - LOG_START + 1);
                     Helpers.playPlaceSound(null, level, pos, BlockSoundSets.WOOD);
-                    return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                    return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
                 else if (held.isEmpty())
                 {
@@ -165,7 +175,7 @@ public class PitKilnBlock extends DeviceBlock
                         {
                             level.setBlock(pos, state.setValue(STAGE, stage - stagesToRemove), 10);
                         }
-                        return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                        return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                     }
                 }
             }
