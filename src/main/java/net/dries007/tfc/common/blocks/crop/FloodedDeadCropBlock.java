@@ -60,7 +60,7 @@ public class FloodedDeadCropBlock extends DeadCropBlock implements IFluidLoggabl
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random)
+    public BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random)
     {
         FluidHelpers.tickFluid(ticks, level, currentPos, state);
         return super.updateShape(state, level, ticks, currentPos, facing, facingPos, facingState, random);
