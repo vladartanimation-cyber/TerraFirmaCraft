@@ -31,6 +31,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.material.Fluid;
 import org.jetbrains.annotations.Nullable;
@@ -60,7 +62,7 @@ public class Jellyfish extends AbstractSchoolingFish implements AquaticMob
     @Override
     public void tick()
     {
-        if (level().isClientSide)
+        if (level().isClientSide())
         {
             final boolean inWater = isInWaterOrBubble();
             final boolean moving = getDeltaMovement().lengthSqr() > 1.0E-4D;
@@ -114,9 +116,9 @@ public class Jellyfish extends AbstractSchoolingFish implements AquaticMob
     public void loadFromBucketTag(CompoundTag tag)
     {
         super.loadFromBucketTag(tag);
-        if (tag.contains("BucketVariantTag", 3))
+        if (tag.contains("BucketVariantTag"))
         {
-            this.setVariant(Type.byId(tag.getInt("BucketVariantTag")));
+            this.setVariant(Type.byId(tag.getIntOr("BucketVariantTag", 0)));
         }
     }
 
@@ -128,17 +130,17 @@ public class Jellyfish extends AbstractSchoolingFish implements AquaticMob
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag)
+    protected void addAdditionalSaveData(ValueOutput tag)
     {
         super.addAdditionalSaveData(tag);
         tag.putString("Variant", this.getVariant().getSerializedName());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag)
+    protected void readAdditionalSaveData(ValueInput tag)
     {
         super.readAdditionalSaveData(tag);
-        this.setVariant(Jellyfish.Type.byName(tag.getString("Variant")));
+        this.setVariant(Jellyfish.Type.byName(tag.getStringOr("Variant", "")));
     }
 
     @Override
