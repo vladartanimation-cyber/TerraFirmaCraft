@@ -102,7 +102,7 @@ public abstract class PickableClimbingCropBlock extends ClimbingCropBlock implem
     {
         final BlockPos posAbove = pos.above();
         final BlockState stateAbove = level.getBlockState(posAbove);
-        int age = Mth.clamp((int) (crop.getGrowth() * getMaxAge()), 0, getMaxAge());
+        int age = Math.clamp((int) (crop.getGrowth() * getMaxAge()), 0, getMaxAge());
         if (stateAbove.getBlock() instanceof PickableClimbingCropBlock && age <= maxSingleAge)
         {
             age = maxSingleAge + 1;
