@@ -48,11 +48,7 @@ public class SaladContainer extends Container implements ISlotCallback
     {
         super(TFCContainerTypes.SALAD.get(), windowId);
 
-        this.inventory = new InventoryItemHandler(this, 7)
-        {
-            @Override
-            protected void onContentsChanged(int slot) {}
-        };
+        this.inventory = new InventoryItemHandler(this, 7);
     }
 
     @Override
