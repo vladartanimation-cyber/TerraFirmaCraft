@@ -9,6 +9,8 @@ package net.dries007.tfc.common.entities.misc;
 import java.util.function.IntConsumer;
 
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -86,7 +88,7 @@ public class HoldingMinecart extends AbstractMinecart
             Helpers.giveItemToPlayer(player, getPickResult());
             setHoldItem(ItemStack.EMPTY);
 
-            final Minecart minecart = new Minecart(EntityType.MINECART, level());
+            final Minecart minecart = new Minecart(BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("minecart")), level());
             minecart.setPos(getX(), getY(), getZ());
             copyMinecart(this, minecart);
             discard();
