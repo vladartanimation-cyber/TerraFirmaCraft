@@ -30,7 +30,7 @@ public class Seat extends Entity
         {
             Seat seat = TFCEntities.SEAT.get().create(level, EntitySpawnReason.TRIGGERED);
             assert seat != null;
-            seat.moveTo(pos, 0f, 0f);
+            seat.snapTo(pos, 0f, 0f);
             level.addFreshEntity(seat);
             sitter.startRiding(seat);
         }
