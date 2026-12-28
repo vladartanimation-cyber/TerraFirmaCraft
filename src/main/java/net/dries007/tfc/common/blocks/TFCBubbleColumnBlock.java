@@ -9,15 +9,18 @@ package net.dries007.tfc.common.blocks;
 import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BubbleColumnBlock;
@@ -37,7 +40,7 @@ import net.dries007.tfc.util.Helpers;
 public class TFCBubbleColumnBlock extends BubbleColumnBlock
 {
     private static final Lazy<Map<Fluid, Block>> BUBBLE_FLUIDS = Lazy.of(() -> Map.of(
-        Fluids.WATER.getSource(), TFCBlocks.FRESHWATER_BUBBLE_COLUMN.get(),
+        Fluids.WATER.getSource().getType(), TFCBlocks.FRESHWATER_BUBBLE_COLUMN.get(),
         TFCFluids.SALT_WATER.getSource(), TFCBlocks.SALTWATER_BUBBLE_COLUMN.get(),
         TFCFluids.SPRING_WATER.getSource(), TFCBlocks.SPRING_WATER_BUBBLE_COLUMN.get()
     ));
@@ -71,7 +74,7 @@ public class TFCBubbleColumnBlock extends BubbleColumnBlock
             return;
         final BlockState newColumn = columnBlock.defaultBlockState().setValue(BubbleColumnBlock.DRAG_DOWN, true);
 
-        while (cursor.getY() >= level.getMinBuildHeight() && cursor.getY() < level.getMaxBuildHeight())
+        while (cursor.getY() >= level.getMinY() && cursor.getY() < level.getMaxY())
         {
             BlockState state = level.getBlockState(cursor);
 
@@ -116,12 +119,12 @@ public class TFCBubbleColumnBlock extends BubbleColumnBlock
     }
 
     @Override
-    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity)
+    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise)
     {
         // Override to add the entity immune check for all our aquatic animals, who want to ignore these
         if (!Helpers.isEntity(entity, TFCTags.Entities.BUBBLE_COLUMN_IMMUNE))
         {
-            super.entityInside(state, level, pos, entity);
+            super.entityInside(state, level, pos, entity, effectApplier, isPrecise);
         }
     }
 
@@ -160,11 +163,11 @@ public class TFCBubbleColumnBlock extends BubbleColumnBlock
 
     // Modified from the vanilla one in order to support TFC fluids
     @Override
-    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos pos, BlockPos facingPos)
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random)
     {
         final Fluid fluid = getFluid();
 
-        level.scheduleTick(pos, fluid, fluid.getTickDelay(level));
+        ticks.scheduleTick(pos, fluid, fluid.getTickDelay(level));
         if (!state.canSurvive(level, pos))
         {
             return fluid.defaultFluidState().createLegacyBlock();
@@ -172,7 +175,7 @@ public class TFCBubbleColumnBlock extends BubbleColumnBlock
 
         if (facing == Direction.DOWN || (facing == Direction.UP && !(facingState.getBlock() instanceof TFCBubbleColumnBlock) && canExistIn(facingState)))
         {
-            level.scheduleTick(pos, this, 5);
+            ticks.scheduleTick(pos, this, 5);
         }
 
         return state;
@@ -187,10 +190,10 @@ public class TFCBubbleColumnBlock extends BubbleColumnBlock
     }
 
     @Override
-    public ItemStack pickupBlock(@Nullable Player player, LevelAccessor level, BlockPos pos, BlockState state)
+    public ItemStack pickupBlock(@Nullable LivingEntity user, LevelAccessor level, BlockPos pos, BlockState state)
     {
         level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL_IMMEDIATE);
-        return new ItemStack(getFluid().getBucket());
+        return new ItemStack(BuiltInRegistries.ITEM.getValue(getFluid().getBucket()));
     }
 
     public Fluid getFluid()
