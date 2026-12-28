@@ -56,11 +56,13 @@ public class TidePoolFeature extends TFCFeature<TFCEmptyFeatureConfig>
         final BlockState water = TFCBlocks.SALT_WATER.get().defaultBlockState();
         final Predicate<BlockState> test = state -> state.getBlock() == cobble.getBlock() || !state.getFluidState().isEmpty();
 
-        for (BlockPos pos : BlockPos.withinManhattan(origin, xSize, 0, zSize))
+        for (BlockPos pos : BlockPos.withinManhattan(origin, maxLength))
         {
-            if (pos.distManhattan(origin) > maxLength)
+            if (pos.getY() != origin.getY()
+                || Math.abs(pos.getX() - origin.getX()) > xSize
+                || Math.abs(pos.getZ() - origin.getZ()) > zSize)
             {
-                break;
+                continue;
             }
 
             if (isClear(level, pos, test))

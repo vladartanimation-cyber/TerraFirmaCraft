@@ -7,9 +7,10 @@
 package net.dries007.tfc.world.feature;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 
 /** Empty data payload for TFC features which require no configuration values. */
 public record TFCEmptyFeatureConfig()
 {
-    public static final Codec<TFCEmptyFeatureConfig> CODEC = Codec.unit(new TFCEmptyFeatureConfig());
+    public static final Codec<TFCEmptyFeatureConfig> CODEC = MapCodec.unit(new TFCEmptyFeatureConfig()).codec();
 }

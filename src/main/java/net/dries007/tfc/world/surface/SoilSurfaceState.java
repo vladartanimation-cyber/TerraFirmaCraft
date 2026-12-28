@@ -314,8 +314,13 @@ public class SoilSurfaceState implements SurfaceState
         @Override
         public void setState(SurfaceBuilderContext context)
         {
-            context.chunk().setBlockState(context.pos(), getState(context), false);
-            context.chunk().markPosForPostprocessing(context.pos());
+            final BlockState state = getState(context);
+            context.chunk().setBlockState(context.pos(), state, Block.UPDATE_NONE);
+            final BlockPos postProcessPos = state.getPostProcessPos(context.chunk(), context.pos());
+            if (postProcessPos != null)
+            {
+                context.chunk().markPosForPostProcessing(postProcessPos);
+            }
         }
     }
 }

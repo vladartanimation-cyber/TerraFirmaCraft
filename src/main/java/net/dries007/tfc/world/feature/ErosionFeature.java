@@ -157,14 +157,15 @@ public class ErosionFeature extends TFCFeature<TFCEmptyFeatureConfig>
      */
     private void setBlock(WorldGenLevel level, ChunkAccess chunk, BlockPos pos, BlockState state)
     {
-        final BlockState prevState = chunk.setBlockState(pos, state, false);
+        final BlockState prevState = chunk.setBlockState(pos, state, Block.UPDATE_NONE);
         if (prevState != null && prevState.hasBlockEntity())
         {
             chunk.removeBlockEntity(pos);
         }
-        if (state.hasPostProcess(level, pos))
+        final BlockPos postProcessPos = state.getPostProcessPos(level, pos);
+        if (postProcessPos != null)
         {
-            chunk.markPosForPostprocessing(pos);
+            chunk.markPosForPostProcessing(postProcessPos);
         }
     }
 }
