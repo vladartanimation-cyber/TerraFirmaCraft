@@ -12,7 +12,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -50,7 +51,7 @@ public class LivingCoralWallFanBlock extends CoralWallFanBlock
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos)
+    public BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random)
     {
         if (facing.getOpposite() == state.getValue(FACING) && !state.canSurvive(level, currentPos))
         {
@@ -60,11 +61,14 @@ public class LivingCoralWallFanBlock extends CoralWallFanBlock
         {
             if (state.getValue(getFluidProperty()).getFluid() == TFCFluids.SALT_WATER.getSource())
             {
-                level.scheduleTick(currentPos, TFCFluids.SALT_WATER.getSource(), TFCFluids.SALT_WATER.getSource().getTickDelay(level));
+                ticks.scheduleTick(currentPos, TFCFluids.SALT_WATER.getSource(), TFCFluids.SALT_WATER.getSource().getTickDelay(level));
             }
 
-            this.tryScheduleDieTick(state, level, currentPos);
-            return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+            if (!scanForWater(state, level, currentPos))
+            {
+                ticks.scheduleTick(currentPos, this, 60 + random.nextInt(40));
+            }
+            return super.updateShape(state, level, ticks, currentPos, facing, facingPos, facingState, random);
         }
     }
 }
