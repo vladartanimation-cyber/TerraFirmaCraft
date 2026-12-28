@@ -7,8 +7,6 @@
 package net.dries007.tfc.common;
 
 import java.util.function.Supplier;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -16,6 +14,8 @@ import net.minecraft.world.level.chunk.CarvingMask;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.attachment.IAttachmentHolder;
 import net.neoforged.neoforge.attachment.IAttachmentSerializer;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
@@ -40,19 +40,20 @@ public final class TFCAttachments
                 : null;
             return new ChunkData(generator, chunk.getPos());
         })
-        .serialize(new IAttachmentSerializer<CompoundTag, ChunkData>() {
+        .serialize(new IAttachmentSerializer<ChunkData>() {
             @Override
-            public ChunkData read(IAttachmentHolder holder, CompoundTag tag, HolderLookup.Provider provider)
+            public ChunkData read(IAttachmentHolder holder, ValueInput input)
             {
                 final ChunkData data = holder.getData(CHUNK_DATA);
-                data.deserializeNBT(tag);
+                data.deserialize(input);
                 return data;
             }
 
             @Override
-            public CompoundTag write(ChunkData data, HolderLookup.Provider provider)
+            public boolean write(ChunkData data, ValueOutput output)
             {
-                return data.serializeNBT();
+                data.serialize(output);
+                return true;
             }
         })
         .build());
@@ -68,20 +69,20 @@ public final class TFCAttachments
 
     public static final Id<WorldTracker> WORLD_TRACKER = register("world", () -> AttachmentType.builder(
         holder -> new WorldTracker((Level) holder))
-        .serialize(new IAttachmentSerializer<CompoundTag, WorldTracker>() {
-
+        .serialize(new IAttachmentSerializer<WorldTracker>() {
             @Override
-            public WorldTracker read(IAttachmentHolder holder, CompoundTag tag, HolderLookup.Provider provider)
+            public WorldTracker read(IAttachmentHolder holder, ValueInput input)
             {
                 final WorldTracker tracker = holder.getData(WORLD_TRACKER);
-                tracker.deserializeNBT(tag);
+                tracker.deserialize(input);
                 return tracker;
             }
 
             @Override
-            public CompoundTag write(WorldTracker tracker, HolderLookup.Provider provider)
+            public boolean write(WorldTracker tracker, ValueOutput output)
             {
-                return tracker.serializeNBT();
+                tracker.serialize(output);
+                return true;
             }
         })
         .build());
