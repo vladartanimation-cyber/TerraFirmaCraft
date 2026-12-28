@@ -12,9 +12,8 @@ import java.util.List;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.Containers;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -112,21 +111,29 @@ public class BloomeryBlockEntity extends TickableBlockEntity implements ICalenda
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        Helpers.readItemStacksFromNbt(provider, inputStacks, nbt.getList("inputStacks", Tag.TAG_COMPOUND));
-        litTick = nbt.getLong("litTick");
-        lastPlayerTick = nbt.getLong("lastTick");
-        super.loadAdditional(nbt, provider);
+        inputStacks.clear();
+        for (ItemStack stack : input.listOrEmpty("inputStacks", ItemStack.CODEC))
+        {
+            inputStacks.add(stack);
+        }
+        litTick = input.getLongOr("litTick", 0L);
+        lastPlayerTick = input.getLongOr("lastTick", Integer.MIN_VALUE);
+        super.loadAdditional(input);
     }
 
     @Override
-    public void saveAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        nbt.put("inputStacks", Helpers.writeItemStacksToNbt(provider, inputStacks));
-        nbt.putLong("litTick", litTick);
-        nbt.putLong("lastTick", lastPlayerTick);
-        super.saveAdditional(nbt, provider);
+        final var stacks = output.list("inputStacks", ItemStack.CODEC);
+        for (ItemStack stack : inputStacks)
+        {
+            stacks.add(stack);
+        }
+        output.putLong("litTick", litTick);
+        output.putLong("lastTick", lastPlayerTick);
+        super.saveAdditional(output);
     }
 
     public long getRemainingTicks()
@@ -231,7 +238,7 @@ public class BloomeryBlockEntity extends TickableBlockEntity implements ICalenda
             updateCachedRecipe();
         }
         final BlockState state = level.getBlockState(worldPosition);
-        if (level.isClientSide || cachedRecipe == null || !state.hasProperty(BloomeryBlock.LIT) || !state.getValue(BloomeryBlock.LIT))
+        if (level.isClientSide() || cachedRecipe == null || !state.hasProperty(BloomeryBlock.LIT) || !state.getValue(BloomeryBlock.LIT))
         {
             return;
         }
