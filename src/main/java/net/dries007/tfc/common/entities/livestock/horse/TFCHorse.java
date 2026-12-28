@@ -25,7 +25,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityType;import net.minecraft.world.entity.EquipmentSlot;
+
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.SpawnGroupData;
@@ -232,7 +233,7 @@ public class TFCHorse extends Horse implements HorseProperties
                 }
 
                 final boolean canBeSaddled = !this.isBaby() && !this.isSaddled() && stack.is(Items.SADDLE);
-                if (this.isBodyArmorItem(stack) || canBeSaddled)
+                if (this.isEquippableInSlot(stack, EquipmentSlot.BODY) || canBeSaddled)
                 {
                     this.openCustomInventoryScreen(player);
                     return (this.level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
@@ -245,7 +246,7 @@ public class TFCHorse extends Horse implements HorseProperties
             }
             else
             {
-                if (isTamed() && getOwnerUUID() == null) // tfc: add an owner
+                if (isTamed() && getOwnerReference() == null) // tfc: add an owner
                 {
                     tameWithName(player);
                 }

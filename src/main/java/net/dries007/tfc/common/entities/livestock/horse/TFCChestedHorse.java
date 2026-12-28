@@ -120,17 +120,14 @@ public abstract class TFCChestedHorse extends AbstractChestedHorse implements Ho
     }
 
     @Override
-    protected void dropEquipment()
+    protected void dropEquipment(ServerLevel level)
     {
         if (!getChestItem().isEmpty())
         {
-            if (!level().isClientSide())
-            {
-                spawnAtLocation(getChestItem());
-            }
+            spawnAtLocation(level, getChestItem());
             setChestItem(ItemStack.EMPTY);
         }
-        super.dropEquipment();
+        super.dropEquipment(level);
     }
 
     @Override
@@ -169,7 +166,7 @@ public abstract class TFCChestedHorse extends AbstractChestedHorse implements Ho
                             {
                                 if (FluidHelpers.transferBetweenItemAndOther(stack, destFluidItemHandler, sourceFluidItemHandler, destFluidItemHandler, FluidHelpers.Transfer.FILL, level(), blockPosition(), FluidHelpers.with(player, hand)))
                                 {
-                                    return InteractionResult.sidedSuccess(level().isClientSide());
+                                    return (level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                                 }
                             }
 
@@ -221,7 +218,7 @@ public abstract class TFCChestedHorse extends AbstractChestedHorse implements Ho
             }
             else
             {
-                if (isTamed() && getOwnerUUID() == null) // tfc: add an owner
+                if (isTamed() && getOwnerReference() == null) // tfc: add an owner
                 {
                     tameWithName(player);
                 }

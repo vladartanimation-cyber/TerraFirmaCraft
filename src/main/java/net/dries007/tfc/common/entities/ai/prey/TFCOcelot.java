@@ -120,7 +120,7 @@ public class TFCOcelot extends Ocelot
                     ((OcelotAccessor) this).invoke$setTrusting(true);
                     nextFeedTime = ticks + ICalendar.TICKS_IN_DAY;
                     if (!player.isCreative()) held.shrink(1);
-                    playSound(getEatingSound(), getSoundVolume(), getVoicePitch());
+                    playEatingSound();
                     if (getFamiliarity() > 0.99f)
                     {
                         final boolean wasBaby = isBaby();

@@ -9,7 +9,6 @@ package net.dries007.tfc.common.entities.livestock.horse;
 import java.util.function.DoubleSupplier;
 import java.util.function.IntUnaryOperator;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -85,27 +84,27 @@ public interface HorseProperties extends MammalProperties
         MammalProperties.super.applyGenes(tag, babyProperties);
         AbstractHorse baby = (AbstractHorse) babyProperties;
         double maxHealth;
-        if (tag.contains("maxHealth1", Tag.TAG_DOUBLE))
+        if (tag.contains("maxHealth1") && tag.contains("maxHealth2"))
         {
-            maxHealth = EntityHelpers.createOffspringAttribute(tag.getDouble("maxHealth1"), tag.getDouble("maxHealth2"), MIN_HEALTH, MAX_HEALTH, getEntity().getRandom());
+            maxHealth = EntityHelpers.createOffspringAttribute(tag.getDoubleOr("maxHealth1", 0.0), tag.getDoubleOr("maxHealth2", 0.0), MIN_HEALTH, MAX_HEALTH, getEntity().getRandom());
         }
         else
         {
             maxHealth = generateMaxHealth(getEntity().getRandom()::nextInt);
         }
         double jumpStrength;
-        if (tag.contains("jumpStrength1", Tag.TAG_DOUBLE))
+        if (tag.contains("jumpStrength1") && tag.contains("jumpStrength2"))
         {
-            jumpStrength = EntityHelpers.createOffspringAttribute(tag.getDouble("jumpStrength1"), tag.getDouble("jumpStrength2"), MIN_JUMP_STRENGTH, MAX_JUMP_STRENGTH, getEntity().getRandom());
+            jumpStrength = EntityHelpers.createOffspringAttribute(tag.getDoubleOr("jumpStrength1", 0.0), tag.getDoubleOr("jumpStrength2", 0.0), MIN_JUMP_STRENGTH, MAX_JUMP_STRENGTH, getEntity().getRandom());
         }
         else
         {
             jumpStrength = HorseProperties.generateJumpStrength(() -> getEntity().getRandom().nextDouble());
         }
         double speed;
-        if (tag.contains("movementSpeed1", Tag.TAG_DOUBLE))
+        if (tag.contains("movementSpeed1") && tag.contains("movementSpeed2"))
         {
-            speed = EntityHelpers.createOffspringAttribute(tag.getDouble("movementSpeed1"), tag.getDouble("movementSpeed2"), MIN_MOVEMENT_SPEED, MAX_MOVEMENT_SPEED, getEntity().getRandom());
+            speed = EntityHelpers.createOffspringAttribute(tag.getDoubleOr("movementSpeed1", 0.0), tag.getDoubleOr("movementSpeed2", 0.0), MIN_MOVEMENT_SPEED, MAX_MOVEMENT_SPEED, getEntity().getRandom());
         }
         else
         {
@@ -119,7 +118,7 @@ public interface HorseProperties extends MammalProperties
     @Override
     default SoundEvent eatingSound(ItemStack stack)
     {
-        return getEntity().getEatingSound(stack);
+        return getEntity().getEatingSound();
     }
 
     @Override
@@ -148,7 +147,7 @@ public interface HorseProperties extends MammalProperties
                 rejectPassengers();
                 if (livingEntity instanceof Player player)
                 {
-                    player.displayClientMessage(Component.translatable("tfc.tooltip.animal.horse_angry_overburdened"), true);
+                    player.sendOverlayMessage(Component.translatable("tfc.tooltip.animal.horse_angry_overburdened"));
                 }
                 break;
             }

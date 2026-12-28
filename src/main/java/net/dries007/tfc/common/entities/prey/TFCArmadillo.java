@@ -6,7 +6,7 @@
 
 package net.dries007.tfc.common.entities.prey;
 
-import com.mojang.serialization.Dynamic;
+import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -40,6 +40,7 @@ import net.dries007.tfc.common.entities.Scareable;
 import net.dries007.tfc.common.entities.TFCEntities;
 import net.dries007.tfc.common.entities.Temptable;
 import net.dries007.tfc.common.entities.ai.TFCGroundPathNavigation;
+import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.util.calendar.Calendars;
 import net.dries007.tfc.util.calendar.ICalendar;
 
@@ -59,22 +60,18 @@ public class TFCArmadillo extends Armadillo implements Temptable, Scareable
     }
 
     @Override
-    protected Brain.Provider<Armadillo> brainProvider()
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    protected Brain<Armadillo> makeBrain(Brain.Packed packedBrain)
     {
-        return (Brain.Provider<Armadillo>) TFCArmadilloAi.brainProvider();
-    }
-
-    @Override
-    protected Brain<?> makeBrain(Dynamic<?> dynamic)
-    {
-        return TFCArmadilloAi.makeBrain(brainProvider().makeBrain(dynamic));
+        final Brain.Provider provider = TFCArmadilloAi.brainProvider();
+        return (Brain<Armadillo>) (Brain<?>) TFCArmadilloAi.makeBrain(provider.makeBrain(this, packedBrain));
     }
 
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob mob)
     {
-        return TFCEntities.ARMADILLO.get().create(level);
+        return TFCEntities.ARMADILLO.get().create(level, EntitySpawnReason.BREEDING);
     }
 
     @Override
@@ -86,7 +83,7 @@ public class TFCArmadillo extends Armadillo implements Temptable, Scareable
     @Override
     public boolean isScaredBy(LivingEntity entity)
     {
-        if (entity.getType().is(TFCTags.Entities.LAND_PREDATORS) && !entity.isSleeping())
+        if (Helpers.isEntity(entity, TFCTags.Entities.LAND_PREDATORS) && !entity.isSleeping())
         {
             return true;
         }
@@ -100,9 +97,9 @@ public class TFCArmadillo extends Armadillo implements Temptable, Scareable
     }
 
     @Override
-    protected void customServerAiStep()
+    protected void customServerAiStep(ServerLevel level)
     {
-        ((Brain<TFCArmadillo>) getBrain()).tick((ServerLevel) level(), this);
+        getBrain().tick(level, this);
         TFCArmadilloAi.updateActivity(this);
         if (this.isScared() && predatorLoseInterestTime > 0)
         {
