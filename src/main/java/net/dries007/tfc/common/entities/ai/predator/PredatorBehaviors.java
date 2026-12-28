@@ -95,7 +95,7 @@ public final class PredatorBehaviors
 
     public static OneShot<Predator> startSleeping()
     {
-        return BehaviorBuilder.triggerIf(entity -> PredatorAi.getDistanceFromHomeSqr(entity) < 25 && !entity.isSleeping() && !entity.isInWaterOrBubble(), BehaviorBuilder.create(instance -> instance.group(
+        return BehaviorBuilder.triggerIf(entity -> PredatorAi.getDistanceFromHomeSqr(entity) < 25 && !entity.isSleeping() && !entity.isInWater(), BehaviorBuilder.create(instance -> instance.group(
             instance.absent(MemoryModuleType.ATTACK_TARGET),
             instance.absent(TFCBrain.WAKEUP_TICKS.get()),
             instance.registered(MemoryModuleType.WALK_TARGET),
@@ -129,7 +129,7 @@ public final class PredatorBehaviors
     public static OneShot<Predator> wakeFromDisturbance()
     {
         return BehaviorBuilder.triggerIf(entity -> (PredatorAi.getDistanceFromHomeSqr(entity) > 25
-            || entity.isInWaterOrBubble()
+            || entity.isInWater()
             || !entity.level().getNearbyEntities(LivingEntity.class, TargetingConditions.DEFAULT, entity, entity.getBoundingBox()).isEmpty())
             && entity.isSleeping(),
             BehaviorBuilder.create(instance -> instance.group(
@@ -144,7 +144,7 @@ public final class PredatorBehaviors
     //Activates if predator wanders outside of territory or tries to sleep in water
     public static OneShot<Predator> findNewHome()
     {
-        return BehaviorBuilder.triggerIf(predator -> (PredatorAi.getDistanceFromHomeSqr(predator) > PredatorAi.MAX_WANDER_DISTANCE || (PredatorAi.getDistanceFromHomeSqr(predator) < 9 && predator.isInWaterOrBubble())), BehaviorBuilder.create(instance -> instance.group(
+        return BehaviorBuilder.triggerIf(predator -> (PredatorAi.getDistanceFromHomeSqr(predator) > PredatorAi.MAX_WANDER_DISTANCE || (PredatorAi.getDistanceFromHomeSqr(predator) < 9 && predator.isInWater())), BehaviorBuilder.create(instance -> instance.group(
             instance.present(MemoryModuleType.HOME),
             instance.registered(MemoryModuleType.WALK_TARGET)
         ).apply(instance, (homeMemory, walkMemory) -> (level, predator, time) -> {
