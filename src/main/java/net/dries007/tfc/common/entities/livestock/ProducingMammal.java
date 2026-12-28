@@ -7,7 +7,8 @@
 package net.dries007.tfc.common.entities.livestock;
 
 import java.util.function.Supplier;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -51,17 +52,17 @@ public abstract class ProducingMammal extends Mammal
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag nbt)
+    protected void addAdditionalSaveData(ValueOutput output)
     {
-        super.addAdditionalSaveData(nbt);
-        nbt.putLong("produced", getProducedTick());
+        super.addAdditionalSaveData(output);
+        output.putLong("produced", getProducedTick());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag nbt)
+    protected void readAdditionalSaveData(ValueInput input)
     {
-        super.readAdditionalSaveData(nbt);
-        setProducedTick(nbt.getLong("produced"));
+        super.readAdditionalSaveData(input);
+        setProducedTick(input.getLongOr("produced", 0L));
     }
 
     @Override
