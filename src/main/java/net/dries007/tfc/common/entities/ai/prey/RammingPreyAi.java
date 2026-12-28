@@ -44,9 +44,9 @@ public class RammingPreyAi
     {
         return (level.getWorldBorder().isWithinBounds(target.blockPosition()) && !(target instanceof RammingPrey) && !Helpers.isEntity(target, TFCTags.Entities.NOT_RAMMED_BY_RAMMERS));
     });
-    protected static final TargetingConditions RAM_TARGET_CONDITIONS_ADULT_MALE = TargetingConditions.forCombat().selector((target) ->
+    protected static final TargetingConditions RAM_TARGET_CONDITIONS_ADULT_MALE = TargetingConditions.forCombat().selector((target, level) ->
     {
-        return (target.level().getWorldBorder().isWithinBounds(target.getBoundingBox())
+        return (level.getWorldBorder().isWithinBounds(target.blockPosition())
             && !Helpers.isEntity(target, TFCTags.Entities.NOT_RAMMED_BY_RAMMERS)
             && !(target instanceof RammingPrey && (!((RammingPrey) target).isMale() || target.isBaby() || (target.getHealth() / target.getMaxHealth() < 0.7)))
         );

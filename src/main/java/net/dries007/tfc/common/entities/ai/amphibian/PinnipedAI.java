@@ -171,11 +171,11 @@ public class PinnipedAI
 
     private static float getChasingSpeedModifier(LivingEntity entity)
     {
-        return entity.isInWaterOrBubble() ? 0.6F : 0.17F;
+        return entity.isInWater() ? 0.6F : 0.17F;
     }
 
     private static float getFleeingSpeedModifier(LivingEntity entity)
     {
-        return entity.isInWaterOrBubble() ? 0.8F : 0.2F;
+        return entity.isInWater() ? 0.8F : 0.2F;
     }
 }

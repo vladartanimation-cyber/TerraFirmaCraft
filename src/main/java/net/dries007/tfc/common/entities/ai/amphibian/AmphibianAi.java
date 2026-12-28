@@ -23,6 +23,7 @@ import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.level.Level;
+import net.minecraft.tags.FluidTags;
 
 import com.mojang.datafixers.util.Pair;
 
@@ -68,7 +69,7 @@ public class AmphibianAi
                     Pair.of(BabyFollowAdult.create(ADULT_FOLLOW_RANGE, AmphibianAi::getChasingSpeedModifier, MemoryModuleType.NEAREST_VISIBLE_ADULT, false), 1),
                     Pair.of(new FollowTemptation(AmphibianAi::getSpeedModifier), 1)
                 ))),
-                Pair.of(3, TryFindWater.create(6, 0.15F)),
+                Pair.of(3, TryFindLiquid.create(6, 0.15F, FluidTags.WATER)),
                 Pair.of(4, new GateBehavior<>(
                     ImmutableMap.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT),
                     ImmutableSet.of(),
@@ -152,6 +153,6 @@ public class AmphibianAi
 
     private static float getChasingSpeedModifier(LivingEntity entity)
     {
-        return entity.isInWaterOrBubble() ? 0.6F : 0.17F;
+        return entity.isInWater() ? 0.6F : 0.17F;
     }
 }
