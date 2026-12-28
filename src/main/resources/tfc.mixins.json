@@ -48,6 +48,7 @@
     "accessor.OcelotAccessor",
     "accessor.PatchedDataComponentMapAccessor",
     "accessor.PoiSectionAccessor",
+    "accessor.RabbitAccessor",
     "accessor.RecipeManagerAccessor",
     "accessor.SectionStorageAccessor",
     "accessor.SquidAccessor",

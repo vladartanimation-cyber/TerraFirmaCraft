@@ -32,6 +32,7 @@ import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.rabbit.Rabbit;
+import net.dries007.tfc.mixin.accessor.RabbitAccessor;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -149,11 +150,11 @@ public class TFCRabbit extends Rabbit implements MammalProperties
         {
             if (tag.contains("variant2") && random.nextInt(10) != 0)
             {
-                rabbit.setVariant(Variant.byId(random.nextBoolean() ? tag.getIntOr("variant1", 0) : tag.getIntOr("variant2", 0)));
+                ((RabbitAccessor) rabbit).invoke$setVariant(Variant.byId(random.nextBoolean() ? tag.getIntOr("variant1", 0) : tag.getIntOr("variant2", 0)));
             }
             else if (level() instanceof ServerLevelAccessor server)
             {
-                rabbit.setVariant(getRandomRabbitType(server, blockPosition()));
+                ((RabbitAccessor) rabbit).invoke$setVariant(getRandomRabbitType(server, blockPosition()));
             }
         }
     }
@@ -180,7 +181,7 @@ public class TFCRabbit extends Rabbit implements MammalProperties
         if (spawnType != EntitySpawnReason.BREEDING)
         {
             initCommonAnimalData(level, difficulty, spawnType);
-            this.setVariant(getRandomRabbitType(level, blockPosition()));
+            ((RabbitAccessor) this).invoke$setVariant(getRandomRabbitType(level, blockPosition()));
         }
         setPregnantTime(-1L);
         return spawnData;
@@ -254,8 +255,6 @@ public class TFCRabbit extends Rabbit implements MammalProperties
     }
 
     @Override
-
-    @Override
     public void setAge(int age)
     {
         super.setAge(0); // no-op vanilla aging
@@ -284,7 +283,7 @@ public class TFCRabbit extends Rabbit implements MammalProperties
         if (level().getGameTime() % 20 == 0)
         {
             // legacy breeding behavior
-            if (!getEntity().level().isClientSide() && isMale() && isReadyToMate())
+            if (!getEntity().level().isClientSide()() && isMale() && isReadyToMate())
             {
                 EntityHelpers.findFemaleMate((Animal & TFCAnimalProperties) this);
             }
@@ -319,13 +318,13 @@ public class TFCRabbit extends Rabbit implements MammalProperties
     @Override
     public boolean isInWall()
     {
-        return !level().isClientSide() && super.isInWall();
+        return !level().isClientSide()() && super.isInWall();
     }
 
     @Override
     protected void pushEntities()
     {
-        if (!level().isClientSide()) super.pushEntities();
+        if (!level().isClientSide()()) super.pushEntities();
     }
 
     @Override
@@ -374,7 +373,7 @@ public class TFCRabbit extends Rabbit implements MammalProperties
         {
             if (nextStartTick <= 0)
             {
-                if (!EventHooks.canEntityGrief(rabbit.level(), rabbit))
+                if (!(rabbit.level() instanceof ServerLevel serverLevel) || !EventHooks.canEntityGrief(serverLevel, rabbit))
                 {
                     return false;
                 }

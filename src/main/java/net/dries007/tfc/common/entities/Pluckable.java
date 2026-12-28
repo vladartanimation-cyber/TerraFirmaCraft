@@ -36,7 +36,7 @@ public interface Pluckable
     default boolean pluck(Player player, InteractionHand hand, LivingEntity entity)
     {
         final Level level = entity.level();
-        if (level.isClientSide || hand == InteractionHand.OFF_HAND)
+        if (level.isClientSide() || hand == InteractionHand.OFF_HAND)
             return false;
         if (player.getItemInHand(hand).isEmpty() && player.isShiftKeyDown() && (entity.getHealth() / entity.getMaxHealth() > 0.15001f))
         {
@@ -46,13 +46,13 @@ public interface Pluckable
                 final long remainingTicks = lastPlucked + PLUCKING_COOLDOWN - Calendars.SERVER.getTicks();
                 if (remainingTicks > 0)
                 {
-                    player.displayClientMessage(Component.translatable("tfc.tooltip.animal.cannot_pluck", Calendars.SERVER.getTimeDelta(remainingTicks)), true);
+                    player.sendOverlayMessage(Component.translatable("tfc.tooltip.animal.cannot_pluck", Calendars.SERVER.getTimeDelta(remainingTicks)), true);
                     return false;
                 }
             }
             if (entity.getHealth() / entity.getMaxHealth() <= 0.15f)
             {
-                player.displayClientMessage(Component.translatable("tfc.tooltip.animal.cannot_pluck_old_or_sick"), true);
+                player.sendOverlayMessage(Component.translatable("tfc.tooltip.animal.cannot_pluck_old_or_sick"), true);
                 return false;
             }
             ItemStack feather = new ItemStack(Items.FEATHER, Mth.nextInt(entity.getRandom(), 1, 3));
@@ -72,7 +72,7 @@ public interface Pluckable
                 }
                 else
                 {
-                    player.displayClientMessage(Component.translatable("tfc.tooltip.animal.cannot_pluck_old_or_sick"), true);
+                    player.sendOverlayMessage(Component.translatable("tfc.tooltip.animal.cannot_pluck_old_or_sick"), true);
                     return false;
                 }
             }

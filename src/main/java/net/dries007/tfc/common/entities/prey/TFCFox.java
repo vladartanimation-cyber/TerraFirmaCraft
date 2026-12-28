@@ -62,7 +62,6 @@ public class TFCFox extends Fox
         return Fox.Variant.byId(entityData.get(DATA_TYPE_ID_TFC)); // overloads vanilla entity data so we can set it
     }
 
-    @Override
     public void setVariant(Fox.Variant id)
     {
         entityData.set(DATA_TYPE_ID_TFC, id.getId());
@@ -99,7 +98,7 @@ public class TFCFox extends Fox
     @Override
     public TFCFox getBreedOffspring(ServerLevel level, AgeableMob other)
     {
-        TFCFox fox = TFCEntities.FOX.get().create(level);
+        TFCFox fox = TFCEntities.FOX.get().create(level, EntitySpawnReason.BREEDING);
         if (fox != null && other instanceof TFCFox otherFox)
         {
             fox.setVariant(this.random.nextBoolean() ? this.getVariant() : otherFox.getVariant());
@@ -132,7 +131,7 @@ public class TFCFox extends Fox
         {
             TFCFox fox = TFCFox.this;
             Level level = fox.level();
-            if (EventHooks.canEntityGrief(level, fox))
+            if (level instanceof ServerLevel serverLevel && EventHooks.canEntityGrief(serverLevel, fox))
             {
                 BlockState currentState = level.getBlockState(blockPos);
                 if (currentState.getBlock() instanceof SeasonalPlantBlock seasonal && fox.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty())

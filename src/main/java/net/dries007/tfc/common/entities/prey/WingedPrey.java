@@ -6,8 +6,8 @@
 
 package net.dries007.tfc.common.entities.prey;
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.Mth;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -17,7 +17,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 import net.dries007.tfc.client.TFCSounds;
-import net.dries007.tfc.common.entities.EntityHelpers;
 import net.dries007.tfc.common.entities.Pluckable;
 
 public class WingedPrey extends Prey implements Pluckable
@@ -36,17 +35,17 @@ public class WingedPrey extends Prey implements Pluckable
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag)
+    protected void readAdditionalSaveData(ValueInput input)
     {
-        super.readAdditionalSaveData(tag);
-        setLastPluckedTick(EntityHelpers.getLongOrDefault(tag, "plucked", Long.MIN_VALUE));
+        super.readAdditionalSaveData(input);
+        setLastPluckedTick(input.getLongOr("plucked", Long.MIN_VALUE));
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag)
+    protected void addAdditionalSaveData(ValueOutput output)
     {
-        super.addAdditionalSaveData(tag);
-        tag.putLong("plucked", lastPlucked);
+        super.addAdditionalSaveData(output);
+        output.putLong("plucked", lastPlucked);
     }
 
     @Override
@@ -80,7 +79,7 @@ public class WingedPrey extends Prey implements Pluckable
         oFlap = flap;
         oFlapSpeed = flapSpeed;
         flapSpeed += (onGround() ? -1.0F : 4.0F) * 0.3F;
-        flapSpeed = Mth.clamp(flapSpeed, 0.0F, 1.0F);
+        flapSpeed = Math.clamp(flapSpeed, 0.0F, 1.0F);
         if (isPassenger()) flapSpeed = 0F;
         if (!onGround() && flapping < 1.0F)
         {
@@ -105,6 +104,6 @@ public class WingedPrey extends Prey implements Pluckable
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand)
     {
-        return pluck(player, hand, this) ? InteractionResult.sidedSuccess(level().isClientSide) : super.mobInteract(player, hand);
+        return pluck(player, hand, this) ? (level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER) : super.mobInteract(player, hand);
     }
 }
