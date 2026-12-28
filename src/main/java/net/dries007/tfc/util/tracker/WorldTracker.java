@@ -7,7 +7,7 @@
 package net.dries007.tfc.util.tracker;
 
 import java.util.ArrayList;
-import java.util.Arrays;
+import com.mojang.serialization.Codec;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -214,7 +214,11 @@ public final class WorldTracker
             landslideNbt.add(entry.serializeNBT());
         }
 
-        output.putLongArray("isolatedPositions", isolatedPositions.stream().mapToLong(BlockPos::asLong).toArray());
+        var isolatedNbt = output.list("isolatedPositions", Codec.LONG);
+        for (BlockPos pos : isolatedPositions)
+        {
+            isolatedNbt.add(pos.asLong());
+        }
 
         var collapseNbt = output.list("collapsesInProgress", CompoundTag.CODEC);
         for (Collapse collapse : collapsesInProgress)
@@ -236,8 +240,10 @@ public final class WorldTracker
             landslideTicks.add(new TickEntry(tag));
         }
 
-        input.getLongArray("isolatedPositions").ifPresent(values ->
-            Arrays.stream(values).mapToObj(BlockPos::of).forEach(isolatedPositions::add));
+        for (long value : input.listOrEmpty("isolatedPositions", Codec.LONG))
+        {
+            isolatedPositions.add(BlockPos.of(value));
+        }
 
         for (CompoundTag tag : input.listOrEmpty("collapsesInProgress", CompoundTag.CODEC))
         {
