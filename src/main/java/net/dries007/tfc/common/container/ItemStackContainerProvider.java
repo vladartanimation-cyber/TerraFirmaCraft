@@ -75,7 +75,6 @@ public class ItemStackContainerProvider
     {
         final ItemStack stack = player.getItemInHand(hand);
         final int encodedSlot = hand == InteractionHand.OFF_HAND ? -1 : player.getInventory().getSelectedSlot();
-        final MenuProvider provider = new SimpleMenuProvider((windowId, playerInventory, playerIn) -> factory.create(stack, hand, encodedSlot, playerInventory, windowId), name == null ? stack.getHoverName() : name);
 
         player.openMenu(new ItemStackMenuProvider(factory, stack, hand, encodedSlot, name, additionalData));
     }
