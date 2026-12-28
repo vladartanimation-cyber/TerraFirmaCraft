@@ -7,7 +7,8 @@
 package net.dries007.tfc.common.entities;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -45,7 +46,7 @@ public interface IGlow
         return 20;
     }
 
-    default void saveLight(CompoundTag tag)
+    default void saveLight(ValueOutput tag)
     {
         final BlockPos light = getLightPos();
         tag.putInt("lightX", light.getX());
@@ -53,9 +54,9 @@ public interface IGlow
         tag.putInt("lightZ", light.getZ());
     }
 
-    default void readLight(CompoundTag tag)
+    default void readLight(ValueInput tag)
     {
-        setLightPos(new BlockPos(tag.getInt("lightX"), tag.getInt("lightY"), tag.getInt("lightZ")));
+        setLightPos(new BlockPos(tag.getIntOr("lightX", 0), tag.getIntOr("lightY", 0), tag.getIntOr("lightZ", 0)));
     }
 
     @SuppressWarnings("deprecation") // hasChunkAt
