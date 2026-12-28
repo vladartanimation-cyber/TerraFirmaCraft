@@ -13,7 +13,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.MenuProvider;
-import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.neoforged.neoforge.common.extensions.IMenuProviderExtension;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
@@ -75,10 +77,46 @@ public class ItemStackContainerProvider
         final int encodedSlot = hand == InteractionHand.OFF_HAND ? -1 : player.getInventory().getSelectedSlot();
         final MenuProvider provider = new SimpleMenuProvider((windowId, playerInventory, playerIn) -> factory.create(stack, hand, encodedSlot, playerInventory, windowId), name == null ? stack.getHoverName() : name);
 
-        player.openMenu(provider, buffer -> {
+        player.openMenu(new ItemStackMenuProvider(factory, stack, hand, encodedSlot, name, additionalData));
+    }
+
+    private static final class ItemStackMenuProvider implements MenuProvider, IMenuProviderExtension
+    {
+        private final ItemStackContainer.Factory<? extends ItemStackContainer> factory;
+        private final ItemStack stack;
+        private final InteractionHand hand;
+        private final int encodedSlot;
+        @Nullable private final Component name;
+        private final Consumer<RegistryFriendlyByteBuf> additionalData;
+
+        private ItemStackMenuProvider(ItemStackContainer.Factory<? extends ItemStackContainer> factory, ItemStack stack, InteractionHand hand, int encodedSlot, @Nullable Component name, Consumer<RegistryFriendlyByteBuf> additionalData)
+        {
+            this.factory = factory;
+            this.stack = stack;
+            this.hand = hand;
+            this.encodedSlot = encodedSlot;
+            this.name = name;
+            this.additionalData = additionalData;
+        }
+
+        @Override
+        public AbstractContainerMenu createMenu(int windowId, Inventory playerInventory, Player player)
+        {
+            return factory.create(stack, hand, encodedSlot, playerInventory, windowId);
+        }
+
+        @Override
+        public Component getDisplayName()
+        {
+            return name == null ? stack.getHoverName() : name;
+        }
+
+        @Override
+        public void writeClientSideData(ServerPlayer player, AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer)
+        {
             additionalData.accept(buffer);
             buffer.writeByte(encodedSlot);
-        });
+        }
     }
 
     public record Info(ItemStack stack, InteractionHand hand, int slot) {}
