@@ -99,8 +99,7 @@ public class TFCCat extends TamableMammal
             ? LEGACY_CAT_VARIANTS
             : LEGACY_CAT_VARIANTS.subList(0, LEGACY_CAT_VARIANTS.size() - 1);
 
-        catVariantRegistry().get(variants.get(random.nextInt(variants.size())))
-            .ifPresent(this::setVariant);
+        this.setVariant(catVariantRegistry().getOrThrow(variants.get(random.nextInt(variants.size()))));
 
         if (serverLevel.structureManager().getStructureWithPieceAt(blockPosition(), StructureTags.CATS_SPAWN_AS_BLACK) != null)
         {
