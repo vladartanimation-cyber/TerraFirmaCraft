@@ -7,12 +7,15 @@
 package net.dries007.tfc.common.items;
 
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -57,26 +60,27 @@ public class LampBlockItem extends BlockItem
     }
 
     @Override
-    public String getDescriptionId(ItemStack stack)
+    public Component getName(ItemStack stack)
     {
-        return FluidHelpers.getContainedFluid(stack).isEmpty() ? super.getDescriptionId(stack) : super.getDescriptionId(stack) + ".filled";
+        return FluidHelpers.getContainedFluid(stack).isEmpty()
+            ? super.getName(stack)
+            : Component.translatable(super.getDescriptionId() + ".filled");
     }
 
     @Override
-    protected boolean updateCustomBlockEntityTag(BlockPos pos, Level level, @Nullable Player player, ItemStack stack, BlockState state)
+    public void onBlockPlacedBy(BlockPlaceContext context, Level level, BlockPos pos, BlockState state, @Nullable Player player, ItemStack stack)
     {
-        boolean flag = super.updateCustomBlockEntityTag(pos, level, player, stack, state);
+        super.onBlockPlacedBy(context, level, pos, state, player, stack);
         CopyFluidFunction.copyFromItem(stack, level.getBlockEntity(pos, TFCBlockEntities.LAMP.get()).orElse(null));
-        return flag;
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag tooltipFlag)
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag tooltipFlag)
     {
         final FluidStack fluid = FluidHelpers.getContainedFluid(stack);
         if (!fluid.isEmpty())
         {
-            tooltip.add(Tooltips.fluidUnitsOf(fluid));
+            tooltip.accept(Tooltips.fluidUnitsOf(fluid));
         }
     }
 }

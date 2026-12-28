@@ -7,6 +7,7 @@
 package net.dries007.tfc.common.items;
 
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.TagKey;
@@ -15,6 +16,9 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemInstance;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.TooltipDisplay;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -98,7 +102,7 @@ public class FluidContainerItem extends Item
         final FluidStack fluid = FluidHelpers.getContainedFluid(stack);
         if (!fluid.isEmpty())
         {
-            return Component.translatable(getDescriptionId(stack) + ".filled", fluid.getHoverName());
+            return Component.translatable(getDescriptionId() + ".filled", fluid.getHoverName());
         }
         return super.getName(stack);
     }
@@ -112,25 +116,20 @@ public class FluidContainerItem extends Item
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag tooltipFlag)
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag tooltipFlag)
     {
         final FluidStack fluid = FluidHelpers.getContainedFluid(stack);
         if (!fluid.isEmpty())
         {
-            tooltip.add(Tooltips.fluidUnitsAndCapacityOf(fluid, containerInfo.fluidCapacity()));
+            tooltip.accept(Tooltips.fluidUnitsAndCapacityOf(fluid, containerInfo.fluidCapacity()));
         }
     }
 
     @Override
-    public ItemStack getCraftingRemainingItem(ItemStack stack)
+    public @Nullable ItemStackTemplate getCraftingRemainder(ItemInstance instance)
     {
-        return new ItemStack(this);
-    }
-
-    @Override
-    public boolean hasCraftingRemainingItem(ItemStack stack)
-    {
-        return !FluidHelpers.getContainedFluid(stack).isEmpty();
+        final var fluid = instance.getOrDefault(TFCComponents.FLUID, FluidComponent.EMPTY);
+        return fluid.content().isEmpty() ? null : ItemStackTemplate.fromStack(new ItemStack(this));
     }
 
     public boolean canPlaceSourceBlocks()

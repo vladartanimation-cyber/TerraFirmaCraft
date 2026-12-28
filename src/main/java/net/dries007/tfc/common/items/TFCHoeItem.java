@@ -12,6 +12,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
@@ -38,7 +39,7 @@ public class TFCHoeItem extends Item
     @Override
     public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity entity)
     {
-        if (!level.isClientSide && ToolItem.willConsumeDurability(level, pos, state)) // use TFC check
+        if (!level.isClientSide() && ToolItem.willConsumeDurability(level, pos, state)) // use TFC check
         {
             Helpers.damageItem(stack, entity, EquipmentSlot.MAINHAND);
         }
@@ -53,8 +54,8 @@ public class TFCHoeItem extends Item
     }
 
     @Override
-    public boolean canPerformAction(ItemStack stack, ItemAbility itemAbility)
+    public boolean canPerformAction(ItemInstance stack, ItemAbility itemAbility)
     {
-        return ItemAbilities.DEFAULT_HOE_ACTIONS.contains(itemAbility);
+        return itemAbility == ItemAbilities.HOE_DIG;
     }
 }
