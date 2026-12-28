@@ -33,11 +33,12 @@ public class ClimateStructurePlacement extends RandomSpreadStructurePlacement
         ClimatePlacement.CODEC.fieldOf("climate").forGetter(ClimateSettings::climate)
     ).apply(instance, ClimateSettings::new));
 
-    public static final MapCodec<ClimateStructurePlacement> PLACEMENT_CODEC = RecordCodecBuilder.<ClimateStructurePlacement>mapCodec(instance ->
+    public static final MapCodec<RandomSpreadStructurePlacement> PLACEMENT_CODEC = RecordCodecBuilder.<ClimateStructurePlacement>mapCodec(instance ->
         placementCodec(instance)
             .and(CLIMATE_CODEC.forGetter(c -> c.settings))
             .apply(instance, ClimateStructurePlacement::new)
-    ).validate(ClimateStructurePlacement::validate);
+    ).validate(ClimateStructurePlacement::validate)
+        .xmap(placement -> (RandomSpreadStructurePlacement) placement, ClimateStructurePlacement.class::cast);
 
     private static DataResult<ClimateStructurePlacement> validate(ClimateStructurePlacement placement)
     {
@@ -80,7 +81,7 @@ public class ClimateStructurePlacement extends RandomSpreadStructurePlacement
     }
 
     @Override
-    public MapCodec<ClimateStructurePlacement> codec()
+    public MapCodec<RandomSpreadStructurePlacement> codec()
     {
         return PLACEMENT_CODEC;
     }
