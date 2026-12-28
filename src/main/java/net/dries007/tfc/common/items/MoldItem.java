@@ -6,7 +6,9 @@
 
 package net.dries007.tfc.common.items;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,6 +23,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 
@@ -115,7 +118,7 @@ public class MoldItem extends Item
                 {
                     if (mold.isMolten())
                     {
-                        player.displayClientMessage(Component.translatable("tfc.tooltip.small_vessel.alloy_molten"), true);
+                        player.sendOverlayMessage(Component.translatable("tfc.tooltip.small_vessel.alloy_molten"));
                         return InteractionResult.CONSUME;
                     }
                     else
@@ -148,7 +151,7 @@ public class MoldItem extends Item
                 }
                 else if (!mold.getFluidInTank(0).isEmpty())
                 {
-                    player.displayClientMessage(Component.translatable("tfc.tooltip.small_vessel.alloy_solid"), true);
+                    player.sendOverlayMessage(Component.translatable("tfc.tooltip.small_vessel.alloy_solid"));
                 }
                 return InteractionResult.SUCCESS.heldItemTransformedTo(stack);
             }
@@ -214,13 +217,14 @@ public class MoldItem extends Item
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag tooltipFlag)
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag tooltipFlag)
     {
+        final List<Component> lines = new ArrayList<>();
         final IMold mold = IMold.get(stack);
         if (mold != null && !mold.getFluidInTank(0).isEmpty())
         {
-            tooltip.add(Tooltips.fluidUnitsAndCapacityOf(mold.getFluidInTank(0), containerInfo.fluidCapacity())
+            lines.add(Tooltips.fluidUnitsAndCapacityOf(mold.getFluidInTank(0), containerInfo.fluidCapacity())
                 .append(Tooltips.moltenOrSolid(mold.isMolten())));
         }
-    }
-}
+        lines.forEach(tooltip);
+    }}
