@@ -7,9 +7,10 @@
 package net.dries007.tfc.common.entities.predator;
 
 import java.util.function.Supplier;
-import com.mojang.serialization.Dynamic;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -82,21 +83,15 @@ public class Predator extends WildAnimal
     }
 
     @Override
-    protected Brain.Provider<? extends Predator> brainProvider()
+    protected Brain<Predator> makeBrain(Brain.Packed packedBrain)
     {
-        return Brain.provider(PredatorAi.MEMORY_TYPES, PredatorAi.SENSOR_TYPES);
+        return PredatorAi.makeBrain(this, packedBrain);
     }
 
     @Override
-    protected Brain<?> makeBrain(Dynamic<?> dynamic)
+    protected void customServerAiStep(ServerLevel level)
     {
-        return PredatorAi.makeBrain(brainProvider().makeBrain(dynamic), this);
-    }
-
-    @Override
-    protected void customServerAiStep()
-    {
-        getBrain().tick((ServerLevel) level(), this);
+        getBrain().tick(level, this);
         PredatorAi.updateActivity(this);
     }
 
@@ -110,7 +105,7 @@ public class Predator extends WildAnimal
     @Override
     public void tick()
     {
-        if (level().isClientSide)
+        if (level().isClientSide())
         {
             tickAnimationStates();
         }
@@ -135,14 +130,14 @@ public class Predator extends WildAnimal
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount)
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount)
     {
-        boolean hurt = super.hurt(source, amount);
-        if (!level().isClientSide && source.getDirectEntity() instanceof LivingEntity livingEntity && isAlive() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(livingEntity))
+        boolean hurt = super.hurtServer(level, source, amount);
+        if (!level().isClientSide() && source.getDirectEntity() instanceof LivingEntity livingEntity && isAlive() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(livingEntity))
         {
             brain.setMemory(MemoryModuleType.ATTACK_TARGET, livingEntity);
         }
-        if (!level().isClientSide && isAlive())
+        if (!level().isClientSide() && isAlive())
         {
             brain.eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
             brain.eraseMemory(MemoryModuleType.HUNTED_RECENTLY);
@@ -154,26 +149,26 @@ public class Predator extends WildAnimal
     }
 
     @Override
-    public boolean doHurtTarget(Entity target)
+    public boolean doHurtTarget(ServerLevel level, Entity target)
     {
-        boolean hurt = super.doHurtTarget(target);
-        level().broadcastEntityEvent(this, (byte) 4);
+        boolean hurt = super.doHurtTarget(level, target);
+        level.broadcastEntityEvent(this, (byte) 4);
         playSound(getAttackSound(), 1.0f, getVoicePitch());
         return hurt;
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag)
+    protected void addAdditionalSaveData(ValueOutput tag)
     {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("sleeping", isSleeping());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag)
+    protected void readAdditionalSaveData(ValueInput tag)
     {
         super.readAdditionalSaveData(tag);
-        setSleeping(tag.getBoolean("sleeping"));
+        setSleeping(tag.getBooleanOr("sleeping", false));
     }
 
     @Override
