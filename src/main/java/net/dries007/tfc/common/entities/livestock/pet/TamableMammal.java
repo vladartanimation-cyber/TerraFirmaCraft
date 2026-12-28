@@ -369,7 +369,6 @@ public abstract class TamableMammal extends Mammal implements OwnableEntity
     }
 
     @Override
-    @Override
     protected void addAdditionalSaveData(ValueOutput output)
     {
         super.addAdditionalSaveData(output);
