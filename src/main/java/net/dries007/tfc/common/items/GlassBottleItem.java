@@ -21,7 +21,6 @@ import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.client.RenderHelpers;
@@ -95,7 +94,7 @@ public class GlassBottleItem extends FluidContainerItem
         if (player.isShiftKeyDown())
         {
             level.playSound(player, player.blockPosition(), SoundEvents.BUCKET_EMPTY, SoundSource.PLAYERS, 0.5f, 1.2f);
-            handler.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE);
+            handler.drain(Integer.MAX_VALUE, TFCFluidHandler.FluidAction.EXECUTE);
             return InteractionResult.CONSUME.heldItemTransformedTo(stack);
         }
         final Drinkable drinkable = Drinkable.get(handler.getFluidInTank(0).getFluid());

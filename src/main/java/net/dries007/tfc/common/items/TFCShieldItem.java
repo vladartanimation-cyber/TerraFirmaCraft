@@ -7,7 +7,6 @@
 package net.dries007.tfc.common.items;
 
 import net.minecraft.util.Mth;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShieldItem;
 import net.dries007.tfc.common.LevelTier;
 
@@ -17,20 +16,8 @@ public class TFCShieldItem extends ShieldItem
 
     public TFCShieldItem(LevelTier tier, Properties builder)
     {
-        super(builder.durability(tier.getUses()));
+        super(builder.durability(tier.getUses()).enchantable(tier.getEnchantmentValue()).repairable(tier.material().repairItems()));
         this.tier = tier;
-    }
-
-    @Override
-    public int getEnchantmentValue(ItemStack stack)
-    {
-        return tier.getEnchantmentValue();
-    }
-
-    @Override
-    public boolean isValidRepairItem(ItemStack toRepair, ItemStack repair)
-    {
-        return repair.is(tier.material().repairItems());
     }
 
     public float getDamageBlocked()

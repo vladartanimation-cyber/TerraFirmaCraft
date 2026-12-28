@@ -123,7 +123,7 @@ public class QuernBlockEntity extends TickableInventoryBlockEntity<InventoryItem
 
     private static void sendParticle(ServerLevel level, BlockPos pos, ItemStack item, int count)
     {
-        level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromStack(item)), pos.getX() + 0.5D, pos.getY() + 0.875D, pos.getZ() + 0.5D, count, Helpers.triangle(level.random) / 2.0D, level.random.nextDouble() / 4.0D, Helpers.triangle(level.random) / 2.0D, 0.15f);
+        level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromStack(item)), pos.getX() + 0.5D, pos.getY() + 0.875D, pos.getZ() + 0.5D, count, Helpers.triangle(level.getRandom()) / 2.0D, level.getRandom().nextDouble() / 4.0D, Helpers.triangle(level.getRandom()) / 2.0D, 0.15f);
     }
 
     private final SinkNode node;
@@ -235,7 +235,7 @@ public class QuernBlockEntity extends TickableInventoryBlockEntity<InventoryItem
             if (recipe != null && recipe.matches(inputStack))
             {
                 recipeTimer = MANUAL_TICKS;
-                level.playSound(null, worldPosition, TFCSounds.QUERN_DRAG.get(), SoundSource.BLOCKS, 1, 1 + ((level.random.nextFloat() - level.random.nextFloat()) / 16));
+                level.playSound(null, worldPosition, TFCSounds.QUERN_DRAG.get(), SoundSource.BLOCKS, 1, 1 + ((level.getRandom().nextFloat() - level.getRandom().nextFloat()) / 16));
                 markForSync();
                 previousRotationDirection = 1;
                 previousRotationSpeed = MANUAL_SPEED;

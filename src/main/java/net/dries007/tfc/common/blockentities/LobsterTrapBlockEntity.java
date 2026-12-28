@@ -100,9 +100,9 @@ public class LobsterTrapBlockEntity extends InventoryBlockEntity<InventoryItemHa
      */
     public void catchEntity(ServerLevel level, Mob mob)
     {
-        if (level.random.nextFloat() < JUNK_CHANCE)
+        if (level.getRandom().nextFloat() < JUNK_CHANCE)
         {
-            Helpers.randomItem(TFCTags.Items.LOBSTER_TRAP_JUNK, level.random).ifPresent(item -> Helpers.insertAllSlots(inventory, new ItemStack(item)));
+            Helpers.randomItem(TFCTags.Items.LOBSTER_TRAP_JUNK, level.getRandom()).ifPresent(item -> Helpers.insertAllSlots(inventory, new ItemStack(item)));
         }
         else
         {
