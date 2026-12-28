@@ -14,6 +14,7 @@ import com.mojang.datafixers.util.Pair;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.Brain;
+import net.minecraft.world.entity.ai.ActivityData;
 import net.minecraft.world.entity.ai.behavior.AnimalPanic;
 import net.minecraft.world.entity.ai.behavior.BabyFollowAdult;
 import net.minecraft.world.entity.ai.behavior.CountDownCooldownTicks;
@@ -53,63 +54,35 @@ public class LivestockAi
         MemoryModuleType.HURT_BY_ENTITY, MemoryModuleType.HURT_BY, MemoryModuleType.IS_PANICKING
     );
 
-    /**
-     * Initializes the brain when the entity is made.
-     * Activities get re-added to the Brain object each time. This means they can differ per entity instance, if we want them to!
-     * Only one non-core Activity can run at once. When an Activity is run, it cycles through each prioritized Behavior and tries to run them all.
-     */
-    public static Brain<?> makeBrain(Brain<? extends TFCAnimal> brain)
+    public static Brain.Provider<TFCAnimal> provider()
     {
-        initCoreActivity(brain);
-        initIdleActivity(brain);
-        initRetreatActivity(brain);
-
-        brain.setCoreActivities(ImmutableSet.of(Activity.CORE)); // core activities run all the time
-        brain.setDefaultActivity(Activity.IDLE); // the default activity is a useful way to have a fallback activity
-        brain.useDefaultActivity();
-
-        return brain;
+        return Brain.provider(MEMORY_TYPES, SENSOR_TYPES, LivestockAi::createActivities);
     }
 
-
-    /**
-     * These activities are always active. So, expect them to run every tick.
-     */
-    public static void initCoreActivity(Brain<? extends TFCAnimal> brain)
+    private static java.util.List<ActivityData<TFCAnimal>> createActivities(TFCAnimal animal)
     {
-        brain.addActivity(Activity.CORE, 0, ImmutableList.of(
-            new Swim(0.8F), // float in water
-            new LookAtTargetSink(45, 90), // if memory of look target, looks at that
-            new MoveToTargetSink(), // tries to walk to its internal walk target. This could just be a random block.
-            new CountDownCooldownTicks(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS) // cools down between being tempted if its concentration broke
-        ));
-    }
-
-    /**
-     * These will run whenever we don't have something better to do. Essentially walk and swim randomly, or do nothing.
-     */
-    public static void initIdleActivity(Brain<? extends TFCAnimal> brain)
-    {
-        brain.addActivity(Activity.IDLE, 0, ImmutableList.of(
-            SetLookTarget.create(EntityType.PLAYER, 6.0F, UniformInt.of(30, 60)), // looks at player, but its only try it every so often -- "Run Sometimes"
-            AvoidPredatorAndRammersBehavior.create(true),
-            new BreedBehavior<>(1.0F), // custom TFC breed behavior
-            new AnimalPanic<>(2.0F), // if memory of being hit, runs away
-            new FollowTemptation(e -> e.isBaby() ? 1.5F : 1.25F), // sets the walk and look targets to whomever it has a memory of being tempted by
-            BabyFollowAdult.create(UniformInt.of(5, 16), 1.25F), // babies follow any random adult around
-            createIdleMovementBehaviors()
-        ));
-    }
-
-    public static void initRetreatActivity(Brain<? extends TFCAnimal> brain)
-    {
-        brain.addActivityAndRemoveMemoryWhenStopped(Activity.AVOID, 10, ImmutableList.of(
-            SetWalkTargetAwayFrom.entity(MemoryModuleType.AVOID_TARGET, 1.3F, 15, false),
-            createIdleMovementBehaviors(),
-            SetLookTarget.create(8.0F, UniformInt.of(30, 60)),
-            EraseMemoryIf.create(PreyAi::wantsToStopFleeing, MemoryModuleType.AVOID_TARGET) // essentially ends the activity
-            ),
-            MemoryModuleType.AVOID_TARGET
+        return ImmutableList.of(
+            ActivityData.create(Activity.CORE, 0, ImmutableList.of(
+                new Swim(0.8F),
+                new LookAtTargetSink(45, 90),
+                new MoveToTargetSink(),
+                new CountDownCooldownTicks(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS)
+            )),
+            ActivityData.create(Activity.IDLE, 0, ImmutableList.of(
+                SetLookTarget.create(EntityType.PLAYER, 6.0F, UniformInt.of(30, 60)),
+                AvoidPredatorAndRammersBehavior.create(true),
+                new BreedBehavior<>(1.0F),
+                new AnimalPanic<>(2.0F),
+                new FollowTemptation(e -> e.isBaby() ? 1.5F : 1.25F),
+                BabyFollowAdult.create(UniformInt.of(5, 16), 1.25F),
+                createIdleMovementBehaviors()
+            )),
+            ActivityData.create(Activity.AVOID, 10, ImmutableList.of(
+                SetWalkTargetAwayFrom.entity(MemoryModuleType.AVOID_TARGET, 1.3F, 15, false),
+                createIdleMovementBehaviors(),
+                SetLookTarget.create(8.0F, UniformInt.of(30, 60)),
+                EraseMemoryIf.create(PreyAi::wantsToStopFleeing, MemoryModuleType.AVOID_TARGET)
+            ), MemoryModuleType.AVOID_TARGET)
         );
     }
 
