@@ -53,9 +53,9 @@ public class WildAnimal extends AgeableMob implements GenderedRenderAnimal
         this.step = sounds.step();
         getNavigation().setCanFloat(true);
         this.setPathfindingMalus(PathType.POWDER_SNOW, -1.0F);
-        this.setPathfindingMalus(PathType.DANGER_POWDER_SNOW, -1.0F);
-        this.setPathfindingMalus(PathType.DANGER_FIRE, 16.0F);
-        this.setPathfindingMalus(PathType.DAMAGE_FIRE, -1.0F);
+        this.setPathfindingMalus(PathType.ON_TOP_OF_POWDER_SNOW, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE, 16.0F);
+        this.setPathfindingMalus(PathType.DAMAGING, -1.0F);
     }
 
     @Override
@@ -124,7 +124,7 @@ public class WildAnimal extends AgeableMob implements GenderedRenderAnimal
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob mob)
     {
-        return getType().create(level, EntitySpawnReason.BREEDING);
+        return (AgeableMob) getType().create(level, EntitySpawnReason.BREEDING);
     }
 
     @Override
