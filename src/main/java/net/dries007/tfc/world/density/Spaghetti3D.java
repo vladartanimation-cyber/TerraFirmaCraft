@@ -83,7 +83,7 @@ public record Spaghetti3D(
             final double thicknessValue = thickness.sampleValue(context, blockX, blockY, blockZ);
             final double value1 = noise1.get(blockX / rarityScale, blockY / rarityScale, blockZ / rarityScale);
             final double value2 = noise2.get(blockX / rarityScale, blockY / rarityScale, blockZ / rarityScale);
-            return (float) Mth.clamp(Math.max(Math.abs(rarityScale * value1), Math.abs(rarityScale * value2)) - thicknessValue, -1.0, 1.0);
+            return (float) Math.clamp(Math.max(Math.abs(rarityScale * value1), Math.abs(rarityScale * value2)) - thicknessValue, -1.0, 1.0);
         }
 
         @Override

@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.BlockColumn;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
+import net.minecraft.world.level.levelgen.synth.Noise;
 
 import net.dries007.tfc.common.blocks.TFCBlocks;
 import net.dries007.tfc.util.climate.OverworldClimateModel;
@@ -50,9 +51,9 @@ public class ShoreAndOceanSurfaceBuilder implements SurfaceBuilder
     final boolean isActiveShieldVolcano;
     final boolean isOceanRidge;
     final SurfaceBuilder landBuilder;
-    private final NormalNoise icebergPillarNoise;
-    private final NormalNoise icebergPillarRoofNoise;
-    private final NormalNoise icebergSurfaceNoise;
+    private final Noise icebergPillarNoise;
+    private final Noise icebergPillarRoofNoise;
+    private final Noise icebergSurfaceNoise;
     private final Noise2D patternedNoise;
 
     /**
@@ -73,9 +74,9 @@ public class ShoreAndOceanSurfaceBuilder implements SurfaceBuilder
 
         final RandomSource random = seed.forkStable().fork();
 
-        this.icebergPillarNoise = NormalNoise.create(random, new NormalNoise.NoiseParameters(-6, 1.0D, 1.0D, 1.0D, 1.0D));
-        this.icebergPillarRoofNoise = NormalNoise.create(random, new NormalNoise.NoiseParameters(-3, 1.0D));
-        this.icebergSurfaceNoise = NormalNoise.create(random, new NormalNoise.NoiseParameters(-6, 1.0D, 1.0D, 1.0D));
+        this.icebergPillarNoise = NormalNoise.createParity(-6, 1.0D, 1.0D, 1.0D, 1.0D).create(random);
+        this.icebergPillarRoofNoise = NormalNoise.createParity(-3, 1.0D).create(random);
+        this.icebergSurfaceNoise = NormalNoise.createParity(-6, 1.0D, 1.0D, 1.0D).create(random);
         this.patternedNoise = BiomeNoise.seaIceNoise(seed.forkStable().next());
     }
 
@@ -204,8 +205,8 @@ public class ShoreAndOceanSurfaceBuilder implements SurfaceBuilder
         }
 
         final double baseNoise = Math.min(
-            Math.abs(icebergSurfaceNoise.getValue(x, 0, z) * 8.25),
-            icebergPillarNoise.getValue(x * 1.28, 0, z * 1.28) * 15
+            Math.abs(icebergSurfaceNoise.get(x, 0, z) * 8.25),
+            icebergPillarNoise.get(x * 1.28, 0, z * 1.28) * 15
         );
 
         if (baseNoise > 1.8) // Try to place iceberg if noise is sufficient
@@ -214,7 +215,7 @@ public class ShoreAndOceanSurfaceBuilder implements SurfaceBuilder
             final float temperatureFactor = Mth.clampedMap(maxAnnualTemperature, -1, 2, 1, 0.5f);
             final float depthFactor = Mth.clampedMap(oceanFloorY, seaLevel - 20, seaLevel - 6, 1, 0);
 
-            final double pillarNoise = Math.abs(icebergPillarRoofNoise.getValue(x * 1.17, 0, z * 1.17) * 1.5);
+            final double pillarNoise = Math.abs(icebergPillarRoofNoise.get(x * 1.17, 0, z * 1.17) * 1.5);
             double icebergMaxY = temperatureFactor * depthFactor * Math.min(
                 baseNoise * baseNoise * 1.2,
                 Math.ceil(pillarNoise * 30) + 11

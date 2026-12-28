@@ -86,7 +86,7 @@ public record Spaghetti2D(
             final double elevationValue = elevation.sampleValue(context, blockX, blockY, blockZ);
             final double left = Math.abs(elevationValue - blockY / 8.0) - thicknessValue;
             final double right = Math.abs(rarityScale * rarityNoise) - 0.083D * thicknessValue;
-            return (float) Mth.clamp(Math.max(left * left * left, right), -1.0, 1.0);
+            return (float) Math.clamp(Math.max(left * left * left, right), -1.0, 1.0);
         }
 
         @Override

@@ -66,7 +66,7 @@ public enum AnnotateClimate implements RegionTask
             //  Reduce rainfall variance near cell borders
             final float edgeBiasScale = Mth.clampedMap(point.distanceToEdge, 0, 12, 1, 0);
             point.rainfallVariance = Mth.lerp(edgeBiasScale, point.rainfallVariance, 0);
-            point.rainfallVariance = Mth.clamp(point.rainfallVariance, -1, 1);
+            point.rainfallVariance = Math.clamp(point.rainfallVariance, -1, 1);
         }
     }
 }
