@@ -8,7 +8,6 @@ package net.dries007.tfc.common.blocks.plant.fruit;
 
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -250,12 +249,6 @@ public class FruitTreeSaplingBlock extends BushBlock implements IForgeBlockExten
     public ExtendedProperties getExtendedProperties()
     {
         return properties;
-    }
-
-    @Override
-    protected MapCodec<? extends BushBlock> codec()
-    {
-        return fakeBlockCodec();
     }
 
     /**
