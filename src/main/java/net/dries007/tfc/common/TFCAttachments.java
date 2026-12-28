@@ -64,7 +64,7 @@ public final class TFCAttachments
      */
     public static final Id<CarvingMask> CARVING_MASK = register("carving_mask", () -> AttachmentType.builder(holder -> {
         final ChunkAccess chunk = (ChunkAccess) holder;
-        return new CarvingMask(chunk.getMinBuildHeight(), chunk.getMaxBuildHeight());
+        return new CarvingMask(chunk.getMinY(), chunk.getMaxY());
     }).build());
 
     public static final Id<WorldTracker> WORLD_TRACKER = register("world", () -> AttachmentType.builder(
