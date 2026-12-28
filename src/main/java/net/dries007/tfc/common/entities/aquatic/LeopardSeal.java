@@ -6,10 +6,8 @@
 
 package net.dries007.tfc.common.entities.aquatic;
 
-import com.mojang.serialization.Dynamic;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.Brain;
@@ -57,34 +55,23 @@ public class LeopardSeal extends AmphibiousAnimal
 
     public void playAmbientSound()
     {
-        if (!this.isInWaterOrBubble())
+        if (!this.isInWater())
         {
             super.playAmbientSound();
         }
     }
 
     @Override
-    protected Brain.Provider<? extends AmphibiousAnimal> brainProvider()
+    protected Brain<AmphibiousAnimal> makeBrain(Brain.Packed packedBrain)
     {
-        return Brain.provider(PinnipedAI.MEMORY_TYPES, PinnipedAI.SENSOR_TYPES);
+        return PinnipedAI.makeBrain(this, packedBrain);
     }
 
     @Override
-    protected Brain<?> makeBrain(Dynamic<?> dynamic)
+    protected void customServerAiStep(ServerLevel level)
     {
-        return PinnipedAI.makeBrain(brainProvider().makeBrain(dynamic));
-    }
-
-    @Override
-    protected void customServerAiStep()
-    {
-        getBrain().tick((ServerLevel) level(), this);
+        getBrain().tick(level, this);
         PinnipedAI.updateActivity(this);
     }
 
-    @Override
-    public boolean hurt(DamageSource source, float amount)
-    {
-        return super.hurt(source, amount);
-    }
 }
