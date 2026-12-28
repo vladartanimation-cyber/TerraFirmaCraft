@@ -9,10 +9,14 @@ package net.dries007.tfc.common.blocks.plant;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.BonemealableBlock.BonemealSource;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BambooSaplingBlock;
 import net.minecraft.world.level.block.BambooStalkBlock;
@@ -40,7 +44,7 @@ public class TFCBambooSaplingBlock extends BambooSaplingBlock
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos)
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random)
     {
         if (!state.canSurvive(level, currentPos))
         {
@@ -50,21 +54,34 @@ public class TFCBambooSaplingBlock extends BambooSaplingBlock
         {
             if (facing == Direction.UP && Helpers.isBlock(facingState, stalk.get()))
             {
-                level.setBlock(currentPos, stalk.get().defaultBlockState(), 2);
+                ticks.scheduleTick(currentPos, this, 1);
             }
 
-            return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+            return super.updateShape(state, level, ticks, currentPos, facing, facingPos, facingState, random);
         }
     }
 
     @Override
-    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state)
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random)
+    {
+        if (Helpers.isBlock(level.getBlockState(pos.above()), stalk.get()))
+        {
+            level.setBlock(pos, stalk.get().defaultBlockState(), 2);
+        }
+        else
+        {
+            super.tick(state, level, pos, random);
+        }
+    }
+
+    @Override
+    protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData)
     {
         return new ItemStack(stalk.get());
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state)
+    public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state, BonemealSource source)
     {
         return false;
     }
