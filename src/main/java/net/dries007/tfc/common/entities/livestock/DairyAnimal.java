@@ -13,6 +13,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
@@ -63,7 +64,7 @@ public abstract class DairyAnimal extends ProducingMammal
                     {
                         setProductsCooldown();
                         addUses(event.getUses());
-                        return InteractionResult.sidedSuccess(level().isClientSide);
+                        return level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
                     }
                     return InteractionResult.PASS;
                 }
@@ -105,9 +106,9 @@ public abstract class DairyAnimal extends ProducingMammal
         {
             component = Component.translatable(MOD_ID + ".tooltip.animal.no_milk", getTypeName().getString());
         }
-        if (component != null && level.isClientSide)
+        if (component != null && !level.isClientSide() && player instanceof ServerPlayer serverPlayer)
         {
-            player.displayClientMessage(component, true);
+            serverPlayer.sendSystemMessage(component, true);
         }
     }
 
