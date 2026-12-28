@@ -10,7 +10,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.MoveControl;
-import net.neoforged.neoforge.common.NeoForgeMod;
+import net.minecraft.world.level.material.Fluids;
 
 public class TFCFishMoveControl extends MoveControl
 {
@@ -28,7 +28,7 @@ public class TFCFishMoveControl extends MoveControl
     @Override
     public void tick()
     {
-        if (fish.isEyeInFluidType(NeoForgeMod.WATER_TYPE.value()))
+        if (fish.isEyeInFluid(Fluids.WATER))
         {
             fish.setDeltaMovement(fish.getDeltaMovement().add(0.0D, 0.005D, 0.0D));
         }

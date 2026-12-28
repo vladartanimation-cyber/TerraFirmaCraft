@@ -128,17 +128,20 @@ public final class PredatorBehaviors
     //Wake if predator is in water, is touched by an entity, or is more than 5 blocks from its home
     public static OneShot<Predator> wakeFromDisturbance()
     {
-        return BehaviorBuilder.triggerIf(entity -> (PredatorAi.getDistanceFromHomeSqr(entity) > 25
-            || entity.isInWater()
-            || !entity.level().getNearbyEntities(LivingEntity.class, TargetingConditions.DEFAULT, entity, entity.getBoundingBox()).isEmpty())
-            && entity.isSleeping(),
-            BehaviorBuilder.create(instance -> instance.group(
-                instance.absent(MemoryModuleType.ATTACK_TARGET)
-            ).apply(instance, (attack) -> (level, predator, time) -> {
+        return BehaviorBuilder.create(instance -> instance.group(
+            instance.absent(MemoryModuleType.ATTACK_TARGET)
+        ).apply(instance, attack -> (level, predator, time) -> {
+            final boolean disturbed = PredatorAi.getDistanceFromHomeSqr(predator) > 25
+                || predator.isInWater()
+                || !level.getNearbyEntities(LivingEntity.class, TargetingConditions.DEFAULT, predator, predator.getBoundingBox()).isEmpty();
+            if (disturbed && predator.isSleeping())
+            {
                 predator.setSleeping(false);
                 predator.getBrain().setMemory(TFCBrain.WAKEUP_TICKS.get(), 100);
                 return true;
-        })));
+            }
+            return false;
+        }));
     }
 
     //Activates if predator wanders outside of territory or tries to sleep in water

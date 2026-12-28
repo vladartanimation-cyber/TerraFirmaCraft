@@ -14,7 +14,7 @@ import net.minecraft.world.entity.ai.behavior.Behavior;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.NeoForgeMod;
+import net.minecraft.world.level.material.Fluids;
 
 import net.dries007.tfc.common.entities.predator.Predator;
 
@@ -31,7 +31,7 @@ public class AggressiveSwim extends Behavior<Predator>
     @Override
     protected boolean checkExtraStartConditions(ServerLevel level, Predator predator)
     {
-        return predator.isInWater() && predator.getFluidTypeHeight(NeoForgeMod.WATER_TYPE.value()) > predator.getFluidJumpThreshold() || predator.isInLava() || predator.isInFluidType((fluidType, height) -> predator.canSwimInFluidType(fluidType) && height > predator.getFluidJumpThreshold());
+        return predator.getFluidHeight(Fluids.WATER) > predator.getFluidJumpThreshold() || predator.isInLava();
     }
 
     @Override

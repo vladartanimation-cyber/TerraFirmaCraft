@@ -58,7 +58,7 @@ public class PinnipedAI
     public static final ImmutableList<? extends MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(
         MemoryModuleType.NEAREST_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_PLAYER, MemoryModuleType.LOOK_TARGET, MemoryModuleType.NEAREST_VISIBLE_ADULT,
         MemoryModuleType.WALK_TARGET, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryModuleType.PATH, MemoryModuleType.ATTACK_TARGET, MemoryModuleType.ATTACK_COOLING_DOWN, MemoryModuleType.HUNTED_RECENTLY,
-        MemoryModuleType.HURT_BY_ENTITY, MemoryModuleType.HOME, MemoryModuleType.TEMPTING_PLAYER, MemoryModuleType.IS_TEMPTED, MemoryModuleType.TEMPTATION_COOLDOWN_TICKS, MemoryModuleType.BREED_TARGET, MemoryModuleType.IS_PANICKING
+        MemoryModuleType.HURT_BY_ENTITY, MemoryModuleType.HOME, MemoryModuleType.TEMPTING_PLAYER, MemoryModuleType.TEMPTATION_COOLDOWN_TICKS, MemoryModuleType.BREED_TARGET, MemoryModuleType.IS_PANICKING
     );
 
     public static final int MAX_WANDER_DISTANCE = 100 * 100;
@@ -79,7 +79,7 @@ public class PinnipedAI
             ActivityData.create(Activity.IDLE, ImmutableList.of(
                 Pair.of(0, SetLookTarget.create(TFCTags.Entities.TURTLE_FRIENDS, 6.0F, UniformInt.of(30, 60))),
                 Pair.of(2, new RunOne<>(ImmutableList.of(
-                    Pair.of(BabyFollowAdult.create(ADULT_FOLLOW_RANGE, PinnipedAI::getChasingSpeedModifier), 1),
+                    Pair.of(BabyFollowAdult.create(ADULT_FOLLOW_RANGE, PinnipedAI::getChasingSpeedModifier, MemoryModuleType.NEAREST_VISIBLE_ADULT, false), 1),
                     Pair.of(new FollowTemptation(PinnipedAI::getSpeedModifier), 1)
                 ))),
                 Pair.of(3, TryFindLiquid.create(6, 0.15F, FluidTags.WATER)),
@@ -142,7 +142,7 @@ public class PinnipedAI
             GateBehavior.OrderPolicy.ORDERED,
             GateBehavior.RunningPolicy.TRY_ALL,
             ImmutableList.of(
-                Pair.of(StartAttacking.create(PinnipedAI::getAttackTarget), 2),
+                Pair.of(StartAttacking.create((level, mob) -> PinnipedAI.getAttackTarget(mob)), 2),
                 Pair.of(RandomStroll.swim(0.5F), 2),
                 Pair.of(RandomStroll.stroll(0.15F, false), 2),
                 Pair.of(SetWalkTargetFromLookTarget.create(PinnipedAI::canSetWalkTargetFromLookTarget, PinnipedAI::getSpeedModifier, 3), 3),
@@ -166,7 +166,7 @@ public class PinnipedAI
 
     private static float getSpeedModifier(LivingEntity entity)
     {
-        return entity.isInWaterOrBubble() ? 0.5F : 0.15F;
+        return entity.isInWater() ? 0.5F : 0.15F;
     }
 
     private static float getChasingSpeedModifier(LivingEntity entity)
