@@ -9,15 +9,17 @@ package net.dries007.tfc.common.blocks.plant;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.GrowingPlantHeadBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -31,9 +33,9 @@ import net.dries007.tfc.common.fluids.IFluidLoggable;
 
 public abstract class TFCKelpBlock extends BodyPlantBlock implements IFluidLoggable
 {
-    public static TFCKelpBlock create(Properties properties, Supplier<? extends Block> headBlock, Direction direction, VoxelShape shape, FluidProperty fluid, Plant plant)
+    public static TFCKelpBlock create(ExtendedProperties properties, Supplier<? extends Block> headBlock, Direction direction, VoxelShape shape, FluidProperty fluid, Plant plant)
     {
-        return new TFCKelpBlock(ExtendedProperties.of(properties.lootFrom(headBlock)), headBlock, shape, direction, plant)
+        return new TFCKelpBlock(properties, headBlock, shape, direction, plant)
         {
             @Override
             public FluidProperty getFluidProperty()
@@ -52,11 +54,11 @@ public abstract class TFCKelpBlock extends BodyPlantBlock implements IFluidLogga
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos)
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random)
     {
         if (facing == this.growthDirection.getOpposite() && !state.canSurvive(level, currentPos))
         {
-            level.scheduleTick(currentPos, this, 1);
+            ticks.scheduleTick(currentPos, this, 1);
         }
         //This is where vanilla assumes (wrongly) that the abstract block has correct waterlogged handling
         GrowingPlantHeadBlock topBlock = this.getHeadBlock();
@@ -65,14 +67,14 @@ public abstract class TFCKelpBlock extends BodyPlantBlock implements IFluidLogga
             Block block = facingState.getBlock();
             if (block != this && block != topBlock)
             {
-                return topBlock.getStateForPlacement(level).setValue(getFluidProperty(), state.getValue(getFluidProperty()));
+                return topBlock.defaultBlockState().setValue(getFluidProperty(), state.getValue(getFluidProperty()));
             }
         }
         if (scheduleFluidTicks)
         {
-            FluidHelpers.tickFluid(level, currentPos, state);
+            FluidHelpers.tickFluid(ticks, level, currentPos, state);
         }
-        return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+        return super.updateShape(state, level, ticks, currentPos, facing, facingPos, facingState, random);
     }
 
     @Override
@@ -82,7 +84,7 @@ public abstract class TFCKelpBlock extends BodyPlantBlock implements IFluidLogga
     }
 
     @Override
-    public boolean canPlaceLiquid(@Nullable Player player, BlockGetter level, BlockPos pos, BlockState state, Fluid fluid)
+    public boolean canPlaceLiquid(@Nullable LivingEntity user, BlockGetter level, BlockPos pos, BlockState state, FluidState fluidState)
     {
         return false;
     }
@@ -97,7 +99,7 @@ public abstract class TFCKelpBlock extends BodyPlantBlock implements IFluidLogga
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
     {
         VoxelShape voxelshape = super.getShape(state, level, pos, context);
-        Vec3 vector3d = state.getOffset(level, pos);
+        Vec3 vector3d = state.getOffset(pos);
         return voxelshape.move(vector3d.x, vector3d.y, vector3d.z);
     }
 
@@ -109,7 +111,7 @@ public abstract class TFCKelpBlock extends BodyPlantBlock implements IFluidLogga
     }
 
     @Override
-    public ItemStack pickupBlock(@Nullable Player player, LevelAccessor level, BlockPos pos, BlockState state)
+    public ItemStack pickupBlock(@Nullable LivingEntity user, LevelAccessor level, BlockPos pos, BlockState state)
     {
         return ItemStack.EMPTY; // Don't allow taking the fluid
     }
