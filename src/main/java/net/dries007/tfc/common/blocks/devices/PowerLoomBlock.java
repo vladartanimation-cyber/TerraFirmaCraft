@@ -42,7 +42,7 @@ public class PowerLoomBlock extends BottomSupportedDeviceBlock
         if (level.getBlockEntity(pos) instanceof PowerLoomBlockEntity loom)
         {
             loom.onRightClick(player);
-            return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+            return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
