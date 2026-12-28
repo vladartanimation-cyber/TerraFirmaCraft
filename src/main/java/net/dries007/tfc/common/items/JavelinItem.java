@@ -22,7 +22,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.dries007.tfc.common.LevelTier;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.TooltipDisplay;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.level.Level;
