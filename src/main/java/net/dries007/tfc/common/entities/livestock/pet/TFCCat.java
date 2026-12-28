@@ -11,7 +11,6 @@ import java.util.Optional;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -30,6 +29,8 @@ import net.minecraft.world.entity.animal.feline.CatVariant;
 import net.minecraft.world.entity.animal.feline.CatVariants;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.ServerLevelAccessor;
 
 import net.dries007.tfc.client.TFCSounds;
@@ -90,7 +91,8 @@ public class TFCCat extends TamableMammal
     {
         super.initCommonAnimalData(level, difficulty, reason);
 
-        final boolean fullMoon = level.getMoonBrightness() > 0.9F;
+        final ServerLevel serverLevel = level.getLevel();
+        final boolean fullMoon = serverLevel.getMoonBrightness(blockPosition()) > 0.9F;
         final List<ResourceKey<CatVariant>> variants = fullMoon
             ? LEGACY_CAT_VARIANTS
             : LEGACY_CAT_VARIANTS.subList(0, LEGACY_CAT_VARIANTS.size() - 1);
@@ -98,8 +100,7 @@ public class TFCCat extends TamableMammal
         BuiltInRegistries.CAT_VARIANT.getHolder(variants.get(random.nextInt(variants.size())))
             .ifPresent(this::setVariant);
 
-        final ServerLevel serverlevel = level.getLevel();
-        if (serverlevel.structureManager().getStructureWithPieceAt(this.blockPosition(), StructureTags.CATS_SPAWN_AS_BLACK).isValid())
+        if (serverLevel.structureManager().getStructureWithPieceAt(blockPosition(), StructureTags.CATS_SPAWN_AS_BLACK) != null)
         {
             this.setVariant(BuiltInRegistries.CAT_VARIANT.getHolderOrThrow(CatVariants.ALL_BLACK));
             this.setPersistenceRequired();
@@ -135,26 +136,23 @@ public class TFCCat extends TamableMammal
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag)
+    protected void addAdditionalSaveData(ValueOutput output)
     {
-        super.addAdditionalSaveData(tag);
+        super.addAdditionalSaveData(output);
         Identifier key = BuiltInRegistries.CAT_VARIANT.getKey(this.getVariant());
         if (key != null)
         {
-            tag.putString("variant", key.toString());
+            output.putString("variant", key.toString());
         }
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag)
+    protected void readAdditionalSaveData(ValueInput input)
     {
-        super.readAdditionalSaveData(tag);
-        if (tag.contains("variant", Tag.TAG_STRING))
-        {
-            Optional.ofNullable(Identifier.tryParse(tag.getString("variant")))
-                .flatMap(BuiltInRegistries.CAT_VARIANT::getHolder)
-                .ifPresent(this::setVariant);
-        }
+        super.readAdditionalSaveData(input);
+        Optional.ofNullable(Identifier.tryParse(input.getStringOr("variant", "")))
+            .flatMap(BuiltInRegistries.CAT_VARIANT::getHolder)
+            .ifPresent(this::setVariant);
     }
 
     @Override
