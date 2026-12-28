@@ -6,8 +6,6 @@
 
 package net.dries007.tfc.common.entities.misc;
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -19,11 +17,14 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -82,9 +83,21 @@ public class ThrownJavelin extends AbstractArrow
         }
 
         this.dealtDamage = true;
-        if (entity.hurt(src, dmg))
+        boolean hitSuccessfully = false;
+        if (level instanceof ServerLevel server)
         {
-            if (entity.getType() == EntityType.ENDERMAN)
+            dmg = EnchantmentHelper.modifyDamage(server, this.getWeaponItem(), entity, src, dmg);
+            hitSuccessfully = entity.hurtServer(server, src, dmg);
+        }
+        else
+        {
+            hitSuccessfully = entity.hurtClient(src);
+        }
+
+        this.dealtDamage = true;
+        if (hitSuccessfully)
+        {
+            if (entity instanceof EnderMan)
             {
                 return;
             }
@@ -172,27 +185,26 @@ public class ThrownJavelin extends AbstractArrow
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag)
+    protected void readAdditionalSaveData(ValueInput input)
     {
-        super.readAdditionalSaveData(tag);
-        if (tag.contains("item", Tag.TAG_COMPOUND))
-        {
-            setItem(ItemStack.parseOptional(level().registryAccess(), tag.getCompound("item")));
-            setIsEnchantGlowing(tag.getBoolean("glow"));
-        }
-        dealtDamage = tag.getBoolean("dealtDamage");
+        super.readAdditionalSaveData(input);
+        input.read("item", ItemStack.CODEC).ifPresent(item -> {
+            setItem(item);
+            setIsEnchantGlowing(input.getBooleanOr("glow", false));
+        });
+        dealtDamage = input.getBooleanOr("dealtDamage", false);
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag)
+    protected void addAdditionalSaveData(ValueOutput output)
     {
-        super.addAdditionalSaveData(tag);
+        super.addAdditionalSaveData(output);
         if (!getItem().isEmpty())
         {
-            tag.put("item", getItem().save(level().registryAccess(), new CompoundTag()));
-            tag.putBoolean("glow", isEnchantGlowing());
+            output.store("item", ItemStack.CODEC, getItem());
+            output.putBoolean("glow", isEnchantGlowing());
         }
-        tag.putBoolean("dealtDamage", dealtDamage);
+        output.putBoolean("dealtDamage", dealtDamage);
     }
 
 
