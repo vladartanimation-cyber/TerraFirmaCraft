@@ -16,6 +16,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.boat.Boat;
 import net.minecraft.world.item.BoatItem;
@@ -37,7 +38,7 @@ public class TFCBoatItem extends BoatItem
 
     public TFCBoatItem(Supplier<? extends EntityType<TFCBoat>> boat, Properties properties)
     {
-        super(false, Boat.Type.OAK, properties);
+        super(properties);
         this.boat = boat;
     }
 
@@ -74,7 +75,7 @@ public class TFCBoatItem extends BoatItem
             if (hitresult.getType() == HitResult.Type.BLOCK)
             {
                 // tfc start
-                TFCBoat boat = this.boat.get().create(level);
+                TFCBoat boat = this.boat.get().create(level, EntitySpawnReason.SPAWN_ITEM_USE);
                 if (boat != null)
                 {
                     boat.setPos(hitresult.getLocation().x, hitresult.getLocation().y, hitresult.getLocation().z);
@@ -91,7 +92,7 @@ public class TFCBoatItem extends BoatItem
                 }
                 else
                 {
-                    if (!level.isClientSide)
+                    if (!level.isClientSide())
                     {
                         level.addFreshEntity(boat);
                         level.gameEvent(player, GameEvent.ENTITY_PLACE, hitresult.getLocation());

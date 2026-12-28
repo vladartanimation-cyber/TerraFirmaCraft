@@ -14,6 +14,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.util.Prediction;
 
 import net.dries007.tfc.common.component.TFCComponents;
 import net.dries007.tfc.common.component.item.ItemComponent;
@@ -38,7 +39,7 @@ public class EmptyPanItem extends Item
             final ItemStack depositStack = new ItemStack(level.getBlockState(pos).getBlock());
             if (Deposit.get(depositStack) != null)
             {
-                if (!level.isClientSide)
+                if (!level.isClientSide())
                 {
                     level.destroyBlock(pos, false, player);
                     if (!player.isCreative())
@@ -50,10 +51,10 @@ public class EmptyPanItem extends Item
                     putStack.set(TFCComponents.DEPOSIT, new ItemComponent(depositStack));
                     if (!player.getInventory().add(putStack))
                     {
-                        player.drop(putStack, false);
+                        player.drop(putStack, false, Prediction.SERVER_ONLY);
                     }
                 }
-                return InteractionResult.sidedSuccess(level.isClientSide);
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
         }
         return InteractionResult.PASS;

@@ -32,7 +32,7 @@ public class TorchItem extends StandingAndWallBlockItem
 {
     public TorchItem(Block floorBlock, Block wallBlockIn, Properties propertiesIn)
     {
-        super(floorBlock, wallBlockIn, propertiesIn, Direction.DOWN);
+        super(floorBlock, wallBlockIn, Direction.DOWN, propertiesIn);
     }
 
     @Override
@@ -42,7 +42,7 @@ public class TorchItem extends StandingAndWallBlockItem
         final BlockPos pos = context.getClickedPos();
         if (StartFireEvent.startFire(level, pos, level.getBlockState(pos), context.getClickedFace(), context.getPlayer(), context.getItemInHand(), StartFireEvent.FireStrength.WEAK, -1))
         {
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
         return super.useOn(context);
     }
@@ -86,7 +86,7 @@ public class TorchItem extends StandingAndWallBlockItem
             if (itemEntity.getAge() > ageRequirement && level.random.nextFloat() < 0.01f && !level.isClientSide())
             {
                 StartFireEvent.startFire(level, isNotInBlock ? downPos : pos, checkState, Direction.UP, null, ItemStack.EMPTY, StartFireEvent.FireStrength.STRONG, -1);
-                itemEntity.kill();
+                itemEntity.kill((ServerLevel) level);
                 return true;
             }
             else

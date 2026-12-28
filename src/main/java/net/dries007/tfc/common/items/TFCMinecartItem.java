@@ -12,6 +12,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -54,11 +55,11 @@ public class TFCMinecartItem extends Item
         else
         {
             ItemStack held = context.getItemInHand();
-            if (!level.isClientSide)
+            if (!level.isClientSide())
             {
-                RailShape railshape = state.getBlock() instanceof BaseRailBlock ? ((BaseRailBlock) state.getBlock()).getRailDirection(state, level, pos, null) : RailShape.NORTH_SOUTH;
+                RailShape railshape = state.getBlock() instanceof BaseRailBlock ? ((BaseRailBlock) state.getBlock()).getRailShape(state, level, pos, null) : RailShape.NORTH_SOUTH;
                 double offset = 0.0D;
-                if (railshape.isAscending())
+                if (railshape == RailShape.ASCENDING_EAST || railshape == RailShape.ASCENDING_WEST || railshape == RailShape.ASCENDING_NORTH || railshape == RailShape.ASCENDING_SOUTH)
                 {
                     offset = 0.5D;
                 }
@@ -70,7 +71,7 @@ public class TFCMinecartItem extends Item
                 if (createMinecartEntity(level, held, x, y, z))
                 {
                     level.gameEvent(context.getPlayer(), GameEvent.ENTITY_PLACE, pos);
-                    return InteractionResult.sidedSuccess(level.isClientSide);
+                    return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
             }
             return InteractionResult.PASS;
@@ -79,7 +80,7 @@ public class TFCMinecartItem extends Item
 
     public boolean createMinecartEntity(Level level, ItemStack stack, double x, double y, double z)
     {
-        final Entity entity = entityType.get().create(level);
+        final Entity entity = entityType.get().create(level, EntitySpawnReason.SPAWN_ITEM_USE);
         if (entity != null)
         {
             entity.setPos(x, y, z);

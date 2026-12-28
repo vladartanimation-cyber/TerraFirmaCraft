@@ -237,15 +237,12 @@ public final class TFCCreativeTabs
 
         TFCItems.WINDMILL_BLADES.values().forEach(out::accept);
 
-        for (DyeColor color : DyeColor.values())
-        {
-            TFCFluids.FLUIDS.getEntries().forEach(fluid -> {
-                if (fluid.getId().toString().endsWith("_dye"))
-                {
-                    out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().location()));
-                }
-            });
-        }
+        TFCFluids.FLUIDS.getEntries().forEach(fluid -> {
+            if (fluid.getId().toString().endsWith("_dye"))
+            {
+                out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().identifier()));
+            }
+        });
 
         for (DyeColor color : CREATIVE_TAB_COLOR_ORDER)
         {
@@ -407,11 +404,11 @@ public final class TFCCreativeTabs
         TFCFluids.FLUIDS.getEntries().forEach(fluid -> {
             if (fluid.getId().toString().contains("salt_water"))
             {
-                out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().location()));
+                out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().identifier()));
             }
             else if (fluid.getId().toString().contains("spring_water"))
             {
-                out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().location()));
+                out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().identifier()));
             }
         });
 
@@ -496,11 +493,11 @@ public final class TFCCreativeTabs
         TFCFluids.FLUIDS.getEntries().forEach(fluid -> {
             if (fluid.getId().toString().endsWith("canola_oil"))
             {
-                out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().location()));
+                out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().identifier()));
             }
             else if (fluid.getId().toString().endsWith("olive_oil"))
             {
-                out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().location()));
+                out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().identifier()));
             }
         });
 
@@ -835,27 +832,27 @@ public final class TFCCreativeTabs
         TFCFluids.FLUIDS.getEntries().forEach(fluid -> {
             if (fluid.getId().toString().endsWith("beer"))
             {
-                out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().location()));
+                out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().identifier()));
             }
             else if (fluid.getId().toString().endsWith("cider"))
             {
-                out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().location()));
+                out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().identifier()));
             }
             else if (fluid.getId().toString().endsWith("rum"))
             {
-                out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().location()));
+                out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().identifier()));
             }
             else if (fluid.getId().toString().endsWith("sake"))
             {
-                out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().location()));
+                out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().identifier()));
             }
             else if (fluid.getId().toString().endsWith("vodka"))
             {
-                out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().location()));
+                out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().identifier()));
             }
             else if (fluid.getId().toString().endsWith("whiskey"))
             {
-                out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().location()));
+                out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().identifier()));
             }
         });
     }
@@ -1007,7 +1004,7 @@ public final class TFCCreativeTabs
 
         for (DyeColor color : DyeColor.values())
         {
-            out.accept(DyeItem.byColor(color));
+            out.accept(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(color.getName() + "_dye")));
         }
 
         TFCItems.GEMS.values().forEach(out::accept);
@@ -1037,7 +1034,7 @@ public final class TFCCreativeTabs
             TFCFluids.FLUIDS.getEntries().forEach(fluid -> {
                 if (fluid.getId().toString().endsWith("/" + metal.getSerializedName()))
                 {
-                    out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().location()));
+                    out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().identifier()));
                 }
             });
             for (Metal.BlockType type : new Metal.BlockType[] {
@@ -1146,19 +1143,15 @@ public final class TFCCreativeTabs
         out.accept(Items.BOLT_ARMOR_TRIM_SMITHING_TEMPLATE);
 
         TFCFluids.FLUIDS.getEntries().forEach(fluid -> {
-            out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().location()));
+            out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().identifier()));
         });
     }
 
     private static void fillSpawnEggsTab(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output out)
     {
-        TFCEntities.ENTITIES.getEntries().forEach(entity -> {
-            final SpawnEggItem item = SpawnEggItem.byId(entity.value());
-            if (item != null)
-            {
-                out.accept(item);
-            }
-        });
+        TFCEntities.ENTITIES.getEntries().forEach(entity ->
+            SpawnEggItem.byId(entity.value()).ifPresent(holder -> out.accept(holder.value()))
+        );
     }
 
 
