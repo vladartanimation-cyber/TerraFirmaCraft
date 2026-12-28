@@ -47,7 +47,7 @@ public class FirestarterItem extends Item
             if (level.isClientSide())
             {
                 Vec3 location = result.getLocation();
-                makeEffects(level, player, location.x(), location.y(), location.z(), countLeft, getUseDuration(stack, player), level.random);
+                makeEffects(level, player, location.x(), location.y(), location.z(), countLeft, getUseDuration(stack, player), level.getRandom());
             }
             else if (countLeft == 1)
             {
@@ -57,7 +57,7 @@ public class FirestarterItem extends Item
                     {
                         stack.hurtAndBreak(1, serverLevel, player, r -> {
                             // Add a cooldown to the offhand item to make it less likely to immediately use it on top of the fire
-                            player.getCooldowns().addCooldown(player.getOffhandItem().getItem(), 20);
+                            player.getCooldowns().addCooldown(player.getOffhandItem(), 20);
                         });
                     }
                 }

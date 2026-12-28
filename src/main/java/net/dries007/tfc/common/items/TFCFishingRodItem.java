@@ -7,6 +7,7 @@
 package net.dries007.tfc.common.items;
 
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -21,6 +22,7 @@ import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.ItemStack;
 import net.dries007.tfc.common.LevelTier;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 
@@ -69,12 +71,12 @@ public class TFCFishingRodItem extends FishingRodItem
         else
         {
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FISHING_BOBBER_THROW, SoundSource.NEUTRAL, 0.5F, 0.4F / (level.getRandom().nextFloat() * 0.4F + 0.8F));
-            if (!level.isClientSide)
+            if (!level.isClientSide())
             {
                 ItemStack bait = Bait.getBait(rod);
                 if (bait.isEmpty())
                 {
-                    player.displayClientMessage(Component.translatable("tfc.fishing.no_bait"), true);
+                    player.sendOverlayMessage(Component.translatable("tfc.fishing.no_bait"));
                 }
                 else
                 {
@@ -86,16 +88,16 @@ public class TFCFishingRodItem extends FishingRodItem
             player.gameEvent(GameEvent.ITEM_INTERACT_START);
         }
 
-        return level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
+        return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag tooltipFlag)
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag tooltipFlag)
     {
         final ItemStack bait = Bait.getBait(stack);
         if (!bait.isEmpty())
         {
-            tooltip.add(Component.translatable("tfc.tooltip.fishing.bait").append(bait.getHoverName()));
+            tooltip.accept(Component.translatable("tfc.tooltip.fishing.bait").append(bait.getHoverName()));
         }
     }
 

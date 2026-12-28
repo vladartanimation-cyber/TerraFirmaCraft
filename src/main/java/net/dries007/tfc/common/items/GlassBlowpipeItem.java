@@ -80,7 +80,7 @@ public class GlassBlowpipeItem extends BlowpipeItem
             {
                 if (!GlassOperation.BASIN_POUR.value().hasRequiredTemperature(copy))
                 {
-                    player.displayClientMessage(Component.translatable("tfc.tooltip.glass.not_hot_enough"), true);
+                    player.sendOverlayMessage(Component.translatable("tfc.tooltip.glass.not_hot_enough"));
                 }
                 else
                 {
@@ -112,7 +112,7 @@ public class GlassBlowpipeItem extends BlowpipeItem
             {
                 if (!GlassOperation.TABLE_POUR.value().hasRequiredTemperature(copy))
                 {
-                    player.displayClientMessage(Component.translatable("tfc.tooltip.glass.not_hot_enough"), true);
+                    player.sendOverlayMessage(Component.translatable("tfc.tooltip.glass.not_hot_enough"));
                 }
                 else
                 {
@@ -151,7 +151,7 @@ public class GlassBlowpipeItem extends BlowpipeItem
         {
             if (!op.hasRequiredTemperature(held))
             {
-                player.displayClientMessage(Component.translatable("tfc.tooltip.glass.not_hot_enough"), true);
+                player.sendOverlayMessage(Component.translatable("tfc.tooltip.glass.not_hot_enough"));
                 return InteractionResult.FAIL;
             }
             player.startUsingItem(hand);
@@ -176,7 +176,7 @@ public class GlassBlowpipeItem extends BlowpipeItem
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity)
     {
-        if (entity instanceof Player player && !level.isClientSide)
+        if (entity instanceof Player player && !level.isClientSide())
         {
             final ItemStack otherHand = getOtherHandItem(player);
             final GlassOperation op = GlassOperation.get(otherHand, player);
@@ -195,10 +195,10 @@ public class GlassBlowpipeItem extends BlowpipeItem
             player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
 
             // Cooldown all blowpipe items
-            player.getCooldowns().addCooldown(TFCItems.BLOWPIPE.asItem(), COOLDOWN_DURATION);
-            player.getCooldowns().addCooldown(TFCItems.CERAMIC_BLOWPIPE.asItem(), COOLDOWN_DURATION);
-            player.getCooldowns().addCooldown(TFCItems.BLOWPIPE_WITH_GLASS.asItem(), COOLDOWN_DURATION);
-            player.getCooldowns().addCooldown(TFCItems.CERAMIC_BLOWPIPE_WITH_GLASS.asItem(), COOLDOWN_DURATION);
+            player.getCooldowns().addCooldown(new ItemStack(TFCItems.BLOWPIPE.asItem()), COOLDOWN_DURATION);
+            player.getCooldowns().addCooldown(new ItemStack(TFCItems.CERAMIC_BLOWPIPE.asItem()), COOLDOWN_DURATION);
+            player.getCooldowns().addCooldown(new ItemStack(TFCItems.BLOWPIPE_WITH_GLASS.asItem()), COOLDOWN_DURATION);
+            player.getCooldowns().addCooldown(new ItemStack(TFCItems.CERAMIC_BLOWPIPE_WITH_GLASS.asItem()), COOLDOWN_DURATION);
         }
         return super.finishUsingItem(stack, level, entity);
     }

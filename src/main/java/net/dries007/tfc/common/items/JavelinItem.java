@@ -7,6 +7,7 @@
 package net.dries007.tfc.common.items;
 
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
@@ -21,6 +22,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.dries007.tfc.common.LevelTier;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.TooltipDisplay;
+import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.ItemAbilities;
@@ -56,14 +59,14 @@ public class JavelinItem extends Item
     }
 
     @Override
-    public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int ticksLeft)
+    public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int ticksLeft)
     {
         if (entity instanceof Player player)
         {
-            int i = this.getUseDuration(stack, entity) - ticksLeft;
-            if (i >= 10)
+            int chargeTicks = this.getUseDuration(stack, entity) - ticksLeft;
+            if (chargeTicks >= 10)
             {
-                if (!level.isClientSide)
+                if (!level.isClientSide())
                 {
                     Helpers.damageItem(stack, player, entity.getUsedItemHand());
 
@@ -83,8 +86,10 @@ public class JavelinItem extends Item
 
                     player.awardStat(Stats.ITEM_USED.get(this));
                 }
+                return true;
             }
         }
+        return false;
     }
 
     @Override
@@ -101,13 +106,13 @@ public class JavelinItem extends Item
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag tooltipFlag)
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag tooltipFlag)
     {
-        tooltip.add(Component.translatable("tfc.tooltip.javelin.thrown_damage", String.format("%.0f", getThrownDamage())).withStyle(ChatFormatting.DARK_GREEN));
+        tooltip.accept(Component.translatable("tfc.tooltip.javelin.thrown_damage", String.format("%.0f", getThrownDamage())).withStyle(ChatFormatting.DARK_GREEN));
     }
 
     @Override
-    public boolean canPerformAction(ItemStack stack, ItemAbility toolAction)
+    public boolean canPerformAction(ItemInstance stack, ItemAbility toolAction)
     {
         return super.canPerformAction(stack, toolAction) && toolAction != ItemAbilities.SWORD_SWEEP;
     }

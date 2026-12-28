@@ -58,11 +58,11 @@ public class RopeItem extends Item
         if (canPlaceRopeOn(level, blockpos, state))
         {
             {
-                if (!level.isClientSide && player != null)
+                if (!level.isClientSide() && player != null)
                 {
                     bindToAnchor(player, level, blockpos);
                 }
-                return InteractionResult.sidedSuccess(level.isClientSide);
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
         }
         return InteractionResult.PASS;
@@ -77,7 +77,7 @@ public class RopeItem extends Item
         {
             return InteractionResult.PASS;
         }
-        if (!level.isClientSide)
+        if (!level.isClientSide())
         {
             if (!player.isShiftKeyDown()) // Holding shift cancels the throw
             {
@@ -96,7 +96,7 @@ public class RopeItem extends Item
             knot.playPlacementSound();
             knot.setLeashedTo(player, true);
             level.gameEvent(GameEvent.BLOCK_ATTACH, pos, GameEvent.Context.of(player));
-            player.displayClientMessage(Component.translatable("tfc.tooltip.rope.throw_me"), true);
+            player.sendOverlayMessage(Component.translatable("tfc.tooltip.rope.throw_me"));
         }
     }
 
