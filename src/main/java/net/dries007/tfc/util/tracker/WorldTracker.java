@@ -24,6 +24,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.RandomSupport;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
@@ -199,6 +201,50 @@ public final class WorldTracker
             }
             isolatedIterator.remove();
         }
+    }
+
+    public void serialize(ValueOutput output)
+    {
+        landslideTicks.flush();
+        isolatedPositions.flush();
+
+        var landslideNbt = output.list("landslideTicks", CompoundTag.CODEC);
+        for (TickEntry entry : landslideTicks)
+        {
+            landslideNbt.add(entry.serializeNBT());
+        }
+
+        output.putLongArray("isolatedPositions", isolatedPositions.stream().mapToLong(BlockPos::asLong).toArray());
+
+        var collapseNbt = output.list("collapsesInProgress", CompoundTag.CODEC);
+        for (Collapse collapse : collapsesInProgress)
+        {
+            collapseNbt.add(collapse.serializeNBT());
+        }
+
+        output.putBoolean("weatherEnabled", weatherEnabled);
+    }
+
+    public void deserialize(ValueInput input)
+    {
+        landslideTicks.clear();
+        collapsesInProgress.clear();
+        isolatedPositions.clear();
+
+        for (CompoundTag tag : input.listOrEmpty("landslideTicks", CompoundTag.CODEC))
+        {
+            landslideTicks.add(new TickEntry(tag));
+        }
+
+        input.getLongArray("isolatedPositions").ifPresent(values ->
+            Arrays.stream(values).mapToObj(BlockPos::of).forEach(isolatedPositions::add));
+
+        for (CompoundTag tag : input.listOrEmpty("collapsesInProgress", CompoundTag.CODEC))
+        {
+            collapsesInProgress.add(new Collapse(tag));
+        }
+
+        weatherEnabled = input.getBooleanOr("weatherEnabled", true);
     }
 
     public CompoundTag serializeNBT()
