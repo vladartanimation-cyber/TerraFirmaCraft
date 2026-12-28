@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -23,6 +24,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
@@ -34,7 +36,6 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.dries007.tfc.common.capabilities.TFCItemHandler;
@@ -148,7 +149,7 @@ public class FirepitBlock extends BottomSupportedDeviceBlock implements IGhostBl
         if (random.nextInt(4) == 0 && level.getBlockEntity(pos) instanceof FirepitBlockEntity firepit && firepit.getAsh() > 0)
         {
             for (int i = 0; i < firepit.getAsh(); i++)
-                level.addParticle(new DustParticleOptions(Vec3.fromRGB24(0xe0cf94).toVector3f(), 1f), x + Helpers.triangle(random) * 0.5f, y - getParticleHeightOffset() + 0.25, z + Helpers.triangle(random) * 0.5f, 0, 0, 0);
+                level.addParticle(new DustParticleOptions(ARGB.vector3fFromRGB24(0xe0cf94), 1f), x + Helpers.triangle(random) * 0.5f, y - getParticleHeightOffset() + 0.25, z + Helpers.triangle(random) * 0.5f, 0, 0, 0);
         }
     }
 
@@ -202,7 +203,7 @@ public class FirepitBlock extends BottomSupportedDeviceBlock implements IGhostBl
         {
             if (stack.getItem() == TFCItems.POT.get() || stack.getItem() == TFCItems.WROUGHT_IRON_GRILL.get())
             {
-                if (!level.isClientSide)
+                if (!level.isClientSide())
                 {
                     final Block newBlock = stack.getItem() == TFCItems.POT.get() ? TFCBlocks.POT.get() : TFCBlocks.GRILL.get();
                     AbstractFirepitBlockEntity.convertTo(level, pos, state, firepit, newBlock);
@@ -213,18 +214,18 @@ public class FirepitBlock extends BottomSupportedDeviceBlock implements IGhostBl
                     if (!player.isCreative())
                         stack.shrink(1);
                 }
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
             else if (tryInsertLog(player, stack, firepit, true))
             {
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
             else if (!state.getValue(LIT) && firepit.getAsh() > 0)
             {
                 Helpers.giveItemToPlayer(player, new ItemStack(TFCItems.POWDERS.get(Powder.WOOD_ASH).get(), firepit.getAsh()));
                 firepit.setAsh(0);
-                Helpers.playSound(level, pos, SoundEvents.SAND_BREAK);
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                Helpers.playSound(level, pos, Blocks.SAND.defaultBlockState().getSoundType().getBreakSound());
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
             else
             {
@@ -232,7 +233,7 @@ public class FirepitBlock extends BottomSupportedDeviceBlock implements IGhostBl
                 {
                     serverPlayer.openMenu(firepit, pos);
                 }
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;
