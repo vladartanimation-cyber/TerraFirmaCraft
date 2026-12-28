@@ -9,7 +9,6 @@ package net.dries007.tfc.common.entities.livestock.pet;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
-import com.mojang.serialization.Dynamic;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.GlobalPos;
@@ -22,6 +21,9 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.entity.EntityReference;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -68,7 +70,7 @@ public abstract class TamableMammal extends Mammal implements OwnableEntity
         return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 20.0D).add(Attributes.MOVEMENT_SPEED, 0.3F).add(Attributes.ATTACK_DAMAGE, 2f);
     }
 
-    public static final EntityDataAccessor<Optional<UUID>> DATA_OWNER = SynchedEntityData.defineId(TamableMammal.class, EntityDataSerializers.OPTIONAL_UUID);
+    public static final EntityDataAccessor<Optional<EntityReference<LivingEntity>>> DATA_OWNER = SynchedEntityData.defineId(TamableMammal.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE);
     public static final EntityDataAccessor<Byte> DATA_PET_FLAGS = SynchedEntityData.defineId(TamableMammal.class, EntityDataSerializers.BYTE);
     public static final EntityDataAccessor<Integer> DATA_COLLAR_COLOR = SynchedEntityData.defineId(TamableMammal.class, EntityDataSerializers.INT);
 
@@ -93,15 +95,10 @@ public abstract class TamableMammal extends Mammal implements OwnableEntity
     }
 
     @Override
-    protected Brain.Provider<? extends TamableMammal> brainProvider()
+    @SuppressWarnings("unchecked")
+    protected Brain<TamableMammal> makeBrain(Brain.Packed packedBrain)
     {
-        return Brain.provider(TamableAi.MEMORY_TYPES, TamableAi.SENSOR_TYPES);
-    }
-
-    @Override
-    protected Brain<?> makeBrain(Dynamic<?> dynamic)
-    {
-        return TamableAi.makeBrain(brainProvider().makeBrain(dynamic));
+        return (Brain<TamableMammal>) TamableAi.provider().makeBrain(this, packedBrain);
     }
 
     @Override
@@ -111,10 +108,11 @@ public abstract class TamableMammal extends Mammal implements OwnableEntity
         return (Brain<TamableMammal>) super.getBrain();
     }
 
+    @Override
     @SuppressWarnings("unchecked")
-    public void tickBrain()
+    protected void customServerAiStep(ServerLevel level)
     {
-        ((Brain<TamableMammal>) getBrain()).tick((ServerLevel) level(), this);
+        ((Brain<TamableMammal>) getBrain()).tick(level, this);
         TamableAi.updateActivity(this, tickCount % 20 == 0);
     }
 
@@ -124,7 +122,7 @@ public abstract class TamableMammal extends Mammal implements OwnableEntity
         super.createGenes(tag, male);
         if (getOwnerUUID() != null)
         {
-            tag.putUUID("owner", getOwnerUUID());
+            tag.putString("owner", getOwnerUUID().toString());
         }
     }
 
@@ -134,9 +132,17 @@ public abstract class TamableMammal extends Mammal implements OwnableEntity
         super.applyGenes(tag, baby);
         if (baby instanceof TamableMammal tamable)
         {
-            if (tag.hasUUID("owner"))
+            final String owner = tag.getStringOr("owner", "");
+            if (!owner.isEmpty())
             {
-                tamable.setOwnerUUID(tag.getUUID("owner"));
+                try
+                {
+                    tamable.setOwnerUUID(UUID.fromString(owner));
+                }
+                catch (IllegalArgumentException ignored)
+                {
+                    // Ignore invalid legacy owner data.
+                }
             }
         }
     }
@@ -144,7 +150,7 @@ public abstract class TamableMammal extends Mammal implements OwnableEntity
     @Override
     public void tick()
     {
-        if (level().isClientSide)
+        if (level().isClientSide())
         {
             EntityHelpers.startOrStop(sittingAnimation, isSitting(), tickCount);
             EntityHelpers.startOrStop(sleepingAnimation, isSleeping(), tickCount);
@@ -227,7 +233,7 @@ public abstract class TamableMammal extends Mammal implements OwnableEntity
         }
         else
         {
-            player.displayClientMessage(Component.translatable("tfc.pet.not_owner"), true);
+            player.sendOverlayMessage(Component.translatable("tfc.pet.not_owner"));
         }
     }
 
@@ -279,30 +285,26 @@ public abstract class TamableMammal extends Mammal implements OwnableEntity
 
     @Nullable
     @Override
-    public UUID getOwnerUUID()
+    public EntityReference<LivingEntity> getOwnerReference()
     {
         return entityData.get(DATA_OWNER).orElse(null);
     }
 
-    public void setOwnerUUID(@Nullable UUID id)
+    @Nullable
+    public UUID getOwnerUUID()
     {
-        entityData.set(DATA_OWNER, Optional.ofNullable(id));
+        final EntityReference<LivingEntity> owner = getOwnerReference();
+        return owner == null ? null : owner.getUUID();
     }
 
-    // vanilla uses a try catch here. do we need to?
-    @Nullable
-    @Override
-    public LivingEntity getOwner()
+    public void setOwnerUUID(@Nullable UUID id)
     {
-        try
-        {
-            final UUID uuid = this.getOwnerUUID();
-            return uuid == null ? null : this.level().getPlayerByUUID(uuid);
-        }
-        catch (IllegalArgumentException e)
-        {
-            return null;
-        }
+        setOwnerReference(id == null ? null : EntityReference.of(id));
+    }
+
+    public void setOwnerReference(@Nullable EntityReference<LivingEntity> owner)
+    {
+        entityData.set(DATA_OWNER, Optional.ofNullable(owner));
     }
 
     @Override
@@ -311,7 +313,7 @@ public abstract class TamableMammal extends Mammal implements OwnableEntity
         final ItemStack held = player.getItemInHand(hand);
         if (held.getItem() instanceof DyeItem dye)
         {
-            final DyeColor color = dye.getDyeColor();
+            final DyeColor color = DyeColor.getColor(held);
             if (color != getCollarColor())
             {
                 setCollarColor(color);
@@ -319,16 +321,16 @@ public abstract class TamableMammal extends Mammal implements OwnableEntity
                 {
                     held.shrink(1);
                 }
-                return InteractionResult.sidedSuccess(level().isClientSide);
+                return level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
             }
         }
         if (held.isEmpty() && player.isShiftKeyDown() && getOwner() != null && isOwnedBy(player) && !isOnFire())
         {
-            if (level().isClientSide)
+            if (level().isClientSide())
             {
                 ClientHelpers.openPetScreen(this);
             }
-            return InteractionResult.sidedSuccess(level().isClientSide);
+            return level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
         }
         if (getFamiliarity() + 0.06f > 0.15f && getOwnerUUID() == null && isFood(held) && isHungry())
         {
@@ -367,29 +369,24 @@ public abstract class TamableMammal extends Mammal implements OwnableEntity
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag)
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output)
     {
-        super.addAdditionalSaveData(tag);
-        if (getOwnerUUID() != null)
-        {
-            tag.putUUID("Owner", getOwnerUUID());
-        }
-        tag.putInt("command", command.ordinal());
-        tag.putByte("petFlags", entityData.get(DATA_PET_FLAGS));
-        tag.putInt("CollarColor", getCollarColor().getId());
+        super.addAdditionalSaveData(output);
+        EntityReference.store(getOwnerReference(), output, "Owner");
+        output.putInt("command", command.ordinal());
+        output.putByte("petFlags", entityData.get(DATA_PET_FLAGS));
+        output.putInt("CollarColor", getCollarColor().getId());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag)
+    protected void readAdditionalSaveData(ValueInput input)
     {
-        super.readAdditionalSaveData(tag);
-        if (tag.hasUUID("Owner"))
-        {
-            setOwnerUUID(tag.getUUID("Owner"));
-        }
-        command = Command.valueOf(tag.getInt("command"));
-        entityData.set(DATA_PET_FLAGS, tag.getByte("petFlags"));
-        setCollarColor(DyeColor.byId(tag.getInt("CollarColor")));
+        super.readAdditionalSaveData(input);
+        setOwnerReference(EntityReference.readWithOldOwnerConversion(input, "Owner", level()));
+        command = Command.valueOf(input.getIntOr("command", 0));
+        entityData.set(DATA_PET_FLAGS, input.getByteOr("petFlags", (byte) 0));
+        setCollarColor(DyeColor.byId(input.getIntOr("CollarColor", DyeColor.WHITE.getId())));
         refreshCommandOnNextTick();
     }
 
@@ -398,7 +395,7 @@ public abstract class TamableMammal extends Mammal implements OwnableEntity
     {
         final Component deathMessage = getCombatTracker().getDeathMessage();
         super.die(source);
-        if (dead && getOwner() instanceof ServerPlayer serverPlayer && level().getGameRules().getBoolean(GameRules.RULE_SHOWDEATHMESSAGES))
+        if (dead && level() instanceof ServerLevel serverLevel && getOwner() instanceof ServerPlayer serverPlayer && serverLevel.getGameRules().get(GameRules.SHOW_DEATH_MESSAGES))
         {
             serverPlayer.sendSystemMessage(deathMessage);
         }
