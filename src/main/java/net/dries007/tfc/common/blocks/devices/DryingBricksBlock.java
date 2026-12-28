@@ -30,7 +30,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -78,7 +77,7 @@ public class DryingBricksBlock extends BottomSupportedDeviceBlock
                 {
                     stack.shrink(1);
                 }
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
         }
         else if (stack.isEmpty() && player.isShiftKeyDown())
@@ -95,7 +94,7 @@ public class DryingBricksBlock extends BottomSupportedDeviceBlock
                 level.setBlockAndUpdate(pos, state.getFluidState().createLegacyBlock());
             }
             playSound(state, level, pos, player);
-            return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+            return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
@@ -119,9 +118,9 @@ public class DryingBricksBlock extends BottomSupportedDeviceBlock
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player)
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player)
     {
-        return state.getValue(DRIED) ? dryItem.get().getDefaultInstance() : super.getCloneItemStack(state, target, level, pos, player);
+        return state.getValue(DRIED) ? dryItem.get().getDefaultInstance() : super.getCloneItemStack(level, pos, state, includeData, player);
     }
 
     @Override
