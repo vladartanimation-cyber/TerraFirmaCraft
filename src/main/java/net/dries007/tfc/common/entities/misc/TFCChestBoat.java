@@ -14,6 +14,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.vehicle.boat.Boat;
 import net.minecraft.world.entity.vehicle.boat.ChestBoat;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -34,7 +35,7 @@ public class TFCChestBoat extends ChestBoat implements ISlotCallback
     public static final EntityDataAccessor<ItemStack> CHEST_ITEM = SynchedEntityData.defineId(TFCChestBoat.class, EntityDataSerializers.ITEM_STACK);
 
 
-    public TFCChestBoat(EntityType<? extends Boat> type, Level level, Supplier<? extends Item> drop)
+    public TFCChestBoat(EntityType<? extends ChestBoat> type, Level level, Supplier<? extends Item> drop)
     {
         super(type, level, () -> drop.get());
     }
