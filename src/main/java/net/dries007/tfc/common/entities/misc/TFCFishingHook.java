@@ -7,7 +7,6 @@
 package net.dries007.tfc.common.entities.misc;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -24,6 +23,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 
@@ -59,8 +60,8 @@ public class TFCFishingHook extends FishingHook implements IEntityWithComplexSpa
         double d0 = player.getX() - (double) f3 * 0.3D;
         double d1 = player.getEyeY();
         double d2 = player.getZ() - (double) f2 * 0.3D;
-        this.moveTo(d0, d1, d2, f1, f);
-        Vec3 vec3 = new Vec3(-f3, Mth.clamp(-(f5 / f4), -5.0F, 5.0F), -f2);
+        this.setPos(d0, d1, d2);
+        Vec3 vec3 = new Vec3(-f3, Math.clamp(-(f5 / f4), -5.0F, 5.0F), -f2);
         double d3 = vec3.length();
         vec3 = vec3.multiply(0.6D / d3 + 0.5D + this.random.nextGaussian() * 0.0045D, 0.6D / d3 + 0.5D + this.random.nextGaussian() * 0.0045D, 0.6D / d3 + 0.5D + this.random.nextGaussian() * 0.0045D);
         this.setDeltaMovement(vec3);
@@ -123,9 +124,9 @@ public class TFCFishingHook extends FishingHook implements IEntityWithComplexSpa
             pullExhaustion += (25 - diff) * 2;
             if (pullExhaustion > 100)
             {
-                if (player != null && level().isClientSide)
+                if (player != null && level().isClientSide())
                 {
-                    player.displayClientMessage(Component.translatable("tfc.fishing.pulled_too_hard"), true);
+                    player.sendOverlayMessage(Component.translatable("tfc.fishing.pulled_too_hard"));
                 }
                 eatBait();
                 playSound(SoundEvents.ITEM_BREAK, 1f, 0.5f + random.nextFloat());
@@ -139,7 +140,7 @@ public class TFCFishingHook extends FishingHook implements IEntityWithComplexSpa
             }
         }
         lastPulled = level().getGameTime();
-        if (!level().isClientSide && player != null && !shouldStopFishing(player))
+        if (!level().isClientSide() && player != null && !shouldStopFishing(player))
         {
             if (hookedIn != null)
             {
@@ -179,7 +180,7 @@ public class TFCFishingHook extends FishingHook implements IEntityWithComplexSpa
         if (getPlayerOwner() == null)
         {
             TerraFirmaCraft.LOGGER.error("Failed to recreate fishing hook on client. {} (id: {}) is not a valid owner.", this.level().getEntity(id), id);
-            kill();
+            discard();
         }
     }
 
@@ -201,21 +202,21 @@ public class TFCFishingHook extends FishingHook implements IEntityWithComplexSpa
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag)
+    protected void addAdditionalSaveData(ValueOutput output)
     {
-        super.addAdditionalSaveData(tag);
-        tag.putLong("lastPulled", lastPulled);
-        tag.putInt("exhaustion", pullExhaustion);
-        tag.putFloat("strength", strength);
+        super.addAdditionalSaveData(output);
+        output.putLong("lastPulled", lastPulled);
+        output.putInt("exhaustion", pullExhaustion);
+        output.putFloat("strength", strength);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag)
+    protected void readAdditionalSaveData(ValueInput input)
     {
-        super.readAdditionalSaveData(tag);
-        lastPulled = tag.getLong("lastPulled");
-        pullExhaustion = tag.getInt("exhaustion");
-        strength = tag.getFloat("strength");
+        super.readAdditionalSaveData(input);
+        lastPulled = input.getLongOr("lastPulled", 0L);
+        pullExhaustion = input.getIntOr("exhaustion", 0);
+        strength = input.getFloatOr("strength", 0.04F);
     }
 
     public void eatBait()
