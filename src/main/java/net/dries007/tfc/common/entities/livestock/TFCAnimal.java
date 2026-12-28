@@ -6,10 +6,9 @@
 
 package net.dries007.tfc.common.entities.livestock;
 
-import java.util.function.Supplier;
-import com.mojang.serialization.Dynamic;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -65,25 +64,16 @@ public abstract class TFCAnimal extends Animal implements TFCAnimalProperties, T
         this.config = config;
     }
 
-    // Next four overrides are the entire package needed to make Brain work
-
     @Override
-    protected Brain.Provider<? extends TFCAnimal> brainProvider()
+    protected Brain<TFCAnimal> makeBrain(Brain.Packed packedBrain)
     {
-        return Brain.provider(LivestockAi.MEMORY_TYPES, LivestockAi.SENSOR_TYPES);
+        return LivestockAi.provider().makeBrain(this, packedBrain);
     }
 
     @Override
-    protected Brain<?> makeBrain(Dynamic<?> dynamic)
+    public boolean hurtServer(ServerLevel level, DamageSource src, float amount)
     {
-        return LivestockAi.makeBrain(brainProvider().makeBrain(dynamic));
-    }
-
-    @Override
-    public boolean hurt(DamageSource src, float amount)
-    {
-        final boolean hurt = super.hurt(src, amount);
-        if (this.level().isClientSide) return hurt;
+        final boolean hurt = super.hurtServer(level, src, amount);
         if (hurt && src.getEntity() instanceof LivingEntity living)
         {
             PreyAi.wasHurtBy(this, living);
@@ -99,16 +89,14 @@ public abstract class TFCAnimal extends Animal implements TFCAnimalProperties, T
     }
 
     @Override
-    protected void customServerAiStep()
+    protected void customServerAiStep(ServerLevel level)
     {
-        super.customServerAiStep();
-        tickBrain();
+        tickBrain(level);
     }
 
-    @SuppressWarnings("unchecked")
-    public void tickBrain()
+    private void tickBrain(ServerLevel level)
     {
-        ((Brain<TFCAnimal>) getBrain()).tick((ServerLevel) level(), this);
+        getBrain().tick(level, this);
         LivestockAi.updateActivity(this);
     }
 
@@ -132,14 +120,14 @@ public abstract class TFCAnimal extends Animal implements TFCAnimalProperties, T
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag nbt)
+    protected void addAdditionalSaveData(ValueOutput nbt)
     {
         super.addAdditionalSaveData(nbt);
         saveCommonAnimalData(nbt);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag nbt)
+    protected void readAdditionalSaveData(ValueInput nbt)
     {
         super.readAdditionalSaveData(nbt);
         readCommonAnimalData(nbt);
@@ -267,7 +255,7 @@ public abstract class TFCAnimal extends Animal implements TFCAnimalProperties, T
     @Override
     public boolean isInWall()
     {
-        return !level().isClientSide && super.isInWall();
+        return !level().isClientSide() && super.isInWall();
     }
 
     @Override
