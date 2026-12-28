@@ -41,7 +41,7 @@ public class LoomBlockEntity extends TickableInventoryBlockEntity<InventoryItemH
             loom.updateCachedRecipe();
             loom.needsRecipeUpdate = false;
         }
-        if (!level.isClientSide)
+        if (!level.isClientSide())
         {
             loom.checkForLastTickSync();
         }
@@ -64,7 +64,7 @@ public class LoomBlockEntity extends TickableInventoryBlockEntity<InventoryItemH
                     // Without checking if this is the client, it increments the already changed value on the server and gets desynced
                     // Causes this https://github.com/TerraFirmaCraft/TerraFirmaCraft/issues/3276 (actually a bug)
                     loom.needsProgressUpdate = false;
-                    if (!level.isClientSide)
+                    if (!level.isClientSide())
                     {
                         loom.progress++;
                     }
@@ -118,7 +118,7 @@ public class LoomBlockEntity extends TickableInventoryBlockEntity<InventoryItemH
                 Helpers.giveItemToPlayer(player, inventory.extractItem(SLOT_RECIPE, Integer.MAX_VALUE, false));
                 clearRecipe();
                 markForSync();
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
@@ -129,7 +129,7 @@ public class LoomBlockEntity extends TickableInventoryBlockEntity<InventoryItemH
             inventory.setStackInSlot(SLOT_OUTPUT, ItemStack.EMPTY);
             markForSync();
             clearRecipe();
-            return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+            return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
 
         // Loom is empty, initialize
@@ -139,7 +139,7 @@ public class LoomBlockEntity extends TickableInventoryBlockEntity<InventoryItemH
             inventory.setStackInSlot(SLOT_RECIPE, heldItem.split(1));
             updateCachedRecipe();
             markForSync();
-            return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+            return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
         // Loom is not empty, add items.
         if (!recipeItem.isEmpty() && heldItem.getItem() == recipeItem.getItem() && recipe != null && recipe.getInputCount() > recipeItem.getCount())
@@ -147,7 +147,7 @@ public class LoomBlockEntity extends TickableInventoryBlockEntity<InventoryItemH
             inventory.getStackInSlot(SLOT_RECIPE).grow(1);
             heldItem.shrink(1);
             markForSync();
-            return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+            return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
 
         // Push the loom
@@ -160,11 +160,11 @@ public class LoomBlockEntity extends TickableInventoryBlockEntity<InventoryItemH
             {
                 return InteractionResult.TRY_WITH_EMPTY_HAND;
             }
-            level.playSound(null, worldPosition, TFCSounds.LOOM_WEAVE.get(), SoundSource.BLOCKS, 1, 1 + ((level.random.nextFloat() - level.random.nextFloat()) / 16));
+            level.playSound(null, worldPosition, TFCSounds.LOOM_WEAVE.get(), SoundSource.BLOCKS, 1, 1 + ((level.getRandom().nextFloat() - level.getRandom().nextFloat()) / 16));
             lastPushed = level.getGameTime();
             needsProgressUpdate = true;
             markForSync();
-            return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER); // we want to swing the player's arm
+            return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER); // we want to swing the player's arm
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }

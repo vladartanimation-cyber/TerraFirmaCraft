@@ -246,7 +246,7 @@ public class PumpBlockEntity extends TFCBlockEntity
 
     private static boolean isSourceOrFlowingFluidOf(BlockState state, Fluid fluid)
     {
-        return fluid instanceof FlowingFluid flowing ? flowing.isSame(state.getFluidState().getType()) : fluid == state.getFluidState().getType();
+        return fluid == state.getFluidState().getType();
     }
 
     private static boolean isPipe(BlockState state)

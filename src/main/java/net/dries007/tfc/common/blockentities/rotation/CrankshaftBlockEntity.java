@@ -38,7 +38,7 @@ public class CrankshaftBlockEntity extends TFCBlockEntity implements RotationSin
 
     public static ShaftMovement calculateShaftMovement(float rotationAngle)
     {
-        final int quadrant = Mth.clamp((int) (rotationAngle / Mth.HALF_PI), 0, 3);
+        final int quadrant = Math.clamp((int) (rotationAngle / Mth.HALF_PI), 0, 3);
 
         final float unitCircleAngle = quadrant == 0 || quadrant == 3
             ? rotationAngle
