@@ -79,7 +79,15 @@ public class PestFeastBehavior extends MoveOntoBlockBehavior<Pest>
     @Override
     protected Optional<BlockPos> getNearestTarget(Pest mob)
     {
-        return mob.getBrain().getMemory(TFCBrain.SMELLY_POS.get()).map(GlobalPos::pos);
+        return mob.getBrain().getMemory(TFCBrain.SMELLY_POS.get()).flatMap(smellyPos -> {
+            // A remembered scent is only meaningful in the dimension where it was detected.
+            if (!smellyPos.dimension().equals(mob.level().dimension()))
+            {
+                mob.getBrain().eraseMemory(TFCBrain.SMELLY_POS.get());
+                return Optional.empty();
+            }
+            return Optional.of(smellyPos.pos());
+        });
     }
 
     @Override
