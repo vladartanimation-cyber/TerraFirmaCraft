@@ -12,7 +12,7 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.datafixers.util.Pair;
 
 import net.minecraft.util.valueproviders.UniformInt;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.ai.ActivityData;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.*;
@@ -54,7 +54,7 @@ public class OviparousAi
         MemoryModuleType.TEMPTING_PLAYER,
         MemoryModuleType.NEAREST_VISIBLE_ADULT,
         MemoryModuleType.TEMPTATION_COOLDOWN_TICKS,
-        MemoryModuleType.IS_TEMPTED,
+        
         MemoryModuleType.AVOID_TARGET,
         MemoryModuleType.HURT_BY_ENTITY,
         MemoryModuleType.HURT_BY,
@@ -77,7 +77,7 @@ public class OviparousAi
                 new CountDownCooldownTicks(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS)
             )),
             ActivityData.create(Activity.IDLE, 0, ImmutableList.of(
-                SetLookTarget.create(EntityType.PLAYER, 6.0F, UniformInt.of(30, 60)),
+                SetLookTarget.create(Player.class, 6.0F, UniformInt.of(30, 60)),
                 AvoidPredatorAndRammersBehavior.create(true),
                 new LayEggBehavior(),
                 new BreedBehavior<>(1.0F),

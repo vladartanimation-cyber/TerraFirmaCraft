@@ -12,6 +12,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.ai.behavior.BehaviorControl;
 import net.minecraft.world.entity.ai.behavior.EntityTracker;
 import net.minecraft.world.entity.ai.behavior.SetEntityLookTargetSometimes;
@@ -32,6 +33,11 @@ public class SetLookTarget
         return create(distance, interval, e -> type.equals(e.getType()));
     }
 
+    public static BehaviorControl<LivingEntity> create(Class<? extends LivingEntity> type, float distance, UniformInt interval)
+    {
+        return create(distance, interval, type::isInstance);
+    }
+
     public static BehaviorControl<LivingEntity> create(TagKey<EntityType<?>> tag, float distance, UniformInt interval)
     {
         return create(distance, interval, e -> Helpers.isEntity(e, tag));
@@ -50,7 +56,7 @@ public class SetLookTarget
                 {
                     return false;
                 }
-                else if (!setLookTargetTicker.tickDownAndCheck(server.random))
+                else if (!setLookTargetTicker.tickDownAndCheck(server.getRandom()))
                 {
                     return false;
                 }
