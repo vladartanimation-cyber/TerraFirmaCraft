@@ -7,10 +7,8 @@
 package net.dries007.tfc.common.blockentities;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
@@ -51,18 +49,18 @@ public class ThatchBedBlockEntity extends InventoryBlockEntity<InventoryItemHand
     }
 
     @Override
-    public void saveAdditional(CompoundTag tag, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        tag.put("HeadBlockState", NbtUtils.writeBlockState(headState));
-        tag.put("FootBlockState", NbtUtils.writeBlockState(footState));
-        super.saveAdditional(tag, provider);
+        output.store("HeadBlockState", BlockState.CODEC, headState);
+        output.store("FootBlockState", BlockState.CODEC, footState);
+        super.saveAdditional(output);
     }
 
     @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        headState = NbtUtils.readBlockState(provider.lookupOrThrow(Registries.BLOCK), tag.getCompound("HeadBlockState"));
-        footState = NbtUtils.readBlockState(provider.lookupOrThrow(Registries.BLOCK), tag.getCompound("FootBlockState"));
-        super.loadAdditional(tag, provider);
+        headState = input.read("HeadBlockState", BlockState.CODEC).orElse(Blocks.AIR.defaultBlockState());
+        footState = input.read("FootBlockState", BlockState.CODEC).orElse(Blocks.AIR.defaultBlockState());
+        super.loadAdditional(input);
     }
 }

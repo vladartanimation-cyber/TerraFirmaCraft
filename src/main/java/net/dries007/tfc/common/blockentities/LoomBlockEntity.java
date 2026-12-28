@@ -8,9 +8,8 @@ package net.dries007.tfc.common.blockentities;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -241,25 +240,25 @@ public class LoomBlockEntity extends TickableInventoryBlockEntity<InventoryItemH
     }
 
     @Override
-    public void saveAdditional(CompoundTag tag, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        tag.putInt("progress", progress);
+        output.putInt("progress", progress);
         if (lastTexture != null)
         {
-            tag.putString("lastTexture", lastTexture.toString());
+            output.putString("lastTexture", lastTexture.toString());
         }
-        tag.putLong("lastPushed", lastPushed);
-        super.saveAdditional(tag, provider);
+        output.putLong("lastPushed", lastPushed);
+        super.saveAdditional(output);
     }
 
     @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        progress = tag.getInt("progress");
-        lastTexture = tag.contains("lastTexture", Tag.TAG_STRING) ? Helpers.resourceLocation(tag.getString("lastTexture")) : null;
+        progress = input.getIntOr("progress", 0);
+        lastTexture = input.getString("lastTexture").map(Helpers::resourceLocation).orElse(null);
         needsRecipeUpdate = true;
-        lastPushed = tag.getLong("lastPushed");
-        super.loadAdditional(tag, provider);
+        lastPushed = input.getLongOr("lastPushed", 0L);
+        super.loadAdditional(input);
     }
 
     @Override

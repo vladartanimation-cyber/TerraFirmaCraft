@@ -9,8 +9,8 @@ package net.dries007.tfc.common.blockentities.rotation;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -85,21 +85,21 @@ public class CreativeRotationBlockEntity extends TickableBlockEntity implements 
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        super.saveAdditional(tag, provider);
-        node.rotation().saveToTag(tag);
-        tag.putInt("step", step);
-        tag.putBoolean("invalid", invalid);
+        super.saveAdditional(output);
+        node.rotation().saveToTag(output);
+        output.putInt("step", step);
+        output.putBoolean("invalid", invalid);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        super.loadAdditional(tag, provider);
-        node.rotation().loadFromTag(tag);
-        step = tag.getInt("step");
-        invalid = tag.getBoolean("invalid");
+        super.loadAdditional(input);
+        node.rotation().loadFromTag(input);
+        step = input.getIntOr("step", 0);
+        invalid = input.getBooleanOr("invalid", false);
     }
 
     @Override
@@ -116,12 +116,12 @@ public class CreativeRotationBlockEntity extends TickableBlockEntity implements 
 
     public void incrementSpeed()
     {
-        step = Mth.clamp(step + 1, -MAX_STEPS, MAX_STEPS);
+        step = Math.clamp(step + 1, -MAX_STEPS, MAX_STEPS);
     }
 
     public void decrementSpeed()
     {
-        step = Mth.clamp(step - 1, -MAX_STEPS, MAX_STEPS);
+        step = Math.clamp(step - 1, -MAX_STEPS, MAX_STEPS);
     }
 
     private static class CreativeSourceNode extends SourceNode

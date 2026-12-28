@@ -7,7 +7,8 @@
 package net.dries007.tfc.util.rotation;
 
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
@@ -196,15 +197,15 @@ public interface Rotation
             set(0, 0);
         }
 
-        default void loadFromTag(CompoundTag tag)
+        default void loadFromTag(ValueInput input)
         {
-            set(tag.getFloatOr("rtAngle", 0f), tag.getFloatOr("rtSpeed", 0f));
+            set(input.getFloatOr("rtAngle", 0f), input.getFloatOr("rtSpeed", 0f));
         }
 
-        default void saveToTag(CompoundTag tag)
+        default void saveToTag(ValueOutput output)
         {
-            tag.putFloat("rtAngle", angle());
-            tag.putFloat("rtSpeed", speed());
+            output.putFloat("rtAngle", angle());
+            output.putFloat("rtSpeed", speed());
         }
     }
 }
