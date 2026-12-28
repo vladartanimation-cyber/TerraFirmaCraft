@@ -1,5 +1,6 @@
 /*
  * Licensed under the EUPL, Version 1.2.
+ * You may not use this file except in compliance with the Licence.
  * You may obtain a copy of the Licence at:
  * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  */
@@ -8,7 +9,6 @@ package net.dries007.tfc.common.entities.misc;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -21,6 +21,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.effect.TFCEffects;
@@ -49,17 +51,17 @@ public class GlowArrow extends AbstractArrow implements IGlow
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag)
+    protected void addAdditionalSaveData(ValueOutput output)
     {
-        super.addAdditionalSaveData(tag);
-        saveLight(tag);
+        super.addAdditionalSaveData(output);
+        saveLight(output);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag)
+    protected void readAdditionalSaveData(ValueInput input)
     {
-        super.readAdditionalSaveData(tag);
-        readLight(tag);
+        super.readAdditionalSaveData(input);
+        readLight(input);
     }
 
     @Override
@@ -114,7 +116,7 @@ public class GlowArrow extends AbstractArrow implements IGlow
     {
         super.tick();
         IGlow.super.tickGlow();
-        if (level().isClientSide && !inGround)
+        if (level().isClientSide() && !inGround)
         {
             level().addParticle(ParticleTypes.GLOW_SQUID_INK, getX(), getY(), getZ(), 0.0D, 0.0D, 0.0D);
         }
