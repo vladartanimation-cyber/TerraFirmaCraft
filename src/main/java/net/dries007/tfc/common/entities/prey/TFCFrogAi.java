@@ -38,26 +38,25 @@ public class TFCFrogAi
 {
     protected static final ImmutableList<SensorType<? extends Sensor<? super Frog>>> SENSOR_TYPES = ImmutableList.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.HURT_BY, SensorType.FROG_ATTACKABLES, TFCBrain.TEMPTATION_SENSOR.get(), SensorType.IS_IN_WATER);
 
-    @SuppressWarnings("unchecked")
-    public static Brain<?> makeBrain(Brain<? extends Frog> brain)
+    public static Brain<?> makeBrain(Brain<TFCFrog> brain)
     {
-        initIdleActivity((Brain<TFCFrog>) brain);
-        return brain;
-    }
-
-    public static void initIdleActivity(Brain<TFCFrog> brain)
-    {
-        brain.addActivityWithConditions(Activity.IDLE, ImmutableList.of(
+        brain.addActivity(Activity.IDLE, ImmutableList.of(
             Pair.of(0, SetLookTarget.create(EntityType.PLAYER, 6.0F, UniformInt.of(30, 60))),
             Pair.of(0, new BreedBehavior<>(1.0F)),
             Pair.of(1, new FollowTemptation(e -> 1.25F)),
             Pair.of(2, StartAttacking.create(TFCFrogAi::canAttack, frog -> frog.getBrain().getMemory(MemoryModuleType.NEAREST_ATTACKABLE))),
             Pair.of(3, TryFindLand.create(6, 1.0F)),
-            Pair.of(4, new RunOne<>(ImmutableMap.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT), ImmutableList.of(Pair.of(RandomStroll.stroll(1.0F), 1),
-                Pair.of(SetWalkTargetFromLookTarget.create(1.0F, 3), 1), Pair.of(new Croak(), 3),
-                Pair.of(BehaviorBuilder.triggerIf(Entity::onGround), 2)))
-            )), ImmutableSet.of(Pair.of(MemoryModuleType.LONG_JUMP_MID_JUMP, MemoryStatus.VALUE_ABSENT),
-            Pair.of(MemoryModuleType.IS_IN_WATER, MemoryStatus.VALUE_ABSENT)));
+            Pair.of(4, new RunOne<>(ImmutableMap.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT), ImmutableList.of(
+                Pair.of(RandomStroll.stroll(1.0F), 1),
+                Pair.of(SetWalkTargetFromLookTarget.create(1.0F, 3), 1),
+                Pair.of(new Croak(), 3),
+                Pair.of(BehaviorBuilder.triggerIf(Entity::onGround), 2)
+            )))
+        ), ImmutableSet.of(
+            Pair.of(MemoryModuleType.LONG_JUMP_MID_JUMP, MemoryStatus.VALUE_ABSENT),
+            Pair.of(MemoryModuleType.IS_IN_WATER, MemoryStatus.VALUE_ABSENT)
+        ), ImmutableSet.of());
+        return brain;
     }
 
     private static boolean canAttack(Frog frog)
