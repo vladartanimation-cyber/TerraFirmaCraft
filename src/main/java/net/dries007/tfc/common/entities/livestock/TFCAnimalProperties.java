@@ -121,6 +121,11 @@ public interface TFCAnimalProperties extends GenderedRenderAnimal, BrainAnimalBe
             setLastAge(age);
             getEntity().refreshDimensions();
         }
+        // Keep Minecraft's final AgeableMob.isBaby() state synchronized with TFC's calendar age.
+        if (!level().isClientSide() && getEntity() instanceof AgeableMob mob)
+        {
+            mob.setBaby(age == Age.CHILD);
+        }
         // because this is a random value it's not deterministic, we will allow the entity to sync it on its own
         if (!level().isClientSide() && age == Age.ADULT && getUses() > getUsesToElderly() && getOldTick() == -1L)
         {
@@ -294,6 +299,7 @@ public interface TFCAnimalProperties extends GenderedRenderAnimal, BrainAnimalBe
         if (getEntity() instanceof AgeableMob mob)
         {
             mob.setAge(0);
+            mob.setBaby(getAgeType() == Age.CHILD);
         }
     }
 

@@ -7,8 +7,8 @@
 package net.dries007.tfc.common.entities.livestock;
 
 import java.util.function.Supplier;
-import com.mojang.serialization.Dynamic;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
@@ -18,6 +18,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -38,7 +39,6 @@ import net.dries007.tfc.common.component.TFCComponents;
 import net.dries007.tfc.common.component.food.FoodCapability;
 import net.dries007.tfc.common.entities.EntityHelpers;
 import net.dries007.tfc.common.entities.Pluckable;
-import net.dries007.tfc.common.entities.ai.livestock.LivestockAi;
 import net.dries007.tfc.common.entities.ai.livestock.OviparousAi;
 import net.dries007.tfc.config.animals.OviparousAnimalConfig;
 import net.dries007.tfc.util.calendar.Calendars;
@@ -77,17 +77,17 @@ public abstract class OviparousAnimal extends ProducingAnimal implements Pluckab
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag)
+    protected void readAdditionalSaveData(ValueInput input)
     {
-        super.readAdditionalSaveData(tag);
-        setLastPluckedTick(EntityHelpers.getLongOrDefault(tag, "plucked", Long.MIN_VALUE));
+        super.readAdditionalSaveData(input);
+        setLastPluckedTick(input.getLongOr("plucked", Long.MIN_VALUE));
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag)
+    protected void addAdditionalSaveData(ValueOutput output)
     {
-        super.addAdditionalSaveData(tag);
-        tag.putLong("plucked", lastPlucked);
+        super.addAdditionalSaveData(output);
+        output.putLong("plucked", lastPlucked);
     }
 
     @Override
@@ -116,10 +116,10 @@ public abstract class OviparousAnimal extends ProducingAnimal implements Pluckab
     }
 
     @Override
-    protected void customServerAiStep()
+    protected void customServerAiStep(ServerLevel level)
     {
-        super.customServerAiStep();
-        if (level().getGameTime() % 20 == 0 && random.nextInt(3) == 0 && getBrain().getActiveNonCoreActivity().filter(p -> p == Activity.AVOID).isPresent())
+        super.customServerAiStep(level);
+        if (level.getGameTime() % 20 == 0 && random.nextInt(3) == 0 && getBrain().getActiveNonCoreActivity().filter(p -> p == Activity.AVOID).isPresent())
         {
             getJumpControl().jump();
         }
@@ -129,7 +129,7 @@ public abstract class OviparousAnimal extends ProducingAnimal implements Pluckab
     public void tick()
     {
         super.tick();
-        final long time = level().getDayTime() % 24000;
+        final long time = level().getDefaultClockTime() % 24000;
         if (isCrowingBird && !crowed && time > 0 && time < 1000 && random.nextInt(10) == 0)
         {
             if (isMale())
@@ -149,30 +149,17 @@ public abstract class OviparousAnimal extends ProducingAnimal implements Pluckab
     }
 
     @Override
-    protected Brain.Provider<? extends OviparousAnimal> brainProvider()
+    @SuppressWarnings("unchecked")
+    protected Brain<TFCAnimal> makeBrain(Brain.Packed packedBrain)
     {
-        return Brain.provider(OviparousAi.MEMORY_TYPES, OviparousAi.SENSOR_TYPES);
-    }
-
-    @Override
-    protected Brain<?> makeBrain(Dynamic<?> dynamic)
-    {
-        return OviparousAi.makeBrain(brainProvider().makeBrain(dynamic));
+        return (Brain<TFCAnimal>) (Brain<?>) OviparousAi.provider().makeBrain(this, packedBrain);
     }
 
     @Override
     @SuppressWarnings("unchecked")
     public Brain<? extends OviparousAnimal> getBrain()
     {
-        return (Brain<OviparousAnimal>) super.getBrain();
-    }
-
-    @Override
-    @SuppressWarnings("unchecked")
-    public void tickBrain()
-    {
-        ((Brain<OviparousAnimal>) getBrain()).tick((ServerLevel) level(), this);
-        LivestockAi.updateActivity(this);
+        return (Brain<OviparousAnimal>) (Brain<?>) super.getBrain();
     }
 
     @Override
@@ -194,7 +181,7 @@ public abstract class OviparousAnimal extends ProducingAnimal implements Pluckab
         oFlap = flap;
         oFlapSpeed = flapSpeed;
         flapSpeed += (onGround() ? -1.0F : 4.0F) * 0.3F;
-        flapSpeed = Mth.clamp(flapSpeed, 0.0F, 1.0F);
+        flapSpeed = Math.clamp(flapSpeed, 0.0F, 1.0F);
         if (isPassenger()) flapSpeed = 0F;
         if (!onGround() && flapping < 1.0F)
         {
@@ -228,7 +215,7 @@ public abstract class OviparousAnimal extends ProducingAnimal implements Pluckab
         final ItemStack stack = new ItemStack(Items.EGG);
         if (isFertilized())
         {
-            final OviparousAnimal baby = ((EntityType<OviparousAnimal>) getType()).create(level());
+            final OviparousAnimal baby = ((EntityType<OviparousAnimal>) getType()).create(level(), EntitySpawnReason.BREEDING);
             if (baby != null)
             {
                 baby.setGender(Gender.valueOf(random.nextBoolean()));
@@ -249,7 +236,7 @@ public abstract class OviparousAnimal extends ProducingAnimal implements Pluckab
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand)
     {
-        return pluck(player, hand, this) ? InteractionResult.sidedSuccess(level().isClientSide) : super.mobInteract(player, hand);
+        return pluck(player, hand, this) ? (level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER) : super.mobInteract(player, hand);
     }
 
     @Override

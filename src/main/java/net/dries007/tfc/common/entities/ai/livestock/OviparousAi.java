@@ -1,5 +1,6 @@
 /*
  * Licensed under the EUPL, Version 1.2.
+ * You may not use this file except in compliance with the Licence.
  * You may obtain a copy of the Licence at:
  * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  */
@@ -9,11 +10,11 @@ package net.dries007.tfc.common.entities.ai.livestock;
 import java.util.List;
 
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableSet;
-import com.google.common.collect.Lists;
-import net.minecraft.util.Util;
+import com.mojang.datafixers.util.Pair;
+
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.ActivityData;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.*;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -21,61 +22,77 @@ import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.schedule.Activity;
 
-import com.mojang.datafixers.util.Pair;
-
 import net.dries007.tfc.common.entities.ai.SetLookTarget;
 import net.dries007.tfc.common.entities.ai.TFCBrain;
 import net.dries007.tfc.common.entities.ai.prey.AvoidPredatorAndRammersBehavior;
+import net.dries007.tfc.common.entities.ai.prey.PreyAi;
 import net.dries007.tfc.common.entities.livestock.OviparousAnimal;
 
+/**
+ * Brain activity provider for egg-laying animals. It extends the standard
+ * livestock behavior set with nest-box sensing and egg laying.
+ */
 public class OviparousAi
 {
-    public static final ImmutableList<SensorType<? extends Sensor<? super OviparousAnimal>>> SENSOR_TYPES = Util.make(() -> {
-        List<SensorType<? extends Sensor<? super OviparousAnimal>>> list = Lists.newArrayList(LivestockAi.SENSOR_TYPES);
-        list.add(TFCBrain.NEST_BOX_SENSOR.get());
-        return ImmutableList.copyOf(list);
-    });
+    public static final ImmutableList<SensorType<? extends Sensor<? super OviparousAnimal>>> SENSOR_TYPES = ImmutableList.of(
+        SensorType.NEAREST_LIVING_ENTITIES,
+        SensorType.NEAREST_PLAYERS,
+        SensorType.NEAREST_ITEMS,
+        SensorType.NEAREST_ADULT,
+        SensorType.HURT_BY,
+        TFCBrain.TEMPTATION_SENSOR.get(),
+        TFCBrain.NEST_BOX_SENSOR.get()
+    );
 
-    public static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES = Util.make(() -> {
-        List<MemoryModuleType<?>> list = Lists.newArrayList(LivestockAi.MEMORY_TYPES);
-        list.add(TFCBrain.NEST_BOX_MEMORY.get());
-        return ImmutableList.copyOf(list);
-    });
+    public static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(
+        MemoryModuleType.LOOK_TARGET,
+        MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
+        MemoryModuleType.WALK_TARGET,
+        MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE,
+        MemoryModuleType.PATH,
+        MemoryModuleType.ATE_RECENTLY,
+        MemoryModuleType.BREED_TARGET,
+        MemoryModuleType.TEMPTING_PLAYER,
+        MemoryModuleType.NEAREST_VISIBLE_ADULT,
+        MemoryModuleType.TEMPTATION_COOLDOWN_TICKS,
+        MemoryModuleType.IS_TEMPTED,
+        MemoryModuleType.AVOID_TARGET,
+        MemoryModuleType.HURT_BY_ENTITY,
+        MemoryModuleType.HURT_BY,
+        MemoryModuleType.IS_PANICKING,
+        TFCBrain.NEST_BOX_MEMORY.get()
+    );
 
-    public static Brain<?> makeBrain(Brain<? extends OviparousAnimal> brain)
+    public static Brain.Provider<OviparousAnimal> provider()
     {
-        initCoreActivity(brain);
-        initIdleActivity(brain);
-        initRetreatActivity(brain);
-
-        brain.setCoreActivities(ImmutableSet.of(Activity.CORE)); // core activities run all the time
-        brain.setDefaultActivity(Activity.IDLE); // the default activity is a useful way to have a fallback activity
-        brain.useDefaultActivity();
-
-        return brain;
+        return Brain.provider(MEMORY_TYPES, SENSOR_TYPES, OviparousAi::createActivities);
     }
 
-    public static void initCoreActivity(Brain<? extends OviparousAnimal> brain)
+    private static List<ActivityData<OviparousAnimal>> createActivities(OviparousAnimal animal)
     {
-        LivestockAi.initCoreActivity(brain);
-    }
-
-    public static void initIdleActivity(Brain<? extends OviparousAnimal> brain)
-    {
-        brain.addActivity(Activity.IDLE, ImmutableList.of(
-            Pair.of(0, SetLookTarget.create(EntityType.PLAYER, 6.0F, UniformInt.of(30, 60))), // looks at player, but its only try it every so often -- "Run Sometimes"
-            Pair.of(0, AvoidPredatorAndRammersBehavior.create(true)),
-            Pair.of(0, new LayEggBehavior()),
-            Pair.of(1, new BreedBehavior<>(1.0F)), // custom TFC breed behavior
-            Pair.of(1, new AnimalPanic(2.0F)), // if memory of being hit, runs away
-            Pair.of(2, new FollowTemptation(e -> e.isBaby() ? 1.5F : 1.25F)), // sets the walk and look targets to whomever it has a memory of being tempted by
-            Pair.of(3, BabyFollowAdult.create(UniformInt.of(5, 16), 1.25F)), // babies follow any random adult around
-            Pair.of(4, LivestockAi.createIdleMovementBehaviors())
-        ));
-    }
-
-    public static void initRetreatActivity(Brain<? extends OviparousAnimal> brain)
-    {
-        LivestockAi.initRetreatActivity(brain);
+        return ImmutableList.of(
+            ActivityData.create(Activity.CORE, 0, ImmutableList.of(
+                new Swim(0.8F),
+                new LookAtTargetSink(45, 90),
+                new MoveToTargetSink(),
+                new CountDownCooldownTicks(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS)
+            )),
+            ActivityData.create(Activity.IDLE, 0, ImmutableList.of(
+                SetLookTarget.create(EntityType.PLAYER, 6.0F, UniformInt.of(30, 60)),
+                AvoidPredatorAndRammersBehavior.create(true),
+                new LayEggBehavior(),
+                new BreedBehavior<>(1.0F),
+                new AnimalPanic<>(2.0F),
+                new FollowTemptation(e -> e.isBaby() ? 1.5F : 1.25F),
+                BabyFollowAdult.create(UniformInt.of(5, 16), 1.25F),
+                LivestockAi.createIdleMovementBehaviors()
+            )),
+            ActivityData.create(Activity.AVOID, 10, ImmutableList.of(
+                SetWalkTargetAwayFrom.entity(MemoryModuleType.AVOID_TARGET, 1.3F, 15, false),
+                LivestockAi.createIdleMovementBehaviors(),
+                SetLookTarget.create(8.0F, UniformInt.of(30, 60)),
+                EraseMemoryIf.create(PreyAi::wantsToStopFleeing, MemoryModuleType.AVOID_TARGET)
+            ), MemoryModuleType.AVOID_TARGET)
+        );
     }
 }

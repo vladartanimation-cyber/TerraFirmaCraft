@@ -136,12 +136,6 @@ public abstract class TFCAnimal extends Animal implements TFCAnimalProperties, T
     }
 
     @Override
-    public boolean isBaby()
-    {
-        return getAgeType() == Age.CHILD;
-    }
-
-    @Override
     public void setAge(int age)
     {
         super.setAge(0); // no-op vanilla aging
@@ -150,7 +144,7 @@ public abstract class TFCAnimal extends Animal implements TFCAnimalProperties, T
     @Override
     public int getAge()
     {
-        return isBaby() ? -24000 : 0;
+        return getAgeType() == Age.CHILD ? -24000 : 0;
     }
 
     @Nullable

@@ -8,7 +8,8 @@ package net.dries007.tfc.common.entities.prey;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -34,7 +35,6 @@ import net.minecraft.world.entity.animal.rabbit.Rabbit;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -80,9 +80,9 @@ public class TFCRabbit extends Rabbit implements MammalProperties
     }
 
     @Override
-    public void customServerAiStep()
+    protected void customServerAiStep(ServerLevel level)
     {
-        super.customServerAiStep();
+        super.customServerAiStep(level);
         if (moreCarrotTicks > 0)
         {
             moreCarrotTicks -= random.nextInt(3);
@@ -100,7 +100,7 @@ public class TFCRabbit extends Rabbit implements MammalProperties
         EntityHelpers.removeGoalOfPriority(goalSelector, 3); // tempt
         EntityHelpers.removeGoalOfPriority(goalSelector, 4); // avoid goals
         EntityHelpers.removeGoalOfPriority(goalSelector, 5); // vanilla raid garden
-        goalSelector.addGoal(3, new TemptGoal(this, 1.25f, Ingredient.of(getFoodTag()), false));
+        goalSelector.addGoal(3, new TemptGoal(this, 1.25f, stack -> Helpers.isItem(stack, getFoodTag()), false));
         goalSelector.addGoal(4, new TFCAvoidEntityGoal<>(this, PathfinderMob.class, 8.0F, 2.2D, 2.2D, TFCTags.Entities.LAND_PREDATORS));
         goalSelector.addGoal(5, new RaidGardenGoal(this));
     }
@@ -147,9 +147,9 @@ public class TFCRabbit extends Rabbit implements MammalProperties
         MammalProperties.super.applyGenes(tag, baby);
         if (baby instanceof TFCRabbit rabbit)
         {
-            if (tag.contains("variant2", Tag.TAG_INT) && random.nextInt(10) != 0)
+            if (tag.contains("variant2") && random.nextInt(10) != 0)
             {
-                rabbit.setVariant(Variant.byId(random.nextBoolean() ? tag.getInt("variant1") : tag.getInt("variant2")));
+                rabbit.setVariant(Variant.byId(random.nextBoolean() ? tag.getIntOr("variant1", 0) : tag.getIntOr("variant2", 0)));
             }
             else if (level() instanceof ServerLevelAccessor server)
             {
@@ -238,26 +238,22 @@ public class TFCRabbit extends Rabbit implements MammalProperties
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag nbt)
+    protected void addAdditionalSaveData(ValueOutput output)
     {
-        super.addAdditionalSaveData(nbt);
-        saveCommonAnimalData(nbt);
-        nbt.putInt("TFCMoreCarrotTicks", moreCarrotTicks);
+        super.addAdditionalSaveData(output);
+        saveCommonAnimalData(output);
+        output.putInt("TFCMoreCarrotTicks", moreCarrotTicks);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag nbt)
+    protected void readAdditionalSaveData(ValueInput input)
     {
-        super.readAdditionalSaveData(nbt);
-        readCommonAnimalData(nbt);
-        moreCarrotTicks = nbt.getInt("TFCMoreCarrotTicks");
+        super.readAdditionalSaveData(input);
+        readCommonAnimalData(input);
+        moreCarrotTicks = input.getIntOr("TFCMoreCarrotTicks", 0);
     }
 
     @Override
-    public boolean isBaby()
-    {
-        return getAgeType() == Age.CHILD;
-    }
 
     @Override
     public void setAge(int age)
@@ -268,7 +264,7 @@ public class TFCRabbit extends Rabbit implements MammalProperties
     @Override
     public int getAge()
     {
-        return isBaby() ? -24000 : 0;
+        return getAgeType() == Age.CHILD ? -24000 : 0;
     }
 
     @Override
