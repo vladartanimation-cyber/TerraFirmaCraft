@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.ai.ActivityData;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.BabyFollowAdult;
@@ -110,7 +111,7 @@ public class TFCArmadilloAi
                 ARMADILLO_ROLLING_OUT
             )),
             ActivityData.create(Activity.IDLE, 0, ImmutableList.<BehaviorControl<? super TFCArmadillo>>of(
-                SetEntityLookTargetSometimes.create(EntityType.PLAYER, 6.0F, UniformInt.of(30, 60)),
+                SetLookTarget.create(Player.class, 6.0F, UniformInt.of(30, 60)),
                 AvoidPredatorAndRammersBehavior.create(true),
                 new FollowTemptation(e -> e.isBaby() ? 1.5F : 1.25F),
                 BabyFollowAdult.create(UniformInt.of(5, 16), 1.25F),

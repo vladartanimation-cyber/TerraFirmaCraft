@@ -12,7 +12,7 @@ import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.ai.behavior.Croak;
@@ -41,7 +41,7 @@ public class TFCFrogAi
     public static Brain<?> makeBrain(Brain<TFCFrog> brain)
     {
         brain.addActivity(Activity.IDLE, ImmutableList.of(
-            Pair.of(0, SetLookTarget.create(EntityType.PLAYER, 6.0F, UniformInt.of(30, 60))),
+            Pair.of(0, SetLookTarget.create(Player.class, 6.0F, UniformInt.of(30, 60))),
             Pair.of(0, new BreedBehavior<>(1.0F)),
             Pair.of(1, new FollowTemptation(e -> 1.25F)),
             Pair.of(2, StartAttacking.create(TFCFrogAi::canAttack, frog -> frog.getBrain().getMemory(MemoryModuleType.NEAREST_ATTACKABLE))),

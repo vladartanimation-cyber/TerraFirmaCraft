@@ -13,7 +13,7 @@ import com.google.common.collect.ImmutableSet;
 import net.minecraft.world.entity.ai.ActivityData;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.UniformInt;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.*;
@@ -40,9 +40,9 @@ public class RammingPreyAi
     public static final float BABY_RAM_KNOCKBACK_FORCE = 1.0F;
     private static final UniformInt TIME_BETWEEN_RAMS_MALE = UniformInt.of(600, 1000);
     private static final UniformInt TIME_BETWEEN_RAMS_FEMALE = UniformInt.of(1000, 1600);
-    protected static final TargetingConditions RAM_TARGET_CONDITIONS = TargetingConditions.forCombat().selector((target) ->
+    protected static final TargetingConditions RAM_TARGET_CONDITIONS = TargetingConditions.forCombat().selector((target, level) ->
     {
-        return (target.level().getWorldBorder().isWithinBounds(target.getBoundingBox()) && !(target instanceof RammingPrey) && !Helpers.isEntity(target, TFCTags.Entities.NOT_RAMMED_BY_RAMMERS));
+        return (level.getWorldBorder().isWithinBounds(target.blockPosition()) && !(target instanceof RammingPrey) && !Helpers.isEntity(target, TFCTags.Entities.NOT_RAMMED_BY_RAMMERS));
     });
     protected static final TargetingConditions RAM_TARGET_CONDITIONS_ADULT_MALE = TargetingConditions.forCombat().selector((target) ->
     {
@@ -65,7 +65,7 @@ public class RammingPreyAi
     private static List<ActivityData<RammingPrey>> createActivities(RammingPrey prey)
     {
         return ImmutableList.of(
-            ActivityData.create(Activity.CORE, 0, ImmutableList.of(
+            ActivityData.create(Activity.CORE, 0, ImmutableList.<BehaviorControl<? super RammingPrey>>of(
                 new Swim(0.7F),
                 new LookAtTargetSink(45, 90),
                 new MoveToTargetSink(),
@@ -73,26 +73,26 @@ public class RammingPreyAi
                 EraseMemoryIf.create(PredatorAi::hasNearbyAttacker, MemoryModuleType.RAM_COOLDOWN_TICKS),
                 EraseMemoryIf.create(RammingPreyAi::attackerHasLeft, MemoryModuleType.HURT_BY_ENTITY)
             )),
-            ActivityData.create(Activity.IDLE, 0, ImmutableList.of(
-                SetLookTarget.create(EntityType.PLAYER, 6.0F, UniformInt.of(30, 60)),
+            ActivityData.create(Activity.IDLE, 0, ImmutableList.<BehaviorControl<? super RammingPrey>>of(
+                SetLookTarget.create(Player.class, 6.0F, UniformInt.of(30, 60)),
                 AvoidPredatorsBehavior.create(true),
                 BabyFollowAdult.create(UniformInt.of(5, 16), 1.25F),
                 createIdleMovementBehaviors()
             )),
-            ActivityData.create(Activity.AVOID, 10, ImmutableList.of(
+            ActivityData.create(Activity.AVOID, 10, ImmutableList.<BehaviorControl<? super RammingPrey>>of(
                 SetWalkTargetAwayFrom.entity(MemoryModuleType.AVOID_TARGET, 1.1F, 15, false),
                 createIdleMovementBehaviors(),
                 SetLookTarget.create(8.0F, UniformInt.of(30, 60)),
                 EraseMemoryIf.create(PreyAi::wantsToStopFleeing, MemoryModuleType.AVOID_TARGET)
             ), MemoryModuleType.AVOID_TARGET),
-            ActivityData.create(Activity.RAM, 10, ImmutableList.of(
+            ActivityData.create(Activity.RAM, ImmutableList.<Pair<Integer, ? extends BehaviorControl<? super RammingPrey>>>of(
                 Pair.of(0, new RamTargetTFC(
                     rammingPrey -> rammingPrey.isMale() ? TIME_BETWEEN_RAMS_MALE : TIME_BETWEEN_RAMS_FEMALE,
                     3.0F,
                     rammingPrey -> rammingPrey.isBaby() ? BABY_RAM_KNOCKBACK_FORCE : ADULT_RAM_KNOCKBACK_FORCE,
                     rammingPrey -> TFCSounds.RAMMING_IMPACT.get()
                 )),
-                Pair.of(1, new PrepareRamNearestTargetTFC<>(
+                Pair.of(1, new PrepareRamNearestTargetTFC<RammingPrey>(
                     rammingPrey -> 10,
                     SPEED_MULTIPLIER_WHEN_PREPARING_TO_RAM,
                     RAM_PREPARE_TIME,
@@ -113,27 +113,6 @@ public class RammingPreyAi
                 Pair.of(new DoNothing(30, 60), 1) // do nothing for a certain period of time
             )
         );
-    }
-
-    /**
-     * Rams the nearest valid target on a cooldown
-     */
-    private static void initRamActivity(Brain<? extends RammingPrey> brain) {
-        brain.addActivityWithConditions(Activity.RAM, ImmutableList.of(
-            Pair.of(0, new RamTargetTFC(
-                (rammingPrey) -> {
-                    return rammingPrey.isMale() ? TIME_BETWEEN_RAMS_MALE : TIME_BETWEEN_RAMS_FEMALE;
-                }, 3.0F, (rammingPrey) -> {
-                    return rammingPrey.isBaby() ? BABY_RAM_KNOCKBACK_FORCE : ADULT_RAM_KNOCKBACK_FORCE;
-                }, (rammingPrey) -> TFCSounds.RAMMING_IMPACT.get())
-            ),
-            Pair.of(1, new PrepareRamNearestTargetTFC<>((rammingPrey) -> 10, SPEED_MULTIPLIER_WHEN_PREPARING_TO_RAM,
-                RAM_PREPARE_TIME, (rammingPrey) -> {
-                return rammingPrey.getAttackSound().get();
-            }))
-        ), ImmutableSet.of(
-            Pair.of(MemoryModuleType.RAM_COOLDOWN_TICKS, MemoryStatus.VALUE_ABSENT)
-        ));
     }
 
     public static void updateActivity(RammingPrey prey)
