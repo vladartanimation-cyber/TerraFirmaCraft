@@ -18,6 +18,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
+import net.minecraft.world.entity.ai.ActivityData;
 import net.minecraft.world.entity.ai.behavior.*;
 import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -47,20 +48,60 @@ public class AmphibiousPredatorAi
     public static final int MAX_WANDER_DISTANCE = 100 * 100;
     public static final int MAX_ATTACK_DISTANCE = 80 * 80;
 
-    public static Brain<?> makeBrain(Brain<? extends Predator> brain, Predator predator)
+    public static Brain.Provider<Predator> provider()
     {
-        initCoreActivity(brain);
-        initHuntActivity(brain);
-        initRetreatActivity(brain);
-        PredatorAi.initRestActivity(brain);
-        initFightActivity(brain);
+        return Brain.provider(MEMORY_TYPES, SENSOR_TYPES, AmphibiousPredatorAi::createActivities);
+    }
 
-        brain.setSchedule(predator.diurnal ? TFCBrain.DIURNAL.get() : TFCBrain.NOCTURNAL.get());
+    private static java.util.List<ActivityData<Predator>> createActivities(Predator predator)
+    {
+        return ImmutableList.of(
+            ActivityData.create(Activity.CORE, 0, ImmutableList.of(
+                new LookAtTargetSink(45, 90),
+                new MoveToTargetSinkIfNotSleeping(),
+                new CountDownCooldownTicks(TFCBrain.WAKEUP_TICKS.get())
+            )),
+            ActivityData.create(TFCBrain.HUNT.get(), ImmutableList.of(
+                Pair.of(0, PredatorBehaviors.becomePassiveIf(p -> p.getHealth() < 5f, 200)),
+                Pair.of(1, StartAttacking.create(PredatorAi::getAttackTarget)),
+                Pair.of(2, SetLookTarget.create(8.0F, UniformInt.of(30, 60))),
+                Pair.of(3, TryFindWater.create(6, 1F)),
+                Pair.of(5, RandomStroll.swim(1.0F)),
+                Pair.of(6, RandomStroll.stroll(1F, false)),
+                Pair.of(7, SetWalkTargetFromLookTarget.create(AmphibiousPredatorAi::canSetWalkTargetFromLookTarget, AmphibiousPredatorAi::getSpeedModifier, 3)),
+                Pair.of(10, BabyFollowAdult.create(UniformInt.of(5, 16), 1.25F)),
+                Pair.of(11, createIdleMovementBehaviors()),
+                Pair.of(12, PredatorBehaviors.tickScheduleAndWake())
+            )),
+            ActivityData.create(Activity.AVOID, 10, ImmutableList.of(
+                BehaviorBuilder.triggerIf(PredatorAi::hasNearbyAttacker, SetWalkTargetAwayFrom.entity(MemoryModuleType.HURT_BY_ENTITY, 1.2f, 16, true)),
+                StrollToPoi.create(MemoryModuleType.HOME, 0.7f, 5, MAX_WANDER_DISTANCE),
+                createIdleMovementBehaviors()
+            ), MemoryModuleType.PACIFIED),
+            ActivityData.create(Activity.REST, 10, ImmutableList.of(
+                StartAttacking.create(PredatorAi::getDisturbedAttackTarget),
+                PredatorBehaviors.findNewHome(),
+                StrollToPoi.create(MemoryModuleType.HOME, 1.2F, 5, MAX_WANDER_DISTANCE),
+                PredatorBehaviors.startSleeping(),
+                PredatorBehaviors.tickScheduleAndWake(),
+                PredatorBehaviors.wakeFromDisturbance()
+            )),
+            ActivityData.create(Activity.FIGHT, 10, ImmutableList.of(
+                PredatorBehaviors.becomePassiveIf(p -> p.getHealth() < 5f, 200),
+                SetWalkTargetFromAttackTargetIfTargetOutOfReach.create(AmphibiousPredatorAi::getSpeedModifier),
+                MeleeAttack.create(40),
+                PredatorBehaviors.stopAttackingIfTooFarFromHome()
+            ), MemoryModuleType.ATTACK_TARGET)
+        );
+    }
+
+    public static Brain<Predator> makeBrain(Predator predator, Brain.Packed packedBrain)
+    {
+        Brain<Predator> brain = provider().makeBrain(predator, packedBrain);
         brain.setCoreActivities(ImmutableSet.of(Activity.CORE));
         brain.setDefaultActivity(TFCBrain.HUNT.get());
         brain.setActiveActivityIfPossible(TFCBrain.HUNT.get());
-        brain.updateActivityFromSchedule(predator.level().getDayTime(), predator.level().getGameTime());
-
+        PredatorAi.updateDayNightActivity(predator);
         return brain;
     }
 
@@ -129,7 +170,7 @@ public class AmphibiousPredatorAi
 
     private static float getSpeedModifier(LivingEntity entity)
     {
-        return entity.isInWaterOrBubble() ? 1.6F : 1.0F;
+        return entity.isInWater() ? 1.6F : 1.0F;
     }
 
     private static boolean canSetWalkTargetFromLookTarget(LivingEntity entity)
