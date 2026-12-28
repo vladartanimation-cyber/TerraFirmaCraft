@@ -8,9 +8,8 @@ package net.dries007.tfc.common.blockentities;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.Mth;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -38,17 +37,17 @@ public class BurningLogPileBlockEntity extends TickCounterBlockEntity
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        logs = nbt.getInt("logs");
-        super.loadAdditional(nbt, provider);
+        logs = input.getIntOr("logs", 0);
+        super.loadAdditional(input);
     }
 
     @Override
-    public void saveAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        nbt.putInt("logs", logs);
-        super.saveAdditional(nbt, provider);
+        output.putInt("logs", logs);
+        super.saveAdditional(output);
     }
 
     public void light(int logs)
@@ -89,7 +88,7 @@ public class BurningLogPileBlockEntity extends TickCounterBlockEntity
         if (Helpers.isBlock(belowState, TFCBlocks.CHARCOAL_PILE.get()))
         {
             int currentAmount = belowState.getValue(CharcoalPileBlock.LAYERS);
-            int amount = Mth.clamp(charcoal, 0, 8 - currentAmount);
+            int amount = Math.clamp(charcoal, 0, 8 - currentAmount);
             if (amount > 0)
             {
                 charcoal -= amount;
@@ -101,7 +100,7 @@ public class BurningLogPileBlockEntity extends TickCounterBlockEntity
         {
             if (charcoal > 0)
             {
-                int amount = Mth.clamp(charcoal, 0, 8);
+                int amount = Math.clamp(charcoal, 0, 8);
                 charcoal -= amount;
                 level.setBlockAndUpdate(currentPos, TFCBlocks.CHARCOAL_PILE.get().defaultBlockState().setValue(CharcoalPileBlock.LAYERS, amount));
             }
@@ -116,7 +115,7 @@ public class BurningLogPileBlockEntity extends TickCounterBlockEntity
 
     private static int getCharcoalAmount(Level level, int logs)
     {
-        return (int) Mth.clamp(logs * (0.25 + 0.25 * level.getRandom().nextFloat()), 0, 8);
+        return (int) Math.clamp(logs * (0.25 + 0.25 * level.getRandom().nextFloat()), 0, 8);
     }
 
     private static boolean isPileBlock(BlockState state)

@@ -136,7 +136,7 @@ public class ScrapingBlockEntity extends InventoryBlockEntity<InventoryItemHandl
     protected void loadAdditional(ValueInput nbt)
     {
         super.loadAdditional(nbt);
-        positions = nbt.getShortOr("positions", (short) 0);
+        positions = (short) nbt.getShortOr("positions", (short) 0);
         inputTexture = nbt.getString("inputTexture").map(Helpers::resourceLocation).orElse(null);
         outputTexture = nbt.getString("outputTexture").map(Helpers::resourceLocation).orElse(null);
         color1 = nbt.getInt("color1").map(DyeColor::byId).orElse(null);

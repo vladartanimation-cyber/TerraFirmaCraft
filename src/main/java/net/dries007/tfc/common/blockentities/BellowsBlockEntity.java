@@ -9,9 +9,9 @@ package net.dries007.tfc.common.blockentities;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
@@ -72,7 +72,7 @@ public class BellowsBlockEntity extends TFCBlockEntity
         {
             for (Entity entity : list)
             {
-                if (entity.getPistonPushReaction() != PushReaction.IGNORE)
+                if (entity.getPistonPushReaction() != PushReaction.IGNORE_ENTITY)
                 {
                     entity.move(MoverType.SHULKER_BOX, new Vec3(0.1 * direction.getStepX(), 0, 0.1 * direction.getStepZ()));
                 }
@@ -112,19 +112,19 @@ public class BellowsBlockEntity extends TFCBlockEntity
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        super.saveAdditional(tag, provider);
-        tag.putLong("pushed", lastPushed);
-        tag.putBoolean("justPushed", justPushed);
+        super.saveAdditional(output);
+        output.putLong("pushed", lastPushed);
+        output.putBoolean("justPushed", justPushed);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        super.loadAdditional(tag, provider);
-        lastPushed = tag.getLong("pushed");
-        justPushed = tag.getBoolean("justPushed");
+        super.loadAdditional(input);
+        lastPushed = input.getLongOr("pushed", 0L);
+        justPushed = input.getBooleanOr("justPushed", false);
     }
 
     public float getExtensionLength(float partialTick)
@@ -226,7 +226,7 @@ public class BellowsBlockEntity extends TFCBlockEntity
         final Direction direction = getBlockState().getValue(BellowsBlock.FACING);
         final BlockPos facingPos = worldPosition.relative(direction);
 
-        level.playSound(null, worldPosition, TFCSounds.BELLOWS_BLOW.get(), SoundSource.BLOCKS, 1, 1 + ((level.random.nextFloat() - level.random.nextFloat()) / 16));
+        level.playSound(null, worldPosition, TFCSounds.BELLOWS_BLOW.get(), SoundSource.BLOCKS, 1, 1 + ((level.getRandom().nextFloat() - level.getRandom().nextFloat()) / 16));
         level.addParticle(ParticleTypes.POOF, facingPos.getX() + 0.5f - 0.3f * direction.getStepX(), facingPos.getY() + 0.5f, facingPos.getZ() + 0.5f - 0.3f * direction.getStepZ(), 0, 0.005D, 0);
     }
 

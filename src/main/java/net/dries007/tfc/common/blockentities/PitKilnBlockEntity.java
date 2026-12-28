@@ -9,10 +9,10 @@ package net.dries007.tfc.common.blockentities;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Vec3i;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.ContainerHelper;
@@ -145,24 +145,24 @@ public class PitKilnBlockEntity extends PlacedItemBlockEntity
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        isLit = nbt.getBoolean("isLit");
-        litTick = nbt.getLong("litTick");
-        ContainerHelper.loadAllItems(nbt.getCompound("strawItems"), strawItems, provider);
-        ContainerHelper.loadAllItems(nbt.getCompound("logItems"), logItems, provider);
+        isLit = input.getBooleanOr("isLit", false);
+        litTick = input.getLongOr("litTick", 0L);
+        ContainerHelper.loadAllItems(input.childOrEmpty("strawItems"), strawItems);
+        ContainerHelper.loadAllItems(input.childOrEmpty("logItems"), logItems);
         updateCache();
-        super.loadAdditional(nbt, provider);
+        super.loadAdditional(input);
     }
 
     @Override
-    public void saveAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        nbt.putBoolean("isLit", isLit);
-        nbt.putLong("litTick", litTick);
-        nbt.put("strawItems", ContainerHelper.saveAllItems(new CompoundTag(), strawItems, provider));
-        nbt.put("logItems", ContainerHelper.saveAllItems(new CompoundTag(), logItems, provider));
-        super.saveAdditional(nbt, provider);
+        output.putBoolean("isLit", isLit);
+        output.putLong("litTick", litTick);
+        ContainerHelper.saveAllItems(output.child("strawItems"), strawItems);
+        ContainerHelper.saveAllItems(output.child("logItems"), logItems);
+        super.saveAdditional(output);
     }
 
     @Override
@@ -299,7 +299,7 @@ public class PitKilnBlockEntity extends PlacedItemBlockEntity
         assert level != null;
 
         final float progress = Mth.inverseLerp(Calendars.get(level).getTicks(), litTick, litTick + TFCConfig.SERVER.pitKilnTicks.get());
-        final float eagerProgress = Mth.clamp(progress * 1.125f, 0, 1); // Reach just above max temperature just before the end
+        final float eagerProgress = Math.clamp(progress * 1.125f, 0f, 1f); // Reach just above max temperature just before the end
         final float targetTemperature = Mth.lerp(eagerProgress, 0, TFCConfig.SERVER.pitKilnTemperature.get());
 
         for (int slot = 0; slot < inventory.getSlots(); slot++)
