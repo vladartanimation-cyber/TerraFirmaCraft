@@ -9,13 +9,13 @@ package net.dries007.tfc.common.blockentities;
 import net.dries007.tfc.common.capabilities.InventoryItemHandler;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.model.data.ModelData;
 import net.neoforged.neoforge.model.data.ModelProperty;
@@ -77,7 +77,7 @@ public class ScrapingBlockEntity extends InventoryBlockEntity<InventoryItemHandl
         requestModelDataUpdate();
 
         assert level != null;
-        if (!level.isClientSide)
+        if (!level.isClientSide())
         {
             if (isComplete())
             {
@@ -118,12 +118,12 @@ public class ScrapingBlockEntity extends InventoryBlockEntity<InventoryItemHandl
 
     public int getColor1()
     {
-        return color1 != null ? color1.getTextureDiffuseColor() : -1;
+        return color1 != null ? MapColor.DYE_TO_DEFAULT_COLOR.pick(color1).col : -1;
     }
 
     public int getColor2()
     {
-        return color2 != null ? color2.getTextureDiffuseColor() : -1;
+        return color2 != null ? MapColor.DYE_TO_DEFAULT_COLOR.pick(color2).col : -1;
     }
 
     @Override
@@ -133,25 +133,25 @@ public class ScrapingBlockEntity extends InventoryBlockEntity<InventoryItemHandl
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput nbt)
     {
-        super.loadAdditional(nbt, provider);
-        positions = nbt.getShort("positions");
-        inputTexture = nbt.contains("inputTexture", Tag.TAG_STRING) ? Helpers.resourceLocation(nbt.getString("inputTexture")) : null;
-        outputTexture = nbt.contains("outputTexture", Tag.TAG_STRING) ? Helpers.resourceLocation(nbt.getString("outputTexture")) : null;
-        color1 = nbt.contains("color1", Tag.TAG_INT) ? DyeColor.byId(nbt.getInt("color1")) : null;
-        color2 = nbt.contains("color2", Tag.TAG_INT) ? DyeColor.byId(nbt.getInt("color2")) : null;
+        super.loadAdditional(nbt);
+        positions = nbt.getShortOr("positions", (short) 0);
+        inputTexture = nbt.getString("inputTexture").map(Helpers::resourceLocation).orElse(null);
+        outputTexture = nbt.getString("outputTexture").map(Helpers::resourceLocation).orElse(null);
+        color1 = nbt.getInt("color1").map(DyeColor::byId).orElse(null);
+        color2 = nbt.getInt("color2").map(DyeColor::byId).orElse(null);
     }
 
     @Override
-    public void saveAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput nbt)
     {
         nbt.putShort("positions", positions);
         if (inputTexture != null) nbt.putString("inputTexture", inputTexture.toString());
         if (outputTexture != null) nbt.putString("outputTexture", outputTexture.toString());
         if (color1 != null) nbt.putInt("color1", color1.getId());
         if (color2 != null) nbt.putInt("color2", color2.getId());
-        super.saveAdditional(nbt, provider);
+        super.saveAdditional(nbt);
     }
 
     @Nullable
