@@ -33,13 +33,13 @@ public class AnvilPlanContainer extends BlockEntityContainer<AnvilBlockEntity> i
     {
         if (extraNBT != null && player != null)
         {
-            final ResourceLocation recipeId = Helpers.resourceLocation(extraNBT.getString("recipe"));
+            final Identifier recipeId = Helpers.resourceLocation(extraNBT.getStringOr("recipe", ""));
 
             blockEntity.chooseRecipe(recipeId);
             if (player instanceof ServerPlayer serverPlayer)
             {
                 MenuProvider provider = blockEntity.anvilProvider();
-                serverPlayer.openMenu(provider, blockEntity.getBlockPos());
+                serverPlayer.openMenu(provider);
             }
         }
     }
