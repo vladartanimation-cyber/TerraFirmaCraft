@@ -64,7 +64,7 @@ public class Jellyfish extends AbstractSchoolingFish implements AquaticMob
     {
         if (level().isClientSide())
         {
-            final boolean inWater = isInWaterOrBubble();
+            final boolean inWater = isInWater();
             final boolean moving = getDeltaMovement().lengthSqr() > 1.0E-4D;
             EntityHelpers.startOrStop(swimmingAnimation, inWater && moving, tickCount);
             EntityHelpers.startOrStop(idleAnimation, inWater && !moving, tickCount);
@@ -176,7 +176,7 @@ public class Jellyfish extends AbstractSchoolingFish implements AquaticMob
     @Override
     public boolean canSpawnIn(Fluid fluid)
     {
-        return fluid.isSame(TFCFluids.SALT_WATER.getSource());
+        return fluid == TFCFluids.SALT_WATER.getSource();
     }
 
     @Override
