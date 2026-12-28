@@ -44,7 +44,7 @@ public class TFCFrogAi
             Pair.of(0, SetLookTarget.create(Player.class, 6.0F, UniformInt.of(30, 60))),
             Pair.of(0, new BreedBehavior<>(1.0F)),
             Pair.of(1, new FollowTemptation(e -> 1.25F)),
-            Pair.of(2, StartAttacking.create(TFCFrogAi::canAttack, frog -> frog.getBrain().getMemory(MemoryModuleType.NEAREST_ATTACKABLE))),
+            Pair.of(2, StartAttacking.create((level, frog) -> canAttack(frog), (level, frog) -> frog.getBrain().getMemory(MemoryModuleType.NEAREST_ATTACKABLE))),
             Pair.of(3, TryFindLand.create(6, 1.0F)),
             Pair.of(4, new RunOne<>(ImmutableMap.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT), ImmutableList.of(
                 Pair.of(RandomStroll.stroll(1.0F), 1),

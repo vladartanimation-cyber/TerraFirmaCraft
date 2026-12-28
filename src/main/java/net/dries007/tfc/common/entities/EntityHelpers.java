@@ -11,9 +11,7 @@ import java.util.Optional;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -83,7 +81,7 @@ public final class EntityHelpers
                 }
 
                 entity.discard();
-                return Optional.of(InteractionResult.sidedSuccess(entity.level().isClientSide));
+                return Optional.of(entity.level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
         }
         return Optional.empty();
@@ -117,22 +115,22 @@ public final class EntityHelpers
 
     public static int getIntOrDefault(CompoundTag nbt, String key, int defaultInt)
     {
-        return nbt.contains(key, Tag.TAG_INT) ? nbt.getInt(key) : defaultInt;
+        return nbt.getInt(key).orElse(defaultInt);
     }
 
     public static String getStringOrDefault(CompoundTag nbt, String key, String defaultString)
     {
-        return nbt.contains(key, Tag.TAG_STRING) ? nbt.getString(key) : defaultString;
+        return nbt.getString(key).orElse(defaultString);
     }
 
     public static float getFloatOrDefault(CompoundTag nbt, String key, float defaultFloat)
     {
-        return nbt.contains(key, Tag.TAG_FLOAT) ? nbt.getFloat(key) : defaultFloat;
+        return nbt.getFloat(key).orElse(defaultFloat);
     }
 
     public static long getLongOrDefault(CompoundTag nbt, String key, long defaultLong)
     {
-        return nbt.contains(key, Tag.TAG_LONG) ? nbt.getLong(key) : defaultLong;
+        return nbt.getLong(key).orElse(defaultLong);
     }
 
     /**
@@ -158,12 +156,12 @@ public final class EntityHelpers
 
     public static boolean isMovingOnLand(Entity entity)
     {
-        return entity.onGround() && entity.getDeltaMovement().lengthSqr() > 1.0E-6D && !entity.isInWaterOrBubble();
+        return entity.onGround() && entity.getDeltaMovement().lengthSqr() > 1.0E-6D && !entity.isInWater();
     }
 
     public static boolean isMovingInWater(Entity entity)
     {
-        return entity.isInWaterOrBubble();
+        return entity.isInWater();
     }
 
     public static boolean startOrStop(AnimationState state, boolean go, int tickCount)
@@ -187,8 +185,8 @@ public final class EntityHelpers
         }
         else
         {
-            value1 = Mth.clamp(value1, min, max);
-            value2 = Mth.clamp(value2, min, max);
+            value1 = Math.clamp(value1, min, max);
+            value2 = Math.clamp(value2, min, max);
             double wiggleRoom = 0.15 * (max - min);
             double randomRange = Math.abs(value1 - value2) + wiggleRoom * 2.0;
             double average = (value1 + value2) / 2.0;
