@@ -284,7 +284,7 @@ public class TFCRabbit extends Rabbit implements MammalProperties
         if (level().getGameTime() % 20 == 0)
         {
             // legacy breeding behavior
-            if (!getEntity().level().isClientSide()() && isMale() && isReadyToMate())
+            if (!getEntity().level().isClientSide() && isMale() && isReadyToMate())
             {
                 EntityHelpers.findFemaleMate((Animal & TFCAnimalProperties) this);
             }

@@ -159,7 +159,7 @@ public abstract class TFCChestedHorse extends AbstractChestedHorse implements Ho
                         {
                             Helpers.giveItemToPlayer(player, getChestItem().copy());
                             setChestItem(ItemStack.EMPTY);
-                            return (this.level().isClientSide()() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                            return (this.level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                         }
                         else
                         {
@@ -176,7 +176,7 @@ public abstract class TFCChestedHorse extends AbstractChestedHorse implements Ho
                         }
                     }
                     this.openCustomInventoryScreen(player);
-                    return (this.level().isClientSide()() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                    return (this.level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
 
                 if (this.isVehicle())
@@ -192,7 +192,7 @@ public abstract class TFCChestedHorse extends AbstractChestedHorse implements Ho
                 if (!this.isTamed())
                 {
                     this.makeMad();
-                    return (this.level().isClientSide()() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                    return (this.level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
 
                 if (this.getChestItem().isEmpty() && Helpers.isItem(stack, TFCTags.Items.CARRIED_BY_HORSE))
@@ -205,13 +205,13 @@ public abstract class TFCChestedHorse extends AbstractChestedHorse implements Ho
                     }
 
                     this.createInventory();
-                    return (this.level().isClientSide()() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                    return (this.level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
 
                 if (!this.isBaby() && !this.isSaddled() && stack.is(Items.SADDLE))
                 {
                     this.openCustomInventoryScreen(player);
-                    return (this.level().isClientSide()() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                    return (this.level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
             }
 
@@ -226,7 +226,7 @@ public abstract class TFCChestedHorse extends AbstractChestedHorse implements Ho
                     tameWithName(player);
                 }
                 this.doPlayerRide(player);
-                return (this.level().isClientSide()() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                return (this.level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
         }
         return result;
