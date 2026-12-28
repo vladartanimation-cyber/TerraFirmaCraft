@@ -23,6 +23,9 @@ import net.dries007.tfc.common.blocks.TFCBlockStateProperties;
 import net.dries007.tfc.util.Helpers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -30,7 +33,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -38,7 +40,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -85,7 +86,7 @@ public class PlacedItemBlock extends DeviceBlock implements IForgeBlockExtension
      * @param state The current state
      * @return The new placed item state, after updating for change in the shape of the below block
      */
-    public static BlockState updateStateValues(LevelAccessor level, BlockPos pos, BlockState state)
+    public static BlockState updateStateValues(BlockGetter level, BlockPos pos, BlockState state)
     {
         final VoxelShape shapeBelow = level.getBlockState(pos).getBlockSupportShape(level, pos).getFaceShape(Direction.UP);
         for (int slot = 0; slot < 4; slot++)
@@ -150,9 +151,13 @@ public class PlacedItemBlock extends DeviceBlock implements IForgeBlockExtension
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos pos, BlockPos facingPos)
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random)
     {
         final BlockState updateState = updateStateValues(level, pos.below(), state);
+        if (!updateState.equals(state))
+        {
+            ticks.scheduleTick(pos, this, 1);
+        }
         if (!persistentWhenEmpty && isEmptyContents(updateState))
         {
             return Blocks.AIR.defaultBlockState();
@@ -161,21 +166,19 @@ public class PlacedItemBlock extends DeviceBlock implements IForgeBlockExtension
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving)
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random)
     {
-        // By default, this properly handles when a block is replaced with another block (dumping all contents)
-        // However, we also need to handle when the state updates, and the inventory slots are no longer available.
-        // So, rather than calling `beforeRemove` -> `ejectInventory` in the super method, we call `ejectIfNeeded`.
-        //
-        // N.B. Use the extension block entity, since we want both shelves and placed items to use this functionality
         level.getBlockEntity(pos, getExtendedProperties().<PlacedItemBlockEntity>blockEntity())
-            .ifPresent(entity -> entity.ejectInventoryIfNeeded(newState));
+            .ifPresent(entity -> entity.ejectInventoryIfNeeded(state));
+    }
 
-        // Default super() behavior
-        if (state.hasBlockEntity() && (!Helpers.isBlock(state, newState.getBlock()) || !newState.hasBlockEntity()))
-        {
-            level.removeBlockEntity(pos);
-        }
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston)
+    {
+        // Preserve the shelf/placed-item behavior when the entire block is replaced.
+        level.getBlockEntity(pos, getExtendedProperties().<PlacedItemBlockEntity>blockEntity())
+            .ifPresent(entity -> entity.ejectInventoryIfNeeded(level.getBlockState(pos)));
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
 
     @Override
@@ -197,10 +200,10 @@ public class PlacedItemBlock extends DeviceBlock implements IForgeBlockExtension
                 {
                     PlacedItemBlockEntity.convertPlacedItemToPitKiln(level, pos, held.split(1));
                 }
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
             return placedItem.onRightClick(player, held, hitResult)
-                ? (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER)
+                ? (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER)
                 : InteractionResult.TRY_WITH_EMPTY_HAND;
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;
@@ -225,7 +228,7 @@ public class PlacedItemBlock extends DeviceBlock implements IForgeBlockExtension
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockState state, HitResult result, LevelReader level, BlockPos pos, Player player)
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player)
     {
         final ItemStack backup = asItem() == Items.AIR ? ItemStack.EMPTY : new ItemStack(asItem());
         if (result instanceof BlockHitResult blockResult)
