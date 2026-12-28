@@ -6,7 +6,8 @@
 
 package net.dries007.tfc.common.entities.misc;
 
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -64,23 +65,29 @@ public class TFCMinecartChest extends MinecartChest
                 setItem(index, stack);
                 return true;
             }
-        } : SlotAccess.NULL;
+        } : null;
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag)
+    protected void addAdditionalSaveData(ValueOutput output)
     {
-        super.addAdditionalSaveData(tag);
-        tag.put("cartItem", getPickResult().saveOptional(registryAccess()));
-        tag.put("chestItem", getChestItem().saveOptional(registryAccess()));
+        super.addAdditionalSaveData(output);
+        if (!getPickResult().isEmpty())
+        {
+            output.store("cartItem", ItemStack.CODEC, getPickResult());
+        }
+        if (!getChestItem().isEmpty())
+        {
+            output.store("chestItem", ItemStack.CODEC, getChestItem());
+        }
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag)
+    protected void readAdditionalSaveData(ValueInput input)
     {
-        super.readAdditionalSaveData(tag);
-        setPickResult(ItemStack.parseOptional(registryAccess(), tag.getCompound("cartItem")));
-        setChestItem(ItemStack.parseOptional(registryAccess(), tag.getCompound("chestItem")));
+        super.readAdditionalSaveData(input);
+        input.read("cartItem", ItemStack.CODEC).ifPresent(this::setPickResult);
+        input.read("chestItem", ItemStack.CODEC).ifPresent(this::setChestItem);
     }
 
     @Override
@@ -120,15 +127,9 @@ public class TFCMinecartChest extends MinecartChest
     }
 
     @Override
-    public BlockState getDisplayBlockState()
+    public BlockState getDefaultDisplayBlockState()
     {
         return getChestItem().getItem() instanceof BlockItem blockItem ? blockItem.getBlock().defaultBlockState() : Blocks.AIR.defaultBlockState();
-    }
-
-    @Override
-    public boolean hasCustomDisplay()
-    {
-        return true; // tells vanilla to render getDisplayBlockState
     }
 
     @Override
