@@ -204,7 +204,7 @@ public class BactrianCamel extends AbstractCamel implements HorseProperties, ISh
                 if (this.isTamed() && player.isSecondaryUseActive())
                 {
                     this.openCustomInventoryScreen(player);
-                    return (this.level().isClientSide()() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                    return (this.level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
 
                 if (this.isVehicle())
@@ -224,14 +224,14 @@ public class BactrianCamel extends AbstractCamel implements HorseProperties, ISh
                 if (!this.isTamed())
                 {
                     this.makeMad();
-                    return (this.level().isClientSide()() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                    return (this.level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
 
                 final boolean canBeSaddled = !this.isBaby() && !this.isSaddled() && stack.is(Items.SADDLE);
                 if (this.isEquippableInSlot(stack, EquipmentSlot.BODY) || canBeSaddled)
                 {
                     this.openCustomInventoryScreen(player);
-                    return (this.level().isClientSide()() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                    return (this.level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
             }
 
@@ -249,7 +249,7 @@ public class BactrianCamel extends AbstractCamel implements HorseProperties, ISh
                 {
                     this.doPlayerRide(player);
                 }
-                return (this.level().isClientSide()() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                return (this.level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
         }
         return result;

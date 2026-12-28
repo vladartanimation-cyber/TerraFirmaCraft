@@ -7,8 +7,8 @@
 package net.dries007.tfc.common.entities.prey;
 
 import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -47,7 +47,6 @@ import net.dries007.tfc.util.calendar.ICalendar;
 public class TFCArmadillo extends Armadillo implements Temptable, Scareable
 {
     public static final EntityDataAccessor<Boolean> DATA_IS_MALE = SynchedEntityData.defineId(TFCArmadillo.class, EntityDataSerializers.BOOLEAN);
-    public static final EntityDataAccessor<Boolean> DATA_IS_BABY = SynchedEntityData.defineId(TFCArmadillo.class, EntityDataSerializers.BOOLEAN);
     public static final EntityDataAccessor<Long> DATA_PRODUCED = SynchedEntityData.defineId(TFCArmadillo.class, EntityDataSerializers.LONG);
 
     protected int produceTicks;
@@ -110,7 +109,7 @@ public class TFCArmadillo extends Armadillo implements Temptable, Scareable
         if (this.isAlive() && !this.isBaby() && getProductsCooldown() == 0)
         {
             this.playSound(SoundEvents.ARMADILLO_SCUTE_DROP, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
-            this.spawnAtLocation(Items.ARMADILLO_SCUTE);
+            this.spawnAtLocation(level, Items.ARMADILLO_SCUTE);
             this.gameEvent(GameEvent.ENTITY_PLACE);
             setProductsCooldown();
         }
@@ -141,7 +140,6 @@ public class TFCArmadillo extends Armadillo implements Temptable, Scareable
     {
         super.defineSynchedData(builder);
         builder.define(DATA_IS_MALE, true);
-        builder.define(DATA_IS_BABY, false);
         builder.define(DATA_PRODUCED, 0L);
     }
 
@@ -149,10 +147,6 @@ public class TFCArmadillo extends Armadillo implements Temptable, Scareable
     public void onSyncedDataUpdated(EntityDataAccessor<?> key)
     {
         super.onSyncedDataUpdated(key);
-        if (DATA_IS_BABY.equals(key))
-        {
-            refreshDimensions();
-        }
     }
 
     public boolean isMale()
@@ -163,18 +157,6 @@ public class TFCArmadillo extends Armadillo implements Temptable, Scareable
     public void setIsMale(boolean male)
     {
         entityData.set(DATA_IS_MALE, male);
-    }
-
-    @Override
-    public boolean isBaby()
-    {
-        return entityData.get(DATA_IS_BABY);
-    }
-
-    @Override
-    public void setBaby(boolean baby)
-    {
-        entityData.set(DATA_IS_BABY, baby);
     }
 
     @Override
@@ -200,14 +182,14 @@ public class TFCArmadillo extends Armadillo implements Temptable, Scareable
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount)
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount)
     {
         if (this.isScared())
         {
             amount -= 1.0f;
-            // in super.hurt : amount = (amount - 1.0F) / 2.0F
+            // in super.hurtServer : amount = (amount - 1.0F) / 2.0F
         }
-        return super.hurt(source, amount);
+        return super.hurtServer(level, source, amount);
     }
 
     @Override
@@ -220,23 +202,23 @@ public class TFCArmadillo extends Armadillo implements Temptable, Scareable
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag)
+    protected void addAdditionalSaveData(ValueOutput output)
     {
-        super.addAdditionalSaveData(tag);
-        tag.putBoolean("male", isMale());
-        tag.putBoolean("baby", isBaby());
-        tag.putLong("produced", getProducedTick());
-        tag.putInt("PredatorLoseInterestTime", predatorLoseInterestTime);
+        super.addAdditionalSaveData(output);
+        output.putBoolean("male", isMale());
+        output.putBoolean("baby", isBaby());
+        output.putLong("produced", getProducedTick());
+        output.putInt("PredatorLoseInterestTime", predatorLoseInterestTime);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag)
+    protected void readAdditionalSaveData(ValueInput input)
     {
-        super.readAdditionalSaveData(tag);
-        setIsMale(tag.getBoolean("male"));
-        setBaby(tag.getBoolean("baby"));
-        setProducedTick(tag.getLong("produced"));
-        predatorLoseInterestTime = tag.getInt("PredatorLoseInterestTime");
+        super.readAdditionalSaveData(input);
+        setIsMale(input.getBooleanOr("male", true));
+        setBaby(input.getBooleanOr("baby", false));
+        setProducedTick(input.getLongOr("produced", 0L));
+        predatorLoseInterestTime = input.getIntOr("PredatorLoseInterestTime", 0);
     }
 
     @Override
