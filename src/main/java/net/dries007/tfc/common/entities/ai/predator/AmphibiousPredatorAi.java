@@ -15,7 +15,8 @@ import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.valueproviders.UniformInt;import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.valueproviders.UniformInt;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
@@ -137,7 +138,7 @@ public class AmphibiousPredatorAi
         if (tracker.isPresent())
         {
             BlockPos pos = tracker.get().currentBlockPosition();
-            return EnvironmentHelpers.isWaterAt(level, pos) == entity.isInWaterOrBubble();
+            return EnvironmentHelpers.isWaterAt(level, pos) == entity.isInWater();
         }
         return false;
     }

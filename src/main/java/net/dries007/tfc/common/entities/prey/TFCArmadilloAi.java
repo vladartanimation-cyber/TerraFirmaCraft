@@ -67,7 +67,6 @@ public class TFCArmadilloAi
         MemoryModuleType.TEMPTING_PLAYER,
         MemoryModuleType.TEMPTATION_COOLDOWN_TICKS,
         MemoryModuleType.GAZE_COOLDOWN_TICKS,
-        MemoryModuleType.IS_TEMPTED,
         MemoryModuleType.BREED_TARGET,
         MemoryModuleType.NEAREST_VISIBLE_ADULT,
         MemoryModuleType.DANGER_DETECTED_RECENTLY,
