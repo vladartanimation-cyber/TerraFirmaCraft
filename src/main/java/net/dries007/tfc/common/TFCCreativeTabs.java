@@ -11,7 +11,9 @@ import java.util.Objects;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.DyeColor;
@@ -52,6 +54,13 @@ import net.dries007.tfc.util.Metal;
 @SuppressWarnings("unused")
 public final class TFCCreativeTabs
 {
+    private static final DyeColor[] CREATIVE_TAB_COLOR_ORDER = {
+        DyeColor.WHITE, DyeColor.LIGHT_GRAY, DyeColor.GRAY, DyeColor.BLACK,
+        DyeColor.BROWN, DyeColor.RED, DyeColor.ORANGE, DyeColor.YELLOW,
+        DyeColor.LIME, DyeColor.GREEN, DyeColor.CYAN, DyeColor.LIGHT_BLUE,
+        DyeColor.BLUE, DyeColor.PURPLE, DyeColor.MAGENTA, DyeColor.PINK
+    };
+
     public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, TerraFirmaCraft.MOD_ID);
 
     public static final Id TFC_BUILDING_BLOCKS = register("00_tfc_building_blocks",
@@ -73,7 +82,7 @@ public final class TFCCreativeTabs
     public static final Id TFC_METALS_INGREDIENTS = register("08_tfc_metals_ingredients",
         () -> new ItemStack(TFCItems.METAL_ITEMS.get(Metal.BLACK_BRONZE).get(Metal.ItemType.INGOT)), TFCCreativeTabs::fillMetalsIngredientsTab);
     public static final Id TFC_SPAWN_EGGS = register("09_tfc_spawn_eggs",
-        () -> new ItemStack(Objects.requireNonNull(SpawnEggItem.byId(TFCEntities.CARIBOU.get()))), TFCCreativeTabs::fillSpawnEggsTab);
+        () -> SpawnEggItem.byId(TFCEntities.CARIBOU.get()).map(holder -> new ItemStack(holder.value())).orElse(ItemStack.EMPTY), TFCCreativeTabs::fillSpawnEggsTab);
 
 
     public static Stream<CreativeModeTab.DisplayItemsGenerator> generators()
@@ -233,187 +242,67 @@ public final class TFCCreativeTabs
             TFCFluids.FLUIDS.getEntries().forEach(fluid -> {
                 if (fluid.getId().toString().endsWith("_dye"))
                 {
-                    out.accept(fluid.value().getBucket());
+                    out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().location()));
                 }
             });
         }
 
-        out.accept(Blocks.WHITE_WOOL);
-        out.accept(Blocks.LIGHT_GRAY_WOOL);
-        out.accept(Blocks.GRAY_WOOL);
-        out.accept(Blocks.BLACK_WOOL);
-        out.accept(Blocks.BROWN_WOOL);
-        out.accept(Blocks.RED_WOOL);
-        out.accept(Blocks.ORANGE_WOOL);
-        out.accept(Blocks.YELLOW_WOOL);
-        out.accept(Blocks.LIME_WOOL);
-        out.accept(Blocks.GREEN_WOOL);
-        out.accept(Blocks.CYAN_WOOL);
-        out.accept(Blocks.LIGHT_BLUE_WOOL);
-        out.accept(Blocks.BLUE_WOOL);
-        out.accept(Blocks.PURPLE_WOOL);
-        out.accept(Blocks.MAGENTA_WOOL);
-        out.accept(Blocks.PINK_WOOL);
+        for (DyeColor color : CREATIVE_TAB_COLOR_ORDER)
+        {
+            out.accept(Blocks.WOOL.pick(color));
+        }
 
-        out.accept(Blocks.WHITE_CARPET);
-        out.accept(Blocks.LIGHT_GRAY_CARPET);
-        out.accept(Blocks.GRAY_CARPET);
-        out.accept(Blocks.BLACK_CARPET);
-        out.accept(Blocks.BROWN_CARPET);
-        out.accept(Blocks.RED_CARPET);
-        out.accept(Blocks.ORANGE_CARPET);
-        out.accept(Blocks.YELLOW_CARPET);
-        out.accept(Blocks.LIME_CARPET);
-        out.accept(Blocks.GREEN_CARPET);
-        out.accept(Blocks.CYAN_CARPET);
-        out.accept(Blocks.LIGHT_BLUE_CARPET);
-        out.accept(Blocks.BLUE_CARPET);
-        out.accept(Blocks.PURPLE_CARPET);
-        out.accept(Blocks.MAGENTA_CARPET);
-        out.accept(Blocks.PINK_CARPET);
+        for (DyeColor color : CREATIVE_TAB_COLOR_ORDER)
+        {
+            out.accept(Blocks.CARPET.pick(color));
+        }
 
         out.accept(Blocks.TERRACOTTA);
 
-        out.accept(Blocks.WHITE_TERRACOTTA);
-        out.accept(Blocks.LIGHT_GRAY_TERRACOTTA);
-        out.accept(Blocks.GRAY_TERRACOTTA);
-        out.accept(Blocks.BLACK_TERRACOTTA);
-        out.accept(Blocks.BROWN_TERRACOTTA);
-        out.accept(Blocks.RED_TERRACOTTA);
-        out.accept(Blocks.ORANGE_TERRACOTTA);
-        out.accept(Blocks.YELLOW_TERRACOTTA);
-        out.accept(Blocks.LIME_TERRACOTTA);
-        out.accept(Blocks.GREEN_TERRACOTTA);
-        out.accept(Blocks.CYAN_TERRACOTTA);
-        out.accept(Blocks.LIGHT_BLUE_TERRACOTTA);
-        out.accept(Blocks.BLUE_TERRACOTTA);
-        out.accept(Blocks.PURPLE_TERRACOTTA);
-        out.accept(Blocks.MAGENTA_TERRACOTTA);
-        out.accept(Blocks.PINK_TERRACOTTA);
+        for (DyeColor color : CREATIVE_TAB_COLOR_ORDER)
+        {
+            out.accept(Blocks.DYED_TERRACOTTA.pick(color));
+        }
 
-        out.accept(Blocks.WHITE_CONCRETE);
-        out.accept(Blocks.LIGHT_GRAY_CONCRETE);
-        out.accept(Blocks.GRAY_CONCRETE);
-        out.accept(Blocks.BLACK_CONCRETE);
-        out.accept(Blocks.BROWN_CONCRETE);
-        out.accept(Blocks.RED_CONCRETE);
-        out.accept(Blocks.ORANGE_CONCRETE);
-        out.accept(Blocks.YELLOW_CONCRETE);
-        out.accept(Blocks.LIME_CONCRETE);
-        out.accept(Blocks.GREEN_CONCRETE);
-        out.accept(Blocks.CYAN_CONCRETE);
-        out.accept(Blocks.LIGHT_BLUE_CONCRETE);
-        out.accept(Blocks.BLUE_CONCRETE);
-        out.accept(Blocks.PURPLE_CONCRETE);
-        out.accept(Blocks.MAGENTA_CONCRETE);
-        out.accept(Blocks.PINK_CONCRETE);
+        for (DyeColor color : CREATIVE_TAB_COLOR_ORDER)
+        {
+            out.accept(Blocks.CONCRETE.pick(color));
+        }
 
         out.accept(TFCBlocks.AGGREGATE);
 
-        out.accept(Blocks.WHITE_CONCRETE_POWDER);
-        out.accept(Blocks.LIGHT_GRAY_CONCRETE_POWDER);
-        out.accept(Blocks.GRAY_CONCRETE_POWDER);
-        out.accept(Blocks.BLACK_CONCRETE_POWDER);
-        out.accept(Blocks.BROWN_CONCRETE_POWDER);
-        out.accept(Blocks.RED_CONCRETE_POWDER);
-        out.accept(Blocks.ORANGE_CONCRETE_POWDER);
-        out.accept(Blocks.YELLOW_CONCRETE_POWDER);
-        out.accept(Blocks.LIME_CONCRETE_POWDER);
-        out.accept(Blocks.GREEN_CONCRETE_POWDER);
-        out.accept(Blocks.CYAN_CONCRETE_POWDER);
-        out.accept(Blocks.LIGHT_BLUE_CONCRETE_POWDER);
-        out.accept(Blocks.BLUE_CONCRETE_POWDER);
-        out.accept(Blocks.PURPLE_CONCRETE_POWDER);
-        out.accept(Blocks.MAGENTA_CONCRETE_POWDER);
-        out.accept(Blocks.PINK_CONCRETE_POWDER);
+        for (DyeColor color : CREATIVE_TAB_COLOR_ORDER)
+        {
+            out.accept(Blocks.CONCRETE_POWDER.pick(color));
+        }
 
-        out.accept(Blocks.WHITE_GLAZED_TERRACOTTA);
-        out.accept(Blocks.LIGHT_GRAY_GLAZED_TERRACOTTA);
-        out.accept(Blocks.GRAY_GLAZED_TERRACOTTA);
-        out.accept(Blocks.BLACK_GLAZED_TERRACOTTA);
-        out.accept(Blocks.BROWN_GLAZED_TERRACOTTA);
-        out.accept(Blocks.RED_GLAZED_TERRACOTTA);
-        out.accept(Blocks.ORANGE_GLAZED_TERRACOTTA);
-        out.accept(Blocks.YELLOW_GLAZED_TERRACOTTA);
-        out.accept(Blocks.LIME_GLAZED_TERRACOTTA);
-        out.accept(Blocks.GREEN_GLAZED_TERRACOTTA);
-        out.accept(Blocks.CYAN_GLAZED_TERRACOTTA);
-        out.accept(Blocks.LIGHT_BLUE_GLAZED_TERRACOTTA);
-        out.accept(Blocks.BLUE_GLAZED_TERRACOTTA);
-        out.accept(Blocks.PURPLE_GLAZED_TERRACOTTA);
-        out.accept(Blocks.MAGENTA_GLAZED_TERRACOTTA);
-        out.accept(Blocks.PINK_GLAZED_TERRACOTTA);
+        for (DyeColor color : CREATIVE_TAB_COLOR_ORDER)
+        {
+            out.accept(Blocks.GLAZED_TERRACOTTA.pick(color));
+        }
 
         out.accept(Blocks.GLASS);
         out.accept(Blocks.TINTED_GLASS);
 
-        out.accept(Blocks.WHITE_STAINED_GLASS);
-        out.accept(Blocks.LIGHT_GRAY_STAINED_GLASS);
-        out.accept(Blocks.GRAY_STAINED_GLASS);
-        out.accept(Blocks.BLACK_STAINED_GLASS);
-        out.accept(Blocks.BROWN_STAINED_GLASS);
-        out.accept(Blocks.RED_STAINED_GLASS);
-        out.accept(Blocks.ORANGE_STAINED_GLASS);
-        out.accept(Blocks.YELLOW_STAINED_GLASS);
-        out.accept(Blocks.LIME_STAINED_GLASS);
-        out.accept(Blocks.GREEN_STAINED_GLASS);
-        out.accept(Blocks.CYAN_STAINED_GLASS);
-        out.accept(Blocks.LIGHT_BLUE_STAINED_GLASS);
-        out.accept(Blocks.BLUE_STAINED_GLASS);
-        out.accept(Blocks.PURPLE_STAINED_GLASS);
-        out.accept(Blocks.MAGENTA_STAINED_GLASS);
-        out.accept(Blocks.PINK_STAINED_GLASS);
+        for (DyeColor color : CREATIVE_TAB_COLOR_ORDER)
+        {
+            out.accept(Blocks.STAINED_GLASS.pick(color));
+        }
 
-        out.accept(Blocks.WHITE_STAINED_GLASS_PANE);
-        out.accept(Blocks.LIGHT_GRAY_STAINED_GLASS_PANE);
-        out.accept(Blocks.GRAY_STAINED_GLASS_PANE);
-        out.accept(Blocks.BLACK_STAINED_GLASS_PANE);
-        out.accept(Blocks.BROWN_STAINED_GLASS_PANE);
-        out.accept(Blocks.RED_STAINED_GLASS_PANE);
-        out.accept(Blocks.ORANGE_STAINED_GLASS_PANE);
-        out.accept(Blocks.YELLOW_STAINED_GLASS_PANE);
-        out.accept(Blocks.LIME_STAINED_GLASS_PANE);
-        out.accept(Blocks.GREEN_STAINED_GLASS_PANE);
-        out.accept(Blocks.CYAN_STAINED_GLASS_PANE);
-        out.accept(Blocks.LIGHT_BLUE_STAINED_GLASS_PANE);
-        out.accept(Blocks.BLUE_STAINED_GLASS_PANE);
-        out.accept(Blocks.PURPLE_STAINED_GLASS_PANE);
-        out.accept(Blocks.MAGENTA_STAINED_GLASS_PANE);
-        out.accept(Blocks.PINK_STAINED_GLASS_PANE);
+        for (DyeColor color : CREATIVE_TAB_COLOR_ORDER)
+        {
+            out.accept(Blocks.STAINED_GLASS_PANE.pick(color));
+        }
 
-        out.accept(Blocks.WHITE_BED);
-        out.accept(Blocks.LIGHT_GRAY_BED);
-        out.accept(Blocks.GRAY_BED);
-        out.accept(Blocks.BLACK_BED);
-        out.accept(Blocks.BROWN_BED);
-        out.accept(Blocks.RED_BED);
-        out.accept(Blocks.ORANGE_BED);
-        out.accept(Blocks.YELLOW_BED);
-        out.accept(Blocks.LIME_BED);
-        out.accept(Blocks.GREEN_BED);
-        out.accept(Blocks.CYAN_BED);
-        out.accept(Blocks.LIGHT_BLUE_BED);
-        out.accept(Blocks.BLUE_BED);
-        out.accept(Blocks.PURPLE_BED);
-        out.accept(Blocks.MAGENTA_BED);
-        out.accept(Blocks.PINK_BED);
+        for (DyeColor color : CREATIVE_TAB_COLOR_ORDER)
+        {
+            out.accept(Blocks.BED.pick(color));
+        }
 
-        out.accept(Blocks.WHITE_BANNER);
-        out.accept(Blocks.LIGHT_GRAY_BANNER);
-        out.accept(Blocks.GRAY_BANNER);
-        out.accept(Blocks.BLACK_BANNER);
-        out.accept(Blocks.BROWN_BANNER);
-        out.accept(Blocks.RED_BANNER);
-        out.accept(Blocks.ORANGE_BANNER);
-        out.accept(Blocks.YELLOW_BANNER);
-        out.accept(Blocks.LIME_BANNER);
-        out.accept(Blocks.GREEN_BANNER);
-        out.accept(Blocks.CYAN_BANNER);
-        out.accept(Blocks.LIGHT_BLUE_BANNER);
-        out.accept(Blocks.BLUE_BANNER);
-        out.accept(Blocks.PURPLE_BANNER);
-        out.accept(Blocks.MAGENTA_BANNER);
-        out.accept(Blocks.PINK_BANNER);
+        for (DyeColor color : CREATIVE_TAB_COLOR_ORDER)
+        {
+            out.accept(Blocks.BANNER.pick(color));
+        }
     }
 
     private static void fillNaturalBlocks(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output out)
@@ -518,11 +407,11 @@ public final class TFCCreativeTabs
         TFCFluids.FLUIDS.getEntries().forEach(fluid -> {
             if (fluid.getId().toString().contains("salt_water"))
             {
-                out.accept(fluid.value().getBucket());
+                out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().location()));
             }
             else if (fluid.getId().toString().contains("spring_water"))
             {
-                out.accept(fluid.value().getBucket());
+                out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().location()));
             }
         });
 
@@ -607,11 +496,11 @@ public final class TFCCreativeTabs
         TFCFluids.FLUIDS.getEntries().forEach(fluid -> {
             if (fluid.getId().toString().endsWith("canola_oil"))
             {
-                out.accept(fluid.value().getBucket());
+                out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().location()));
             }
             else if (fluid.getId().toString().endsWith("olive_oil"))
             {
-                out.accept(fluid.value().getBucket());
+                out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().location()));
             }
         });
 
@@ -733,22 +622,10 @@ public final class TFCCreativeTabs
             accept(out, TFCBlocks.DYED_CANDLE, color);
         }
 
-        out.accept(Blocks.WHITE_BED);
-        out.accept(Blocks.LIGHT_GRAY_BED);
-        out.accept(Blocks.GRAY_BED);
-        out.accept(Blocks.BLACK_BED);
-        out.accept(Blocks.BROWN_BED);
-        out.accept(Blocks.RED_BED);
-        out.accept(Blocks.ORANGE_BED);
-        out.accept(Blocks.YELLOW_BED);
-        out.accept(Blocks.LIME_BED);
-        out.accept(Blocks.GREEN_BED);
-        out.accept(Blocks.CYAN_BED);
-        out.accept(Blocks.LIGHT_BLUE_BED);
-        out.accept(Blocks.BLUE_BED);
-        out.accept(Blocks.PURPLE_BED);
-        out.accept(Blocks.MAGENTA_BED);
-        out.accept(Blocks.PINK_BED);
+        for (DyeColor color : CREATIVE_TAB_COLOR_ORDER)
+        {
+            out.accept(Blocks.BED.pick(color));
+        }
     }
 
     private static void fillToolsUtilitiesTab(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output out)
@@ -958,27 +835,27 @@ public final class TFCCreativeTabs
         TFCFluids.FLUIDS.getEntries().forEach(fluid -> {
             if (fluid.getId().toString().endsWith("beer"))
             {
-                out.accept(fluid.value().getBucket());
+                out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().location()));
             }
             else if (fluid.getId().toString().endsWith("cider"))
             {
-                out.accept(fluid.value().getBucket());
+                out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().location()));
             }
             else if (fluid.getId().toString().endsWith("rum"))
             {
-                out.accept(fluid.value().getBucket());
+                out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().location()));
             }
             else if (fluid.getId().toString().endsWith("sake"))
             {
-                out.accept(fluid.value().getBucket());
+                out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().location()));
             }
             else if (fluid.getId().toString().endsWith("vodka"))
             {
-                out.accept(fluid.value().getBucket());
+                out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().location()));
             }
             else if (fluid.getId().toString().endsWith("whiskey"))
             {
-                out.accept(fluid.value().getBucket());
+                out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().location()));
             }
         });
     }
@@ -1160,7 +1037,7 @@ public final class TFCCreativeTabs
             TFCFluids.FLUIDS.getEntries().forEach(fluid -> {
                 if (fluid.getId().toString().endsWith("/" + metal.getSerializedName()))
                 {
-                    out.accept(fluid.value().getBucket());
+                    out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().location()));
                 }
             });
             for (Metal.BlockType type : new Metal.BlockType[] {
@@ -1269,7 +1146,7 @@ public final class TFCCreativeTabs
         out.accept(Items.BOLT_ARMOR_TRIM_SMITHING_TEMPLATE);
 
         TFCFluids.FLUIDS.getEntries().forEach(fluid -> {
-            out.accept(fluid.value().getBucket());
+            out.accept(BuiltInRegistries.ITEM.getValue(fluid.value().getBucket().location()));
         });
     }
 
