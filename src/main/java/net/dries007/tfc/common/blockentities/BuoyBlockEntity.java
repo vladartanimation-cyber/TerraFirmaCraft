@@ -9,9 +9,13 @@ package net.dries007.tfc.common.blockentities;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -103,7 +107,7 @@ public class BuoyBlockEntity extends TFCBlockEntity
 
     public float getWindStrength()
     {
-        return Mth.clamp(Mth.sqrt(windX * windX + windZ * windZ) / 0.5f, 0f, 1f);
+        return Math.clamp(Mth.sqrt(windX * windX + windZ * windZ) / 0.5f, 0f, 1f);
     }
 
     public double getPhase(float partialTick)
@@ -152,7 +156,7 @@ public class BuoyBlockEntity extends TFCBlockEntity
     public void releaseLine(Player player)
     {
         assert level != null;
-        Helpers.playSound(level, worldPosition, SoundEvents.LEASH_KNOT_BREAK);
+        Helpers.playSound(level, worldPosition, SoundEvents.LEAD_UNTIED);
         giveRopes(player, ropes);
         ropes = 0;
         hasTrap = false;
@@ -214,26 +218,31 @@ public class BuoyBlockEntity extends TFCBlockEntity
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        super.saveAdditional(tag, provider);
-        tag.putInt("ropes", ropes);
-        tag.putBoolean("hasTrap", hasTrap);
+        super.saveAdditional(output);
+        output.putInt("ropes", ropes);
+        output.putBoolean("hasTrap", hasTrap);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        super.loadAdditional(tag, provider);
-        ropes = tag.getInt("ropes");
-        hasTrap = tag.getBoolean("hasTrap");
+        super.loadAdditional(input);
+        ropes = input.getIntOr("ropes", 0);
+        hasTrap = input.getBooleanOr("hasTrap", false);
     }
 
     private void moveTrap(Level level, BlockPos from, BlockPos to)
     {
         final BlockState trap = level.getBlockState(from);
         final BlockEntity entity = level.getBlockEntity(from);
-        final CompoundTag data = entity != null ? entity.saveCustomOnly(level.registryAccess()) : null;
+        final TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+        if (entity != null)
+        {
+            entity.saveCustomOnly(output);
+        }
+        final CompoundTag data = entity != null ? output.buildResult() : null;
         final BlockState moved = FluidHelpers.fillWithFluid(trap, level.getFluidState(to).getType());
         if (moved == null)
         {
@@ -246,7 +255,7 @@ public class BuoyBlockEntity extends TFCBlockEntity
         level.setBlockAndUpdate(from, trap.getFluidState().createLegacyBlock());
         if (data != null && level.getBlockEntity(to) instanceof BlockEntity newEntity)
         {
-            newEntity.loadCustomOnly(data, level.registryAccess());
+            newEntity.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), data));
             newEntity.setChanged();
         }
     }

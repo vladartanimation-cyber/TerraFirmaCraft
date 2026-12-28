@@ -14,11 +14,9 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ParticleUtils;
@@ -181,27 +179,27 @@ public class HotPouredGlassBlockEntity extends TickableBlockEntity
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        super.loadAdditional(nbt, provider);
-        capacity = nbt.getInt("capacity");
-        isInitialTransition = nbt.getBoolean("isInitialTransition");
-        animationTicks = nbt.getInt("animationTicks");
-        initialized = nbt.getBoolean("initialized");
-        created = nbt.contains("created", CompoundTag.TAG_LONG) ? nbt.getLong("created") : -1L;
-        internalState = NbtUtils.readBlockState(provider.lookupOrThrow(Registries.BLOCK), nbt.getCompound("internalState"));
+        super.loadAdditional(input);
+        capacity = input.getIntOr("capacity", 0);
+        isInitialTransition = input.getBooleanOr("isInitialTransition", true);
+        animationTicks = input.getIntOr("animationTicks", 0);
+        initialized = input.getBooleanOr("initialized", false);
+        created = input.getLongOr("created", -1L);
+        internalState = input.read("internalState", BlockState.CODEC).orElse(Blocks.AIR.defaultBlockState());
     }
 
     @Override
-    public void saveAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        super.saveAdditional(nbt, provider);
-        nbt.putInt("capacity", capacity);
-        nbt.putBoolean("isInitialTransition", isInitialTransition);
-        nbt.putInt("animationTicks", animationTicks);
-        nbt.putBoolean("initialized", initialized);
-        nbt.put("internalState", NbtUtils.writeBlockState(internalState));
-        nbt.putLong("created", created);
+        super.saveAdditional(output);
+        output.putInt("capacity", capacity);
+        output.putBoolean("isInitialTransition", isInitialTransition);
+        output.putInt("animationTicks", animationTicks);
+        output.putBoolean("initialized", initialized);
+        output.store("internalState", BlockState.CODEC, internalState);
+        output.putLong("created", created);
     }
 
     public long getCreated()

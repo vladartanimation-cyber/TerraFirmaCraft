@@ -10,10 +10,11 @@ import net.dries007.tfc.common.capabilities.InventoryItemHandler;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -86,8 +87,8 @@ public class QuernBlockEntity extends TickableInventoryBlockEntity<InventoryItem
 
             if (!quern.hasHandstone())
             {
-                Helpers.playSound(level, pos, SoundEvents.STONE_BREAK);
-                Helpers.playSound(level, pos, SoundEvents.ITEM_BREAK);
+                Helpers.playSound(level, pos, SoundEvents.STONE.breakSound().orElseThrow().value());
+                Helpers.playSound(level, pos, SoundEvents.ITEM_BREAK.value());
                 sendParticle(serverLevel, pos, undamagedHandstoneStack, 15);
             }
             quern.setAndUpdateSlots(SLOT_HANDSTONE);
@@ -122,7 +123,7 @@ public class QuernBlockEntity extends TickableInventoryBlockEntity<InventoryItem
 
     private static void sendParticle(ServerLevel level, BlockPos pos, ItemStack item, int count)
     {
-        level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, item), pos.getX() + 0.5D, pos.getY() + 0.875D, pos.getZ() + 0.5D, count, Helpers.triangle(level.random) / 2.0D, level.random.nextDouble() / 4.0D, Helpers.triangle(level.random) / 2.0D, 0.15f);
+        level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromStack(item)), pos.getX() + 0.5D, pos.getY() + 0.875D, pos.getZ() + 0.5D, count, Helpers.triangle(level.random) / 2.0D, level.random.nextDouble() / 4.0D, Helpers.triangle(level.random) / 2.0D, 0.15f);
     }
 
     private final SinkNode node;
@@ -187,18 +188,18 @@ public class QuernBlockEntity extends TickableInventoryBlockEntity<InventoryItem
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        recipeTimer = nbt.getFloat("recipeTimer");
-        super.loadAdditional(nbt, provider);
+        recipeTimer = input.getFloatOr("recipeTimer", 0f);
+        super.loadAdditional(input);
         needsStateUpdate = true;
     }
 
     @Override
-    public void saveAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        nbt.putFloat("recipeTimer", recipeTimer);
-        super.saveAdditional(nbt, provider);
+        output.putFloat("recipeTimer", recipeTimer);
+        super.saveAdditional(output);
     }
 
     @Override
@@ -313,7 +314,7 @@ public class QuernBlockEntity extends TickableInventoryBlockEntity<InventoryItem
             {
                 ItemStack outputStack = recipe.assemble(inputStack);
                 outputStack = Helpers.mergeInsertStack(inventory, SLOT_OUTPUT, outputStack);
-                if (!outputStack.isEmpty() && !level.isClientSide)
+                if (!outputStack.isEmpty() && !level.isClientSide())
                 {
                     Helpers.spawnItem(level, worldPosition, outputStack);
                 }

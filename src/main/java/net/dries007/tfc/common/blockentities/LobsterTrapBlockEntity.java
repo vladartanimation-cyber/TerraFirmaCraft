@@ -7,8 +7,8 @@
 package net.dries007.tfc.common.blockentities;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Mob;
@@ -106,17 +106,19 @@ public class LobsterTrapBlockEntity extends InventoryBlockEntity<InventoryItemHa
         }
         else
         {
-            final LootTable table = level.getServer().reloadableRegistries().getLootTable(mob.getLootTable());
-            final LootParams params = new LootParams.Builder(level)
-                .withParameter(LootContextParams.THIS_ENTITY, mob)
-                .withParameter(LootContextParams.ORIGIN, mob.position())
-                .withParameter(LootContextParams.DAMAGE_SOURCE, TFCDamageTypes.lobsterTrap(level))
-                .create(LootContextParamSets.ENTITY);
+            mob.getLootTable().ifPresent(lootTable -> {
+                final LootTable table = level.getServer().reloadableRegistries().getLootTable(lootTable);
+                final LootParams params = new LootParams.Builder(level)
+                    .withParameter(LootContextParams.THIS_ENTITY, mob)
+                    .withParameter(LootContextParams.ORIGIN, mob.position())
+                    .withParameter(LootContextParams.DAMAGE_SOURCE, TFCDamageTypes.lobsterTrap(level))
+                    .create(LootContextParamSets.ENTITY);
 
-            for (ItemStack stack : table.getRandomItems(params))
-            {
-                Helpers.insertAllSlots(inventory, stack);
-            }
+                for (ItemStack stack : table.getRandomItems(params))
+                {
+                    Helpers.insertAllSlots(inventory, stack);
+                }
+            });
         }
 
         bait = Math.max(0, bait - 1);
@@ -137,17 +139,17 @@ public class LobsterTrapBlockEntity extends InventoryBlockEntity<InventoryItemHa
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        super.loadAdditional(nbt, provider);
-        bait = nbt.getInt("bait");
+        super.loadAdditional(input);
+        bait = input.getIntOr("bait", 0);
     }
 
     @Override
-    public void saveAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        super.saveAdditional(nbt, provider);
-        nbt.putInt("bait", bait);
+        super.saveAdditional(output);
+        output.putInt("bait", bait);
     }
 
     private void updateTrapState()

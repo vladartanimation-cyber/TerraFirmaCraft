@@ -7,8 +7,8 @@
 package net.dries007.tfc.common.blockentities;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -41,20 +41,20 @@ public class DecayingBlockEntity extends TFCBlockEntity
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        super.loadAdditional(nbt, provider);
-        this.stack = ItemStack.parseOptional(provider, nbt.getCompound("item"));
+        super.loadAdditional(input);
+        input.read("item", ItemStack.CODEC).ifPresent(this::setStack);
     }
 
     @Override
-    public void saveAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        super.saveAdditional(nbt, provider);
+        super.saveAdditional(output);
         // Stack is set to empty before this is called if the player is in creative
         if (!stack.isEmpty())
         {
-            nbt.put("item", stack.save(provider));
+            output.store("item", ItemStack.CODEC, stack);
         }
     }
 
