@@ -21,6 +21,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.animal.feline.Ocelot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -58,7 +59,7 @@ public class TFCOcelot extends Ocelot
         EntityHelpers.removeGoalOfPriority(targetSelector, 1); // avoid / attack goals
 
         goalSelector.addGoal(3, new OcelotTemptGoal(this, 0.6, stack -> Helpers.isItem(stack, TFCTags.Items.CAT_FOOD), true));
-        targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, LivingEntity.class, true, (LivingEntity e) -> !(e instanceof Player) && Helpers.isEntity(e, TFCTags.Entities.HUNTED_BY_CATS)));
+        targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, LivingEntity.class, true, (target, level) -> !(target instanceof Player) && Helpers.isEntity(target, TFCTags.Entities.HUNTED_BY_CATS)));
     }
 
     @Override
