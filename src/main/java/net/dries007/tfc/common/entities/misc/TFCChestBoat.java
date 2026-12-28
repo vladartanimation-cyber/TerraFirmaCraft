@@ -7,7 +7,6 @@
 package net.dries007.tfc.common.entities.misc;
 
 import java.util.function.Supplier;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -21,6 +20,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.blockentities.TFCChestBlockEntity;
@@ -32,12 +33,10 @@ public class TFCChestBoat extends ChestBoat implements ISlotCallback
 {
     public static final EntityDataAccessor<ItemStack> CHEST_ITEM = SynchedEntityData.defineId(TFCChestBoat.class, EntityDataSerializers.ITEM_STACK);
 
-    private final Supplier<? extends Item> drop;
 
     public TFCChestBoat(EntityType<? extends Boat> type, Level level, Supplier<? extends Item> drop)
     {
-        super(type, level);
-        this.drop = drop;
+        super(type, level, () -> drop.get());
     }
 
     @Nullable
@@ -55,10 +54,10 @@ public class TFCChestBoat extends ChestBoat implements ISlotCallback
     }
 
     @Override
-    public void destroy(DamageSource source)
+    public void destroy(ServerLevel level, DamageSource source)
     {
-        super.destroy(source);
-        spawnAtLocation(getChestItem().copy());
+        super.destroy(level, source);
+        spawnAtLocation(level, getChestItem().copy());
     }
 
     @Override
@@ -87,17 +86,20 @@ public class TFCChestBoat extends ChestBoat implements ISlotCallback
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag)
+    protected void readAdditionalSaveData(ValueInput input)
     {
-        super.readAdditionalSaveData(tag);
-        setChestItem(ItemStack.parseOptional(level().registryAccess(), tag.getCompound("chestItem")));
+        super.readAdditionalSaveData(input);
+        input.read("chestItem", ItemStack.CODEC).ifPresent(this::setChestItem);
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag)
+    protected void addAdditionalSaveData(ValueOutput output)
     {
-        super.addAdditionalSaveData(tag);
-        tag.put("chestItem", getChestItem().saveOptional(level().registryAccess()));
+        super.addAdditionalSaveData(output);
+        if (!getChestItem().isEmpty())
+        {
+            output.store("chestItem", ItemStack.CODEC, getChestItem());
+        }
     }
 
     @Override
@@ -106,11 +108,7 @@ public class TFCChestBoat extends ChestBoat implements ISlotCallback
         return super.getType();
     }
 
-    @Override
-    public Item getDropItem()
-    {
-        return drop.get();
-    }
+
 
     public ItemStack getChestItem()
     {

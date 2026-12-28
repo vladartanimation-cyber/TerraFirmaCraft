@@ -10,11 +10,13 @@ import java.util.function.Supplier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.boat.Boat;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 import net.dries007.tfc.common.items.ChestBlockItem;
 
@@ -22,22 +24,20 @@ import net.dries007.tfc.common.items.ChestBlockItem;
 public class TFCBoat extends Boat
 {
     private final Supplier<EntityType<TFCChestBoat>> boatChest;
-    private final Supplier<? extends Item> drop;
 
     public TFCBoat(EntityType<? extends Boat> type, Level level, Supplier<EntityType<TFCChestBoat>> boatChest, Supplier<? extends Item> drop)
     {
-        super(type, level);
+        super(type, level, () -> drop.get());
         this.boatChest = boatChest;
-        this.drop = drop;
     }
 
     @Override
-    public InteractionResult interact(Player player, InteractionHand hand)
+    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location)
     {
         final ItemStack item = player.getItemInHand(hand);
         if (item.getItem() instanceof ChestBlockItem)
         {
-            final TFCChestBoat boat = boatChest.get().create(player.level());
+            final TFCChestBoat boat = boatChest.get().create(player.level(), EntitySpawnReason.SPAWN_ITEM_USE);
             if (boat != null)
             {
                 boat.setPos(position());
@@ -51,15 +51,11 @@ public class TFCBoat extends Boat
                 boat.setChestItem(item.split(1));
                 level().addFreshEntity(boat);
                 discard();
-                return InteractionResult.sidedSuccess(level().isClientSide);
+                return level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
             }
         }
-        return super.interact(player, hand);
+        return super.interact(player, hand, location);
     }
 
-    @Override
-    public Item getDropItem()
-    {
-        return drop.get();
-    }
+
 }
