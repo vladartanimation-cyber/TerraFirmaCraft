@@ -9,6 +9,9 @@ package net.dries007.tfc.common.entities.livestock;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.LivingEntity;
@@ -39,7 +42,7 @@ public interface MammalProperties extends TFCAnimalProperties
     {
         TFCAnimalProperties.super.tickAnimalData();
         Level level = getEntity().level();
-        if (!level.isClientSide && level.getGameTime() % 20 == 0)
+        if (!level.isClientSide() && level.getGameTime() % 20 == 0)
         {
             if (getPregnantTime() > 0 && Calendars.SERVER.getTotalCalendarDays() >= getPregnantTime() + getGestationDays() && isFertilized())
             {
@@ -112,7 +115,7 @@ public interface MammalProperties extends TFCAnimalProperties
     default void applyGenes(CompoundTag tag, MammalProperties baby)
     {
         baby.setGeneticSize(Mth.floor(EntityHelpers.getIntOrDefault(tag, "size", 16) / 2d + Mth.nextInt(baby.getEntity().getRandom(), -3, 3)));
-        if (tag.getBoolean("runt"))
+        if (tag.getBooleanOr("runt", false))
         {
             baby.setGeneticSize(1);
         }
@@ -123,7 +126,10 @@ public interface MammalProperties extends TFCAnimalProperties
     {
         if (isFertilized())
         {
-            player.displayClientMessage(Component.translatable("tfc.tooltip.animal.pregnant", getEntity().getName().getString()), true);
+            if (player instanceof ServerPlayer serverPlayer)
+            {
+                serverPlayer.sendSystemMessage(Component.translatable("tfc.tooltip.animal.pregnant", getEntity().getName().getString()), true);
+            }
         }
     }
 
@@ -142,11 +148,30 @@ public interface MammalProperties extends TFCAnimalProperties
     default void readCommonAnimalData(CompoundTag nbt)
     {
         TFCAnimalProperties.super.readCommonAnimalData(nbt);
-        setPregnantTime(nbt.getLong("pregnant"));
+        setPregnantTime(nbt.getLongOr("pregnant", -1L));
         if (nbt.contains("genes"))
         {
-            setGenes(nbt.getCompound("genes"));
+            setGenes(nbt.getCompound("genes").orElse(null));
         }
+    }
+
+    @Override
+    default void saveCommonAnimalData(ValueOutput output)
+    {
+        TFCAnimalProperties.super.saveCommonAnimalData(output);
+        output.putLong("pregnant", getPregnantTime());
+        if (getGenes() != null)
+        {
+            output.store("genes", CompoundTag.CODEC, getGenes());
+        }
+    }
+
+    @Override
+    default void readCommonAnimalData(ValueInput input)
+    {
+        TFCAnimalProperties.super.readCommonAnimalData(input);
+        setPregnantTime(input.getLongOr("pregnant", -1L));
+        setGenes(input.read("genes", CompoundTag.CODEC).orElse(null));
     }
 
     default int getChildCount()
