@@ -7,7 +7,6 @@
 package net.dries007.tfc.common.entities.aquatic;
 
 import java.util.Optional;
-import com.mojang.serialization.Dynamic;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -37,6 +36,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.pathfinder.AmphibiousNodeEvaluator;
 import net.minecraft.world.level.pathfinder.PathFinder;
@@ -93,23 +94,17 @@ public abstract class AmphibiousAnimal extends WildAnimal implements Temptable
     }
 
     @Override
-    protected Brain.Provider<? extends AmphibiousAnimal> brainProvider()
+    protected Brain<AmphibiousAnimal> makeBrain(Brain.Packed packedBrain)
     {
-        return Brain.provider(AmphibianAi.MEMORY_TYPES, AmphibianAi.SENSOR_TYPES);
+        return AmphibianAi.makeBrain(this, packedBrain);
     }
 
     @Override
-    protected Brain<?> makeBrain(Dynamic<?> dynamic)
+    protected void customServerAiStep(ServerLevel level)
     {
-        return AmphibianAi.makeBrain(brainProvider().makeBrain(dynamic));
-    }
-
-    @Override
-    protected void customServerAiStep()
-    {
-        getBrain().tick((ServerLevel) level(), this);
+        getBrain().tick(level, this);
         AmphibianAi.updateActivity(this);
-        if (!isNoAi() && !isInWaterOrBubble())
+        if (!isNoAi() && !isInWater())
         {
             Optional<Integer> optionalTicks = this.getBrain().getMemory(MemoryModuleType.PLAY_DEAD_TICKS);
             setPlayingDead(optionalTicks.isPresent() && optionalTicks.get() > 0);
@@ -194,15 +189,15 @@ public abstract class AmphibiousAnimal extends WildAnimal implements Temptable
         {
             heal(1f);
             held.shrink(1);
-            return InteractionResult.sidedSuccess(level().isClientSide);
+            return level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
         }
         return super.mobInteract(player, hand);
     }
 
     @Override
-    public boolean doHurtTarget(Entity entity)
+    public boolean doHurtTarget(ServerLevel level, Entity entity)
     {
-        final boolean hurt = super.doHurtTarget(entity);
+        final boolean hurt = super.doHurtTarget(level, entity);
         if (!entity.isAlive())
         {
             getBrain().setMemoryWithExpiry(MemoryModuleType.HUNTED_RECENTLY, true, 1000);
