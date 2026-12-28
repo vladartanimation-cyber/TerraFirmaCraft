@@ -12,6 +12,7 @@ import dev.emi.emi.api.widget.Bounds;
 import dev.emi.emi.api.widget.Widget;
 import dev.emi.emi.api.widget.WidgetHolder;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.common.Tags;
 
@@ -164,7 +165,7 @@ public class EmiSewingRecipe extends AutoLayoutRecipe<SewingRecipe>
 
         private void drawTex(GuiGraphicsExtractor draw, int xp, int yp, int u, int v, int w, int h)
         {
-            draw.blit(SewingTableScreen.TEXTURE, x + xp, y + yp, u, v, w, h);
+            draw.blit(GuiPipeline.TEXTURED, SewingTableScreen.TEXTURE, x + xp, y + yp, u, v, w, h, 256, 256);
         }
 
         private void drawStitch(GuiGraphicsExtractor draw, int xp, int yp)
