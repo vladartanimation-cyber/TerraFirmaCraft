@@ -10,6 +10,7 @@ import java.util.Optional;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.animal.frog.FrogVariants;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.storage.ValueInput;
@@ -157,7 +158,7 @@ public class TFCFrog extends Frog implements Temptable, BrainAnimalBehavior
         final ChunkData data = ChunkData.get(level, pos);
         final float temp = data.getAverageSeaLevelTemp(pos);
 
-        setVariant(level.registryAccess().lookupOrThrow(Registries.FROG_VARIANT).getOrThrow(temp < 0 ? FrogVariants.COLD : temp > 18 ? FrogVariants.WARM : FrogVariants.TEMPERATE));
+        applyImplicitComponent(DataComponents.FROG_VARIANT, level.registryAccess().lookupOrThrow(Registries.FROG_VARIANT).getOrThrow(temp < 0 ? FrogVariants.COLD : temp > 18 ? FrogVariants.WARM : FrogVariants.TEMPERATE));
         setIsMale(random.nextBoolean());
         return spawnData;
     }
