@@ -72,10 +72,10 @@ public class GlowArrow extends AbstractArrow implements IGlow
 
     @Nullable
     @Override
-    public Entity changeDimension(TeleportTransition transition)
+    public Entity teleport(TeleportTransition transition)
     {
         tryRemoveLight();
-        return super.changeDimension(transition);
+        return super.teleport(transition);
     }
 
 
