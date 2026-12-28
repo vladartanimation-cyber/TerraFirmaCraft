@@ -46,7 +46,6 @@ import net.minecraft.world.entity.schedule.Activity;
 
 import net.dries007.tfc.common.entities.ai.SetLookTarget;
 import net.dries007.tfc.common.entities.ai.TFCBrain;
-import net.dries007.tfc.common.entities.ai.livestock.BreedBehavior;
 import net.dries007.tfc.common.entities.ai.prey.AvoidPredatorAndRammersBehavior;
 import net.dries007.tfc.common.entities.ai.prey.PreyAi;
 
@@ -115,7 +114,6 @@ public class TFCArmadilloAi
                 SetEntityLookTargetSometimes.create(EntityType.PLAYER, 6.0F, UniformInt.of(30, 60)),
                 AvoidPredatorAndRammersBehavior.create(true),
                 new FollowTemptation(e -> e.isBaby() ? 1.5F : 1.25F),
-                new BreedBehavior<>(1.0F),
                 BabyFollowAdult.create(UniformInt.of(5, 16), 1.25F),
                 new RandomLookAround(UniformInt.of(150, 250), 30.0F, 0.0F, 0.0F),
                 createIdleMovementBehaviors()
