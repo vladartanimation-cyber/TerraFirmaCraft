@@ -58,7 +58,7 @@ public class MoldLikeAlloyContainer extends ItemStackContainer implements ISlotC
                 final FluidStack drained = mold.drain(1, TFCFluidHandler.FluidAction.SIMULATE);
                 if (!drained.isEmpty())
                 {
-                    final int filled = outputFluidCap.fill(drained, IFluidHandler.FluidAction.EXECUTE);
+                    final int filled = outputFluidCap.fill(drained, TFCFluidHandler.FluidAction.EXECUTE);
                     if (filled == 1)
                     {
                         final FluidHeat fluidHeat = FluidHeat.getOrUnknown(drained);
@@ -66,7 +66,7 @@ public class MoldLikeAlloyContainer extends ItemStackContainer implements ISlotC
                         final float heatCapacityOf1mB = fluidHeat.heatCapacity(1);
 
                         // Execute the prior drain, and adjust temperature
-                        mold.drain(1, IFluidHandler.FluidAction.EXECUTE);
+                        mold.drain(1, TFCFluidHandler.FluidAction.EXECUTE);
                         if (outputHeat != null)
                         {
                             outputHeat.addTemperatureFromSourceWithHeatCapacity(mold.getTemperature(), heatCapacityOf1mB);
