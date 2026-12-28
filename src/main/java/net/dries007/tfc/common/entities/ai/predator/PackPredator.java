@@ -221,7 +221,7 @@ public class PackPredator extends Predator implements Temptable
                     addFamiliarity(0.1f);
                     nextFeedTime = ticks + ICalendar.TICKS_IN_DAY;
                     if (!player.isCreative()) held.shrink(1);
-                    playEatingSound();
+                    playSound(SoundEvents.GENERIC_EAT, getSoundVolume(), getVoicePitch());
                     if (getFamiliarity() > 0.99f)
                     {
                         final boolean wasBaby = isBaby();

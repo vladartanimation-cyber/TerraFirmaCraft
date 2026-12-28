@@ -96,7 +96,7 @@ public class WingedPrey extends Prey implements Pluckable
     }
 
     @Override
-    public boolean causeFallDamage(float amount, float speed, DamageSource src)
+    public boolean causeFallDamage(double fallDistance, float damageModifier, DamageSource damageSource)
     {
         return false;
     }

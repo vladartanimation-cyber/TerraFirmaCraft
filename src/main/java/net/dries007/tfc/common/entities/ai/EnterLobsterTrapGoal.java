@@ -64,7 +64,7 @@ public class EnterLobsterTrapGoal extends MoveToBlockGoal
         if (mob.level() instanceof ServerLevel level)
         {
             return level.getPoiManager()
-                .findClosest(type -> type.is(TFCPoiTypes.BAITED_LOBSTER_TRAP.getKey()), mob.blockPosition(), SEARCH_RANGE, PoiManager.Occupancy.ANY)
+                .findClosest(type -> type.is(TFCPoiTypes.BAITED_LOBSTER_TRAP.unwrapKey().orElseThrow()), mob.blockPosition(), SEARCH_RANGE, PoiManager.Occupancy.ANY)
                 .map(pos -> {
                     blockPos = pos;
                     return true;

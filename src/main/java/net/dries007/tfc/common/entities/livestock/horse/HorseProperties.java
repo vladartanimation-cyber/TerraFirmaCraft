@@ -12,6 +12,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -118,7 +119,7 @@ public interface HorseProperties extends MammalProperties
     @Override
     default SoundEvent eatingSound(ItemStack stack)
     {
-        return getEntity().getEatingSound();
+        return SoundEvents.GENERIC_EAT.value();
     }
 
     @Override

@@ -9,7 +9,8 @@ package net.dries007.tfc.common.entities.livestock.pet;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -27,6 +28,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.animal.feline.CatVariant;
 import net.minecraft.world.entity.animal.feline.CatVariants;
+import net.minecraft.world.entity.animal.feline.CatSoundVariants;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
@@ -68,7 +70,7 @@ public class TFCCat extends TamableMammal
         super.createGenes(tag, male);
         if (male instanceof TFCCat maleCat)
         {
-            final Identifier variant = BuiltInRegistries.CAT_VARIANT.getKey(random.nextBoolean() ? maleCat.getVariant() : getVariant());
+            final Identifier variant = catVariantRegistry().getKey(random.nextBoolean() ? maleCat.getVariant() : getVariant());
             if (variant != null)
                 tag.putString("variant", variant.toString());
         }
@@ -82,7 +84,7 @@ public class TFCCat extends TamableMammal
         {
             final Identifier variant = Identifier.tryParse(EntityHelpers.getStringOrDefault(tag, "variant", CatVariants.BLACK.toString()));
             if (variant != null)
-                BuiltInRegistries.CAT_VARIANT.getHolder(variant).ifPresent(cat::setVariant);
+                catVariantRegistry().get(variant).ifPresent(cat::setVariant);
         }
     }
 
@@ -102,7 +104,7 @@ public class TFCCat extends TamableMammal
 
         if (serverLevel.structureManager().getStructureWithPieceAt(blockPosition(), StructureTags.CATS_SPAWN_AS_BLACK) != null)
         {
-            this.setVariant(BuiltInRegistries.CAT_VARIANT.getHolderOrThrow(CatVariants.ALL_BLACK));
+            this.setVariant(catVariantRegistry().getOrThrow(CatVariants.ALL_BLACK));
             this.setPersistenceRequired();
         }
     }
@@ -118,6 +120,11 @@ public class TFCCat extends TamableMammal
     {
         super.defineSynchedData(builder);
         builder.define(DATA_VARIANT, BuiltInRegistries.CAT_VARIANT.getHolderOrThrow(CatVariants.BLACK));
+    }
+
+    private Registry<CatVariant> catVariantRegistry()
+    {
+        return level().registryAccess().lookupOrThrow(Registries.CAT_VARIANT);
     }
 
     public CatVariant getVariant()
@@ -151,7 +158,7 @@ public class TFCCat extends TamableMammal
     {
         super.readAdditionalSaveData(input);
         Optional.ofNullable(Identifier.tryParse(input.getStringOr("variant", "")))
-            .flatMap(BuiltInRegistries.CAT_VARIANT::getHolder)
+            .flatMap(catVariantRegistry()::get)
             .ifPresent(this::setVariant);
     }
 
@@ -166,7 +173,9 @@ public class TFCCat extends TamableMammal
     {
         if (getOwner() != null && getOwner().equals(player))
         {
-            playSound(SoundEvents.CAT_PURREOW, getSoundVolume(), getVoicePitch());
+            final var soundSet = SoundEvents.CAT_SOUNDS.get(CatSoundVariants.SoundSet.CLASSIC);
+            (isBaby() ? soundSet.babySounds() : soundSet.adultSounds()).purreowSound()
+                .ifPresent(sound -> playSound(sound, getSoundVolume(), getVoicePitch()));
         }
         super.receiveCommand(player, command);
     }
