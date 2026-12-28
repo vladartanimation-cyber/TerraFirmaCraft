@@ -8,6 +8,7 @@ package net.dries007.tfc.common.container;
 
 import java.util.function.Consumer;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -41,10 +42,10 @@ public class ItemStackContainerProvider
         }
         else
         {
-            final int prevSelected = playerInventory.selected;
-            playerInventory.selected = slot;
-            stack = playerInventory.getSelected();
-            playerInventory.selected = prevSelected;
+            final int prevSelected = playerInventory.getSelectedSlot();
+            playerInventory.setSelectedSlot(slot);
+            stack = playerInventory.getSelectedItem();
+            playerInventory.setSelectedSlot(prevSelected);
         }
         return new Info(stack, hand, slot);
     }
@@ -68,10 +69,10 @@ public class ItemStackContainerProvider
         openScreen(player, hand, buffer -> {});
     }
 
-    public void openScreen(ServerPlayer player, InteractionHand hand, Consumer<FriendlyByteBuf> additionalData)
+    public void openScreen(ServerPlayer player, InteractionHand hand, Consumer<RegistryFriendlyByteBuf> additionalData)
     {
         final ItemStack stack = player.getItemInHand(hand);
-        final int encodedSlot = hand == InteractionHand.OFF_HAND ? -1 : player.getInventory().selected;
+        final int encodedSlot = hand == InteractionHand.OFF_HAND ? -1 : player.getInventory().getSelectedSlot();
         final MenuProvider provider = new SimpleMenuProvider((windowId, playerInventory, playerIn) -> factory.create(stack, hand, encodedSlot, playerInventory, windowId), name == null ? stack.getHoverName() : name);
 
         player.openMenu(provider, buffer -> {
