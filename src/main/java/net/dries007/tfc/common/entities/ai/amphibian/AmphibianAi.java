@@ -15,6 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
+import net.minecraft.world.entity.ai.ActivityData;
 import net.minecraft.world.entity.ai.behavior.*;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
@@ -48,81 +49,61 @@ public class AmphibianAi
         MemoryModuleType.BREED_TARGET, MemoryModuleType.IS_PANICKING
     );
 
-    public static Brain<?> makeBrain(Brain<? extends AmphibiousAnimal> brain)
+    public static Brain.Provider<AmphibiousAnimal> provider()
     {
-        initCoreActivity(brain);
-        initIdleActivity(brain);
-        initPlayDeadActivity(brain);
-        initFightActivity(brain);
+        return Brain.provider(MEMORY_TYPES, SENSOR_TYPES, AmphibianAi::createActivities);
+    }
 
+    private static java.util.List<ActivityData<AmphibiousAnimal>> createActivities(AmphibiousAnimal entity)
+    {
+        return ImmutableList.of(
+            ActivityData.create(Activity.CORE, 0, ImmutableList.of(
+                new LookAtTargetSink(45, 90),
+                new MoveToTargetSink(),
+                new CountDownCooldownTicks(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS)
+            )),
+            ActivityData.create(Activity.IDLE, ImmutableList.of(
+                Pair.of(0, SetLookTarget.create(TFCTags.Entities.TURTLE_FRIENDS, 6.0F, UniformInt.of(30, 60))),
+                Pair.of(2, new RunOne<>(ImmutableList.of(
+                    Pair.of(BabyFollowAdult.create(ADULT_FOLLOW_RANGE, AmphibianAi::getChasingSpeedModifier), 1),
+                    Pair.of(new FollowTemptation(AmphibianAi::getSpeedModifier), 1)
+                ))),
+                Pair.of(3, TryFindWater.create(6, 0.15F)),
+                Pair.of(4, new GateBehavior<>(
+                    ImmutableMap.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT),
+                    ImmutableSet.of(),
+                    GateBehavior.OrderPolicy.ORDERED,
+                    GateBehavior.RunningPolicy.TRY_ALL,
+                    ImmutableList.of(
+                        Pair.of(StartAttacking.create(AmphibianAi::getAttackTarget), 2),
+                        Pair.of(RandomStroll.swim(0.5F), 2),
+                        Pair.of(RandomStroll.stroll(0.15F, false), 2),
+                        Pair.of(SetWalkTargetFromLookTarget.create(AmphibianAi::canSetWalkTargetFromLookTarget, AmphibianAi::getSpeedModifier, 3), 3),
+                        Pair.of(new DoNothing(30, 60), 3),
+                        Pair.of(AmphibiousStrollToPoi.create(MemoryModuleType.HOME, AmphibianAi::getSpeedModifier, 5, 100), 3)
+                    )
+                ))
+            )),
+            ActivityData.create(Activity.PLAY_DEAD,
+                ImmutableList.of(Pair.of(0, new AmphibianPlayDeadBehavior())),
+                ImmutableSet.of(Pair.of(MemoryModuleType.PLAY_DEAD_TICKS, MemoryStatus.VALUE_PRESENT)),
+                ImmutableSet.of(MemoryModuleType.PLAY_DEAD_TICKS)),
+            ActivityData.create(Activity.FIGHT, 0, ImmutableList.of(
+                StopAttackingIfTargetInvalid.create(),
+                SetWalkTargetFromAttackTargetIfTargetOutOfReach.create(AmphibianAi::getChasingSpeedModifier),
+                MeleeAttack.create(20),
+                EraseMemoryIf.create(AmphibianAi::isTempted, MemoryModuleType.ATTACK_TARGET)
+            ), MemoryModuleType.ATTACK_TARGET)
+        );
+    }
+
+    public static Brain<AmphibiousAnimal> makeBrain(AmphibiousAnimal entity, Brain.Packed packedBrain)
+    {
+        Brain<AmphibiousAnimal> brain = provider().makeBrain(entity, packedBrain);
         brain.setCoreActivities(ImmutableSet.of(Activity.CORE));
         brain.setDefaultActivity(Activity.IDLE);
         brain.useDefaultActivity();
-
         return brain;
-    }
-
-    /**
-     * These activities are always active. So, expect them to run every tick.
-     */
-    private static void initCoreActivity(Brain<? extends AmphibiousAnimal> brain)
-    {
-        brain.addActivity(Activity.CORE, 0, ImmutableList.of(
-            new LookAtTargetSink(45, 90),
-            new MoveToTargetSink(),
-            new CountDownCooldownTicks(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS)
-        ));
-    }
-
-    /**
-     * These will run whenever we don't have something better to do. Essentially walk and swim randomly, or do nothing.
-     */
-    private static void initIdleActivity(Brain<? extends AmphibiousAnimal> brain)
-    {
-        brain.addActivity(Activity.IDLE, ImmutableList.of(
-            Pair.of(0, SetLookTarget.create(TFCTags.Entities.TURTLE_FRIENDS, 6.0F, UniformInt.of(30, 60))),
-            Pair.of(2, new RunOne<>(ImmutableList.of(
-                Pair.of(BabyFollowAdult.create(ADULT_FOLLOW_RANGE, AmphibianAi::getChasingSpeedModifier), 1),
-                Pair.of(new FollowTemptation(AmphibianAi::getSpeedModifier), 1)
-            ))),
-            Pair.of(3, TryFindWater.create(6, 0.15F)),
-            Pair.of(4, new GateBehavior<>(
-                ImmutableMap.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT),
-                ImmutableSet.of(),
-                GateBehavior.OrderPolicy.ORDERED,
-                GateBehavior.RunningPolicy.TRY_ALL,
-                ImmutableList.of(
-                    Pair.of(StartAttacking.create(AmphibianAi::getAttackTarget), 2),
-                    Pair.of(RandomStroll.swim(0.5F), 2),
-                    Pair.of(RandomStroll.stroll(0.15F, false), 2),
-                    Pair.of(SetWalkTargetFromLookTarget.create(AmphibianAi::canSetWalkTargetFromLookTarget, AmphibianAi::getSpeedModifier, 3), 3),
-                    Pair.of(new DoNothing(30, 60), 3),
-                    Pair.of(AmphibiousStrollToPoi.create(MemoryModuleType.HOME, AmphibianAi::getSpeedModifier, 5, 100), 3)
-                )
-            ))
-        ));
-    }
-
-    /**
-     * A simple task that erases itself when finished.
-     * First, a prioritized list of behaviors. Then a set of conditions, in this case, the memory being present. Then the memory to be erased.
-     */
-    private static void initPlayDeadActivity(Brain<? extends AmphibiousAnimal> brain)
-    {
-        brain.addActivityAndRemoveMemoriesWhenStopped(Activity.PLAY_DEAD,
-            ImmutableList.of(Pair.of(0, new AmphibianPlayDeadBehavior())),
-            ImmutableSet.of(Pair.of(MemoryModuleType.PLAY_DEAD_TICKS, MemoryStatus.VALUE_PRESENT)),
-            ImmutableSet.of(MemoryModuleType.PLAY_DEAD_TICKS));
-    }
-
-    private static void initFightActivity(Brain<? extends AmphibiousAnimal> brain)
-    {
-        brain.addActivityAndRemoveMemoryWhenStopped(Activity.FIGHT, 0, ImmutableList.of(
-            StopAttackingIfTargetInvalid.create(),
-            SetWalkTargetFromAttackTargetIfTargetOutOfReach.create(AmphibianAi::getChasingSpeedModifier),
-            MeleeAttack.create(20),
-            EraseMemoryIf.create(AmphibianAi::isTempted, MemoryModuleType.ATTACK_TARGET)
-        ), MemoryModuleType.ATTACK_TARGET);
     }
 
     public static void updateActivity(AmphibiousAnimal animal)
@@ -159,7 +140,7 @@ public class AmphibianAi
         if (tracker.isPresent())
         {
             BlockPos pos = tracker.get().currentBlockPosition();
-            return EnvironmentHelpers.isWaterAt(level, pos) == entity.isInWaterOrBubble();
+            return EnvironmentHelpers.isWaterAt(level, pos) == entity.isInWater();
         }
         return false;
     }
