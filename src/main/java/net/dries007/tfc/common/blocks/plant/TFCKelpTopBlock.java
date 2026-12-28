@@ -12,8 +12,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.GrowingPlantBodyBlock;
@@ -90,20 +91,20 @@ public abstract class TFCKelpTopBlock extends TopPlantBlock implements IFluidLog
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
     {
         VoxelShape voxelshape = super.getShape(state, level, pos, context);
-        Vec3 vector3d = state.getOffset(level, pos);
+        Vec3 vector3d = state.getOffset(pos);
         return voxelshape.move(vector3d.x, vector3d.y, vector3d.z);
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos)
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random)
     {
         if (facing == growthDirection.getOpposite() && !state.canSurvive(level, currentPos))
         {
-            level.scheduleTick(currentPos, this, 1);
+            ticks.scheduleTick(currentPos, this, 1);
         }
         if (facing != growthDirection || !Helpers.isBlock(facingState, this) && !Helpers.isBlock(facingState, getBodyBlock()))
         {
-            FluidHelpers.tickFluid(level, currentPos, state);
+            FluidHelpers.tickFluid(ticks, level, currentPos, state);
             return state;
         }
         else// this is where it converts the top block to a body block when it gets placed on top of another top block
