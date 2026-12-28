@@ -8,7 +8,8 @@ package net.dries007.tfc.common.entities.prey;
 
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -37,7 +38,6 @@ import net.dries007.tfc.util.Helpers;
 public class WildAnimal extends AgeableMob implements GenderedRenderAnimal
 {
     public static final EntityDataAccessor<Boolean> DATA_IS_MALE = SynchedEntityData.defineId(WildAnimal.class, EntityDataSerializers.BOOLEAN);
-    public static final EntityDataAccessor<Boolean> DATA_IS_BABY = SynchedEntityData.defineId(WildAnimal.class, EntityDataSerializers.BOOLEAN);
 
     protected final Supplier<SoundEvent> ambient;
     protected final Supplier<SoundEvent> death;
@@ -85,17 +85,6 @@ public class WildAnimal extends AgeableMob implements GenderedRenderAnimal
     {
         super.defineSynchedData(builder);
         builder.define(DATA_IS_MALE, true);
-        builder.define(DATA_IS_BABY, false);
-    }
-
-    @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> key)
-    {
-        super.onSyncedDataUpdated(key);
-        if (DATA_IS_BABY.equals(key))
-        {
-            refreshDimensions();
-        }
     }
 
     public boolean isMale()
@@ -108,30 +97,6 @@ public class WildAnimal extends AgeableMob implements GenderedRenderAnimal
         entityData.set(DATA_IS_MALE, male);
     }
 
-    @Override
-    public boolean isBaby()
-    {
-        return entityData.get(DATA_IS_BABY);
-    }
-
-    @Override
-    public void setBaby(boolean baby)
-    {
-        entityData.set(DATA_IS_BABY, baby);
-    }
-
-    @Override
-    public void setAge(int age)
-    {
-        super.setAge(0); // no-op vanilla aging
-    }
-
-    @Override
-    public int getAge()
-    {
-        return isBaby() ? -24000 : 0;
-    }
-
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnType, @Nullable SpawnGroupData spawnData)
@@ -142,26 +107,24 @@ public class WildAnimal extends AgeableMob implements GenderedRenderAnimal
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag)
+    protected void addAdditionalSaveData(ValueOutput output)
     {
-        super.addAdditionalSaveData(tag);
-        tag.putBoolean("male", isMale());
-        tag.putBoolean("baby", isBaby());
+        super.addAdditionalSaveData(output);
+        output.putBoolean("male", isMale());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag)
+    protected void readAdditionalSaveData(ValueInput input)
     {
-        super.readAdditionalSaveData(tag);
-        setIsMale(tag.getBoolean("male"));
-        setBaby(tag.getBoolean("baby"));
+        super.readAdditionalSaveData(input);
+        setIsMale(input.getBooleanOr("male", true));
     }
 
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob mob)
     {
-        return (AgeableMob) getType().create(level);
+        return getType().create(level, EntitySpawnReason.BREEDING);
     }
 
     @Override
