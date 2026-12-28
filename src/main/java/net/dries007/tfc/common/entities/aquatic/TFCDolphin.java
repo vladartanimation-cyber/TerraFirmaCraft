@@ -17,7 +17,7 @@ import net.minecraft.world.entity.animal.dolphin.Dolphin;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.FluidTags;
+import net.minecraft.tags.FluidTags;
 
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.entities.ai.GetHookedGoal;
