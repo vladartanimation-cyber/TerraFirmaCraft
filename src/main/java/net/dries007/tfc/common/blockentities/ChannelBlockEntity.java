@@ -9,8 +9,8 @@ package net.dries007.tfc.common.blockentities;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
 import org.apache.commons.lang3.tuple.Pair;
@@ -204,29 +204,29 @@ public class ChannelBlockEntity extends TFCBlockEntity
     private static final byte NO_FLOW_BYTE = 99;
 
     @Override
-    public void loadAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        numFlows = nbt.getByte("numFlowsOut");
-        isConnectedToAnotherChannel = nbt.getBoolean("useLongRenderBox");
-        byte flowSourceByte = nbt.getByte("flowSource");
-        byte flowSourceDistance = nbt.contains("flowSourceDistance") ? nbt.getByte("flowSourceDistance") : 1;
+        numFlows = input.getByteOr("numFlowsOut", (byte) 0);
+        isConnectedToAnotherChannel = input.getBooleanOr("useLongRenderBox", false);
+        byte flowSourceByte = input.getByteOr("flowSource", NO_FLOW_BYTE);
+        byte flowSourceDistance = input.getByteOr("flowSourceDistance", (byte) 1);
 
         flowSource = flowSourceByte != NO_FLOW_BYTE
             ? Optional.of(Pair.of(Helpers.DIRECTIONS[flowSourceByte], flowSourceDistance))
             : Optional.empty();
 
-        fluid = Identifier.parse(nbt.getString("texture"));
-        super.loadAdditional(nbt, provider);
+        fluid = Identifier.parse(input.getStringOr("texture", "minecraft:empty"));
+        super.loadAdditional(input);
     }
 
     @Override
-    public void saveAdditional(CompoundTag nbt, HolderLookup.Provider provider)
+    protected void saveAdditional(ValueOutput output)
     {
-        nbt.putByte("numFlowsOut", (byte) numFlows);
-        nbt.putBoolean("useLongRenderBox", isConnectedToAnotherChannel);
-        nbt.putByte("flowSource", flowSource.map(directionBytePair -> (byte) directionBytePair.getLeft().ordinal()).orElse(NO_FLOW_BYTE));
-        nbt.putByte("flowSourceDistance", flowSource.isPresent() ? flowSource.get().getRight() : 1);
-        nbt.putString("texture", fluid.toString());
-        super.saveAdditional(nbt, provider);
+        output.putByte("numFlowsOut", (byte) numFlows);
+        output.putBoolean("useLongRenderBox", isConnectedToAnotherChannel);
+        output.putByte("flowSource", flowSource.map(directionBytePair -> (byte) directionBytePair.getLeft().ordinal()).orElse(NO_FLOW_BYTE));
+        output.putByte("flowSourceDistance", flowSource.map(Pair::getRight).orElse((byte) 1));
+        output.putString("texture", fluid.toString());
+        super.saveAdditional(output);
     }
 }

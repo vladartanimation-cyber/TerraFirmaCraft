@@ -145,7 +145,7 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
 
         // The fluid type of the alloy is not the same as the target fluid type
         if (shouldBeFluid.isPresent()
-            && (alloy.getResult().getFluidType() != shouldBeFluid.get().getFluidType()))
+            && (alloy.getResult().getFluid() != shouldBeFluid.get()))
         {
             return Optional.empty();
         }
@@ -334,13 +334,13 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
                 Helpers.giveItemToPlayer(player, extracted);
 
                 markForSync();
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
             else if (shouldInsert)
             {
                 inventory.insertItem(MOLD_SLOT, heldItem.split(1), false);
                 markForSync();
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
         }
         else
@@ -351,7 +351,7 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
                 Helpers.giveItemToPlayer(player, inventory.extractItem(OUTPUT_SLOT, 1, false));
 
                 markForSync();
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
         }
 
@@ -423,7 +423,7 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
     {
         super.setAndUpdateSlots(slot);
         requestModelDataUpdate();
-        if (level != null && level.isClientSide)
+        if (level != null && level.isClientSide())
         {
             // Need to make sure that this gets called at least on the client
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_IMMEDIATE);
@@ -463,7 +463,7 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
         @Override
         public void deserialize(ValueInput input)
         {
-            inventory.deserialize(input.child("inventory"));
+            inventory.deserialize(input.childOrEmpty("inventory"));
         }
 
         private Optional<TFCFluidHandlerItem> getMoldFluidHandler()
