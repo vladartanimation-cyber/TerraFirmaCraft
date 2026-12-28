@@ -57,7 +57,7 @@ public class TFCPufferfish extends Pufferfish implements AquaticMob
     @Override
     public boolean canSpawnIn(Fluid fluid)
     {
-        return fluid.isSame(TFCFluids.SALT_WATER.getSource());
+        return fluid == TFCFluids.SALT_WATER.getSource();
     }
 
     @Override
