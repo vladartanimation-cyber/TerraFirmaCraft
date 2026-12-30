@@ -27,7 +27,7 @@ public class PackLeaderSensor extends Sensor<PackPredator>
     @Override
     public Set<MemoryModuleType<?>> requires()
     {
-        return ImmutableSet.of(MemoryModuleType.NEAREST_VISIBLE_ADULT, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES);
+        return ImmutableSet.of(TFCBrain.ALPHA.get());
     }
 
     @Override
