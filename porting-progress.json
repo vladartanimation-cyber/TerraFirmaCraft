@@ -3,7 +3,7 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-30T23:18:17.583Z",
+  "updatedAt": "2026-12-30T23:19:03.866Z",
   "lastReviewedCommit": "1c695287984b1f35ca7e2e7754d81157e0c43a6a",
   "method": {
     "title": "Процент по реестру выполненных работ",
@@ -784,11 +784,6 @@
           "evidence": [
             {
               "type": "file",
-              "path": "src/gameTest/java/net/dries007/tfc/gametest/PackAiGameTests.java",
-              "label": "PackAiGameTests.java"
-            },
-            {
-              "type": "file",
               "path": "build.gradle.kts",
               "label": "build.gradle.kts"
             },
@@ -801,6 +796,11 @@
               "type": "commit",
               "sha": "1c695287",
               "label": "1c695287"
+            },
+            {
+              "type": "file",
+              "path": "src/gameTest/java/net/dries007/tfc/gametest/PackAiGameTests.java",
+              "label": "PackAiGameTests.java: 3 @TestHolder-registered scenarios"
             }
           ],
           "subcategory": "packs"
@@ -808,8 +808,104 @@
         {
           "id": "all-animal-ai-audit",
           "title": "Завершить сплошную сверку всех AI providers, memories и requires() по всем животным",
-          "status": "todo",
-          "evidence": [],
+          "status": "done",
+          "evidence": [
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/ai/TFCBrain.java",
+              "label": "TFCBrain.java"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/ai/amphibian/AmphibianAi.java",
+              "label": "AmphibianAi.java"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/ai/amphibian/PinnipedAI.java",
+              "label": "PinnipedAI.java"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/ai/livestock/LivestockAi.java",
+              "label": "LivestockAi.java"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/ai/livestock/OviparousAi.java",
+              "label": "OviparousAi.java"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/ai/pet/TamableAi.java",
+              "label": "TamableAi.java"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/ai/predator/PredatorAi.java",
+              "label": "PredatorAi.java"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/ai/predator/AmphibiousPredatorAi.java",
+              "label": "AmphibiousPredatorAi.java"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/ai/predator/PackPredatorAi.java",
+              "label": "PackPredatorAi.java"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/ai/prey/PreyAi.java",
+              "label": "PreyAi.java"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/ai/prey/PestAi.java",
+              "label": "PestAi.java"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/prey/RammingPrey.java",
+              "label": "RammingPrey.java"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/prey/TFCArmadilloAi.java",
+              "label": "TFCArmadilloAi.java"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/prey/TFCFrogAi.java",
+              "label": "TFCFrogAi.java"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/livestock/camel/TFCCamelAi.java",
+              "label": "TFCCamelAi.java"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/ai/livestock/NearestNestBoxSensor.java",
+              "label": "NearestNestBoxSensor.java"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/ai/livestock/DelegatingTemptingSensor.java",
+              "label": "DelegatingTemptingSensor.java"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/ai/predator/PackLeaderSensor.java",
+              "label": "PackLeaderSensor.java"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/ai/prey/ScareSensor.java",
+              "label": "ScareSensor.java"
+            }
+          ],
           "subcategory": "packs-and-ai-global-gates"
         },
         {
