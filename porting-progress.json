@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-30T21:19:58.967Z",
-  "lastReviewedCommit": "91aacc1c9643c8da0341e0aec7fd321ff2dd628b",
+  "updatedAt": "2026-12-30T21:21:13.783Z",
+  "lastReviewedCommit": "9ef4b4830322ce49d9c449e5b95f63a9a004b301",
   "method": {
     "title": "Процент по реестру выполненных работ",
     "description": "Процент категории = число внесённых в код контрольных задач / число задач, внесённых в реестр этой категории. Все задачи пока имеют равный вес.",
@@ -578,6 +578,18 @@
               "type": "commit",
               "sha": "91aacc1c",
               "label": "91aacc1c"
+            }
+          ]
+        },
+        {
+          "id": "pack-member-attack-eligibility-tests",
+          "title": "Добавлены JUnit-тесты, подтверждающие приоритет собственной пассивности члена стаи над целью альфы",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "9ef4b483",
+              "label": "9ef4b483"
             }
           ]
         },
