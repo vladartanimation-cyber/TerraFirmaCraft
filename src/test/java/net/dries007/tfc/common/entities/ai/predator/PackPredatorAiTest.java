@@ -16,72 +16,72 @@ class PackPredatorAiTest
     @Test
     void activeAdultMayInheritAlphaTarget()
     {
-        assertTrue(PackPredatorAi.canAcquireAttackTarget(false, false, false, false));
+        assertTrue(PackPredatorRules.canAcquireAttackTarget(false, false, false, false));
     }
 
     @Test
     void babiesNeverInheritAlphaTarget()
     {
-        assertFalse(PackPredatorAi.canAcquireAttackTarget(true, false, false, false));
+        assertFalse(PackPredatorRules.canAcquireAttackTarget(true, false, false, false));
     }
 
     @Test
     void ownPacificationTakesPrecedenceOverAlpha()
     {
-        assertFalse(PackPredatorAi.canAcquireAttackTarget(false, true, false, false));
+        assertFalse(PackPredatorRules.canAcquireAttackTarget(false, true, false, false));
     }
 
     @Test
     void ownHuntedRecentlyMemoryTakesPrecedenceOverAlpha()
     {
-        assertFalse(PackPredatorAi.canAcquireAttackTarget(false, false, true, false));
+        assertFalse(PackPredatorRules.canAcquireAttackTarget(false, false, true, false));
     }
 
     @Test
     void passiveAlphaCannotKeepFollowersInCombat()
     {
-        assertFalse(PackPredatorAi.canAcquireAttackTarget(false, false, false, true));
+        assertFalse(PackPredatorRules.canAcquireAttackTarget(false, false, false, true));
     }
 
     @Test
     void sameSpeciesCannotBecomePackRetaliationTarget()
     {
-        assertFalse(PackPredatorAi.canRetaliateAgainst(true, true));
+        assertFalse(PackPredatorRules.canRetaliateAgainst(true, true));
     }
 
     @Test
     void nonAttackableTargetCannotBecomePackRetaliationTarget()
     {
-        assertFalse(PackPredatorAi.canRetaliateAgainst(false, false));
+        assertFalse(PackPredatorRules.canRetaliateAgainst(false, false));
     }
 
     @Test
     void otherAttackableSpeciesCanBecomePackRetaliationTarget()
     {
-        assertTrue(PackPredatorAi.canRetaliateAgainst(false, true));
+        assertTrue(PackPredatorRules.canRetaliateAgainst(false, true));
     }
 
     @Test
     void alphaHuntedRecentlyBlocksFollowerTargetAcquisition()
     {
-        assertFalse(PackPredatorAi.canAcquireAttackTarget(false, false, false, true));
+        assertFalse(PackPredatorRules.canAcquireAttackTarget(false, false, false, true));
     }
 
     @Test
     void environmentalDamageWakesSleepingPack()
     {
-        assertTrue(PackPredatorAi.shouldWakePackWithoutValidLivingAttacker(true, true, false));
+        assertTrue(PackPredatorRules.shouldWakePackWithoutValidLivingAttacker(true, true, false));
     }
 
     @Test
     void invalidLivingAttackerDoesNotTriggerSleepingPackAlert()
     {
-        assertFalse(PackPredatorAi.shouldWakePackWithoutValidLivingAttacker(true, true, true));
+        assertFalse(PackPredatorRules.shouldWakePackWithoutValidLivingAttacker(true, true, true));
     }
 
     @Test
     void rejectedDamageDoesNotTriggerSleepingPackAlert()
     {
-        assertFalse(PackPredatorAi.shouldWakePackWithoutValidLivingAttacker(false, true, false));
+        assertFalse(PackPredatorRules.shouldWakePackWithoutValidLivingAttacker(false, true, false));
     }
 }

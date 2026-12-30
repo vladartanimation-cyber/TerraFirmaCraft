@@ -8,7 +8,6 @@ package net.dries007.tfc.common.entities.ai.predator;
 
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
 import com.google.common.collect.ImmutableSet;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -58,12 +57,6 @@ public class PackLeaderSensor extends Sensor<PackPredator>
      * Selects one leader deterministically. All members that see the same adults
      * choose the same alpha, including when respect values are tied.
      */
-    static boolean outranks(int candidateRespect, UUID candidateId, int currentRespect, UUID currentId)
-    {
-        return candidateRespect > currentRespect
-            || (candidateRespect == currentRespect && candidateId.compareTo(currentId) < 0);
-    }
-
     public static PackPredator findAlpha(PackPredator mob, Iterable<? extends LivingEntity> nearby)
     {
         PackPredator alpha = mob.isBaby() ? null : mob;
@@ -76,7 +69,7 @@ public class PackLeaderSensor extends Sensor<PackPredator>
                 && candidate.level() == mob.level()
                 && candidate.getType().equals(mob.getType()))
             {
-                if (alpha == null || outranks(candidate.getRespect(), candidate.getUUID(), alpha.getRespect(), alpha.getUUID()))
+                if (alpha == null || PackPredatorRules.outranks(candidate.getRespect(), candidate.getUUID(), alpha.getRespect(), alpha.getUUID()))
                 {
                     alpha = candidate;
                 }

@@ -20,26 +20,26 @@ class PackLeaderSensorTest
     @Test
     void higherRespectAlwaysWins()
     {
-        assertTrue(PackLeaderSensor.outranks(8, HIGHER_ID, 7, LOWER_ID));
-        assertFalse(PackLeaderSensor.outranks(7, LOWER_ID, 8, HIGHER_ID));
+        assertTrue(PackPredatorRules.outranks(8, HIGHER_ID, 7, LOWER_ID));
+        assertFalse(PackPredatorRules.outranks(7, LOWER_ID, 8, HIGHER_ID));
     }
 
     @Test
     void equalRespectUsesStableUuidTieBreak()
     {
-        assertTrue(PackLeaderSensor.outranks(5, LOWER_ID, 5, HIGHER_ID));
-        assertFalse(PackLeaderSensor.outranks(5, HIGHER_ID, 5, LOWER_ID));
+        assertTrue(PackPredatorRules.outranks(5, LOWER_ID, 5, HIGHER_ID));
+        assertFalse(PackPredatorRules.outranks(5, HIGHER_ID, 5, LOWER_ID));
     }
 
     @Test
     void equalPriorityDoesNotReplaceCurrentLeader()
     {
-        assertFalse(PackLeaderSensor.outranks(5, LOWER_ID, 5, LOWER_ID));
+        assertFalse(PackPredatorRules.outranks(5, LOWER_ID, 5, LOWER_ID));
     }
 
     @Test
     void respectOutranksUuid()
     {
-        assertTrue(PackLeaderSensor.outranks(6, HIGHER_ID, 5, LOWER_ID));
+        assertTrue(PackPredatorRules.outranks(6, HIGHER_ID, 5, LOWER_ID));
     }
 }
