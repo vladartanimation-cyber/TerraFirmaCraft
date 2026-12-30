@@ -52,6 +52,7 @@ public class RammingPrey extends WildAnimal
         MemoryModuleType.WALK_TARGET,
         MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE,
         MemoryModuleType.PATH,
+        MemoryModuleType.AVOID_TARGET,
         MemoryModuleType.NEAREST_VISIBLE_ADULT,
         MemoryModuleType.RAM_COOLDOWN_TICKS,
         MemoryModuleType.RAM_TARGET,
