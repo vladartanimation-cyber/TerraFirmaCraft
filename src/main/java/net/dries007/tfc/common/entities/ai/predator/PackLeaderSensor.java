@@ -34,9 +34,24 @@ public class PackLeaderSensor extends Sensor<PackPredator>
     @Override
     protected void doTick(ServerLevel level, PackPredator predator)
     {
-        final AABB aabb = predator.getBoundingBox().inflate(32.0D, 32.0D, 32.0D);
-        final List<LivingEntity> list = level.getEntitiesOfClass(LivingEntity.class, aabb, entity -> entity.isAlive() && !entity.equals(predator) && entity.getType().equals(predator.getType()));
-        predator.getBrain().setMemory(TFCBrain.ALPHA.get(), findAlpha(predator, list));
+        predator.getBrain().setMemory(TFCBrain.ALPHA.get(), findAlpha(predator));
+    }
+
+    /**
+     * Performs a live lookup so leader recovery does not depend on a possibly
+     * uninitialized or stale NEAREST_LIVING_ENTITIES memory after entity reload.
+     */
+    public static PackPredator findAlpha(PackPredator mob)
+    {
+        final AABB aabb = mob.getBoundingBox().inflate(32.0D, 32.0D, 32.0D);
+        final List<LivingEntity> nearby = mob.level().getEntitiesOfClass(
+            LivingEntity.class,
+            aabb,
+            entity -> entity.isAlive()
+                && entity != mob
+                && entity.getType().equals(mob.getType())
+        );
+        return findAlpha(mob, nearby);
     }
 
     /**

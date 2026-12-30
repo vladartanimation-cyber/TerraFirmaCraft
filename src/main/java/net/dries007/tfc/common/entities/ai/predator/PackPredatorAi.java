@@ -231,10 +231,9 @@ public class PackPredatorAi
             }
         }
 
-        // ALPHA is transient and is absent after an entity reload. The same
-        // recovery path also handles a remembered leader that died or became invalid.
-        final var nearby = brain.getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES).orElse(ImmutableList.of());
-        final PackPredator replacement = PackLeaderSensor.findAlpha(mob, nearby);
+        // ALPHA is transient and is absent after an entity reload. Re-elect
+        // from the live world state rather than relying on another sensor's cache.
+        final PackPredator replacement = PackLeaderSensor.findAlpha(mob);
         brain.setMemory(TFCBrain.ALPHA.get(), replacement);
         return replacement;
     }
