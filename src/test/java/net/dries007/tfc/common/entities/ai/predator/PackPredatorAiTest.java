@@ -42,4 +42,22 @@ class PackPredatorAiTest
     {
         assertFalse(PackPredatorAi.canAcquireAttackTarget(false, false, false, true));
     }
+
+    @Test
+    void sameSpeciesCannotBecomePackRetaliationTarget()
+    {
+        assertFalse(PackPredatorAi.canRetaliateAgainst(true, true));
+    }
+
+    @Test
+    void nonAttackableTargetCannotBecomePackRetaliationTarget()
+    {
+        assertFalse(PackPredatorAi.canRetaliateAgainst(false, false));
+    }
+
+    @Test
+    void otherAttackableSpeciesCanBecomePackRetaliationTarget()
+    {
+        assertTrue(PackPredatorAi.canRetaliateAgainst(false, true));
+    }
 }

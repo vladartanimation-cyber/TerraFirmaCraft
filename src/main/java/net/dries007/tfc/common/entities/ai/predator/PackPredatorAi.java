@@ -143,6 +143,11 @@ public class PackPredatorAi
         return !baby && !pacified && !huntedRecently && !alphaPacified;
     }
 
+    static boolean canRetaliateAgainst(boolean sameEntityType, boolean targetIsAttackable)
+    {
+        return !sameEntityType && targetIsAttackable;
+    }
+
     public static <T> Optional<T> getMemoryFromAlpha(Predator predator, MemoryModuleType<T> memory)
     {
         return getAlpha(predator).getBrain().getMemory(memory);
@@ -174,7 +179,7 @@ public class PackPredatorAi
                 // A pack alert may wake young members, but must not make them fight.
                 otherPredator.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
             }
-            else if (target == null || otherPredator.canAttack(target))
+            else if (target == null || canRetaliateAgainst(target.getType() == otherPredator.getType(), otherPredator.canAttack(target)))
             {
                 if (target != null)
                 {

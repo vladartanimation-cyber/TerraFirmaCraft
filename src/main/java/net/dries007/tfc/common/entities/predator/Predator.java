@@ -138,9 +138,16 @@ public class Predator extends WildAnimal
             // Babies are pacified by design; clear any target previously propagated by pack AI.
             brain.eraseMemory(MemoryModuleType.ATTACK_TARGET);
         }
-        else if (!level().isClientSide() && hurt && source.getEntity() instanceof LivingEntity livingEntity && isAlive() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(livingEntity) && canAttack(livingEntity))
+        else if (!level().isClientSide()
+            && hurt
+            && source.getEntity() instanceof LivingEntity livingEntity
+            && isAlive()
+            && livingEntity.getType() != getType()
+            && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(livingEntity)
+            && canAttack(livingEntity))
         {
             // Use the owning attacker for projectiles as well as direct melee hits.
+            // Never retaliate against the same entity type or an otherwise allied target.
             brain.setMemory(MemoryModuleType.ATTACK_TARGET, livingEntity);
         }
         if (!level().isClientSide() && hurt && isAlive())
