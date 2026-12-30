@@ -174,7 +174,10 @@ public class PackPredator extends Predator implements Temptable
         {
             PackPredatorAi.alertOthers(this, livingEntity);
         }
-        else if (hurt && wasSleeping)
+        else if (PackPredatorAi.shouldWakePackWithoutValidLivingAttacker(
+            hurt,
+            wasSleeping,
+            source.getEntity() instanceof LivingEntity))
         {
             PackPredatorAi.alertOthers(this, null);
         }

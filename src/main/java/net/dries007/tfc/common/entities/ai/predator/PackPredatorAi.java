@@ -157,6 +157,11 @@ public class PackPredatorAi
         return !sameEntityType && targetIsAttackable;
     }
 
+    static boolean shouldWakePackWithoutValidLivingAttacker(boolean hurt, boolean wasSleeping, boolean hasLivingAttacker)
+    {
+        return hurt && wasSleeping && !hasLivingAttacker;
+    }
+
     public static <T> Optional<T> getMemoryFromAlpha(Predator predator, MemoryModuleType<T> memory)
     {
         return getAlpha(predator).getBrain().getMemory(memory);

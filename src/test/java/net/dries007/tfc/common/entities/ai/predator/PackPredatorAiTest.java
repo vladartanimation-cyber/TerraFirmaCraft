@@ -66,4 +66,22 @@ class PackPredatorAiTest
     {
         assertFalse(PackPredatorAi.canAcquireAttackTarget(false, false, false, true));
     }
+
+    @Test
+    void environmentalDamageWakesSleepingPack()
+    {
+        assertTrue(PackPredatorAi.shouldWakePackWithoutValidLivingAttacker(true, true, false));
+    }
+
+    @Test
+    void invalidLivingAttackerDoesNotTriggerSleepingPackAlert()
+    {
+        assertFalse(PackPredatorAi.shouldWakePackWithoutValidLivingAttacker(true, true, true));
+    }
+
+    @Test
+    void rejectedDamageDoesNotTriggerSleepingPackAlert()
+    {
+        assertFalse(PackPredatorAi.shouldWakePackWithoutValidLivingAttacker(false, true, false));
+    }
 }
