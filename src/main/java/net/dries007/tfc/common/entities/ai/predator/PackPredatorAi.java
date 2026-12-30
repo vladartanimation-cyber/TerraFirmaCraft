@@ -125,6 +125,11 @@ public class PackPredatorAi
 
     public static Optional<? extends LivingEntity> getAttackTarget(Predator predator)
     {
+        // Young pack members follow the alpha, but must not inherit its attack target.
+        if (predator.isBaby())
+        {
+            return Optional.empty();
+        }
         return isAlpha(predator) ? PredatorAi.getAttackTarget(predator) : getMemoryFromAlpha(predator, MemoryModuleType.ATTACK_TARGET);
     }
 
@@ -149,13 +154,21 @@ public class PackPredatorAi
             list.forEach(entity -> {
                 if (entity instanceof PackPredator otherPredator && otherPredator.getType() == predator.getType())
                 {
-                    if (target != null)
+                    if (otherPredator.isBaby())
                     {
-                        otherPredator.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, target);
+                        // A pack alert may wake young members, but must not make them fight.
+                        otherPredator.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
                     }
-                    otherPredator.getBrain().eraseMemory(MemoryModuleType.HUNTED_RECENTLY);
-                    otherPredator.getBrain().eraseMemory(MemoryModuleType.PACIFIED);
-                    otherPredator.getBrain().setActiveActivityIfPossible(Activity.FIGHT);
+                    else
+                    {
+                        if (target != null)
+                        {
+                            otherPredator.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, target);
+                        }
+                        otherPredator.getBrain().eraseMemory(MemoryModuleType.HUNTED_RECENTLY);
+                        otherPredator.getBrain().eraseMemory(MemoryModuleType.PACIFIED);
+                        otherPredator.getBrain().setActiveActivityIfPossible(Activity.FIGHT);
+                    }
                     otherPredator.setSleeping(false);
                 }
             });

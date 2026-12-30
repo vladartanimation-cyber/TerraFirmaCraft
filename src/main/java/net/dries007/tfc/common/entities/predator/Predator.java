@@ -133,7 +133,12 @@ public class Predator extends WildAnimal
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount)
     {
         boolean hurt = super.hurtServer(level, source, amount);
-        if (!level().isClientSide() && source.getDirectEntity() instanceof LivingEntity livingEntity && isAlive() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(livingEntity))
+        if (isBaby())
+        {
+            // Babies are pacified by design; clear any target previously propagated by pack AI.
+            brain.eraseMemory(MemoryModuleType.ATTACK_TARGET);
+        }
+        else if (!level().isClientSide() && source.getDirectEntity() instanceof LivingEntity livingEntity && isAlive() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(livingEntity))
         {
             brain.setMemory(MemoryModuleType.ATTACK_TARGET, livingEntity);
         }
