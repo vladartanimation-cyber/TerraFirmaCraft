@@ -189,8 +189,22 @@ public final class PredatorBehaviors
                 return followingOldLeader;
             }
 
-            alpha.getBrain().getMemory(MemoryModuleType.HOME).ifPresent(home::set);
-            walk.set(new WalkTarget(new EntityTracker(alpha, false), 1.1f, 6));
+            alpha.getBrain().getMemory(MemoryModuleType.HOME).ifPresent(alphaHome -> {
+                if (!instance.tryGet(home).map(alphaHome::equals).orElse(false))
+                {
+                    home.set(alphaHome);
+                }
+            });
+            final boolean alreadyFollowingAlpha = instance.tryGet(walk).map(current -> {
+                return current.getTarget() instanceof EntityTracker tracker
+                    && tracker.getEntity() == alpha
+                    && Float.compare(current.getSpeedModifier(), 1.1f) == 0
+                    && current.getCloseEnoughDist() == 6;
+            }).orElse(false);
+            if (!alreadyFollowingAlpha)
+            {
+                walk.set(new WalkTarget(new EntityTracker(alpha, false), 1.1f, 6));
+            }
             return true;
         }));
     }
