@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-30T23:08:38.995Z",
-  "lastReviewedCommit": "676649de99c46d90a012d68334597b4e1a1a7e27",
+  "updatedAt": "2026-12-30T23:18:17.583Z",
+  "lastReviewedCommit": "1c695287984b1f35ca7e2e7754d81157e0c43a6a",
   "method": {
     "title": "Процент по реестру выполненных работ",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи в соответствующем направлении. Знаменатель расширяется, когда аудит выявляет новые задачи. 100% означает, что весь текущий перечень закрыт; процент не является гарантией от будущих регрессий.",
@@ -779,7 +779,7 @@
         },
         {
           "id": "pack-ai-game-tests",
-          "title": "Успешно выполнить in-game GameTests стай в NeoForge GameTestServer: выбор/смена альфы, тревога взрослых и детёнышей, межвидовая изоляция и наследование целей",
+          "title": "Успешно выполнить зарегистрированные NeoForge GameTests стай в GameTestServer: выбор/смена альфы, тревога взрослых и детёнышей, межвидовая изоляция и наследование целей",
           "status": "todo",
           "evidence": [
             {
@@ -796,6 +796,11 @@
               "type": "file",
               "path": ".github/workflows/build-port.yml",
               "label": "build-port.yml"
+            },
+            {
+              "type": "commit",
+              "sha": "1c695287",
+              "label": "1c695287"
             }
           ],
           "subcategory": "packs"
