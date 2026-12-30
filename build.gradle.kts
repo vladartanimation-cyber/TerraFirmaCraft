@@ -82,10 +82,15 @@ sourceSets {
         }
     }
     create("data")
+    create("gameTest") {
+        compileClasspath += sourceSets.main.get().output
+        runtimeClasspath += sourceSets.main.get().output
+    }
 }
 
 neoForge {
     addModdingDependenciesTo(sourceSets["data"])
+    addModdingDependenciesTo(sourceSets["gameTest"])
     validateAccessTransformers = true
 
     runs {
@@ -108,12 +113,22 @@ neoForge {
             sourceSet = sourceSets["data"]
             programArguments.addAll("--all", "--mod", modId, "--output", file(modDataOutput).absolutePath, "--existing",  file("src/main/resources").absolutePath)
         }
+
+        register("gameTestServer") {
+            type = "gameTestServer"
+            gameDirectory = file("run/gameTestServer")
+            systemProperty("neoforge.enabledGameTestNamespaces", "tfc_gametests")
+        }
     }
 
     mods {
         create(modId) {
             sourceSet(sourceSets.main.get())
             sourceSet(sourceSets["data"])
+        }
+
+        create("tfc_gametests") {
+            sourceSet(sourceSets["gameTest"])
         }
     }
 
@@ -160,6 +175,10 @@ dependencies {
     testImplementation(sourceSets["data"].output)
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.3")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.10.3")
+
+    // In-game tests are kept in a separate mod source set and are never packaged in the TFC JAR.
+    add("gameTestImplementation", sourceSets.main.get().output)
+    add("gameTestImplementation", "net.neoforged:testframework:$neoForgeVersion")
 }
 
 // Automatically apply a license header when running checkLicense / updateLicense
@@ -235,6 +254,10 @@ tasks {
         manifest {
             attributes["Implementation-Version"] = project.version
         }
+    }
+
+    named("check") {
+        dependsOn("compileGameTestJava")
     }
 
     named("neoForgeIdeSync") {

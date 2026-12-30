@@ -49,6 +49,11 @@ jobs:
         env:
           VERSION: 0.0.0-port1
 
+      - name: Run TerraFirmaCraft pack AI GameTests
+        run: ./gradlew runGameTestServer --no-daemon
+        env:
+          VERSION: 0.0.0-port1
+
       - name: Upload JARs
         if: success()
         uses: actions/upload-artifact@v4

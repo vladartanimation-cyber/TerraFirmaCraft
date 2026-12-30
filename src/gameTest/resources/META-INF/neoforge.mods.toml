@@ -1,0 +1,37 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "EUPL-1.2"
+
+[[mods]]
+modId = "tfc_gametests"
+version = "0.0.0-port1"
+displayName = "TerraFirmaCraft GameTests"
+description = "CI-only in-game verification for TerraFirmaCraft entity AI."
+
+[[dependencies.tfc_gametests]]
+modId = "minecraft"
+type = "required"
+versionRange = "[26.4.1]"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.tfc_gametests]]
+modId = "neoforge"
+type = "required"
+versionRange = "[26.4.1.5-beta,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.tfc_gametests]]
+modId = "tfc"
+type = "required"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.tfc_gametests]]
+modId = "testframework"
+type = "required"
+versionRange = "[26.4.1.5-beta,)"
+ordering = "AFTER"
+side = "BOTH"
