@@ -6,6 +6,7 @@
 
 package net.dries007.tfc.common.entities.prey;
 
+import java.util.List;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
@@ -13,6 +14,7 @@ import com.mojang.datafixers.util.Pair;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.ai.ActivityData;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.ai.behavior.Croak;
@@ -28,15 +30,35 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.animal.frog.Frog;
+import net.minecraft.world.entity.animal.frog.FrogAi;
 import net.minecraft.world.entity.schedule.Activity;
 
 import net.dries007.tfc.common.entities.ai.SetLookTarget;
 import net.dries007.tfc.common.entities.ai.TFCBrain;
 import net.dries007.tfc.common.entities.ai.livestock.BreedBehavior;
 
-public class TFCFrogAi
+public class TFCFrogAi extends FrogAi
 {
-    protected static final ImmutableList<SensorType<? extends Sensor<? super Frog>>> SENSOR_TYPES = ImmutableList.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.HURT_BY, SensorType.FROG_ATTACKABLES, TFCBrain.TEMPTATION_SENSOR.get(), SensorType.IS_IN_WATER);
+    protected static final ImmutableList<SensorType<? extends Sensor<? super TFCFrog>>> SENSOR_TYPES = ImmutableList.of(
+        SensorType.NEAREST_LIVING_ENTITIES,
+        SensorType.HURT_BY,
+        SensorType.FROG_ATTACKABLES,
+        TFCBrain.TEMPTATION_SENSOR.get(),
+        SensorType.IS_IN_WATER
+    );
+
+    public static Brain.Provider<TFCFrog> provider()
+    {
+        return Brain.provider(SENSOR_TYPES, TFCFrogAi::createActivities);
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static List<ActivityData<TFCFrog>> createActivities(TFCFrog frog)
+    {
+        // Keep vanilla's jump, swim, tongue and core activities, but install TFC's
+        // Temptable-aware sensor instead of the vanilla frog-food tag sensor.
+        return (List) getActivities();
+    }
 
     public static Brain<?> makeBrain(Brain<TFCFrog> brain)
     {
