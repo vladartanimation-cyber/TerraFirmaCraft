@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-30T22:26:08.296Z",
-  "lastReviewedCommit": "9de2046d9ec2bb28d043863c9b061187a836c972",
+  "updatedAt": "2026-12-30T22:28:06.460Z",
+  "lastReviewedCommit": "bf3e1a23aa97978da9ca08d75635ea19fd20e7b5",
   "method": {
     "title": "Процент по реестру выполненных работ",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи в соответствующем направлении. Знаменатель расширяется, когда аудит выявляет новые задачи. 100% означает, что весь текущий перечень закрыт; процент не является гарантией от будущих регрессий.",
@@ -766,6 +766,29 @@
           "subcategory": "packs"
         },
         {
+          "id": "pack-ai-game-tests",
+          "title": "Успешно выполнить in-game GameTests стай в NeoForge GameTestServer: выбор/смена альфы, тревога взрослых и детёнышей, межвидовая изоляция и наследование целей",
+          "status": "todo",
+          "evidence": [
+            {
+              "type": "file",
+              "path": "src/gameTest/java/net/dries007/tfc/gametest/PackAiGameTests.java",
+              "label": "PackAiGameTests.java"
+            },
+            {
+              "type": "file",
+              "path": "build.gradle.kts",
+              "label": "build.gradle.kts"
+            },
+            {
+              "type": "file",
+              "path": ".github/workflows/build-port.yml",
+              "label": "build-port.yml"
+            }
+          ],
+          "subcategory": "packs"
+        },
+        {
           "id": "all-animal-ai-audit",
           "title": "Завершить сплошную сверку всех AI providers, memories и requires() по всем животным",
           "status": "todo",
@@ -781,7 +804,7 @@
         },
         {
           "id": "animal-ai-game-tests",
-          "title": "Проверить поведение животных, цели, страх, размножение и групповой AI в Minecraft",
+          "title": "После завершения всех подразделов AI выполнить полный набор игровых сценариев для всех групп животных",
           "status": "todo",
           "evidence": [],
           "subcategory": "packs-and-ai-global-gates"
@@ -792,7 +815,7 @@
           "id": "packs",
           "name": "Стаи",
           "coverage": "partial",
-          "scopeNote": "Волки, гиены и лютоволки. Включает выбор и смену альфы, наследование целей, боевую реакцию стаи, пассивность детёнышей, синхронизацию HOME и обработку тревог. Перечень задач уточняется до завершения полного аудита.",
+          "scopeNote": "Волки, гиены и лютоволки. Закрывает выбор/смену альфы, наследование целей, боевую реакцию стаи, пассивность детёнышей, синхронизацию HOME, обработку тревог и межвидовую изоляцию. Полный аудит и GameTests в серверном мире ещё не подтверждены.",
           "completionRule": "100% только когда все зарегистрированные задачи подраздела закрыты, полный аудит завершён, актуальная сборка прошла и игровые сценарии подтверждены.",
           "taskIds": [
             "pack-leader-memory",
@@ -815,11 +838,11 @@
             "pack-stale-same-species-target-cleanup",
             "pack-audit-completeness",
             "animal-ai-build-validation",
-            "animal-ai-game-tests",
             "pack-sleep-alert-invalid-attacker-filter",
             "pack-leader-live-recovery-query",
             "pack-rules-registry-independent-tests",
-            "pack-registration-tags-temptation-audit"
+            "pack-registration-tags-temptation-audit",
+            "pack-ai-game-tests"
           ],
           "tasks": [
             {
