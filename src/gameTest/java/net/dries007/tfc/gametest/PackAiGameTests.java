@@ -12,9 +12,10 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
+import net.minecraft.gametest.framework.GameTest;
+import net.neoforged.testframework.annotation.TestHolder;
 import net.neoforged.testframework.gametest.EmptyTemplate;
 import net.neoforged.testframework.gametest.ExtendedGameTestHelper;
-import net.neoforged.testframework.gametest.GameTest;
 
 import net.dries007.tfc.common.entities.TFCEntities;
 import net.dries007.tfc.common.entities.ai.predator.PackLeaderSensor;
@@ -27,6 +28,7 @@ public final class PackAiGameTests
 
     @GameTest(timeoutTicks = 40, batch = "packs")
     @EmptyTemplate(value = "14x8x14", floor = true)
+    @TestHolder(description = "Pack alpha election, species isolation, and dead leader recovery")
     static void alphaElectionAndRecovery(ExtendedGameTestHelper helper)
     {
         final PackPredator firstAdult = spawnWolf(helper, 3, 2, 3, 20, false);
@@ -56,6 +58,7 @@ public final class PackAiGameTests
 
     @GameTest(timeoutTicks = 40, batch = "packs")
     @EmptyTemplate(value = "14x8x14", floor = true)
+    @TestHolder(description = "Pack alerts wake valid adults and juveniles without cross-species effects")
     static void packAlertRespectsAgeAndSpecies(ExtendedGameTestHelper helper)
     {
         final PackPredator leader = spawnWolf(helper, 3, 2, 3, 20, false);
@@ -86,6 +89,7 @@ public final class PackAiGameTests
 
     @GameTest(timeoutTicks = 40, batch = "packs")
     @EmptyTemplate(value = "14x8x14", floor = true)
+    @TestHolder(description = "Pack followers inherit only valid attack targets")
     static void inheritedAttackTargetValidation(ExtendedGameTestHelper helper)
     {
         final PackPredator alpha = spawnWolf(helper, 3, 2, 3, 20, false);
