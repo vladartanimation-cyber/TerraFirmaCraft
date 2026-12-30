@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-30T21:44:54.632Z",
-  "lastReviewedCommit": "c0bbbfb242ca8d9a1c4abd5ce087aedb342f6c46",
+  "updatedAt": "2026-12-30T21:46:35.863Z",
+  "lastReviewedCommit": "52cad8d30e12cf2d98c8000d063d0c19e0427a95",
   "method": {
     "title": "Процент по реестру выполненных работ",
     "description": "Процент категории = число внесённых в код контрольных задач / число задач, внесённых в реестр этой категории. Все задачи пока имеют равный вес.",
@@ -626,6 +626,42 @@
               "type": "commit",
               "sha": "c0bbbfb2",
               "label": "c0bbbfb2"
+            }
+          ]
+        },
+        {
+          "id": "pack-alpha-hunt-cooldown-sync",
+          "title": "Последователи учитывают PACIFIED и HUNTED_RECENTLY альфы и прекращают охоту вместе с лидером",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "52cad8d3",
+              "label": "52cad8d3"
+            }
+          ]
+        },
+        {
+          "id": "pack-inherited-target-validity",
+          "title": "Перед наследованием цели последователь проверяет её актуальность и собственную возможность атаковать",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "52cad8d3",
+              "label": "52cad8d3"
+            }
+          ]
+        },
+        {
+          "id": "pack-stale-same-species-target-cleanup",
+          "title": "Старые или загруженные цели атаки на особей собственного вида очищаются в FIGHT",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "52cad8d3",
+              "label": "52cad8d3"
             }
           ]
         },
