@@ -42,6 +42,12 @@ public class RammingPrey extends WildAnimal
         SensorType.HURT_BY);
     public static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(
         MemoryModuleType.LOOK_TARGET,
+        MemoryModuleType.NEAREST_LIVING_ENTITIES,
+        MemoryModuleType.NEAREST_PLAYERS,
+        MemoryModuleType.NEAREST_VISIBLE_PLAYER,
+        MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER,
+        MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYERS,
+        MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM,
         MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
         MemoryModuleType.WALK_TARGET,
         MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE,
@@ -50,6 +56,7 @@ public class RammingPrey extends WildAnimal
         MemoryModuleType.RAM_COOLDOWN_TICKS,
         MemoryModuleType.RAM_TARGET,
         MemoryModuleType.IS_PANICKING,
+        MemoryModuleType.HURT_BY,
         MemoryModuleType.HURT_BY_ENTITY);
 
     private final Supplier<SoundEvent> attack;
