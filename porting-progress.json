@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-30T21:49:47.536Z",
-  "lastReviewedCommit": "8507a51d386a4d1783b45aa47d3fead8f978702e",
+  "updatedAt": "2026-12-30T21:52:49.467Z",
+  "lastReviewedCommit": "0e4ccd56474f25c9fdd214464a0179f66dff3c71",
   "method": {
     "title": "Процент по реестру выполненных работ",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи в соответствующем направлении. Знаменатель расширяется, когда аудит выявляет новые задачи. 100% означает, что весь текущий перечень закрыт; процент не является гарантией от будущих регрессий.",
@@ -684,6 +684,19 @@
           "subcategory": "packs"
         },
         {
+          "id": "pack-sleep-alert-invalid-attacker-filter",
+          "title": "Удар по спящему участнику от другой особи того же вида или невалидной живой цели не вызывает ложную тревогу всей стаи",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "0e4ccd56",
+              "label": "0e4ccd56"
+            }
+          ],
+          "subcategory": "packs"
+        },
+        {
           "id": "all-animal-ai-audit",
           "title": "Завершить сплошную сверку всех AI providers, memories и requires() по всем животным",
           "status": "todo",
@@ -733,7 +746,8 @@
             "pack-stale-same-species-target-cleanup",
             "pack-audit-completeness",
             "animal-ai-build-validation",
-            "animal-ai-game-tests"
+            "animal-ai-game-tests",
+            "pack-sleep-alert-invalid-attacker-filter"
           ],
           "tasks": [
             {
