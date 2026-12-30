@@ -68,7 +68,7 @@ public class TFCFrog extends Frog implements Temptable, BrainAnimalBehavior
     @SuppressWarnings("unchecked")
     protected Brain<Frog> makeBrain(Brain.Packed packedBrain)
     {
-        return (Brain<Frog>) (Brain<?>) TFCFrogAi.makeBrain((Brain<TFCFrog>) (Brain<?>) super.makeBrain(packedBrain));
+        return (Brain<Frog>) (Brain<?>) TFCFrogAi.makeBrain(TFCFrogAi.provider().makeBrain(this, packedBrain));
     }
 
     @Override
