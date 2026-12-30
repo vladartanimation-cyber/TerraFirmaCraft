@@ -25,6 +25,11 @@ final class PackPredatorRules
             || (candidateRespect == currentRespect && candidateId.compareTo(currentId) < 0);
     }
 
+    static boolean isEligibleLeaderCandidate(boolean isSelf, boolean alive, boolean baby, boolean sameWorld, boolean sameEntityType)
+    {
+        return !isSelf && alive && !baby && sameWorld && sameEntityType;
+    }
+
     static boolean canAcquireAttackTarget(boolean baby, boolean pacified, boolean huntedRecently, boolean alphaPassive)
     {
         return !baby && !pacified && !huntedRecently && !alphaPassive;

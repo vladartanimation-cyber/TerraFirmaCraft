@@ -42,4 +42,40 @@ class PackLeaderSensorTest
     {
         assertTrue(PackPredatorRules.outranks(6, HIGHER_ID, 5, LOWER_ID));
     }
+
+    @Test
+    void eligibleLeaderCandidateMustBeDifferentEntity()
+    {
+        assertFalse(PackPredatorRules.isEligibleLeaderCandidate(true, true, false, true, true));
+    }
+
+    @Test
+    void deadEntityCannotBecomeLeader()
+    {
+        assertFalse(PackPredatorRules.isEligibleLeaderCandidate(false, false, false, true, true));
+    }
+
+    @Test
+    void babyCannotBecomeLeaderOverAnAdult()
+    {
+        assertFalse(PackPredatorRules.isEligibleLeaderCandidate(false, true, true, true, true));
+    }
+
+    @Test
+    void entityFromAnotherWorldCannotBecomeLeader()
+    {
+        assertFalse(PackPredatorRules.isEligibleLeaderCandidate(false, true, false, false, true));
+    }
+
+    @Test
+    void differentSpeciesCannotBecomeLeader()
+    {
+        assertFalse(PackPredatorRules.isEligibleLeaderCandidate(false, true, false, true, false));
+    }
+
+    @Test
+    void livingAdultOfSameSpeciesAndWorldIsEligible()
+    {
+        assertTrue(PackPredatorRules.isEligibleLeaderCandidate(false, true, false, true, true));
+    }
 }

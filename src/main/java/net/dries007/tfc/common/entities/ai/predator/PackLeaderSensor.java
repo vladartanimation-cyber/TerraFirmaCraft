@@ -59,11 +59,12 @@ public class PackLeaderSensor extends Sensor<PackPredator>
         PackPredator alpha = mob.isBaby() ? null : mob;
         for (PackPredator candidate : nearby)
         {
-            if (candidate != mob
-                && candidate.isAlive()
-                && !candidate.isBaby()
-                && candidate.level() == mob.level()
-                && candidate.getType().equals(mob.getType()))
+            if (PackPredatorRules.isEligibleLeaderCandidate(
+                candidate == mob,
+                candidate.isAlive(),
+                candidate.isBaby(),
+                candidate.level() == mob.level(),
+                candidate.getType().equals(mob.getType())))
             {
                 if (alpha == null || PackPredatorRules.outranks(candidate.getRespect(), candidate.getUUID(), alpha.getRespect(), alpha.getUUID()))
                 {
