@@ -3,12 +3,12 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-30T21:46:35.863Z",
+  "updatedAt": "2026-12-30T21:47:32.657Z",
   "lastReviewedCommit": "52cad8d30e12cf2d98c8000d063d0c19e0427a95",
   "method": {
     "title": "Процент по реестру выполненных работ",
-    "description": "Процент категории = число внесённых в код контрольных задач / число задач, внесённых в реестр этой категории. Все задачи пока имеют равный вес.",
-    "limitations": "Это не процент строк кода и не гарантированный процент готовности всего мода. Реестр является начальной, частичной инвентаризацией: пока категория не прошла полный аудит, рядом с процентом показывается предупреждение о неполном охвате. Для статуса «внесено» требуется подтверждающий коммит; успешная компиляция и тесты в Minecraft учитываются отдельно."
+    "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи в соответствующем направлении. Знаменатель расширяется, когда аудит выявляет новые задачи. 100% означает, что весь текущий перечень закрыт; процент не является гарантией от будущих регрессий.",
+    "limitations": "Задача считается реализованной при наличии подтверждающего коммита и прохождении доступных исходных проверок. Полная компиляция и тесты текущего HEAD, а также игровые испытания — отдельные контрольные ворота; пока они не пройдены, подраздел не может получить статус 100%. Полнота аудита указывается отдельно и не должна подменяться числом коммитов."
   },
   "categories": [
     {
@@ -447,7 +447,8 @@
               "sha": "0f7ea790",
               "label": "0f7ea790"
             }
-          ]
+          ],
+          "subcategory": "packs"
         },
         {
           "id": "vanilla-sensor-memory-audit",
@@ -471,7 +472,8 @@
               "sha": "61227f22",
               "label": "61227f22"
             }
-          ]
+          ],
+          "subcategory": "packs"
         },
         {
           "id": "pack-babies-do-not-inherit-attacks",
@@ -483,7 +485,8 @@
               "sha": "b52f4452",
               "label": "b52f4452"
             }
-          ]
+          ],
+          "subcategory": "packs"
         },
         {
           "id": "pack-leader-deterministic-election",
@@ -495,7 +498,8 @@
               "sha": "0892011f",
               "label": "0892011f"
             }
-          ]
+          ],
+          "subcategory": "packs"
         },
         {
           "id": "pack-leader-stale-reference-recovery",
@@ -507,7 +511,8 @@
               "sha": "0892011f",
               "label": "0892011f"
             }
-          ]
+          ],
+          "subcategory": "packs"
         },
         {
           "id": "pack-followers-stop-with-alpha",
@@ -519,7 +524,8 @@
               "sha": "0892011f",
               "label": "0892011f"
             }
-          ]
+          ],
+          "subcategory": "packs"
         },
         {
           "id": "pack-follower-target-cleanup",
@@ -531,7 +537,8 @@
               "sha": "0892011f",
               "label": "0892011f"
             }
-          ]
+          ],
+          "subcategory": "packs"
         },
         {
           "id": "pack-damage-alert-validity",
@@ -543,7 +550,8 @@
               "sha": "0892011f",
               "label": "0892011f"
             }
-          ]
+          ],
+          "subcategory": "packs"
         },
         {
           "id": "pack-leader-reload-reselection",
@@ -555,7 +563,8 @@
               "sha": "d6308b87",
               "label": "d6308b87"
             }
-          ]
+          ],
+          "subcategory": "packs"
         },
         {
           "id": "pack-member-own-pacification",
@@ -567,7 +576,8 @@
               "sha": "f7c7c57e",
               "label": "f7c7c57e"
             }
-          ]
+          ],
+          "subcategory": "packs"
         },
         {
           "id": "pack-leader-priority-unit-tests",
@@ -579,7 +589,8 @@
               "sha": "91aacc1c",
               "label": "91aacc1c"
             }
-          ]
+          ],
+          "subcategory": "packs"
         },
         {
           "id": "pack-member-attack-eligibility-tests",
@@ -591,7 +602,8 @@
               "sha": "9ef4b483",
               "label": "9ef4b483"
             }
-          ]
+          ],
+          "subcategory": "packs"
         },
         {
           "id": "pack-alert-live-neighbor-query",
@@ -603,7 +615,8 @@
               "sha": "b01fdda2",
               "label": "b01fdda2"
             }
-          ]
+          ],
+          "subcategory": "packs"
         },
         {
           "id": "pack-same-species-retaliation-guard",
@@ -615,7 +628,8 @@
               "sha": "93208d08",
               "label": "93208d08"
             }
-          ]
+          ],
+          "subcategory": "packs"
         },
         {
           "id": "pack-same-species-alert-filter",
@@ -627,7 +641,8 @@
               "sha": "c0bbbfb2",
               "label": "c0bbbfb2"
             }
-          ]
+          ],
+          "subcategory": "packs"
         },
         {
           "id": "pack-alpha-hunt-cooldown-sync",
@@ -639,7 +654,8 @@
               "sha": "52cad8d3",
               "label": "52cad8d3"
             }
-          ]
+          ],
+          "subcategory": "packs"
         },
         {
           "id": "pack-inherited-target-validity",
@@ -651,7 +667,8 @@
               "sha": "52cad8d3",
               "label": "52cad8d3"
             }
-          ]
+          ],
+          "subcategory": "packs"
         },
         {
           "id": "pack-stale-same-species-target-cleanup",
@@ -663,27 +680,72 @@
               "sha": "52cad8d3",
               "label": "52cad8d3"
             }
-          ]
+          ],
+          "subcategory": "packs"
         },
         {
           "id": "all-animal-ai-audit",
           "title": "Завершить сплошную сверку всех AI providers, memories и requires() по всем животным",
           "status": "todo",
-          "evidence": []
+          "evidence": [],
+          "subcategory": "packs-and-ai-global-gates"
         },
         {
           "id": "animal-ai-build-validation",
           "title": "Получить успешную полную компиляцию AI-кода на актуальном HEAD",
           "status": "todo",
-          "evidence": []
+          "evidence": [],
+          "subcategory": "packs-and-ai-global-gates"
         },
         {
           "id": "animal-ai-game-tests",
           "title": "Проверить поведение животных, цели, страх, размножение и групповой AI в Minecraft",
           "status": "todo",
-          "evidence": []
+          "evidence": [],
+          "subcategory": "packs-and-ai-global-gates"
         }
-      ]
+      ],
+      "subcategories": [
+        {
+          "id": "packs",
+          "name": "Стаи",
+          "coverage": "partial",
+          "scopeNote": "Волки, гиены и лютоволки. Включает выбор и смену альфы, наследование целей, боевую реакцию стаи, пассивность детёнышей, синхронизацию HOME и обработку тревог. Перечень задач уточняется до завершения полного аудита.",
+          "completionRule": "100% только когда все зарегистрированные задачи подраздела закрыты, полный аудит завершён, актуальная сборка прошла и игровые сценарии подтверждены.",
+          "taskIds": [
+            "pack-leader-memory",
+            "pack-leader-adult-priority",
+            "pack-babies-do-not-inherit-attacks",
+            "pack-leader-deterministic-election",
+            "pack-leader-stale-reference-recovery",
+            "pack-followers-stop-with-alpha",
+            "pack-follower-target-cleanup",
+            "pack-damage-alert-validity",
+            "pack-leader-reload-reselection",
+            "pack-member-own-pacification",
+            "pack-leader-priority-unit-tests",
+            "pack-member-attack-eligibility-tests",
+            "pack-alert-live-neighbor-query",
+            "pack-same-species-retaliation-guard",
+            "pack-same-species-alert-filter",
+            "pack-alpha-hunt-cooldown-sync",
+            "pack-inherited-target-validity",
+            "pack-stale-same-species-target-cleanup",
+            "pack-audit-completeness",
+            "animal-ai-build-validation",
+            "animal-ai-game-tests"
+          ],
+          "tasks": [
+            {
+              "id": "pack-audit-completeness",
+              "title": "Завершить полный аудит всех ветвей поведения стаи: образование группы, выбор/смена альфы, цели, расписание, сон, HOME, смерть, выгрузка и конвертация сущностей",
+              "status": "todo",
+              "evidence": []
+            }
+          ]
+        }
+      ],
+      "completionRule": "100% только когда текущий перечень всех подразделов AI закрыт и пройдены общие контрольные ворота компиляции и игровых испытаний. Новая найденная проблема добавляется в реестр и снижает процент до повторного исправления."
     },
     {
       "id": "serialization",
