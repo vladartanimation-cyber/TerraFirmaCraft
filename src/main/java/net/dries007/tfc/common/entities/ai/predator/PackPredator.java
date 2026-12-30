@@ -163,15 +163,18 @@ public class PackPredator extends Predator implements Temptable
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount)
     {
-        if (source.getEntity() instanceof LivingEntity livingEntity && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(livingEntity))
+        final boolean wasSleeping = isSleeping();
+        final boolean hurt = super.hurtServer(level, source, amount);
+        // Do not broadcast false alarms for blocked or otherwise rejected damage.
+        if (hurt && source.getEntity() instanceof LivingEntity livingEntity && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(livingEntity))
         {
             PackPredatorAi.alertOthers(this, livingEntity);
         }
-        else if (isSleeping())
+        else if (hurt && wasSleeping)
         {
             PackPredatorAi.alertOthers(this, null);
         }
-        return super.hurtServer(level, source, amount);
+        return hurt;
     }
 
     @Override

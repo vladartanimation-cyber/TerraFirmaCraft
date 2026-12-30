@@ -100,7 +100,7 @@ public class PackPredatorAi
                 PredatorBehaviors.wakeFromDisturbance()
             )),
             ActivityData.create(Activity.FIGHT, 10, ImmutableList.of(
-                PredatorBehaviors.becomePassiveIf(p -> p.getHealth() < 5f, 200),
+                PredatorBehaviors.becomePassiveIf(p -> p.getHealth() < 5f || isAlphaPassive(p), 200),
                 SetWalkTargetFromAttackTargetIfTargetOutOfReach.create(1.15F),
                 MeleeAttack.create(40),
                 PredatorBehaviors.stopAttackingIfTooFarFromHome()
@@ -130,7 +130,14 @@ public class PackPredatorAi
         {
             return Optional.empty();
         }
-        return isAlpha(predator) ? PredatorAi.getAttackTarget(predator) : getMemoryFromAlpha(predator, MemoryModuleType.ATTACK_TARGET);
+
+        final PackPredator alpha = getAlpha(predator);
+        // Followers stop acquiring (or reacquiring) targets when their alpha is passive.
+        if (alpha != predator && alpha.getBrain().hasMemoryValue(MemoryModuleType.PACIFIED))
+        {
+            return Optional.empty();
+        }
+        return alpha == predator ? PredatorAi.getAttackTarget(predator) : alpha.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET);
     }
 
     public static <T> Optional<T> getMemoryFromAlpha(Predator predator, MemoryModuleType<T> memory)
@@ -177,6 +184,29 @@ public class PackPredatorAi
 
     public static PackPredator getAlpha(Predator predator)
     {
-        return predator.getBrain().getMemory(TFCBrain.ALPHA.get()).orElse((PackPredator) predator);
+        final PackPredator mob = (PackPredator) predator;
+        final var brain = mob.getBrain();
+        final PackPredator remembered = brain.getMemory(TFCBrain.ALPHA.get()).orElse(mob);
+
+        // A juvenile may temporarily be its own alpha only while no adult is nearby.
+        if (remembered == mob && !mob.isBaby())
+        {
+            return mob;
+        }
+        if (remembered != mob
+            && remembered.isAlive()
+            && !remembered.isBaby()
+            && remembered.level() == mob.level()
+            && remembered.getType().equals(mob.getType()))
+        {
+            return remembered;
+        }
+
+        // If the previous alpha died, unloaded, changed type, or became invalid,
+        // re-elect from the living entities already sensed by this member.
+        final var nearby = brain.getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES).orElse(ImmutableList.of());
+        final PackPredator replacement = PackLeaderSensor.findAlpha(mob, nearby);
+        brain.setMemory(TFCBrain.ALPHA.get(), replacement);
+        return replacement;
     }
 }

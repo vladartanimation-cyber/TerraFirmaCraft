@@ -164,22 +164,33 @@ public final class PredatorBehaviors
 
     public static OneShot<Predator> listenToAlpha()
     {
-        return BehaviorBuilder.triggerIf(PackPredatorAi::isNotAlpha, BehaviorBuilder.create(instance -> instance.group(
+        return BehaviorBuilder.create(instance -> instance.group(
             instance.registered(MemoryModuleType.WALK_TARGET),
             instance.registered(MemoryModuleType.HOME),
             instance.absent(MemoryModuleType.ATTACK_TARGET)
         ).apply(instance, (walk, home, attackTarget) -> (level, predator, time) -> {
-            final LivingEntity alpha = PackPredatorAi.getAlpha(predator);
-            final var alphaBrain = alpha.getBrain();
-
-            alphaBrain.getMemory(MemoryModuleType.HOME).ifPresent(home::set);
-
-            if (!alpha.equals(predator))
+            final PackPredator alpha = PackPredatorAi.getAlpha(predator);
+            if (alpha == predator)
             {
-                walk.set(new WalkTarget(new EntityTracker(alpha, false), 1.1f, 6));
+                // A former follower may have retained an entity-tracking walk target
+                // for the previous leader. Clear only that stale follow target.
+                final boolean followingOldLeader = instance.tryGet(walk).map(current -> {
+                    final var target = current.getTarget();
+                    return target instanceof EntityTracker tracker
+                        && tracker.getEntity() instanceof PackPredator
+                        && tracker.getEntity() != predator;
+                }).orElse(false);
+                if (followingOldLeader)
+                {
+                    walk.erase();
+                }
+                return followingOldLeader;
             }
+
+            alpha.getBrain().getMemory(MemoryModuleType.HOME).ifPresent(home::set);
+            walk.set(new WalkTarget(new EntityTracker(alpha, false), 1.1f, 6));
             return true;
-        })));
+        }));
     }
 
     private static boolean isTiredOfTryingToReachTarget(LivingEntity entity, Optional<Long> timeSinceInvalid)

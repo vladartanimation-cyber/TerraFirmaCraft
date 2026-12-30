@@ -35,39 +35,34 @@ public class PackLeaderSensor extends Sensor<PackPredator>
     {
         final AABB aabb = predator.getBoundingBox().inflate(32.0D, 32.0D, 32.0D);
         final List<LivingEntity> list = level.getEntitiesOfClass(LivingEntity.class, aabb, entity -> entity.isAlive() && !entity.equals(predator) && entity.getType().equals(predator.getType()));
-        this.setAlpha(predator, list);
+        predator.getBrain().setMemory(TFCBrain.ALPHA.get(), findAlpha(predator, list));
     }
 
-    private void setAlpha(PackPredator mob, List<LivingEntity> nearby)
+    /**
+     * Selects one leader deterministically. All members that see the same adults
+     * choose the same alpha, including when respect values are tied.
+     */
+    public static PackPredator findAlpha(PackPredator mob, Iterable<? extends LivingEntity> nearby)
     {
-        // A baby may lead an isolated group, but must never outrank an adult in range.
         PackPredator alpha = mob.isBaby() ? null : mob;
-        int maxRespect = alpha == null ? Integer.MIN_VALUE : mob.getRespect();
         for (LivingEntity entity : nearby)
         {
-            if (entity instanceof PackPredator predator && !predator.isBaby())
+            if (entity instanceof PackPredator candidate
+                && candidate != mob
+                && candidate.isAlive()
+                && !candidate.isBaby()
+                && candidate.level() == mob.level()
+                && candidate.getType().equals(mob.getType()))
             {
-                final int respect = predator.getRespect();
-                if (respect == maxRespect && alpha != null)
+                if (alpha == null
+                    || candidate.getRespect() > alpha.getRespect()
+                    || (candidate.getRespect() == alpha.getRespect() && candidate.getUUID().compareTo(alpha.getUUID()) < 0))
                 {
-                    // prevent predators having equal respect, ie two alphas
-                    if (respect > 0)
-                    {
-                        predator.addRespect(-1);
-                    }
-                    else
-                    {
-                        predator.addRespect(1);
-                    }
-                }
-                if (respect > maxRespect)
-                {
-                    maxRespect = respect;
-                    alpha = predator;
+                    alpha = candidate;
                 }
             }
         }
-        // If no adult is nearby, fall back to the current animal as its own alpha.
-        mob.getBrain().setMemory(TFCBrain.ALPHA.get(), alpha == null ? mob : alpha);
+        // An isolated juvenile has no adult leader yet; use itself until one is found.
+        return alpha == null ? mob : alpha;
     }
 }
