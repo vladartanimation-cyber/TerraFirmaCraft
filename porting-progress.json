@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-30T21:48:15.218Z",
-  "lastReviewedCommit": "14f7652501bc3a84c00a0118ad06641154d76f22",
+  "updatedAt": "2026-12-30T21:49:47.536Z",
+  "lastReviewedCommit": "8507a51d386a4d1783b45aa47d3fead8f978702e",
   "method": {
     "title": "Процент по реестру выполненных работ",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи в соответствующем направлении. Знаменатель расширяется, когда аудит выявляет новые задачи. 100% означает, что весь текущий перечень закрыт; процент не является гарантией от будущих регрессий.",
@@ -684,19 +684,6 @@
           "subcategory": "packs"
         },
         {
-          "id": "pack-rest-wakeup-target-sharing",
-          "title": "Пробуждённые из REST члены стаи используют общую цель альфы, а не независимый локальный поиск добычи",
-          "status": "done",
-          "evidence": [
-            {
-              "type": "commit",
-              "sha": "14f76525",
-              "label": "14f76525"
-            }
-          ],
-          "subcategory": "packs"
-        },
-        {
           "id": "all-animal-ai-audit",
           "title": "Завершить сплошную сверку всех AI providers, memories и requires() по всем животным",
           "status": "todo",
@@ -746,8 +733,7 @@
             "pack-stale-same-species-target-cleanup",
             "pack-audit-completeness",
             "animal-ai-build-validation",
-            "animal-ai-game-tests",
-            "pack-rest-wakeup-target-sharing"
+            "animal-ai-game-tests"
           ],
           "tasks": [
             {
