@@ -30,7 +30,7 @@ public class AmphibiousStrollToPoi
                     m, (walkTarget, pos) -> (level, mob, p_258853_) -> {
 
                         GlobalPos globalpos = (GlobalPos) m.get(pos);
-                        if (level.dimension() == globalpos.dimension() && globalpos.pos().closerToCenterThan(mob.position(), (double) maxDistFromPoi))
+                        if (level.dimension().equals(globalpos.dimension()) && globalpos.pos().closerToCenterThan(mob.position(), (double) maxDistFromPoi))
                         {
                             if (p_258853_ <= mutablelong.getValue())
                             {
