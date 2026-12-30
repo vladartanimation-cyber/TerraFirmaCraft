@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-30T22:01:04.487Z",
-  "lastReviewedCommit": "82b366084b9d3b32b816b952171533c19fc7d08c",
+  "updatedAt": "2026-12-30T22:05:04.790Z",
+  "lastReviewedCommit": "002bda7c32a9a50b63b23c014b972b3a94ae48ed",
   "method": {
     "title": "Процент по реестру выполненных работ",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи в соответствующем направлении. Знаменатель расширяется, когда аудит выявляет новые задачи. 100% означает, что весь текущий перечень закрыт; процент не является гарантией от будущих регрессий.",
@@ -711,13 +711,13 @@
         },
         {
           "id": "pack-rules-registry-independent-tests",
-          "title": "Тесты чистых правил стай изолированы от загрузки NeoForge DeferredRegister и могут исполняться обычным JUnit",
+          "title": "Тесты чистых правил стай изолированы от NeoForge DeferredRegister и покрывают tie-break выбора альфы, eligibility кандидатов, атаки и тревогу",
           "status": "done",
           "evidence": [
             {
               "type": "commit",
-              "sha": "82b36608",
-              "label": "82b36608"
+              "sha": "002bda7c",
+              "label": "002bda7c"
             }
           ],
           "subcategory": "packs"
