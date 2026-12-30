@@ -162,14 +162,16 @@ public class PackPredatorAi
     {
         predator.getBrain().getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES).ifPresent(list -> {
             list.forEach(entity -> {
-                if (entity instanceof PackPredator otherPredator && otherPredator.getType() == predator.getType())
+                if (entity instanceof PackPredator otherPredator
+                    && otherPredator.isAlive()
+                    && otherPredator.getType() == predator.getType())
                 {
                     if (otherPredator.isBaby())
                     {
                         // A pack alert may wake young members, but must not make them fight.
                         otherPredator.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
                     }
-                    else
+                    else if (target == null || otherPredator.canAttack(target))
                     {
                         if (target != null)
                         {
