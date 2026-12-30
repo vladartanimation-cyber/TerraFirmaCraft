@@ -92,7 +92,7 @@ public class PackPredatorAi
                 PredatorAi.createIdleMovementBehaviors()
             ), MemoryModuleType.PACIFIED),
             ActivityData.create(Activity.REST, 10, ImmutableList.of(
-                StartAttacking.create((level, mob) -> PredatorAi.getDisturbedAttackTarget(mob)),
+                StartAttacking.create((level, mob) -> getDisturbedAttackTarget(mob)),
                 PredatorBehaviors.findNewHome(),
                 StrollToPoi.create(MemoryModuleType.HOME, 1.2F, 5, PredatorAi.MAX_WANDER_DISTANCE),
                 PredatorBehaviors.startSleeping(),
@@ -116,6 +116,13 @@ public class PackPredatorAi
         brain.setActiveActivityIfPossible(TFCBrain.HUNT.get());
         PredatorAi.updateDayNightActivity(predator);
         return brain;
+    }
+
+    public static Optional<? extends LivingEntity> getDisturbedAttackTarget(Predator predator)
+    {
+        return predator.getBrain().hasMemoryValue(TFCBrain.WAKEUP_TICKS.get())
+            ? getAttackTarget(predator)
+            : Optional.empty();
     }
 
     public static boolean isAlphaPassive(Predator predator)
