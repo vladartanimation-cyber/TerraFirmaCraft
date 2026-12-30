@@ -3,7 +3,7 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-30T22:07:44.748Z",
+  "updatedAt": "2026-12-30T22:08:52.135Z",
   "lastReviewedCommit": "2bc992416bb613b1224bfddf05f66781ba713e62",
   "method": {
     "title": "Процент по реестру выполненных работ",
@@ -728,6 +728,44 @@
           "subcategory": "packs"
         },
         {
+          "id": "pack-registration-tags-temptation-audit",
+          "title": "Сверены регистрации wolf/hyena/direwolf, теги canine/land predators и prey, а также Temptable/DelegatingTemptingSensor для приручаемого волка",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/TFCEntities.java",
+              "label": "TFCEntities.java"
+            },
+            {
+              "type": "file",
+              "path": "src/generated/resources/data/tfc/tags/entity_type/canine_predators.json",
+              "label": "canine_predators.json"
+            },
+            {
+              "type": "file",
+              "path": "src/generated/resources/data/tfc/tags/entity_type/land_predators.json",
+              "label": "land_predators.json"
+            },
+            {
+              "type": "file",
+              "path": "src/generated/resources/data/tfc/tags/entity_type/hunted_by_land_predators.json",
+              "label": "hunted_by_land_predators.json"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/ai/livestock/DelegatingTemptingSensor.java",
+              "label": "DelegatingTemptingSensor.java"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/ai/predator/PackPredator.java",
+              "label": "PackPredator.java"
+            }
+          ],
+          "subcategory": "packs"
+        },
+        {
           "id": "all-animal-ai-audit",
           "title": "Завершить сплошную сверку всех AI providers, memories и requires() по всем животным",
           "status": "todo",
@@ -780,7 +818,8 @@
             "animal-ai-game-tests",
             "pack-sleep-alert-invalid-attacker-filter",
             "pack-leader-live-recovery-query",
-            "pack-rules-registry-independent-tests"
+            "pack-rules-registry-independent-tests",
+            "pack-registration-tags-temptation-audit"
           ],
           "tasks": [
             {
