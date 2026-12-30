@@ -38,6 +38,24 @@ class PackPredatorAiTest
     }
 
     @Test
+    void pacifiedAlphaIsPassive()
+    {
+        assertTrue(PackPredatorRules.isAlphaPassive(true, false));
+    }
+
+    @Test
+    void alphaWithHuntedRecentlyMemoryIsPassive()
+    {
+        assertTrue(PackPredatorRules.isAlphaPassive(false, true));
+    }
+
+    @Test
+    void activeAlphaIsNotPassive()
+    {
+        assertFalse(PackPredatorRules.isAlphaPassive(false, false));
+    }
+
+    @Test
     void passiveAlphaCannotKeepFollowersInCombat()
     {
         assertFalse(PackPredatorRules.canAcquireAttackTarget(false, false, false, true));
@@ -59,12 +77,6 @@ class PackPredatorAiTest
     void otherAttackableSpeciesCanBecomePackRetaliationTarget()
     {
         assertTrue(PackPredatorRules.canRetaliateAgainst(false, true));
-    }
-
-    @Test
-    void alphaHuntedRecentlyBlocksFollowerTargetAcquisition()
-    {
-        assertFalse(PackPredatorRules.canAcquireAttackTarget(false, false, false, true));
     }
 
     @Test

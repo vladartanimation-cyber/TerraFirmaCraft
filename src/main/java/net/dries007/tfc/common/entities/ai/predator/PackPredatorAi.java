@@ -121,8 +121,10 @@ public class PackPredatorAi
     public static boolean isAlphaPassive(Predator predator)
     {
         final var alphaBrain = getAlpha(predator).getBrain();
-        return alphaBrain.hasMemoryValue(MemoryModuleType.PACIFIED)
-            || alphaBrain.hasMemoryValue(MemoryModuleType.HUNTED_RECENTLY);
+        return PackPredatorRules.isAlphaPassive(
+            alphaBrain.hasMemoryValue(MemoryModuleType.PACIFIED),
+            alphaBrain.hasMemoryValue(MemoryModuleType.HUNTED_RECENTLY)
+        );
     }
 
     public static Optional<? extends LivingEntity> getAttackTarget(Predator predator)

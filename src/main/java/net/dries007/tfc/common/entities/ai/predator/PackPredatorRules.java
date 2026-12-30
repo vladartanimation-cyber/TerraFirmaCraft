@@ -30,6 +30,11 @@ final class PackPredatorRules
         return !isSelf && alive && !baby && sameWorld && sameEntityType;
     }
 
+    static boolean isAlphaPassive(boolean pacified, boolean huntedRecently)
+    {
+        return pacified || huntedRecently;
+    }
+
     static boolean canAcquireAttackTarget(boolean baby, boolean pacified, boolean huntedRecently, boolean alphaPassive)
     {
         return !baby && !pacified && !huntedRecently && !alphaPassive;
