@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-30T22:28:06.460Z",
-  "lastReviewedCommit": "bf3e1a23aa97978da9ca08d75635ea19fd20e7b5",
+  "updatedAt": "2026-12-30T23:08:38.995Z",
+  "lastReviewedCommit": "676649de99c46d90a012d68334597b4e1a1a7e27",
   "method": {
     "title": "Процент по реестру выполненных работ",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи в соответствующем направлении. Знаменатель расширяется, когда аудит выявляет новые задачи. 100% означает, что весь текущий перечень закрыт; процент не является гарантией от будущих регрессий.",
@@ -395,6 +395,18 @@
               "type": "commit",
               "sha": "b64e8e9e",
               "label": "b64e8e9e"
+            }
+          ]
+        },
+        {
+          "id": "ramming-prey-avoid-target-memory",
+          "title": "Зарегистрирована AVOID_TARGET memory в Brain provider RammingPrey для работы поведения избегания угроз",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "676649de",
+              "label": "676649de"
             }
           ]
         },
