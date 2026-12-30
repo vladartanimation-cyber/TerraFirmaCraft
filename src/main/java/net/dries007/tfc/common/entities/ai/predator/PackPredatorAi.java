@@ -120,7 +120,9 @@ public class PackPredatorAi
 
     public static boolean isAlphaPassive(Predator predator)
     {
-        return getAlpha(predator).getBrain().getMemory(MemoryModuleType.PACIFIED).orElse(false);
+        final var alphaBrain = getAlpha(predator).getBrain();
+        return alphaBrain.hasMemoryValue(MemoryModuleType.PACIFIED)
+            || alphaBrain.hasMemoryValue(MemoryModuleType.HUNTED_RECENTLY);
     }
 
     public static Optional<? extends LivingEntity> getAttackTarget(Predator predator)
@@ -131,16 +133,23 @@ public class PackPredatorAi
             predator.isBaby(),
             brain.hasMemoryValue(MemoryModuleType.PACIFIED),
             brain.hasMemoryValue(MemoryModuleType.HUNTED_RECENTLY),
-            alpha != predator && alpha.getBrain().hasMemoryValue(MemoryModuleType.PACIFIED)))
+            alpha != predator && isAlphaPassive(alpha)))
         {
             return Optional.empty();
         }
-        return alpha == predator ? PredatorAi.getAttackTarget(predator) : alpha.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET);
+        final Optional<? extends LivingEntity> target = alpha == predator
+            ? PredatorAi.getAttackTarget(predator)
+            : alpha.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET);
+        return target.filter(candidate ->
+            candidate.isAlive()
+                && candidate.getType() != predator.getType()
+                && predator.canAttack(candidate)
+        );
     }
 
-    static boolean canAcquireAttackTarget(boolean baby, boolean pacified, boolean huntedRecently, boolean alphaPacified)
+    static boolean canAcquireAttackTarget(boolean baby, boolean pacified, boolean huntedRecently, boolean alphaPassive)
     {
-        return !baby && !pacified && !huntedRecently && !alphaPacified;
+        return !baby && !pacified && !huntedRecently && !alphaPassive;
     }
 
     static boolean canRetaliateAgainst(boolean sameEntityType, boolean targetIsAttackable)

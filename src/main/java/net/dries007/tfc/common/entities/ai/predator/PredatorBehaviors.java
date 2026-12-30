@@ -81,6 +81,7 @@ public final class PredatorBehaviors
         ).apply(instance, (attackTarget, cantReachWalkTargetSince) -> (level, attackerMob, gameTime) -> {
             final LivingEntity attackedMob = instance.get(attackTarget);
             if (!attackerMob.canAttack(attackedMob)
+                || (attackerMob instanceof PackPredator packPredator && attackedMob.getType() == packPredator.getType())
                 || isTiredOfTryingToReachTarget(attackerMob, instance.tryGet(cantReachWalkTargetSince))
                 || !attackedMob.isAlive()
                 || attackedMob.level() != attackerMob.level()

@@ -60,4 +60,10 @@ class PackPredatorAiTest
     {
         assertTrue(PackPredatorAi.canRetaliateAgainst(false, true));
     }
+
+    @Test
+    void alphaHuntedRecentlyBlocksFollowerTargetAcquisition()
+    {
+        assertFalse(PackPredatorAi.canAcquireAttackTarget(false, false, false, true));
+    }
 }
