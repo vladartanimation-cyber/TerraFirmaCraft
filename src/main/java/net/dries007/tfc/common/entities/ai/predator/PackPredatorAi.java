@@ -186,24 +186,28 @@ public class PackPredatorAi
     {
         final PackPredator mob = (PackPredator) predator;
         final var brain = mob.getBrain();
-        final PackPredator remembered = brain.getMemory(TFCBrain.ALPHA.get()).orElse(mob);
+        final Optional<PackPredator> rememberedMemory = brain.getMemory(TFCBrain.ALPHA.get());
 
-        // A juvenile may temporarily be its own alpha only while no adult is nearby.
-        if (remembered == mob && !mob.isBaby())
+        if (rememberedMemory.isPresent())
         {
-            return mob;
-        }
-        if (remembered != mob
-            && remembered.isAlive()
-            && !remembered.isBaby()
-            && remembered.level() == mob.level()
-            && remembered.getType().equals(mob.getType()))
-        {
-            return remembered;
+            final PackPredator remembered = rememberedMemory.get();
+            // A juvenile may temporarily be its own alpha only while no adult is nearby.
+            if (remembered == mob && !mob.isBaby())
+            {
+                return mob;
+            }
+            if (remembered != mob
+                && remembered.isAlive()
+                && !remembered.isBaby()
+                && remembered.level() == mob.level()
+                && remembered.getType().equals(mob.getType()))
+            {
+                return remembered;
+            }
         }
 
-        // If the previous alpha died, unloaded, changed type, or became invalid,
-        // re-elect from the living entities already sensed by this member.
+        // ALPHA is transient and is absent after an entity reload. The same
+        // recovery path also handles a remembered leader that died or became invalid.
         final var nearby = brain.getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES).orElse(ImmutableList.of());
         final PackPredator replacement = PackLeaderSensor.findAlpha(mob, nearby);
         brain.setMemory(TFCBrain.ALPHA.get(), replacement);
