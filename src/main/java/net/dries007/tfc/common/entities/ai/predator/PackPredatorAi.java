@@ -204,15 +204,12 @@ public class PackPredatorAi
         {
             final PackPredator remembered = rememberedMemory.get();
             // A self-reference is the expected fallback until the next leader-sensor update.
-            if (remembered == mob)
-            {
-                return mob;
-            }
-            if (remembered != mob
-                && remembered.isAlive()
-                && !remembered.isBaby()
-                && remembered.level() == mob.level()
-                && remembered.getType().equals(mob.getType()))
+            if (PackPredatorRules.isRememberedAlphaValid(
+                remembered == mob,
+                remembered.isAlive(),
+                remembered.isBaby(),
+                remembered.level() == mob.level(),
+                remembered.getType().equals(mob.getType())))
             {
                 return remembered;
             }

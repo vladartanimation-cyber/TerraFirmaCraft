@@ -25,6 +25,11 @@ final class PackPredatorRules
             || (candidateRespect == currentRespect && candidateId.compareTo(currentId) < 0);
     }
 
+    static boolean isRememberedAlphaValid(boolean isSelf, boolean alive, boolean baby, boolean sameWorld, boolean sameEntityType)
+    {
+        return isSelf || (alive && !baby && sameWorld && sameEntityType);
+    }
+
     static boolean isEligibleLeaderCandidate(boolean isSelf, boolean alive, boolean baby, boolean sameWorld, boolean sameEntityType)
     {
         return !isSelf && alive && !baby && sameWorld && sameEntityType;

@@ -96,4 +96,40 @@ class PackPredatorAiTest
     {
         assertFalse(PackPredatorRules.shouldWakePackWithoutValidLivingAttacker(false, true, false));
     }
+
+    @Test
+    void selfReferenceIsValidFallbackEvenForBaby()
+    {
+        assertTrue(PackPredatorRules.isRememberedAlphaValid(true, true, true, true, true));
+    }
+
+    @Test
+    void livingAdultSameWorldSameSpeciesIsValidRememberedAlpha()
+    {
+        assertTrue(PackPredatorRules.isRememberedAlphaValid(false, true, false, true, true));
+    }
+
+    @Test
+    void deadRememberedAlphaIsInvalid()
+    {
+        assertFalse(PackPredatorRules.isRememberedAlphaValid(false, false, false, true, true));
+    }
+
+    @Test
+    void babyRememberedAlphaIsInvalidForAnotherMember()
+    {
+        assertFalse(PackPredatorRules.isRememberedAlphaValid(false, true, true, true, true));
+    }
+
+    @Test
+    void rememberedAlphaFromAnotherWorldIsInvalid()
+    {
+        assertFalse(PackPredatorRules.isRememberedAlphaValid(false, true, false, false, true));
+    }
+
+    @Test
+    void rememberedAlphaOfAnotherSpeciesIsInvalid()
+    {
+        assertFalse(PackPredatorRules.isRememberedAlphaValid(false, true, false, true, false));
+    }
 }
