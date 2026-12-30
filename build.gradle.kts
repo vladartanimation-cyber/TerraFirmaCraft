@@ -54,6 +54,7 @@ java {
 
 repositories {
     mavenCentral()
+    maven("https://maven.neoforged.net/releases")
     mavenLocal()
     exclusiveContent {
         forRepository { maven("https://maven.terraformersmc.com/") }
