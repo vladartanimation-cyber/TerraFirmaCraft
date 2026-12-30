@@ -38,11 +38,14 @@ public final class PackAiGameTests
             final PackPredator replacementAdult = spawnWolf(helper, 9, 2, 3, 10, false);
             final PackPredator follower = spawnWolf(helper, 6, 2, 8, 1, false);
             final PackPredator baby = spawnWolf(helper, 10, 2, 9, 99, true);
+            final PackPredator hyena = spawnHyena(helper, 4, 2, 10, 40);
 
             helper.startSequence()
                 .thenExecute(() -> {
                     helper.assertTrue(PackLeaderSensor.findAlpha(baby) == firstAdult,
                         "A baby with higher respect must not outrank a nearby adult.");
+                    helper.assertTrue(PackLeaderSensor.findAlpha(follower) != hyena,
+                        "A different PackPredator species must not become this pack's alpha.");
                     helper.assertTrue(PackPredatorAi.getAlpha(follower) == firstAdult,
                         "The adult with the highest respect must lead the group.");
                 })
@@ -66,11 +69,13 @@ public final class PackAiGameTests
             final PackPredator leader = spawnWolf(helper, 3, 2, 3, 20, false);
             final PackPredator adultFollower = spawnWolf(helper, 8, 2, 3, 5, false);
             final PackPredator baby = spawnWolf(helper, 8, 2, 8, 99, true);
+            final PackPredator hyena = spawnHyena(helper, 10, 2, 10, 40);
             final Player attacker = helper.makeTickingMockServerPlayerInLevel(GameType.SURVIVAL).moveToCentre();
 
             baby.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, attacker);
             adultFollower.setSleeping(true);
             baby.setSleeping(true);
+            hyena.setSleeping(true);
 
             helper.startSequence()
                 .thenExecute(() -> {
@@ -81,6 +86,8 @@ public final class PackAiGameTests
                         "A baby must not receive or retain a pack attack target.");
                     helper.assertTrue(!adultFollower.isSleeping() && !baby.isSleeping(),
                         "A pack alert should wake both adults and young members.");
+                    helper.assertTrue(hyena.isSleeping() && !hyena.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET),
+                        "An alert must not wake or give a target to another PackPredator species.");
                 })
                 .thenSucceed();
         });
@@ -113,6 +120,20 @@ public final class PackAiGameTests
                 })
                 .thenSucceed();
         });
+    }
+
+    private static PackPredator spawnHyena(ExtendedGameTestHelper helper, int x, int y, int z, int respect)
+    {
+        final PackPredator hyena = TFCEntities.HYENA.get().create(helper.getLevel(), EntitySpawnReason.COMMAND);
+        if (hyena == null)
+        {
+            throw new IllegalStateException("Could not create TFC hyena for pack GameTest.");
+        }
+        hyena.setBaby(false);
+        hyena.setRespect(respect);
+        hyena.moveTo(helper.absolutePos(new BlockPos(x, y, z)), 0.0F, 0.0F);
+        helper.getLevel().addFreshEntity(hyena);
+        return hyena;
     }
 
     private static PackPredator spawnWolf(ExtendedGameTestHelper helper, int x, int y, int z, int respect, boolean baby)
