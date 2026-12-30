@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-30T21:02:53.705Z",
-  "lastReviewedCommit": "b52f4452d95ad0f6d3d549f2a1a0934795a90e6f",
+  "updatedAt": "2026-12-30T21:14:56.146Z",
+  "lastReviewedCommit": "0892011f4304b0dd90910492cedc308f5a35de1b",
   "method": {
     "title": "Процент по реестру выполненных работ",
     "description": "Процент категории = число внесённых в код контрольных задач / число задач, внесённых в реестр этой категории. Все задачи пока имеют равный вес.",
@@ -482,6 +482,66 @@
               "type": "commit",
               "sha": "b52f4452",
               "label": "b52f4452"
+            }
+          ]
+        },
+        {
+          "id": "pack-leader-deterministic-election",
+          "title": "Выбор альфы стал детерминированным при равном уважении; сенсор больше не меняет уважение соседей",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "0892011f",
+              "label": "0892011f"
+            }
+          ]
+        },
+        {
+          "id": "pack-leader-stale-reference-recovery",
+          "title": "Устаревшая ссылка на погибшего или выгруженного вожака перепроверяется и заменяется живым лидером",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "0892011f",
+              "label": "0892011f"
+            }
+          ]
+        },
+        {
+          "id": "pack-followers-stop-with-alpha",
+          "title": "Подчинённые члены стаи прекращают бой при переходе альфы в пассивное состояние",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "0892011f",
+              "label": "0892011f"
+            }
+          ]
+        },
+        {
+          "id": "pack-follower-target-cleanup",
+          "title": "После смены альфы удаляется устаревшая цель следования за предыдущим лидером",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "0892011f",
+              "label": "0892011f"
+            }
+          ]
+        },
+        {
+          "id": "pack-damage-alert-validity",
+          "title": "Стая реагирует только на реально принятый урон; проектильная атака использует владельца снаряда как атакующего",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "0892011f",
+              "label": "0892011f"
             }
           ]
         },
