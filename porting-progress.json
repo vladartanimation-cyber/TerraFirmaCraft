@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-30T21:14:56.146Z",
-  "lastReviewedCommit": "0892011f4304b0dd90910492cedc308f5a35de1b",
+  "updatedAt": "2026-12-30T21:16:37.145Z",
+  "lastReviewedCommit": "d6308b87ab7e81e2919776298f7bb1d5ea3441f1",
   "method": {
     "title": "Процент по реестру выполненных работ",
     "description": "Процент категории = число внесённых в код контрольных задач / число задач, внесённых в реестр этой категории. Все задачи пока имеют равный вес.",
@@ -542,6 +542,18 @@
               "type": "commit",
               "sha": "0892011f",
               "label": "0892011f"
+            }
+          ]
+        },
+        {
+          "id": "pack-leader-reload-reselection",
+          "title": "После загрузки Brain с незаполненной ALPHA-памятью вожак переизбирается по уже обнаруженным живым соседям",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "d6308b87",
+              "label": "d6308b87"
             }
           ]
         },
