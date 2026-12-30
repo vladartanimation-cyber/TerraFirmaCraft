@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-30T21:25:21.425Z",
-  "lastReviewedCommit": "b01fdda2a5ca22492473c614315719b44aae13c0",
+  "updatedAt": "2026-12-30T21:43:52.301Z",
+  "lastReviewedCommit": "93208d0838fafdc163f733ea9571b3a6f01dcb83",
   "method": {
     "title": "Процент по реестру выполненных работ",
     "description": "Процент категории = число внесённых в код контрольных задач / число задач, внесённых в реестр этой категории. Все задачи пока имеют равный вес.",
@@ -602,6 +602,18 @@
               "type": "commit",
               "sha": "b01fdda2",
               "label": "b01fdda2"
+            }
+          ]
+        },
+        {
+          "id": "pack-same-species-retaliation-guard",
+          "title": "Хищники не выбирают для ответной атаки особей собственного вида или недопустимые цели",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "93208d08",
+              "label": "93208d08"
             }
           ]
         },
