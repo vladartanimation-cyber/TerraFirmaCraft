@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-30T22:05:04.790Z",
-  "lastReviewedCommit": "002bda7c32a9a50b63b23c014b972b3a94ae48ed",
+  "updatedAt": "2026-12-30T22:07:44.748Z",
+  "lastReviewedCommit": "2bc992416bb613b1224bfddf05f66781ba713e62",
   "method": {
     "title": "Процент по реестру выполненных работ",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи в соответствующем направлении. Знаменатель расширяется, когда аудит выявляет новые задачи. 100% означает, что весь текущий перечень закрыт; процент не является гарантией от будущих регрессий.",
@@ -529,13 +529,18 @@
         },
         {
           "id": "pack-follower-target-cleanup",
-          "title": "После смены альфы удаляется устаревшая цель следования за предыдущим лидером",
+          "title": "После смены альфы удаляется устаревшая цель следования; неизменный WALK_TARGET и HOME не перезаписываются каждый тик",
           "status": "done",
           "evidence": [
             {
               "type": "commit",
               "sha": "0892011f",
               "label": "0892011f"
+            },
+            {
+              "type": "commit",
+              "sha": "2bc99241",
+              "label": "2bc99241"
             }
           ],
           "subcategory": "packs"
