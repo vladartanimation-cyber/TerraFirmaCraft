@@ -125,21 +125,22 @@ public class PackPredatorAi
 
     public static Optional<? extends LivingEntity> getAttackTarget(Predator predator)
     {
-        // A member's own pacification takes precedence over the alpha's orders.
-        if (predator.isBaby()
-            || predator.getBrain().hasMemoryValue(MemoryModuleType.PACIFIED)
-            || predator.getBrain().hasMemoryValue(MemoryModuleType.HUNTED_RECENTLY))
-        {
-            return Optional.empty();
-        }
-
         final PackPredator alpha = getAlpha(predator);
-        // Followers stop acquiring (or reacquiring) targets when their alpha is passive.
-        if (alpha != predator && alpha.getBrain().hasMemoryValue(MemoryModuleType.PACIFIED))
+        final var brain = predator.getBrain();
+        if (!canAcquireAttackTarget(
+            predator.isBaby(),
+            brain.hasMemoryValue(MemoryModuleType.PACIFIED),
+            brain.hasMemoryValue(MemoryModuleType.HUNTED_RECENTLY),
+            alpha != predator && alpha.getBrain().hasMemoryValue(MemoryModuleType.PACIFIED)))
         {
             return Optional.empty();
         }
         return alpha == predator ? PredatorAi.getAttackTarget(predator) : alpha.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET);
+    }
+
+    static boolean canAcquireAttackTarget(boolean baby, boolean pacified, boolean huntedRecently, boolean alphaPacified)
+    {
+        return !baby && !pacified && !huntedRecently && !alphaPacified;
     }
 
     public static <T> Optional<T> getMemoryFromAlpha(Predator predator, MemoryModuleType<T> memory)
@@ -193,8 +194,8 @@ public class PackPredatorAi
         if (rememberedMemory.isPresent())
         {
             final PackPredator remembered = rememberedMemory.get();
-            // A juvenile may temporarily be its own alpha only while no adult is nearby.
-            if (remembered == mob && !mob.isBaby())
+            // A self-reference is the expected fallback until the next leader-sensor update.
+            if (remembered == mob)
             {
                 return mob;
             }
