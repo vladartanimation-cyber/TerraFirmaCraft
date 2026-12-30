@@ -44,6 +44,7 @@ public class PackPredatorAi
 {
     public static final ImmutableList<SensorType<? extends Sensor<? super PackPredator>>> SENSOR_TYPES = Util.make(() -> {
         List<SensorType<? extends Sensor<? super PackPredator>>> list = Lists.newArrayList(PredatorAi.SENSOR_TYPES);
+        list.add(SensorType.NEAREST_ADULT);
         list.add(TFCBrain.PACK_LEADER_SENSOR.get());
         list.add(TFCBrain.TEMPTATION_SENSOR.get());
         return ImmutableList.copyOf(list);
@@ -51,6 +52,7 @@ public class PackPredatorAi
 
     public static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES = Util.make(() -> {
         List<MemoryModuleType<?>> list = Lists.newArrayList(PredatorAi.MEMORY_TYPES);
+        list.add(MemoryModuleType.NEAREST_VISIBLE_ADULT);
         list.add(TFCBrain.ALPHA.get());
         list.add(MemoryModuleType.TEMPTING_PLAYER);
         list.add(MemoryModuleType.IS_PANICKING);
