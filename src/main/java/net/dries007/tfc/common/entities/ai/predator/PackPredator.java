@@ -147,6 +147,13 @@ public class PackPredator extends Predator implements Temptable
     }
 
     @Override
+    protected void customServerAiStep(ServerLevel level)
+    {
+        getBrain().tick(level, this);
+        PackPredatorAi.updateActivity(this);
+    }
+
+    @Override
     public boolean doHurtTarget(ServerLevel level, Entity target)
     {
         if (super.doHurtTarget(level, target))
