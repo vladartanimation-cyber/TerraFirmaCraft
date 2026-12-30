@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-30T21:18:08.532Z",
-  "lastReviewedCommit": "f7c7c57e35ec5dbf9546c6fe6f250e7ea69108c0",
+  "updatedAt": "2026-12-30T21:19:58.967Z",
+  "lastReviewedCommit": "91aacc1c9643c8da0341e0aec7fd321ff2dd628b",
   "method": {
     "title": "Процент по реестру выполненных работ",
     "description": "Процент категории = число внесённых в код контрольных задач / число задач, внесённых в реестр этой категории. Все задачи пока имеют равный вес.",
@@ -566,6 +566,18 @@
               "type": "commit",
               "sha": "f7c7c57e",
               "label": "f7c7c57e"
+            }
+          ]
+        },
+        {
+          "id": "pack-leader-priority-unit-tests",
+          "title": "Добавлены JUnit-тесты приоритета уважения и стабильного UUID tie-break для выбора альфы",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "91aacc1c",
+              "label": "91aacc1c"
             }
           ]
         },
