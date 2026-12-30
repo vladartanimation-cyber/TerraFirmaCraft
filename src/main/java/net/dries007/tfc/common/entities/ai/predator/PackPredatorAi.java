@@ -118,25 +118,6 @@ public class PackPredatorAi
         return brain;
     }
 
-    /**
-     * Updates the pack predator's own activity set. The regular Predator updater
-     * falls back to HUNT and would therefore overwrite the REST activity selected
-     * by the day/night schedule on every server AI tick.
-     */
-    public static void updateActivity(PackPredator predator)
-    {
-        Brain<Predator> brain = predator.getBrain();
-        if (brain.hasMemoryValue(MemoryModuleType.PACIFIED) || brain.hasMemoryValue(MemoryModuleType.ATTACK_TARGET))
-        {
-            brain.setActiveActivityToFirstValid(ImmutableList.of(Activity.AVOID, Activity.FIGHT));
-        }
-        else
-        {
-            PredatorAi.updateDayNightActivity(predator);
-        }
-        predator.setAggressive(brain.hasMemoryValue(MemoryModuleType.ATTACK_TARGET));
-    }
-
     public static boolean isAlphaPassive(Predator predator)
     {
         return getAlpha(predator).getBrain().getMemory(MemoryModuleType.PACIFIED).orElse(false);
