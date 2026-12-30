@@ -178,8 +178,9 @@ public final class PredatorBehaviors
                 final boolean followingOldLeader = instance.tryGet(walk).map(current -> {
                     final var target = current.getTarget();
                     return target instanceof EntityTracker tracker
-                        && tracker.getEntity() instanceof PackPredator
-                        && tracker.getEntity() != predator;
+                        && tracker.getEntity() instanceof PackPredator trackedPredator
+                        && trackedPredator.getType() == predator.getType()
+                        && trackedPredator != predator;
                 }).orElse(false);
                 if (followingOldLeader)
                 {
