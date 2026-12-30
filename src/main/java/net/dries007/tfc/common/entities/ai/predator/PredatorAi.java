@@ -42,7 +42,7 @@ public class PredatorAi
         MemoryModuleType.BREED_TARGET, MemoryModuleType.NEAREST_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_PLAYER,
         MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER, MemoryModuleType.LOOK_TARGET, MemoryModuleType.WALK_TARGET, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE,
         MemoryModuleType.PATH, MemoryModuleType.ATTACK_TARGET, MemoryModuleType.ATTACK_COOLING_DOWN,
-        MemoryModuleType.PACIFIED, MemoryModuleType.HOME, MemoryModuleType.HUNTED_RECENTLY, TFCBrain.WAKEUP_TICKS.get()
+        MemoryModuleType.PACIFIED, MemoryModuleType.HOME, MemoryModuleType.HURT_BY_ENTITY, MemoryModuleType.HUNTED_RECENTLY, TFCBrain.WAKEUP_TICKS.get()
     );
 
     public static final int MAX_WANDER_DISTANCE = 100 * 100;
