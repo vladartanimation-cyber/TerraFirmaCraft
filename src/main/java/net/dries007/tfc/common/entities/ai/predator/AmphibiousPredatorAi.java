@@ -40,7 +40,7 @@ import static net.dries007.tfc.common.entities.ai.predator.PredatorAi.*;
 public class AmphibiousPredatorAi
 {
     public static final ImmutableList<? extends SensorType<? extends Sensor<? super Predator>>> SENSOR_TYPES = ImmutableList.of(
-        SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.HURT_BY
+        SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.NEAREST_ADULT, SensorType.HURT_BY
     );
     public static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES = Util.make(() -> {
         List<MemoryModuleType<?>> list = Lists.newArrayList(PredatorAi.MEMORY_TYPES);
