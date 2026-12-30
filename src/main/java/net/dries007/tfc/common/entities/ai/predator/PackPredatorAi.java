@@ -160,31 +160,32 @@ public class PackPredatorAi
 
     public static void alertOthers(PackPredator predator, @Nullable LivingEntity target)
     {
-        predator.getBrain().getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES).ifPresent(list -> {
-            list.forEach(entity -> {
-                if (entity instanceof PackPredator otherPredator
-                    && otherPredator.isAlive()
-                    && otherPredator.getType() == predator.getType())
+        // Do not rely on the periodically refreshed NEAREST_LIVING_ENTITIES memory
+        // for an event-driven alert: it may be absent or stale on this exact tick.
+        final var nearby = predator.level().getEntitiesOfClass(
+            PackPredator.class,
+            predator.getBoundingBox().inflate(16.0D),
+            other -> other != predator && other.isAlive() && other.getType() == predator.getType()
+        );
+        for (PackPredator otherPredator : nearby)
+        {
+            if (otherPredator.isBaby())
+            {
+                // A pack alert may wake young members, but must not make them fight.
+                otherPredator.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
+            }
+            else if (target == null || otherPredator.canAttack(target))
+            {
+                if (target != null)
                 {
-                    if (otherPredator.isBaby())
-                    {
-                        // A pack alert may wake young members, but must not make them fight.
-                        otherPredator.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
-                    }
-                    else if (target == null || otherPredator.canAttack(target))
-                    {
-                        if (target != null)
-                        {
-                            otherPredator.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, target);
-                        }
-                        otherPredator.getBrain().eraseMemory(MemoryModuleType.HUNTED_RECENTLY);
-                        otherPredator.getBrain().eraseMemory(MemoryModuleType.PACIFIED);
-                        otherPredator.getBrain().setActiveActivityIfPossible(Activity.FIGHT);
-                    }
-                    otherPredator.setSleeping(false);
+                    otherPredator.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, target);
                 }
-            });
-        });
+                otherPredator.getBrain().eraseMemory(MemoryModuleType.HUNTED_RECENTLY);
+                otherPredator.getBrain().eraseMemory(MemoryModuleType.PACIFIED);
+                otherPredator.getBrain().setActiveActivityIfPossible(Activity.FIGHT);
+            }
+            otherPredator.setSleeping(false);
+        }
     }
 
     public static PackPredator getAlpha(Predator predator)
