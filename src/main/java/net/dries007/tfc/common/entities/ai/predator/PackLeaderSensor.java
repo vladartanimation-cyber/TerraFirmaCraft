@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Set;
 import com.google.common.collect.ImmutableSet;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.phys.AABB;
@@ -43,12 +42,10 @@ public class PackLeaderSensor extends Sensor<PackPredator>
     public static PackPredator findAlpha(PackPredator mob)
     {
         final AABB aabb = mob.getBoundingBox().inflate(32.0D, 32.0D, 32.0D);
-        final List<LivingEntity> nearby = mob.level().getEntitiesOfClass(
-            LivingEntity.class,
+        final List<PackPredator> nearby = mob.level().getEntitiesOfClass(
+            PackPredator.class,
             aabb,
-            entity -> entity.isAlive()
-                && entity != mob
-                && entity.getType().equals(mob.getType())
+            candidate -> candidate.isAlive() && candidate != mob && candidate.getType().equals(mob.getType())
         );
         return findAlpha(mob, nearby);
     }
@@ -57,13 +54,12 @@ public class PackLeaderSensor extends Sensor<PackPredator>
      * Selects one leader deterministically. All members that see the same adults
      * choose the same alpha, including when respect values are tied.
      */
-    public static PackPredator findAlpha(PackPredator mob, Iterable<? extends LivingEntity> nearby)
+    public static PackPredator findAlpha(PackPredator mob, Iterable<? extends PackPredator> nearby)
     {
         PackPredator alpha = mob.isBaby() ? null : mob;
-        for (LivingEntity entity : nearby)
+        for (PackPredator candidate : nearby)
         {
-            if (entity instanceof PackPredator candidate
-                && candidate != mob
+            if (candidate != mob
                 && candidate.isAlive()
                 && !candidate.isBaby()
                 && candidate.level() == mob.level()
