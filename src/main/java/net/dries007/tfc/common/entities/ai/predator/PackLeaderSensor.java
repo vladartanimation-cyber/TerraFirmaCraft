@@ -40,14 +40,15 @@ public class PackLeaderSensor extends Sensor<PackPredator>
 
     private void setAlpha(PackPredator mob, List<LivingEntity> nearby)
     {
-        int maxRespect = mob.getRespect();
-        PackPredator alpha = mob;
+        // A baby may lead an isolated group, but must never outrank an adult in range.
+        PackPredator alpha = mob.isBaby() ? null : mob;
+        int maxRespect = alpha == null ? Integer.MIN_VALUE : mob.getRespect();
         for (LivingEntity entity : nearby)
         {
             if (entity instanceof PackPredator predator && !predator.isBaby())
             {
                 final int respect = predator.getRespect();
-                if (respect == maxRespect)
+                if (respect == maxRespect && alpha != null)
                 {
                     // prevent predators having equal respect, ie two alphas
                     if (respect > 0)
@@ -66,6 +67,7 @@ public class PackLeaderSensor extends Sensor<PackPredator>
                 }
             }
         }
-        mob.getBrain().setMemory(TFCBrain.ALPHA.get(), alpha);
+        // If no adult is nearby, fall back to the current animal as its own alpha.
+        mob.getBrain().setMemory(TFCBrain.ALPHA.get(), alpha == null ? mob : alpha);
     }
 }
