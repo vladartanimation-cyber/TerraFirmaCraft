@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-30T20:53:09.079Z",
-  "lastReviewedCommit": "61227f2270a33f27458f6231c64897c3eb281db4",
+  "updatedAt": "2026-12-30T21:02:53.705Z",
+  "lastReviewedCommit": "b52f4452d95ad0f6d3d549f2a1a0934795a90e6f",
   "method": {
     "title": "Процент по реестру выполненных работ",
     "description": "Процент категории = число внесённых в код контрольных задач / число задач, внесённых в реестр этой категории. Все задачи пока имеют равный вес.",
@@ -470,6 +470,18 @@
               "type": "commit",
               "sha": "61227f22",
               "label": "61227f22"
+            }
+          ]
+        },
+        {
+          "id": "pack-babies-do-not-inherit-attacks",
+          "title": "Детёныши стайных хищников не наследуют боевую цель альфы и не получают её при ответе стаи на урон",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "b52f4452",
+              "label": "b52f4452"
             }
           ]
         },
