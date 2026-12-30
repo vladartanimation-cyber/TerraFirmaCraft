@@ -125,8 +125,10 @@ public class PackPredatorAi
 
     public static Optional<? extends LivingEntity> getAttackTarget(Predator predator)
     {
-        // Young pack members follow the alpha, but must not inherit its attack target.
-        if (predator.isBaby())
+        // A member's own pacification takes precedence over the alpha's orders.
+        if (predator.isBaby()
+            || predator.getBrain().hasMemoryValue(MemoryModuleType.PACIFIED)
+            || predator.getBrain().hasMemoryValue(MemoryModuleType.HUNTED_RECENTLY))
         {
             return Optional.empty();
         }
