@@ -6,6 +6,7 @@
 
 package net.dries007.tfc.common.fluids;
 
+import net.minecraft.server.level.ServerLevel;
 import java.util.function.Consumer;
 import it.unimi.dsi.fastutil.objects.Object2IntArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
@@ -320,7 +321,7 @@ public final class FluidHelpers
         final FluidStack fluid = pickupFluid(level, pos, state, TFCFluidHandler.FluidAction.SIMULATE);
         if (fluid != null && !fluid.isEmpty())
         {
-            if (allowInfiniteSourceFilling && fluid.getFluid() instanceof FlowingFluid)
+            if (allowInfiniteSourceFilling && fluid.getFluid() instanceof FlowingFluid flowing && level instanceof ServerLevel serverLevel)
             {
                 // Note that this check will be cancelled, if the block is an aqueduct, which is required.
                 // However, for QoL, we can bypass that and let aqueducts count as an infinite source **in this case only!**
@@ -330,7 +331,7 @@ public final class FluidHelpers
                 {
                     queryState = state.getFluidState().createLegacyBlock();
                 }
-                if (EventHooks.canCreateFluidSource(level, pos, queryState))
+                if (EventHooks.canCreateFluidSource(flowing, serverLevel, pos, queryState))
                 {
                     fluid.setAmount(Integer.MAX_VALUE);
                 }
@@ -397,7 +398,7 @@ public final class FluidHelpers
         final FluidStack simulatedDrained = handler.drain(Integer.MAX_VALUE, TFCFluidHandler.FluidAction.SIMULATE);
         final Fluid fluid = simulatedDrained.getFluid();
 
-        final boolean willReplace = state.isAir() || state.canBeReplaced(fluid) || (block instanceof LiquidBlockContainer container && container.canPlaceLiquid(null, level, pos, state, fluid) && allowPlacingSourceBlocks);
+        final boolean willReplace = state.isAir() || state.canBeReplaced(fluid) || (block instanceof LiquidBlockContainer container && container.canPlaceLiquid(null, level, pos, state, fluid.defaultFluidState()) && allowPlacingSourceBlocks);
         if (!willReplace)
         {
             if (hit == null)
@@ -451,12 +452,12 @@ public final class FluidHelpers
                 // Not allowed to place source blocks, but we found a valid flowing fluid
 
                 // Safety check for fluids with no block added by other mods
-                if (!flowing.getFlowing().defaultFluidState().hasProperty(FlowingFluid.LEVEL))
+                if (!flowing.getFlowing(1).hasProperty(FlowingFluid.LEVEL))
                 {
                     return false;
                 }
 
-                toPlace = flowing.getFlowing(1, false).createLegacyBlock();
+                toPlace = flowing.getFlowing(1).createLegacyBlock();
             }
             else
             {
@@ -533,7 +534,7 @@ public final class FluidHelpers
         }
 
         // And we can fill a flowing fluid block of the same fluid with a source
-        if (fluid instanceof FlowingFluid flowing && flowing.isSame(state.getFluidState().getType()) && isEmptyFluid(state))
+        if (fluid instanceof FlowingFluid flowing && fluid == state.getFluidState().getType() && isEmptyFluid(state))
         {
             return fluid.defaultFluidState().createLegacyBlock();
         }
