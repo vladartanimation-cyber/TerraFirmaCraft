@@ -94,7 +94,7 @@ public class WindmillBlock extends DeviceBlock implements EntityBlockExtension, 
                 {
                     TFCAdvancements.MAX_WINDMILL.trigger(server);
                 }
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
             if (count == WindmillBlockEntity.SLOTS || stack.isEmpty())
             {
@@ -106,7 +106,7 @@ public class WindmillBlock extends DeviceBlock implements EntityBlockExtension, 
                 {
                     inv.extractItem(count - 1, 1, false);
                 }
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;
@@ -125,7 +125,7 @@ public class WindmillBlock extends DeviceBlock implements EntityBlockExtension, 
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player)
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player)
     {
         return new ItemStack(TFCItems.WINDMILL_BLADES.get(DyeColor.WHITE));
     }

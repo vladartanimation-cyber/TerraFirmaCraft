@@ -46,7 +46,7 @@ public class TFCCakeBlock extends CakeBlock
                 level.removeBlock(pos, false);
                 level.gameEvent(player, GameEvent.BLOCK_DESTROY, pos);
             }
-            return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+            return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
     }
 
@@ -62,11 +62,11 @@ public class TFCCakeBlock extends CakeBlock
         {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
-        if (level.isClientSide)
+        if (level.isClientSide())
         {
             if (eatCake(level, pos, state, player).consumesAction())
             {
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
             if (player.getItemInHand(hand).isEmpty())
             {

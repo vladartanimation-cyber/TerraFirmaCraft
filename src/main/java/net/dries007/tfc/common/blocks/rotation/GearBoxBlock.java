@@ -65,7 +65,7 @@ public class GearBoxBlock extends DeviceBlock implements DirectionPropertyBlock,
                 level.setBlockAndUpdate(pos, state.cycle(property));
                 level.getBlockEntity(pos, TFCBlockEntities.GEAR_BOX.get()).ifPresent(box -> box.updateDirection(direction, !prev));
                 Helpers.playPlaceSound(player, level, pos, state);
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
             else
             {

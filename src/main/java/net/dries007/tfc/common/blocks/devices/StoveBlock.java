@@ -95,7 +95,7 @@ public class StoveBlock extends FirepitBlock
         {
             if (stack.getItem() == TFCItems.POT.get())
             {
-                if (!level.isClientSide)
+                if (!level.isClientSide())
                 {
                     final Block newBlock = TFCBlocks.STOVE_POT.get();
                     AbstractFirepitBlockEntity.convertTo(level, pos, state, firepit, newBlock);
@@ -106,7 +106,7 @@ public class StoveBlock extends FirepitBlock
                     if (!player.isCreative())
                         stack.shrink(1);
                 }
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
         }
         // everything else should be the same
