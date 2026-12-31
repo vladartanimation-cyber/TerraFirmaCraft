@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-31T04:40:09.220Z",
-  "lastReviewedCommit": "c95adc07dc0f21e3863e0d01f02b47d09ad3e6d3",
+  "updatedAt": "2026-12-31T16:46:58.057Z",
+  "lastReviewedCommit": "6193a9680c6880e71859202fb9a85d4f6acd4ea4",
   "method": {
     "title": "Процент по реестру миграции и проверяемых задач",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи соответствующего направления. Знаменатель расширяется, когда аудит выявляет новые задачи. Незакрытые компиляционные, GameTest- и внутриигровые задачи остаются в реестре и удерживают раздел ниже 100%; они выполняются на общем финальном этапе после того, как все разделы по очереди доведены до максимально возможного уровня портирования.",
@@ -118,7 +118,7 @@
       "id": "blocks-block-entities",
       "name": "Блоки и блок-сущности",
       "coverage": "partial",
-      "scopeNote": "ТЕКУЩИЙ АКТИВНЫЙ РАЗДЕЛ. Закрыто 11 из 13 зарегистрированных задач (85%). Статический проход охватил 274 класса блоков, 82 block entities и 38 block-entity renderer; миграции callbacks, устройств, культур, жидкостных/растительных и ротационных блоков, renderer и контейнерных экранов отражены отдельными задачами. Две оставшиеся задачи — проверка фабрик block entities и внутриигровые сценарии — намеренно отложены до общего финального этапа после максимального прохода по всем разделам. Последний автоматический workflow #1255 на HEAD c95adc07 завершился ошибкой в нескольких общих API/GUI/fluid-группах; это не является успешной проверкой раздела и не меняет порядок работ. Сейчас продолжается только миграционный проход по блокам и блок-сущностям.",
+      "scopeNote": "ТЕКУЩИЙ АКТИВНЫЙ РАЗДЕЛ. Закрыто 11 из 13 зарегистрированных задач (85%). Статический проход охватил 274 класса блоков, 82 block entities и 38 block-entity renderer. Финальный аудит жидкостных block capabilities подтвердил шесть зарегистрированных устройств: barrel, blast furnace, crucible, lamp, pot и mold table. Для barrel/pot/crucible/blast furnace проверены sided-доступ, automation locks и условия вставки/извлечения; у lamp восстановлены all-side capability и запуск после транзакционного заполнения; у mold table транзакционный insert сохранён совместимым с instant barrel recipes, откатом двух слотов и root-commit уведомлениями. Устранён конфликт generic ResourceHandler в IVessel через отдельные item/fluid интерфейсы. Sluice использует актуальные world-fluid helpers; Firepit и GlassBasin не выставляют отдельный fluid block capability. Кодовые исправления зафиксированы в 8890c2df; экранные миграции block entities — в 6193a968. Две оставшиеся задачи — unit-проверка фабрик block entities и внутриигровые сценарии — остаются TODO до общего финального этапа после максимального прохода по всем разделам. Глобальный CI от push отслеживается диагностически и не считается финальной проверкой всего проекта.",
       "tasks": [
         {
           "id": "calendar-tick-plant-entities",
@@ -177,6 +177,11 @@
               "type": "commit",
               "sha": "5dd7e53f",
               "label": "5dd7e53f"
+            },
+            {
+              "type": "commit",
+              "sha": "8890c2df17052d057b2e162bc8bd22be8068c182",
+              "label": "8890c2df"
             }
           ]
         },
@@ -314,6 +319,41 @@
               "type": "file",
               "path": "src/main/java/net/dries007/tfc/common/blocks/MoltenFluidBlock.java",
               "label": "Molten fluid block: modern entityInside callback"
+            },
+            {
+              "type": "commit",
+              "sha": "8890c2df17052d057b2e162bc8bd22be8068c182",
+              "label": "8890c2df"
+            },
+            {
+              "type": "commit",
+              "sha": "6193a9680c6880e71859202fb9a85d4f6acd4ea4",
+              "label": "6193a968"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/capabilities/BlockCapabilities.java",
+              "label": "Fluid block capabilities: six registered device providers"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/blockentities/LampBlockEntity.java",
+              "label": "Lamp: all-side fluid capability and transactional ignition callback"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/blockentities/MoldTableBlockEntity.java",
+              "label": "Mold table: transactional instant-recipe insertion and rollback"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/component/mold/IVessel.java",
+              "label": "Vessel item/fluid resource-handler interface separation"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/component/mold/Vessel.java",
+              "label": "Vessel implements combined internal capability interface"
             }
           ]
         },
@@ -1597,7 +1637,7 @@
       "id": "compile-head",
       "name": "Полная сборка текущего HEAD",
       "source": "github-actions",
-      "note": "Финальную полноценную компиляцию запускать только после того, как все разделы по очереди доведены до максимального процента и разобраны оставшиеся межраздельные пробелы. Последний уже существовавший автоматический запуск #1255 на SHA c95adc07 завершился failure; он не считается финальной проверкой."
+      "note": "Не запускать отдельную финальную компиляцию до завершения последовательного прохода по всем разделам и оставшихся межраздельных задач. Последние автоматические workflow #1266 и #1268 запускались push-событиями; #1266 завершился failure (сводка Gradle: 100 errors, включая IVessel и FoodCapability, остальное преимущественно client GUI/rendering), #1267 был отменён более новым push, #1268 на HEAD 6193a968 — текущий диагностический запуск. Исправление IVessel внесено в 8890c2df; FoodCapability относится к рецептам/еде и не затрагивалось в текущем разделе. Автоматические push-workflow не считаются запланированной финальной компиляцией."
     },
     {
       "id": "launch-game",
@@ -1612,5 +1652,5 @@
       "note": "Общий финальный этап после миграции всех разделов и устранения оставшихся межраздельных ошибок. Включает блоки/блок-сущности, сущности/транспорт, AI, предметы, рецепты и сохранение; не запускать преждевременно во время текущего раздела."
     }
   ],
-  "registryReviewNote": "Панель актуализирована на HEAD c95adc07dc0f21e3863e0d01f02b47d09ad3e6 (31 декабря 2026). Текущий рабочий приоритет — блоки и блок-сущности: 11/13 задач закрыты (85%), две проверки оставлены до общего финального этапа. Предыдущий общий этап AI остаётся на зафиксированных 91%; раздел сущностей и транспорта также не переоткрывается без необходимости. Согласованный порядок: один раздел за раз до максимального процента; затем оставшиеся межраздельные пробелы; затем полная компиляция, GameTests и внутриигровая проверка. Наличие ошибок в автоматическом workflow #1255 отмечено как уже существующий результат, а не повод переключать текущий фокус на общую компиляцию."
+  "registryReviewNote": "Панель актуализирована на HEAD 6193a9680c6880e71859202fb9a85d4f6acd4ea4 (31 декабря 2026). Текущий рабочий приоритет — блоки и блок-сущности: 11/13 задач закрыты (85%). Финальный статический аудит жидкостных capabilities и устройств завершён; зафиксированы исправления лампы, стола форм и разделения item/fluid interfaces сосуда (8890c2df). Дополнительные screen API миграции block entities находятся в 6193a968. Две оставшиеся задачи блока — factory unit checks и игровые сценарии — намеренно остаются на общем финальном этапе. Разделы entities/transport и animal AI не переоткрывались и не редактировались. Согласованный порядок сохранён: один раздел за раз до максимального процента; затем оставшиеся межраздельные пробелы; затем полная компиляция, GameTests и внутриигровая проверка."
 }
