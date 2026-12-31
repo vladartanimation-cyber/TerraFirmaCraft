@@ -435,7 +435,7 @@ public class BuiltinItemTags extends TagsProvider<Item> implements Accessors
         // Common `#c:tools/???`
         tag(Tags.Items.TOOLS_SHIELD).add(TFCItems.METAL_ITEMS, Metal.ItemType.SHIELD);
         tag(Tags.Items.TOOLS_FISHING_ROD).add(TFCItems.METAL_ITEMS, Metal.ItemType.FISHING_ROD);
-        tag(Tags.Items.TOOLS_TRIDENT)
+        tag(ItemTags.SPEARS)
             .add(TFCItems.METAL_ITEMS, Metal.ItemType.JAVELIN)
             .add(TFCItems.ROCK_TOOLS, RockCategory.ItemType.JAVELIN)
             .add(TFCItems.OBSIDIAN_JAVELIN);
@@ -671,6 +671,7 @@ public class BuiltinItemTags extends TagsProvider<Item> implements Accessors
             TOOLS_SAW,
             TOOLS_SCYTHE);
         tag(DEALS_PIERCING_DAMAGE).addTags(
+            ItemTags.SPEARS,
             ItemTags.PICKAXES,
             Tags.Items.TOOLS_BOW,
             Tags.Items.TOOLS_CROSSBOW,
