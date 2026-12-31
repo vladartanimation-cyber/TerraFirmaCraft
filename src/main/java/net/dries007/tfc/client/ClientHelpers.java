@@ -65,7 +65,7 @@ public final class ClientHelpers
 
     public static boolean useFancyGraphics()
     {
-        return Minecraft.useFancyGraphics();
+        return Minecraft.getInstance().options.graphicsMode().get() != GraphicsMode.FAST;
     }
 
     @Nullable
