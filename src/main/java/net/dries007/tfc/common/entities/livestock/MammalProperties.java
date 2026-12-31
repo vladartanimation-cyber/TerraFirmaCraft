@@ -134,28 +134,6 @@ public interface MammalProperties extends TFCAnimalProperties
     }
 
     @Override
-    default void saveCommonAnimalData(CompoundTag nbt)
-    {
-        TFCAnimalProperties.super.saveCommonAnimalData(nbt);
-        nbt.putLong("pregnant", getPregnantTime());
-        if (getGenes() != null)
-        {
-            nbt.put("genes", getGenes());
-        }
-    }
-
-    @Override
-    default void readCommonAnimalData(CompoundTag nbt)
-    {
-        TFCAnimalProperties.super.readCommonAnimalData(nbt);
-        setPregnantTime(nbt.getLongOr("pregnant", -1L));
-        if (nbt.contains("genes"))
-        {
-            setGenes(nbt.getCompound("genes").orElse(null));
-        }
-    }
-
-    @Override
     default void saveCommonAnimalData(ValueOutput output)
     {
         TFCAnimalProperties.super.saveCommonAnimalData(output);
