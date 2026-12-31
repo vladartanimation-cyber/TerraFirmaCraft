@@ -57,8 +57,8 @@ public record Fauna(
         int maxBrightness = -1;
         List<Month> months = new ArrayList<>();
 
-        public Builder minTemperature(float min) { return temperature(min, Float.POSITIVE_INFINITY); }
-        public Builder maxTemperature(float max) { return temperature(Float.NEGATIVE_INFINITY, max); }
+        public Builder minTemperature(float min) { minTemperature = min; return this; }
+        public Builder maxTemperature(float max) { maxTemperature = max; return this; }
         public Builder temperature(float min, float max)
         {
             minTemperature = min;
@@ -66,8 +66,8 @@ public record Fauna(
             return this;
         }
 
-        public Builder minGroundwater(float min) { return groundwater(min, Float.POSITIVE_INFINITY); }
-        public Builder maxGroundwater(float max) { return groundwater(Float.NEGATIVE_INFINITY, max); }
+        public Builder minGroundwater(float min) { minGroundwater = min; return this; }
+        public Builder maxGroundwater(float max) { maxGroundwater = max; return this; }
         public Builder groundwater(float min, float max)
         {
             minGroundwater = min;
@@ -75,8 +75,8 @@ public record Fauna(
             return this;
         }
 
-        public Builder minRainVariance(float min) { return rainVariance(min, 1f, false); }
-        public Builder maxRainVariance(float max) { return rainVariance(-1f, max, false); }
+        public Builder minRainVariance(float min) { minRainVariance = min; return this; }
+        public Builder maxRainVariance(float max) { maxRainVariance = max; return this; }
         public Builder rainVariance(float min, float max, boolean isAbsolute)
         {
             minRainVariance = min;
@@ -86,8 +86,8 @@ public record Fauna(
             return this;
         }
 
-        public Builder minForest(int min) { return forest(min, 4); }
-        public Builder maxForest(int max) { return forest(0, max); }
+        public Builder minForest(int min) { minForest = min; return this; }
+        public Builder maxForest(int max) { maxForest = max; return this; }
         public Builder forest(int min, int max)
         {
             minForest = min;
@@ -99,8 +99,8 @@ public record Fauna(
             forests.addAll(List.of(types));
             return this;
         }
-        public Builder minElevation(int min) { return elevation(min, 320); }
-        public Builder maxElevation(int max) { return elevation(-64, max); }
+        public Builder minElevation(int min) { minElevation = min; return this; }
+        public Builder maxElevation(int max) { maxElevation = max; return this; }
         public Builder elevation(int min, int max)
         {
             minElevation = min;
