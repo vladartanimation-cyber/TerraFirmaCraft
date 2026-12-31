@@ -84,7 +84,7 @@ public class QuernBlockEntityRenderer implements BlockEntityRenderer<QuernBlockE
         state.connectedToNetwork = quern.isConnectedToNetwork();
         state.rotationAngle = quern.getRotationAngle(partialTick);
         state.fallbackRotation = (level.getGameTime() + partialTick) * 4F;
-        state.handstoneCenter = !state.connectedToNetwork ? 0.498F + (level.random.nextFloat() * 0.004F) : 0.5F;
+        state.handstoneCenter = !state.connectedToNetwork ? 0.498F + (level.getRandom().nextFloat() * 0.004F) : 0.5F;
         state.inputHeight = handstone.isEmpty() ? 0.75F : 0.875F;
 
         if (state.connectedToNetwork && getBlockAboveQuern(level, quern) instanceof ConnectedAxleBlock axleBlock)
