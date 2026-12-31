@@ -68,7 +68,7 @@ public class AnvilBlock extends DeviceBlock implements Tiered
                         // Give the item to player in the main hand
                         ItemStack result = inventory.extractItem(slot, 1, false);
                         player.setItemInHand(hand, result);
-                        return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                        return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                     }
                 }
             }
@@ -80,9 +80,9 @@ public class AnvilBlock extends DeviceBlock implements Tiered
                     // Welding occurred
                     if (level instanceof ServerLevel server)
                     {
-                        final double x = pos.getX() + Mth.nextDouble(level.random, 0.2, 0.8);
-                        final double z = pos.getZ() + Mth.nextDouble(level.random, 0.2, 0.8);
-                        final double y = pos.getY() + Mth.nextDouble(level.random, 0.8, 1.0);
+                        final double x = pos.getX() + Mth.nextDouble(level.getRandom(), 0.2, 0.8);
+                        final double z = pos.getZ() + Mth.nextDouble(level.getRandom(), 0.2, 0.8);
+                        final double y = pos.getY() + Mth.nextDouble(level.getRandom(), 0.8, 1.0);
                         server.sendParticles(TFCParticles.SPARK.get(), x, y, z, 8, 0, 0, 0, 0.2f);
                     }
                     level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.6f, 1.0f);
@@ -90,7 +90,7 @@ public class AnvilBlock extends DeviceBlock implements Tiered
                 // SUCCESS, FAIL -> consume action, PASS -> PASS
                 return weld == InteractionResult.PASS
                     ? InteractionResult.TRY_WITH_EMPTY_HAND
-                    : (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                    : (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
             else
             {
@@ -103,7 +103,7 @@ public class AnvilBlock extends DeviceBlock implements Tiered
                     {
                         // At least one item was inserted (and so remainder < attempt)
                         player.setItemInHand(hand, resultStack);
-                        return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                        return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                     }
                 }
             }
@@ -115,7 +115,7 @@ public class AnvilBlock extends DeviceBlock implements Tiered
             {
                 serverPlayer.openMenu(anvil.anvilProvider(), pos);
             }
-            return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+            return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
