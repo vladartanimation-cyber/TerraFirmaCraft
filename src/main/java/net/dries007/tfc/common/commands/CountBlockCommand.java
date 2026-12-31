@@ -62,7 +62,7 @@ public final class CountBlockCommand
         {
             for (int z = -radius; z <= radius; z++)
             {
-                for (int y = level.getMinBuildHeight(); y < level.getMaxBuildHeight(); y++)
+                for (int y = level.getMinY(); y < level.getMaxY(); y++)
                 {
                     cursor.set(center).move(x, 0, z).setY(y);
                     if (block.test(new BlockInWorld(level, cursor, true)))
@@ -84,8 +84,8 @@ public final class CountBlockCommand
                 component.append(ComponentUtils.wrapInSquareBrackets(Component.translatable("chat.coordinates", fExample.getX(), fExample.getY(), fExample.getZ()))
                     .withStyle(
                         p_214489_ -> p_214489_.withColor(ChatFormatting.GREEN)
-                            .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/tp @s " + fExample.getX() + " " + fExample.getY() + " " + fExample.getZ()))
-                            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("chat.coordinates.tooltip")))
+                            .withClickEvent(new ClickEvent.SuggestCommand("/tp @s " + fExample.getX() + " " + fExample.getY() + " " + fExample.getZ()))
+                            .withHoverEvent(new HoverEvent.ShowText(Component.translatable("chat.coordinates.tooltip")))
                     ));
             }
 

@@ -91,7 +91,7 @@ public class AddTrimCommand
         final Identifier templateId = BuiltInRegistries.ITEM.getKey(patternItem);
         final Identifier patternId = Identifier.parse(templateId.toString().replace("_armor_trim_smithing_template", ""));
         final ResourceKey<TrimPattern> patternKey = ResourceKey.create(Registries.TRIM_PATTERN, patternId);
-        final Optional<Holder.Reference<TrimPattern>> pattern = source.registryAccess().lookupOrThrow(Registries.TRIM_PATTERN).get(patternKey);
+        final Optional<Holder.Reference<TrimPattern>> pattern = source.getServer().registryAccess().lookupOrThrow(Registries.TRIM_PATTERN).get(patternKey);
         if (material == null)
         {
             source.sendFailure(Component.translatable(FAIL_BAD_MATERIAL));

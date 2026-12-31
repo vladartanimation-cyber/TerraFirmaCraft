@@ -73,7 +73,7 @@ public final class ClearWorldCommand
 
         final BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
         final Predicate<BlockState> predicate = preset.make(source.getServer());
-        final int minY = level.getMinBuildHeight();
+        final int minY = level.getMinY();
 
         int blocksRemoved = 0;
 
@@ -121,7 +121,7 @@ public final class ClearWorldCommand
             return state -> blocks.contains(state.getBlock());
         }),
         NOT_ORE(server -> {
-            final Registry<Feature> registry = server.registryAccess().registryOrThrow(Registries.FEATURE);
+            final Registry<Feature> registry = server.registryAccess().lookupOrThrow(Registries.FEATURE);
             Set<Block> blocks = registry.stream()
                 .filter(feature -> feature instanceof VeinFeature<?, ?>)
                 .flatMap(feature -> ((IVeinConfig) ((VeinFeature<?, ?>) feature).config()).config()
