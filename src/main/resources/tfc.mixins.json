@@ -67,6 +67,8 @@
     "client.SoundEngineMixin",
     "client.WaterDropParticleMixin",
     "client.accessor.BiomeColorsAccessor",
+    "client.accessor.GuiAccessor",
+    "client.accessor.HudAccessor",
     "client.accessor.ItemStackRenderStateAccessor",
     "client.accessor.ItemStackRenderStateLayerAccessor",
     "client.accessor.LocalPlayerAccessor",
