@@ -38,9 +38,9 @@ public class NestBoxBlock extends BottomSupportedDeviceBlock
         {
             if (player instanceof ServerPlayer serverPlayer)
             {
-                level.getBlockEntity(pos, TFCBlockEntities.NEST_BOX.get()).ifPresent(nest -> serverPlayer.openMenu(nest, pos));
+                level.getBlockEntity(pos, TFCBlockEntities.NEST_BOX.get()).ifPresent(nest -> serverPlayer.openMenu(nest));
             }
-            return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+            return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
