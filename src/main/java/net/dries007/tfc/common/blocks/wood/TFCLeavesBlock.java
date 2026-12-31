@@ -6,6 +6,9 @@
 
 package net.dries007.tfc.common.blocks.wood;
 
+import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelReader;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -71,7 +74,7 @@ public class TFCLeavesBlock extends Block implements ILeavesBlock, IForgeBlockEx
     {
         if (Helpers.isEntity(entity, TFCTags.Entities.DESTROYED_BY_LEAVES))
         {
-            entity.kill();
+            entity.remove(Entity.RemovalReason.KILLED);
         }
         if (level.getRandom().nextInt(20) == 0 && level instanceof ServerLevel server && Helpers.hasMoved(entity))
         {
@@ -126,19 +129,19 @@ public class TFCLeavesBlock extends Block implements ILeavesBlock, IForgeBlockEx
      * Note that this method should ideally consider only the specific face passed in.
      */
     @Override
-    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos)
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random)
     {
-        FluidHelpers.tickFluid(level, currentPos, state);
+        FluidHelpers.tickFluid(ticks, level, currentPos, state);
         final int distance = getDistance(facingState) + 1;
         if (distance != 1 || state.getValue(DISTANCE) != distance)
         {
-            level.scheduleTick(currentPos, this, 1);
+            ticks.scheduleTick(currentPos, this, 1);
         }
         return state;
     }
 
     @Override
-    protected int getLightBlock(BlockState state, BlockGetter level, BlockPos pos)
+    protected int getLightDampening(BlockState state)
     {
         return 1;
     }
@@ -278,7 +281,7 @@ public class TFCLeavesBlock extends Block implements ILeavesBlock, IForgeBlockEx
     }
 
     @Override
-    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity)
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise)
     {
         onEntityInside(level, entity);
     }
