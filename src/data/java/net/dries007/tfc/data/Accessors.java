@@ -10,6 +10,7 @@ import java.util.Locale;
 import java.util.Map;
 import com.google.common.collect.ImmutableMap;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -18,7 +19,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.BlockGetter;
@@ -50,15 +50,20 @@ public interface Accessors
     default Ingredient ingredientOf(Metal metal, Metal.ItemType type)
     {
         return type.isCommonTagPart()
-            ? Ingredient.of(commonTagOf(metal, type))
+            ? ingredientOf(commonTagOf(metal, type))
             : Ingredient.of(TFCItems.METAL_ITEMS.get(metal).get(type).get());
     }
 
     default Ingredient ingredientOf(Metal metal, Metal.BlockType type)
     {
         return type == Metal.BlockType.BLOCK
-            ? Ingredient.of(storageBlockTagOf(Registries.ITEM, metal))
+            ? ingredientOf(storageBlockTagOf(Registries.ITEM, metal))
             : Ingredient.of(TFCBlocks.METALS.get(metal).get(type).get());
+    }
+
+    default Ingredient ingredientOf(TagKey<Item> tag)
+    {
+        return Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(tag));
     }
 
     default Ingredient ingredientOf(Ingredient... values)
@@ -112,7 +117,7 @@ public interface Accessors
     default Item itemOf(Identifier name)
     {
         assert BuiltInRegistries.ITEM.containsKey(name) : "No item '" + name + "'";
-        return BuiltInRegistries.ITEM.get(name);
+        return BuiltInRegistries.ITEM.get(name).orElseThrow().value();
     }
 
     default Fluid fluidOf(DyeColor color)
@@ -133,10 +138,16 @@ public interface Accessors
     default String nameOf(Ingredient ingredient)
     {
         if (ingredient.getCustomIngredient() instanceof CompoundIngredient ing) return nameOf(ing.children().get(0));
-        final Ingredient.Value value = ingredient.getValues()[0];
-        if (value instanceof Ingredient.TagValue(TagKey<Item> tag)) return tag.location().getPath();
-        if (value instanceof Ingredient.ItemValue(ItemStack item)) return nameOf(item.getItem());
-        throw new AssertionError("Unknown ingredient value");
+        if (ingredient.isCustom())
+        {
+            return ingredient.items().findFirst()
+                .map(holder -> nameOf(holder.value()))
+                .orElseThrow(() -> new AssertionError("Custom ingredient has no display items"));
+        }
+        final HolderSet<Item> values = ingredient.getValues();
+        return values.unwrapKey()
+            .map(tag -> tag.location().getPath())
+            .orElseGet(() -> nameOf(values.iterator().next().value()));
     }
 
     default String nameOf(Fluid fluid)
@@ -242,7 +253,7 @@ public interface Accessors
             }
 
             @Override
-            public int getMinBuildHeight()
+            public int getMinY()
             {
                 return 0;
             }
