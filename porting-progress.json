@@ -4,7 +4,7 @@
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
   "updatedAt": "2026-12-31T01:05:45.738Z",
-  "lastReviewedCommit": "pending-current-commit",
+  "lastReviewedCommit": "59955510d47064a2be5451d27c54ee507e54ced6",
   "method": {
     "title": "Процент по реестру выполненных работ",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи в соответствующем направлении. Знаменатель расширяется, когда аудит выявляет новые задачи. 100% означает, что весь текущий перечень закрыт; процент не является гарантией от будущих регрессий.",
