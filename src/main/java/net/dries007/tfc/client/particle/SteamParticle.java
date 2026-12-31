@@ -38,7 +38,7 @@ public class SteamParticle extends SingleQuadParticle
     public record Provider(SpriteSet sprite) implements ParticleProvider<SimpleParticleType>
     {
         @Override
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed)
+        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random)
         {
             return new SteamParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, sprite.get(random));
         }
