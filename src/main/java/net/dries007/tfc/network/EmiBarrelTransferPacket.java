@@ -222,8 +222,9 @@ public record EmiBarrelTransferPacket(Identifier recipeId) implements CustomPack
                 excess.setAmount(drained.getAmount() - filled);
                 handler.fill(excess, FluidAction.EXECUTE);
             }
+            final int sourceSlot = fluidSourceSlot;
             FluidHelpers.updateContainerItem(source, handler, (newOriginalStack, newContainerStack) -> {
-                player.getInventory().setItem(fluidSourceSlot, newOriginalStack);
+                player.getInventory().setItem(sourceSlot, newOriginalStack);
                 if (!newContainerStack.isEmpty())
                 {
                     player.getInventory().placeItemBackInInventory(newContainerStack, Prediction.SERVER_ONLY);
