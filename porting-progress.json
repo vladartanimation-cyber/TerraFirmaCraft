@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-31T21:28:52.234Z",
-  "lastReviewedCommit": "5360a592a2fa88b7267f5e216624d6392549e241",
+  "updatedAt": "2026-12-31T21:33:09.924Z",
+  "lastReviewedCommit": "4359ccbb982bbef7e264b47235a2ef6ae29d9a2d",
   "method": {
     "title": "Процент по реестру миграции и проверяемых задач",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи соответствующего направления. Знаменатель расширяется, когда аудит выявляет новые задачи. Незакрытые компиляционные, GameTest- и внутриигровые задачи остаются в реестре и удерживают раздел ниже 100%; они выполняются на общем финальном этапе после того, как все разделы по очереди доведены до максимально возможного уровня портирования.",
@@ -2624,7 +2624,7 @@
       "id": "compile-head",
       "name": "Полная сборка текущего HEAD",
       "source": "github-actions",
-      "note": "Компиляционный gate остаётся открытым. Run #1299 на code head ca800c4 подтвердил успешный compileJava основного source set, но завершился ошибкой в compileDataJava и compileGameTestJava из-за перехода на 26.4 API. После этого внесены миграции: ResourceLocation → Identifier в data/recipe; новые density/painting/loot API и registry Holder-провайдеры; DataTagAppender и tag providers на 26.4; DataEntryPoint перенесён с DatapackBuiltinEntriesProvider/старого GatherDataEvent на GatherDataRegistryEntriesEvent + GatherDataEvent.Server.addProvider factory; GameTest source set получил main compile/runtime classpath, а тесты переведены на net.neoforged.testframework.gametest.GameTest; loot count переведён на ContextIntProviders и Holder-based float provider. Run #1304 остановился до компиляции только из-за отсутствовавшего EUPL header у нового DataTagAppender.java; header добавлен в d25b931. Дополнительно исправлены вызовы EntityTypeIds как ResourceKey по одному (коммит 5360a59). На момент обновления run #1309 (id 53041134343) для code head 5360a59 проходит подготовку и публикацию Patchouli; TFC compile, data/GameTest compile, AI GameTests и JAR upload ещё не подтверждены. Предыдущие #1305–#1308 отменялись новыми коммитами. Следующий критерий закрытия — успешное завершение полного workflow на актуальном code head, включая data/GameTest и pack AI GameTests."
+      "note": "Компиляционный gate открыт до полного успешного CI. Предыдущий run #1299 на ca800c4 подтвердил успешный compileJava основного source set, но завершился в compileDataJava и compileGameTestJava из-за несовместимых API 26.4. Последующие коммиты перенесли datagen: ResourceLocation → Identifier; перемещённые density/painting/loot типы; лут-количества на ContextIntProviders + Holder; TagAppender на интерфейс 26.4 с DataTagAppender; tag providers на PackOutput/registry lookup; точка входа на GatherDataRegistryEntriesEvent и GatherDataEvent.Server.addProvider factory. GameTest source set получил main compile/runtime classpath, тестовые классы переведены на NeoForge Test Framework GameTest. Run #1304 упал до компиляции только на checkLicenseData из-за отсутствовавшего EUPL header у нового DataTagAppender; header добавлен. Дополнительно исправлены fluent-типы EntityTagAppender: отдельное добавление EntityTypeIds ResourceKey, ковариантные add(ResourceKey), addTag и addTags. Актуальный code head 4359ccbb. Run #1311 (id 53041476114) проверяет этот code head: Patchouli уже собран успешно, Build and test TerraFirmaCraft выполняется; data/GameTest compile, AI GameTests и JAR upload ещё не подтверждены. Run #1310 отменён более новым коммитом."
     },
     {
       "id": "launch-game",
