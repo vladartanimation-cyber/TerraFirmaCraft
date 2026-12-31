@@ -6,6 +6,8 @@
 
 package net.dries007.tfc.common.blocks.devices;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.TooltipDisplay;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ProblemReporter;
@@ -80,15 +82,17 @@ public class SealableDeviceBlock extends DeviceBlock implements IItemSize, Toolt
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag)
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag)
     {
         if (!TFCConfig.CLIENT.displayItemContentsAsImages.get())
         {
             final List<ItemStack> contents = stack.getOrDefault(TFCComponents.CONTENTS, ItemListComponent.EMPTY).contents();
             if (!Helpers.isEmpty(contents))
             {
-                tooltip.add(Tooltips.contents());
-                Helpers.addInventoryTooltipInfo(contents, tooltip);
+                builder.accept(Tooltips.contents());
+                final List<Component> contentsTooltip = new java.util.ArrayList<>();
+                Helpers.addInventoryTooltipInfo(contents, contentsTooltip);
+                contentsTooltip.forEach(builder);
             }
         }
     }
