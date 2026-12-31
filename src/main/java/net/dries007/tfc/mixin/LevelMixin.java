@@ -66,7 +66,7 @@ public abstract class LevelMixin
         return !level.isClientSide() && Climate.get(level).supportsRain() ? 0f : original.call(level, partialTick);
     }
 
-    @Inject(method = "getDayTime", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getOverworldClockTime", at = @At("HEAD"), cancellable = true)
     private void getSolarAdjustedDayTimeOnClient(CallbackInfoReturnable<Long> cir)
     {
         final Level level = (Level) (Object) this;
