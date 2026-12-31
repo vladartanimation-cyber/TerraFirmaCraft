@@ -25,14 +25,10 @@ import net.dries007.tfc.util.Helpers;
 @Mixin(Entity.class)
 public abstract class EntityMixin
 {
-    @Inject(method = "updateFluidHeightAndDoFluidPushing(Lnet/minecraft/tags/TagKey;D)Z", at = @At("RETURN"), cancellable = true)
-    private void fixUpdateFluidPushingToTreatWaterLikeFluidsAsWater(TagKey<Fluid> fluidTag, double motionScale, CallbackInfoReturnable<Boolean> cir)
+    @Inject(method = "isInWater", at = @At("RETURN"), cancellable = true)
+    private void fixIsInWaterToTreatWaterLikeFluidsAsWater(CallbackInfoReturnable<Boolean> cir)
     {
-        if (fluidTag == TFCTags.Fluids.WATER_LIKE)
-        {
-            // Returning true here causes the one call site to set the entity's "is in water" flag
-            cir.setReturnValue(cir.getReturnValueZ() || FluidHelpers.isInWaterLikeFluid((Entity) (Object) this));
-        }
+        cir.setReturnValue(cir.getReturnValueZ() || FluidHelpers.isInWaterLikeFluid((Entity) (Object) this));
     }
 
     @Inject(method = "isEyeInFluid", at = @At("RETURN"), cancellable = true)
