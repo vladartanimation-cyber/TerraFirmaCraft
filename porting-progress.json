@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-31T02:50:54.841Z",
-  "lastReviewedCommit": "ec0dedeb77c7afaf1d3d9c1d1e4b84232f7729fa",
+  "updatedAt": "2026-12-31T03:08:10.278Z",
+  "lastReviewedCommit": "757dffe5bd89a1d4b5db3e3507b850a68c58955f",
   "method": {
     "title": "Процент по реестру выполненных работ",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи в соответствующем направлении. Знаменатель расширяется, когда аудит выявляет новые задачи. 100% означает, что весь текущий перечень закрыт; процент не является гарантией от будущих регрессий.",
@@ -118,7 +118,7 @@
       "id": "blocks-block-entities",
       "name": "Блоки и блок-сущности",
       "coverage": "partial",
-      "scopeNote": "Статический проход по 274 классам блоков, 82 block entities, 38 block-entity renderer и динамическим block models выполнен. Внесена миграция оставшихся renderer API; последние 100 ошибок CI #1247 уже не содержат целевых блоковых классов, но компилятор ограничивает вывод первыми 100 сообщениями. Container screen API и финальные screen-position getter проверены по исходникам; GameTest и unit test фабрик добавлены, но ещё не выполнены, так как общая сборка останавливается на ошибках в других пакетах. Полный runtime-аудит остаётся незавершённым.",
+      "scopeNote": "Статический проход по 274 классам блоков, 82 block entities, 38 block-entity renderer и динамическим block models выполнен. Регистрации всех 37 кастомных renderer-классов сверены; фабрики с обязательным BlockEntityRendererProvider.Context исправлены в commit 757dffe5. CI #1250 всё ещё падает в других пакетах, однако в полном логе больше нет ошибок common/blocks, client/render/blockentity и регистраций block entity renderer. Container screen API и screen-position getters мигрированы. GameTest и unit tests добавлены, но пока не выполнены из-за общей блокировки компиляции; полный runtime-аудит остаётся незавершённым.",
       "tasks": [
         {
           "id": "calendar-tick-plant-entities",
@@ -373,7 +373,7 @@
         {
           "id": "block-entity-renderer-model-api-migration",
           "title": "Мигрированы block-entity renderer и динамические block models на render-state, RenderTypes, PoseStack и AtlasManager API 26.4",
-          "status": "in_progress",
+          "status": "done",
           "evidence": [
             {
               "type": "commit",
@@ -409,6 +409,11 @@
               "type": "commit",
               "sha": "74240e0dfc440699f364dc2b283cb34490ec6d4e",
               "label": "74240e0d"
+            },
+            {
+              "type": "commit",
+              "sha": "757dffe5bd89a1d4b5db3e3507b850a68c58955f",
+              "label": "757dffe5"
             }
           ]
         },
