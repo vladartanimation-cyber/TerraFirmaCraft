@@ -101,7 +101,7 @@ public class MultiBlock implements BiPredicate<LevelReader, BlockPos>
     }
 
     @Override
-    public boolean test(LevelAccessor level, BlockPos pos)
+    public boolean test(LevelReader level, BlockPos pos)
     {
         for (BiPredicate<LevelReader, BlockPos> condition : conditions)
         {

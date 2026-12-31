@@ -276,7 +276,7 @@ public class FarmlandBlock extends Block implements ISoilBlock, HoeOverlayBlock,
         {
             ticks.scheduleTick(currentPos, this, 1);
         }
-        return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+        return super.updateShape(state, level, ticks, currentPos, facing, facingPos, facingState, random);
     }
 
     @Override
