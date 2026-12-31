@@ -12,7 +12,6 @@ import net.minecraft.util.Util;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.util.Prediction;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
@@ -251,36 +250,6 @@ public interface TFCAnimalProperties extends GenderedRenderAnimal, BrainAnimalBe
         setBirthTick(nbt.getLongOr("birthTick", -1L));
         setOldTick(nbt.getLongOr("oldTick", -1L));
         getEntityData().set(animalData().lastFedTick(), nbt.getLongOr("lastFedTick", -1L));
-        getEntityData().set(animalData().lastMateTick(), nbt.getLongOr("lastMateTick", -1L));
-    }
-
-    default void saveCommonAnimalData(CompoundTag nbt)
-    {
-        nbt.putBoolean("gender", isMale());
-        nbt.putByte("lastAge", (byte) getLastAge().ordinal());
-        nbt.putInt("geneticSize", getGeneticSize());
-        nbt.putInt("uses", getUses());
-        nbt.putBoolean("fertilized", isFertilized());
-        nbt.putFloat("familiarity", getFamiliarity());
-        nbt.putLong("lastFamiliarityTick", getEntityData().get(animalData().lastFamiliarityTick()));
-        nbt.putLong("birthTick", getBirthTick());
-        nbt.putLong("oldTick", getOldTick());
-        nbt.putLong("lastFedTick", getLastFedTick());
-        nbt.putLong("lastMateTick", getLastMateTick());
-    }
-
-    default void readCommonAnimalData(CompoundTag nbt)
-    {
-        setGender(nbt.getBooleanOr("gender", false) ? Gender.MALE : Gender.FEMALE);
-        setLastAge(Age.valueOf(nbt.getIntOr("lastAge", Age.CHILD.ordinal())));
-        setGeneticSize(EntityHelpers.getIntOrDefault(nbt, "geneticSize", 16));
-        setUses(nbt.getIntOr("uses", 0));
-        setFertilized(nbt.getBooleanOr("fertilized", false));
-        getEntityData().set(animalData().familiarity(), nbt.getFloatOr("familiarity", 0f)); // Don't use the behavior method, it updates familiarity
-        getEntityData().set(animalData().lastFamiliarityTick(), nbt.getLongOr("lastFamiliarityTick", -1L));
-        setBirthTick(nbt.getLongOr("birthTick", -1L));
-        setOldTick(nbt.getLongOr("oldTick", -1L));
-        getEntityData().set(animalData().lastFedTick(), nbt.getLongOr("lastFedTick", -1L)); // Don't use the behavior method, it updates familiarity
         getEntityData().set(animalData().lastMateTick(), nbt.getLongOr("lastMateTick", -1L));
     }
 
