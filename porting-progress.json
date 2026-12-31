@@ -3,7 +3,7 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-31T21:11:07.029Z",
+  "updatedAt": "2026-12-31T21:11:36.000Z",
   "lastReviewedCommit": "ca800c4517bb27696c5860ffc6d2a23ac59920c3",
   "method": {
     "title": "Процент по реестру миграции и проверяемых задач",
@@ -2624,7 +2624,7 @@
       "id": "compile-head",
       "name": "Полная сборка текущего HEAD",
       "source": "github-actions",
-      "note": "Полный workflow #1302 на code head 39fa55394e2c67b3c5f4885c9521a620dd63c5eb завершился failure на компиляции: 73 errors и 60 warnings. После миграции экранов/renderer/network API workflow #1303 на cebc253 завершился failure с 6 compiler diagnostics: четыре ошибочных import reference GenderedRenderAnimal, один отсутствующий import Component в ProspectedPacket и одно расхождение float/int для UV в PlayerInventoryTabButton. Follow-up коммит 4e93b4f устранил GUI float/int и лишнюю пунктуацию в menu registration; коммит ca800c4517bb27696c5860ffc6d2a23ac59920c3 добавил недостающие импорты GenderedRenderAnimal и Component. Workflow #1304 и промежуточный запуск были отменены после follow-up коммитов. Актуальный workflow #1305 на code head ca800c4 запущен 2026-12-31T21:08:38Z: Patchouli publish завершился success, шаг Build and test TerraFirmaCraft сейчас in_progress; AI GameTests и JAR upload ожидают завершения сборки. Compile gate остаётся открытым до завершения CI и анализа логов. Ручные save/load и in-game gates остаются отдельными проверками."
+      "note": "Полный workflow #1295 на code head cebc253b4e5a3ec8762e184be822cb7aab7ca4e0 завершился failure на :compileJava: 6 ошибок и 60 предупреждений. Диагностики сведены к трём причинам: отсутствующий import GenderedRenderAnimal в ClientEventHandler (4 ссылки), несовместимые float-аргументы blit в PlayerInventoryTabButton и отсутствующий import Component в ProspectedPacket. Исправления внесены в ветку: коммит 4e93b4f исправил целочисленные UV-аргументы blit и лишнюю пунктуацию; c8ea987 добавил GenderedRenderAnimal; 7a55fbb добавил Component; повторный импорт в ca800c4 устранил обе ошибки, но дублирует строку GenderedRenderAnimal в ClientEventHandler (косметическая очистка отдельно). GitHub Actions run #1299 (id 53038621138) для code head ca800c4517bb27696c5860ffc6d2a23ac59920c3: публикация Patchouli завершилась успешно, шаг Build and test TerraFirmaCraft сейчас выполняется. Компиляционный вывод пока недоступен, AI GameTests и публикация JAR ещё не начались; compile gate остаётся открытым. Run #1296 отменён; промежуточные #1297–#1298 отменены как superseded. Ручные save/load и in-game gates остаются отдельными проверками."
     },
     {
       "id": "launch-game",
