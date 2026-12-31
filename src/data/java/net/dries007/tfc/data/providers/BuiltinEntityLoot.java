@@ -10,9 +10,10 @@ import java.util.stream.Stream;
 import net.minecraft.advancements.predicates.DamageSourcePredicate;
 import net.minecraft.advancements.predicates.TagPredicate;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.loot.EntityLootSubProvider;
+import net.minecraft.data.loot.LootTableSubProvider;
+import net.minecraft.world.entity.EntityTypeIds;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.Items;
@@ -43,27 +44,28 @@ import static net.minecraft.world.level.storage.loot.entries.LootItem.*;
 
 public class BuiltinEntityLoot extends EntityLootSubProvider
 {
-    public BuiltinEntityLoot(HolderLookup.Provider registries)
+    public BuiltinEntityLoot(LootTableSubProvider.Context output)
     {
-        super(FeatureFlags.REGISTRY.allFlags(), registries);
+        super(FeatureFlags.REGISTRY.allFlags(), output);
     }
 
     @Override
-    protected Stream<EntityType<?>> getKnownEntityTypes()
+    protected Stream<Holder.Reference<EntityType<?>>> getKnownEntityTypes()
     {
-        return BuiltInRegistries.ENTITY_TYPE.stream().filter(type -> {
-            return BuiltInRegistries.ENTITY_TYPE.getKey(type).getNamespace().equals(TerraFirmaCraft.MOD_ID) || type == EntityType.ZOMBIE || type == EntityType.DROWNED;
-        });
+        return BuiltInRegistries.ENTITY_TYPE.listElements().filter(type ->
+            type.key().identifier().getNamespace().equals(TerraFirmaCraft.MOD_ID)
+                || type.is(EntityTypeIds.ZOMBIE)
+                || type.is(EntityTypeIds.DROWNED));
     }
 
     @Override
     public void generate()
     {
         // Vanilla overrides
-        add(EntityType.ZOMBIE, lootTable()
+        add(BuiltInRegistries.ENTITY_TYPE.getOrThrow(EntityTypeIds.ZOMBIE).value(), lootTable()
             .withPool(lootPool().add(lootTableItem(Items.ROTTEN_FLESH).apply(setCount(0, 2))))
         );
-        add(EntityType.DROWNED, lootTable()
+        add(BuiltInRegistries.ENTITY_TYPE.getOrThrow(EntityTypeIds.DROWNED).value(), lootTable()
             .withPool(lootPool().add(lootTableItem(Items.ROTTEN_FLESH).apply(setCount(0, 2))))
         );
 
@@ -252,7 +254,7 @@ public class BuiltinEntityLoot extends EntityLootSubProvider
     {
         return AnyOfCondition.anyOf(
             LootItemKilledByPlayerCondition.killedByPlayer(),
-            DamageSourceCondition.hasDamageSource(DamageSourcePredicate.Builder.damageType().tag(TagPredicate.is(TFCTags.DamageTypes.COUNTS_AS_PLAYER_KILL)))
+            DamageSourceCondition.hasDamageSource(DamageSourcePredicate.Builder.damageType().tag(TagPredicate.is(damageTypes, TFCTags.DamageTypes.COUNTS_AS_PLAYER_KILL)))
         );
     }
 
