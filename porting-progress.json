@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-31T01:58:33.383Z",
-  "lastReviewedCommit": "5df86c03352a33cdeec789c1d70af8f05d1f7d27",
+  "updatedAt": "2026-12-31T02:22:30.000Z",
+  "lastReviewedCommit": "9c375fa81444fba2564ecfb7ec8fe9d571006deb",
   "method": {
     "title": "Процент по реестру выполненных работ",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи в соответствующем направлении. Знаменатель расширяется, когда аудит выявляет новые задачи. 100% означает, что весь текущий перечень закрыт; процент не является гарантией от будущих регрессий.",
@@ -118,7 +118,7 @@
       "id": "blocks-block-entities",
       "name": "Блоки и блок-сущности",
       "coverage": "partial",
-      "scopeNote": "В реестр добавлены подтверждённые пакеты миграции block callbacks, tool/environment/render API и multiblock access. Полный аудит и игровая проверка ещё не завершены; успешная сборка текущего HEAD проверяется отдельно.",
+      "scopeNote": "В CI #1244 больше нет ошибок компиляции в common/blocks, common/blockentities, block-entity renderer/model классах, экранах блок-сущностей и Barrel component. Общая сборка пока падает на командах, общих компонентах, fluid API и несвязанных client handlers. Добавлен отдельный unit-тест фабрик block entity; его выполнение ожидает прохождения общей компиляции. Полный аудит и игровые проверки остаются открытыми.",
       "tasks": [
         {
           "id": "calendar-tick-plant-entities",
@@ -219,6 +219,41 @@
               "type": "commit",
               "sha": "5df86c03352a33cdeec789c1d70af8f05d1f7d27",
               "label": "5df86c03"
+            },
+            {
+              "type": "commit",
+              "sha": "178c16ccdb77456d7f5b1b2f7ada7fbc6a5b0243",
+              "label": "178c16cc"
+            },
+            {
+              "type": "commit",
+              "sha": "1e4a8a5f8308b40f237d0d11d885959c219598e3",
+              "label": "1e4a8a5f"
+            },
+            {
+              "type": "commit",
+              "sha": "f219a1ee86267807410318c39f307f44870bf43f",
+              "label": "f219a1ee"
+            },
+            {
+              "type": "commit",
+              "sha": "425e4833a1ae2f3871a1501f7f98c330d63d72bb",
+              "label": "425e4833"
+            },
+            {
+              "type": "commit",
+              "sha": "e88e768f7cd5e0a0102110bd9292dec51ad5060c",
+              "label": "e88e768f"
+            },
+            {
+              "type": "commit",
+              "sha": "073171d56067dcd5e01d7761740873c684e4c943",
+              "label": "073171d5"
+            },
+            {
+              "type": "commit",
+              "sha": "9c375fa81444fba2564ecfb7ec8fe9d571006deb",
+              "label": "9c375fa8"
             }
           ]
         },
@@ -252,6 +287,11 @@
               "type": "commit",
               "sha": "3fcc2991b1773983ff397b75181b90f710c8a5db",
               "label": "3fcc2991"
+            },
+            {
+              "type": "commit",
+              "sha": "178c16ccdb77456d7f5b1b2f7ada7fbc6a5b0243",
+              "label": "178c16cc"
             }
           ]
         },
@@ -291,6 +331,67 @@
               "type": "commit",
               "sha": "5df86c03352a33cdeec789c1d70af8f05d1f7d27",
               "label": "5df86c03"
+            },
+            {
+              "type": "commit",
+              "sha": "178c16ccdb77456d7f5b1b2f7ada7fbc6a5b0243",
+              "label": "178c16cc"
+            }
+          ]
+        },
+        {
+          "id": "block-entity-renderer-model-api-migration",
+          "title": "Мигрированы block-entity renderer и динамические block models на render-state, RenderTypes, PoseStack и AtlasManager API 26.4",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "1e4a8a5f8308b40f237d0d11d885959c219598e3",
+              "label": "1e4a8a5f"
+            },
+            {
+              "type": "commit",
+              "sha": "f219a1ee86267807410318c39f307f44870bf43f",
+              "label": "f219a1ee"
+            },
+            {
+              "type": "commit",
+              "sha": "425e4833a1ae2f3871a1501f7f98c330d63d72bb",
+              "label": "425e4833"
+            },
+            {
+              "type": "commit",
+              "sha": "e88e768f7cd5e0a0102110bd9292dec51ad5060c",
+              "label": "e88e768f"
+            }
+          ]
+        },
+        {
+          "id": "block-entity-container-screen-api-migration",
+          "title": "Мигрированы контейнерные экраны блок-сущностей на размеры конструктора и новые screen position API 26.4",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "073171d56067dcd5e01d7761740873c684e4c943",
+              "label": "073171d5"
+            },
+            {
+              "type": "commit",
+              "sha": "9c375fa81444fba2564ecfb7ec8fe9d571006deb",
+              "label": "9c375fa8"
+            }
+          ]
+        },
+        {
+          "id": "block-entity-factory-tests",
+          "title": "Добавлен unit-тест фабрик: каждый зарегистрированный EntityBlock создаёт block entity ожидаемого типа",
+          "status": "in_progress",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "1000f5bc8ea738bf1cf14a7dab497273a4e6de3b",
+              "label": "1000f5bc"
             }
           ]
         }
