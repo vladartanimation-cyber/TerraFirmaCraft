@@ -303,8 +303,8 @@ public final class TFCColors
      */
     private static int getClimateColor(int[] colorCache, float temperature, float groundwater)
     {
-        final int temperatureIndex = 255 - Mth.clamp((int) ((temperature + 20f) * 255f / 50f), 0, 255);
-        final int rainfallIndex = 255 - Mth.clamp((int) (groundwater * 255f / 500f), 0, 255);
+        final int temperatureIndex = 255 - Math.clamp((int) ((temperature + 20f) * 255f / 50f), 0, 255);
+        final int rainfallIndex = 255 - Math.clamp((int) (groundwater * 255f / 500f), 0, 255);
         return colorCache[temperatureIndex | (rainfallIndex << 8)];
     }
 
@@ -331,8 +331,8 @@ public final class TFCColors
             final float groundwater = model.getInstantGroundwater(level, pos);
 
 
-            final int summerProgressIndex = Mth.clamp((int) (255f * (timeOfYear - springStartTime) / (autumnStartTime - springStartTime)), 0, 255);
-            final int rainfallIndex = 255 - Mth.clamp((int) (groundwater * 255f / 500f), 0, 255);
+            final int summerProgressIndex = Math.clamp((int) (255f * (timeOfYear - springStartTime) / (autumnStartTime - springStartTime)), 0, 255);
+            final int rainfallIndex = 255 - Math.clamp((int) (groundwater * 255f / 500f), 0, 255);
 
             return colorCache[summerProgressIndex | (rainfallIndex << 8)];
         }
@@ -349,7 +349,7 @@ public final class TFCColors
         {
             final ClimateModel model = Climate.get(level);
             final float groundwater = model.getInstantGroundwater(level, pos);
-            final int rainfallIndex = 255 - Mth.clamp((int) (groundwater * 255f / 500f), 0, 255);
+            final int rainfallIndex = 255 - Math.clamp((int) (groundwater * 255f / 500f), 0, 255);
 
             return FOLIAGE_SUMMER_COLORS_CACHE[127 | (rainfallIndex << 8)];
         }
@@ -359,7 +359,7 @@ public final class TFCColors
     private static int getAutumnColor(int[] colorCache, float timeOfYear, float autumnStart, float autumnEnd, BlockPos pos, int autumnIndex)
     {
         final int positionDeltaHash = (Helpers.hash(836494186029734123L, pos) & 127) - 63;
-        final int autumnProgressIndex = (int) Mth.clamp(255f * (timeOfYear - autumnStart) / (autumnEnd - autumnStart) + positionDeltaHash, 0, 255);
+        final int autumnProgressIndex = (int) Math.clamp(255f * (timeOfYear - autumnStart) / (autumnEnd - autumnStart) + positionDeltaHash, 0, 255);
 
         return colorCache[autumnProgressIndex | (autumnIndex << 8)];
     }
