@@ -117,7 +117,7 @@ public class BarrelScreen extends BlockEntityScreen<BarrelBlockEntity, BarrelCon
             final FluidStack fluid = blockEntity.getInventory().getFluidInTank(0);
             if (!fluid.isEmpty())
             {
-                graphics.setComponentTooltipForNextFrame(font, Tooltips.fluidUnitsOf(fluid), mouseX, mouseY);
+                graphics.setTooltipForNextFrame(font, Tooltips.fluidUnitsOf(fluid), mouseX, mouseY);
             }
         }
     }

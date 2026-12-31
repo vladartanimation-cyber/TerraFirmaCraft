@@ -59,7 +59,7 @@ public class BlastFurnaceScreen extends BlockEntityScreen<BlastFurnaceBlockEntit
         }
 
         // Render output fluid tank
-        final FluidStack fluid = blockEntity.getInventory().getFluidInTank(0);
+        final FluidStack fluid = blockEntity.getInventory().getFluid();
         if (!fluid.isEmpty())
         {
             final TextureAtlasSprite sprite = RenderHelpers.getAndBindFluidSprite(fluid);
@@ -81,7 +81,7 @@ public class BlastFurnaceScreen extends BlockEntityScreen<BlastFurnaceBlockEntit
         final int fuelCount = blockEntity.getFuelCount();
         final int inputCount = blockEntity.getInputCount();
 
-        final FluidStack fluid = blockEntity.getInventory().getFluidInTank(0);
+        final FluidStack fluid = blockEntity.getInventory().getFluid();
 
         if (RenderHelpers.isInside(mouseX, mouseY, leftPos + 42, topPos + 22, 10, 66))
         {
@@ -93,7 +93,7 @@ public class BlastFurnaceScreen extends BlockEntityScreen<BlastFurnaceBlockEntit
         }
         if (RenderHelpers.isInside(mouseX, mouseY, leftPos + 70, topPos + 54, 36, 31) && !fluid.isEmpty())
         {
-            graphics.setComponentTooltipForNextFrame(font, Tooltips.fluidUnitsOf(fluid), mouseX, mouseY);
+            graphics.setTooltipForNextFrame(font, Tooltips.fluidUnitsOf(fluid), mouseX, mouseY);
         }
         if (RenderHelpers.isInside(mouseX, mouseY, leftPos + 8, topPos + 76 - 51, 15, 51))
         {
