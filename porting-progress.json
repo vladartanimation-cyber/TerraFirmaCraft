@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-31T17:32:00.000Z",
-  "lastReviewedCommit": "dcf3c22bdbb4598789fe1351570e3890ef2a1be2",
+  "updatedAt": "2026-12-31T17:35:59.427Z",
+  "lastReviewedCommit": "27ab77dcb431098b60706ca60f5ac0c24a051d16",
   "method": {
     "title": "Процент по реестру миграции и проверяемых задач",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи соответствующего направления. Знаменатель расширяется, когда аудит выявляет новые задачи. Незакрытые компиляционные, GameTest- и внутриигровые задачи остаются в реестре и удерживают раздел ниже 100%; они выполняются на общем финальном этапе после того, как все разделы по очереди доведены до максимально возможного уровня портирования.",
@@ -1615,7 +1615,7 @@
       "id": "recipes-emi",
       "name": "Рецепты и EMI",
       "coverage": "partial",
-      "scopeNote": "СТАТИЧЕСКИЙ АУДИТ ОСНОВНОЙ СИСТЕМЫ РЕЦЕПТОВ И EMI ПРОВЕДЁН НА HEAD d735f0c3: сверены 20 recipe types, 26 serializers, codec/stream-codec регистрации и подключение реестров; поддерживаемые TFC processing recipes имеют EMI mapping. COLLAPSE/LANDSLIDE исключены как block mechanics. Проверены categories, recipe mappings, workstation mappings и transfer handlers. Выявлены оставшиеся функциональные пробелы: barrel fluid transfer, optional sewing inputs, input-dependent advanced crafting previews, dynamic custom crafting recipes и финальная проверка в игре.",
+      "scopeNote": "Статический аудит основной системы рецептов и EMI проведён на HEAD 27ab77dc: сверены 20 recipe types, 26 serializers, codec/stream-codec регистрации и подключение реестров; поддерживаемые TFC processing recipes имеют EMI mapping. Реализован input-dependent предпросмотр Advanced Shaped (повторено EMI-центрирование узких/низких шаблонов и сохранено соответствие primary input slot) и ранее существовавший input-dependent Shapeless preview. Остались barrel fluid transfer, optional sewing inputs, dynamic custom crafting display и финальная проверка в игре.",
       "tasks": [
         {
           "id": "glassworking-widget-render-state",
@@ -1794,23 +1794,33 @@
         },
         {
           "id": "emi-input-dependent-crafting-preview",
-          "title": "Исправить EMI preview для input-dependent AdvancedShaped/AdvancedShapeless crafting outputs и modifier previews",
-          "status": "todo",
+          "title": "Реализован EMI preview для input-dependent Advanced Shaped и Shapeless crafting outputs; shaped layout/primary input сохраняют координаты и центрирование",
+          "status": "done",
           "evidence": [
+            {
+              "type": "commit",
+              "sha": "84679821e58977f479fa7701e65cdc51ebdc7012",
+              "label": "84679821"
+            },
+            {
+              "type": "commit",
+              "sha": "f06ed1d86c08535c521876e0b49d8a00bce5a487",
+              "label": "f06ed1d8"
+            },
+            {
+              "type": "commit",
+              "sha": "27ab77dcb431098b60706ca60f5ac0c24a051d16",
+              "label": "27ab77dc"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/recipes/AdvancedShapedRecipe.java",
+              "label": "Expose result provider and primary input coordinates"
+            },
             {
               "type": "file",
               "path": "src/main/java/net/dries007/tfc/compat/emi/recipe/EmiAdvancedShapedRecipe.java",
-              "label": "TODO: shaped recipes that depend on input"
-            },
-            {
-              "type": "file",
-              "path": "src/main/java/net/dries007/tfc/compat/emi/recipe/EmiAdvancedShapelessRecipe.java",
-              "label": "TODO: AddPowder/AddBait modifier previews"
-            },
-            {
-              "type": "file",
-              "path": "src/main/java/net/dries007/tfc/compat/emi/widgets/ItemStackProviderWidget.java",
-              "label": "ItemStackProvider display preview context"
+              "label": "Render input-dependent shaped output with centered primary slot"
             }
           ]
         },
@@ -1872,5 +1882,5 @@
       "note": "Общий финальный этап после миграции всех разделов и устранения оставшихся межраздельных ошибок. Включает блоки/блок-сущности, сущности/транспорт, AI, предметы, рецепты и сохранение; не запускать преждевременно во время текущего раздела."
     }
   ],
-  "registryReviewNote": "Панель актуализирована на проверенный исходный HEAD d735f0c32e8627ade2e276347158e7f6e926e80f. Все последующие коммиты до текущего состояния меняли только porting-progress.json; код после d735f0c3 не менялся. Раздел «Рецепты и EMI»: статически сверены 20 recipe types, 26 serializers, codec/stream-codec пары, NeoForge registrations, EMI categories и recipe mappings. Workstation mappings дополнены в d735f0c3. Проверены transfer handlers: anvil/welding, firepit, grill, forge и sewing зарегистрированы; barrel transfer отключён до fluid packet, sewing handler требует поддержки необязательных входных слотов. Дополнительно найдены нерешённые EMI preview-вопросы для input-dependent advanced crafting и динамических custom crafting recipes (FoodCombining/Casting). Внутриигровая проверка не выполнялась и остаётся на финальном этапе."
+  "registryReviewNote": "Панель актуализирована на кодовый HEAD 27ab77dcb431098b60706ca60f5ac0c24a051d16 (31 декабря 2026). В «Рецептах и EMI» статически сверены 20 recipe types, 26 serializers, codec/stream-codec пары, NeoForge registrations, EMI categories и recipe mappings. Реализован input-dependent preview для Advanced Shaped: наружу выведены output provider и координаты primary input; EMI-адаптер использует ItemStackProviderWidget, исключает пустые слоты, повторяет стандартное центрирование EMI для узких/низких shaped layouts и отключает recipe tree для input-dependent outputs. Shapeless preview использовал такой же виджет ранее. Работа ещё не проверена компиляцией и в клиенте; эти проверки отложены на согласованный финальный этап. Открытыми остаются barrel fluid transfer, optional sewing inputs, dynamic FoodCombining/Casting crafting display и EMI runtime verification."
 }
