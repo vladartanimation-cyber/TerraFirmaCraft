@@ -244,6 +244,7 @@ public class HoldingMinecart extends AbstractMinecart
             else if (this.fuse == 0)
             {
                 this.explode(strength);
+                return; // Do not process a second detonation from horizontal collision in the same tick.
             }
 
             if (this.horizontalCollision)

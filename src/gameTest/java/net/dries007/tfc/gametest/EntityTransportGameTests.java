@@ -86,7 +86,10 @@ public final class EntityTransportGameTests
         final Player player = helper.makeTickingMockServerPlayerInLevel(GameType.SURVIVAL).moveToCentre();
         final var minecart = TFCItems.CHEST_MINECARTS.get(Wood.OAK).get();
         final var chestBlock = TFCBlocks.WOODS.get(Wood.OAK).get(Wood.BlockType.CHEST).get();
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(minecart));
+        final ItemStack minecartStack = new ItemStack(minecart);
+        helper.assertTrue(minecartStack.has(DataComponents.ENTITY_DATA), "A TFC minecart item must declare its chest minecart entity type.");
+        helper.assertTrue(minecartStack.has(DataComponents.DISPENSE_BEHAVIOR), "A TFC minecart item must carry the minecart dispenser behavior.");
+        player.setItemInHand(InteractionHand.MAIN_HAND, minecartStack);
 
         helper.startSequence()
             .thenExecute(() -> {
