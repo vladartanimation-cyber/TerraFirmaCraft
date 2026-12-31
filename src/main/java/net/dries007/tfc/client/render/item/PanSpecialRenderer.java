@@ -74,7 +74,7 @@ public final class PanSpecialRenderer implements SpecialModelRenderer<Identifier
         if (player != null && player.isUsingItem() && player.getUseItem().getItem() == stack.getItem())
         {
             final int useTicks = player.getTicksUsingItem();
-            index = Mth.clamp(Math.round((float) useTicks / PanItem.USE_TIME * stages.size()), 0, stages.size() - 1);
+            index = Math.clamp(Math.round((float) useTicks / PanItem.USE_TIME * stages.size()), 0, stages.size() - 1);
         }
         return stages.get(index);
     }
