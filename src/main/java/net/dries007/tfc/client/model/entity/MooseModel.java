@@ -6,7 +6,6 @@
 
 package net.dries007.tfc.client.model.entity;
 
-import java.util.stream.Stream;
 import com.mojang.math.Constants;
 import net.minecraft.client.animation.AnimationChannel;
 import net.minecraft.client.animation.AnimationDefinition;
@@ -346,7 +345,8 @@ public class MooseModel extends HierarchicalAnimatedModel<RammingPrey>
     public void setupAnim(TFCAnimalRenderState state)
     {
         super.setupAnim(state);
-        Stream.concat(antler1.getAllParts().stream(), antler2.getAllParts().stream()).forEach(p -> p.visible = state.displayMaleCharacteristics);
+        antler1.getAllParts().forEach(p -> p.visible = state.displayMaleCharacteristics);
+        antler2.getAllParts().forEach(p -> p.visible = state.displayMaleCharacteristics);
         final float limbSwing = state.walkAnimationPos;
         final float limbSwingAmount = state.walkAnimationSpeed;
         final float speed = Math.min(state.landSpeed, 8f);
