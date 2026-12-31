@@ -7,14 +7,17 @@
 package net.dries007.tfc.gametest;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.GameType;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.gametest.framework.GameTest;
 import net.neoforged.testframework.annotation.TestHolder;
 import net.neoforged.testframework.gametest.EmptyTemplate;
@@ -23,8 +26,12 @@ import net.neoforged.testframework.gametest.ExtendedGameTestHelper;
 import net.dries007.tfc.common.blocks.TFCBlocks;
 import net.dries007.tfc.common.blocks.wood.Wood;
 import net.dries007.tfc.common.entities.TFCEntities;
+import net.dries007.tfc.common.entities.misc.Seat;
 import net.dries007.tfc.common.entities.misc.TFCBoat;
 import net.dries007.tfc.common.entities.misc.TFCChestBoat;
+import net.dries007.tfc.common.entities.misc.TFCMinecartChest;
+import net.dries007.tfc.common.items.TFCItems;
+import net.dries007.tfc.common.items.TFCMinecartItem;
 
 public final class EntityTransportGameTests
 {
@@ -37,22 +44,21 @@ public final class EntityTransportGameTests
     {
         final Player player = helper.makeTickingMockServerPlayerInLevel(GameType.SURVIVAL).moveToCentre();
         final var chestBlock = TFCBlocks.WOODS.get(Wood.OAK).get(Wood.BlockType.CHEST).get();
-        final ItemStack chestStack = new ItemStack(chestBlock.asItem(), 1);
-        player.setItemInHand(InteractionHand.MAIN_HAND, chestStack);
-
-        final TFCBoat boat = TFCEntities.BOATS.get(Wood.OAK).get().create(helper.getLevel(), EntitySpawnReason.COMMAND);
-        if (boat == null)
-        {
-            throw new IllegalStateException("Could not create TFC boat for entity transport GameTest.");
-        }
-
-        final BlockPos boatPos = helper.absolutePos(new BlockPos(4, 2, 4));
-        boat.moveTo(boatPos, 35.0F, 5.0F);
-        boat.setDeltaMovement(new Vec3(0.1D, 0.0D, -0.2D));
-        helper.getLevel().addFreshEntity(boat);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(chestBlock.asItem()));
 
         helper.startSequence()
             .thenExecute(() -> {
+                final TFCBoat boat = TFCEntities.BOATS.get(Wood.OAK).get().create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                if (boat == null)
+                {
+                    throw new IllegalStateException("Could not create TFC boat for entity transport GameTest.");
+                }
+
+                final BlockPos boatPos = helper.absolutePos(new BlockPos(4, 2, 4));
+                boat.moveTo(boatPos, 35.0F, 5.0F);
+                boat.setDeltaMovement(new Vec3(0.1D, 0.0D, -0.2D));
+                helper.getLevel().addFreshEntity(boat);
+
                 final InteractionResult result = boat.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
                 helper.assertTrue(result == InteractionResult.SUCCESS_SERVER, "Server-side chest conversion should consume the interaction.");
                 helper.assertTrue(boat.isRemoved(), "The original boat must be removed after conversion.");
@@ -64,6 +70,61 @@ public final class EntityTransportGameTests
                 helper.assertTrue(chestBoat.getChestItem().is(chestBlock.asItem()), "The chest boat must retain the chest item.");
                 helper.assertTrue(chestBoat.getYRot() == 35.0F && chestBoat.getXRot() == 5.0F, "The converted boat must preserve its rotation.");
                 helper.assertTrue(chestBoat.getDeltaMovement().equals(new Vec3(0.1D, 0.0D, -0.2D)), "The converted boat must preserve its velocity.");
+            })
+            .thenSucceed();
+    }
+
+    @GameTest(timeoutTicks = 40, batch = "entities")
+    @EmptyTemplate(value = "10x6x10", floor = true)
+    @TestHolder(description = "A wood-specific TFC chest minecart is placed on rails with both identifying items retained")
+    static void chestMinecartItemCreatesCartAndContents(ExtendedGameTestHelper helper)
+    {
+        final Player player = helper.makeTickingMockServerPlayerInLevel(GameType.SURVIVAL).moveToCentre();
+        final var minecart = TFCItems.CHEST_MINECARTS.get(Wood.OAK).get();
+        final var chestBlock = TFCBlocks.WOODS.get(Wood.OAK).get(Wood.BlockType.CHEST).get();
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(minecart));
+
+        helper.startSequence()
+            .thenExecute(() -> {
+                final BlockPos railPos = helper.absolutePos(new BlockPos(4, 1, 4));
+                helper.getLevel().setBlockAndUpdate(railPos, Blocks.RAIL.defaultBlockState());
+                final BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(railPos), Direction.UP, railPos, false);
+                final TFCMinecartItem item = (TFCMinecartItem) minecart;
+                final InteractionResult result = item.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
+
+                helper.assertTrue(result == InteractionResult.SUCCESS_SERVER, "Placing a chest minecart on a rail should succeed on the server.");
+                helper.assertTrue(player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty(), "The placed minecart item should be consumed exactly once.");
+
+                final var carts = helper.getLevel().getEntitiesOfClass(TFCMinecartChest.class, new AABB(railPos).inflate(2.0D));
+                helper.assertTrue(carts.size() == 1, "Exactly one TFC chest minecart should be created.");
+                final TFCMinecartChest cart = carts.getFirst();
+                helper.assertTrue(cart.getPickResult().is(minecart), "The minecart should remember its wood-specific item.");
+                helper.assertTrue(cart.getChestItem().is(chestBlock.asItem()), "The minecart should retain its matching chest item.");
+                helper.assertTrue(cart.getContainerSize() == 18, "The TFC minecart should expose its intended 9x2 inventory.");
+            })
+            .thenSucceed();
+    }
+
+    @GameTest(timeoutTicks = 40, batch = "entities")
+    @EmptyTemplate(value = "10x6x10", floor = true)
+    @TestHolder(description = "A temporary seat entity is removed after its passenger dismounts")
+    static void seatCleansUpAfterDismount(ExtendedGameTestHelper helper)
+    {
+        final Player player = helper.makeTickingMockServerPlayerInLevel(GameType.SURVIVAL).moveToCentre();
+        final BlockPos seatPos = helper.absolutePos(new BlockPos(3, 1, 3));
+
+        helper.startSequence()
+            .thenExecute(() -> {
+                Seat.sit(helper.getLevel(), seatPos, player);
+                helper.assertTrue(player.getVehicle() instanceof Seat, "Sitting should create and mount a temporary seat entity.");
+                helper.assertTrue(Seat.getSittingEntity(helper.getLevel(), seatPos) == player, "The seat lookup should return its passenger.");
+                player.stopRiding();
+            })
+            .thenIdle(1)
+            .thenExecute(() -> {
+                helper.assertTrue(player.getVehicle() == null, "The player should no longer have a vehicle after dismounting.");
+                helper.assertTrue(helper.getLevel().getEntitiesOfClass(Seat.class, new AABB(seatPos).inflate(1.0D)).isEmpty(),
+                    "An unoccupied temporary seat should discard itself.");
             })
             .thenSucceed();
     }

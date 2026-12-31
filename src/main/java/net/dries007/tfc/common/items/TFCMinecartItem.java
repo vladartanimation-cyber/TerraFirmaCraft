@@ -55,24 +55,26 @@ public class TFCMinecartItem extends Item
         else
         {
             ItemStack held = context.getItemInHand();
-            if (!level.isClientSide())
+            if (level.isClientSide())
             {
-                RailShape railshape = state.getBlock() instanceof BaseRailBlock ? ((BaseRailBlock) state.getBlock()).getRailShape(state, level, pos, null) : RailShape.NORTH_SOUTH;
+                return InteractionResult.SUCCESS;
+            }
+
+            RailShape railshape = state.getBlock() instanceof BaseRailBlock ? ((BaseRailBlock) state.getBlock()).getRailShape(state, level, pos, null) : RailShape.NORTH_SOUTH;
                 double offset = 0.0D;
                 if (railshape == RailShape.ASCENDING_EAST || railshape == RailShape.ASCENDING_WEST || railshape == RailShape.ASCENDING_NORTH || railshape == RailShape.ASCENDING_SOUTH)
                 {
                     offset = 0.5D;
                 }
 
-                final double x = pos.getX() + 0.5;
-                final double y = pos.getY() + 0.0625 + offset;
-                final double z = pos.getZ() + 0.5;
+            final double x = pos.getX() + 0.5;
+            final double y = pos.getY() + 0.0625 + offset;
+            final double z = pos.getZ() + 0.5;
 
-                if (createMinecartEntity(level, held, x, y, z))
+            if (createMinecartEntity(level, held, x, y, z))
                 {
-                    level.gameEvent(context.getPlayer(), GameEvent.ENTITY_PLACE, pos);
-                    return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
-                }
+                level.gameEvent(context.getPlayer(), GameEvent.ENTITY_PLACE, pos);
+                return InteractionResult.SUCCESS_SERVER;
             }
             return InteractionResult.PASS;
         }
