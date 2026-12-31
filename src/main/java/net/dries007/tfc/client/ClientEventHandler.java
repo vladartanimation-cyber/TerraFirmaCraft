@@ -16,7 +16,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
-import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 import net.minecraft.client.model.object.boat.BoatModel;
 import net.minecraft.client.model.animal.camel.AdultCamelModel;
@@ -30,7 +29,6 @@ import net.minecraft.client.model.object.boat.RaftModel;
 import net.minecraft.client.model.animal.squid.SquidModel;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.blockentity.BellRenderer;
 import net.minecraft.client.renderer.blockentity.LecternRenderer;
@@ -263,6 +261,7 @@ import net.dries007.tfc.client.screen.PotScreen;
 import net.dries007.tfc.client.screen.PowderkegScreen;
 import net.dries007.tfc.client.screen.SaladScreen;
 import net.dries007.tfc.client.screen.ScribingTableScreen;
+import net.dries007.tfc.client.screen.RestrictedChestScreen;
 import net.dries007.tfc.client.screen.SewingTableScreen;
 import net.dries007.tfc.client.screen.SmallVesselInventoryScreen;
 import net.dries007.tfc.common.blockentities.PlacedItemBlockEntity;
@@ -363,10 +362,6 @@ public final class ClientEventHandler
         // Misc
         BiomeColorsAccessor.accessor$setWaterColorsResolver(TFCColors.FRESH_WATER);
 
-        for (Wood wood : Wood.VALUES)
-        {
-            Sheets.addWoodType(wood.getVanillaWoodType());
-        }
     }
 
     private static void registerMenuScreens()
@@ -388,8 +383,8 @@ public final class ClientEventHandler
         MENU_SCREENS.registerScreen(TFCContainerTypes.ANVIL.holder(), AnvilScreen::new);
         MENU_SCREENS.registerScreen(TFCContainerTypes.ANVIL_PLAN.holder(), AnvilPlanScreen::new);
         MENU_SCREENS.registerScreen(TFCContainerTypes.BLAST_FURNACE.holder(), BlastFurnaceScreen::new);
-        MENU_SCREENS.registerScreen(TFCContainerTypes.CHEST_9x2.holder(), ContainerScreen::new);
-        MENU_SCREENS.registerScreen(TFCContainerTypes.CHEST_9x4.holder(), ContainerScreen::new);
+        MENU_SCREENS.registerScreen(TFCContainerTypes.CHEST_9x2.holder(), RestrictedChestScreen::new);
+        MENU_SCREENS.registerScreen(TFCContainerTypes.CHEST_9x4.holder(), RestrictedChestScreen::new);
         MENU_SCREENS.registerScreen(TFCContainerTypes.KNAPPING.holder(), KnappingScreen::new);
         MENU_SCREENS.registerScreen(TFCContainerTypes.SMALL_VESSEL_INVENTORY.holder(), SmallVesselInventoryScreen::new);
         MENU_SCREENS.registerScreen(TFCContainerTypes.MOLD_LIKE_ALLOY.holder(), MoldLikeAlloyScreen::new);
