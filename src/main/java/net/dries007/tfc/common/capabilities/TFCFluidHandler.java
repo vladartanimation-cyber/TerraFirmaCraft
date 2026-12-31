@@ -75,7 +75,7 @@ public interface TFCFluidHandler extends ResourceHandler<FluidResource>
             }
 
             @Override
-            public ResourceHandler<FluidResource> getResourceHandler()
+            public ResourceHandler<FluidResource> getFluidResourceHandler()
             {
                 return handler;
             }

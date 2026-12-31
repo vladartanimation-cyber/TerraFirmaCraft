@@ -16,9 +16,9 @@ public interface DelegateFluidHandler extends TFCFluidHandler
     TFCFluidHandler getFluidHandler();
 
     @Override
-    default ResourceHandler<FluidResource> getResourceHandler()
+    default ResourceHandler<FluidResource> getFluidResourceHandler()
     {
-        return getFluidHandler().getResourceHandler();
+        return getFluidHandler().getFluidResourceHandler();
     }
 
     @Override

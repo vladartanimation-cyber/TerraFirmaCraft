@@ -45,12 +45,12 @@ public final class BlockCapabilities
         registerInventory(event, TFCBlockEntities.BARREL);
         event.registerBlockEntity(FLUID, TFCBlockEntities.BARREL.get(), (object, context) -> {
             final TFCFluidHandler handler = object.getSidedFluidInventory(context);
-            return handler == null ? null : handler.getResourceHandler();
+            return handler == null ? null : handler.getFluidResourceHandler();
         });
         registerInventory(event, TFCBlockEntities.BLAST_FURNACE);
         event.registerBlockEntity(FLUID, TFCBlockEntities.BLAST_FURNACE.get(), (object, context) -> {
             final TFCFluidHandler handler = object.getSidedFluidInventory(context);
-            return handler == null ? null : handler.getResourceHandler();
+            return handler == null ? null : handler.getFluidResourceHandler();
         });
         registerInventory(event, TFCBlockEntities.BOWL);
         registerInventory(event, TFCBlockEntities.CHARCOAL_FORGE);
@@ -60,14 +60,14 @@ public final class BlockCapabilities
         registerInventory(event, TFCBlockEntities.FIREBOX);
         event.registerBlockEntity(FLUID, TFCBlockEntities.CRUCIBLE.get(), (object, context) -> {
             final TFCFluidHandler handler = object.getSidedFluidInventory(context);
-            return handler == null ? null : handler.getResourceHandler();
+            return handler == null ? null : handler.getFluidResourceHandler();
         });
         event.registerBlockEntity(HEAT, TFCBlockEntities.CRUCIBLE.get(), (object, context) -> object.getInventory());
         registerInventory(event, TFCBlockEntities.FIREPIT);
         registerInventory(event, TFCBlockEntities.GRILL);
         event.registerBlockEntity(FLUID, TFCBlockEntities.LAMP.get(), (object, context) -> {
             final TFCFluidHandler handler = object.getSidedFluidInventory(context);
-            return handler == null ? null : handler.getResourceHandler();
+            return handler == null ? null : handler.getFluidResourceHandler();
         });
         registerInventory(event, TFCBlockEntities.LARGE_VESSEL);
         registerInventory(event, TFCBlockEntities.LOBSTER_TRAP);
@@ -77,7 +77,7 @@ public final class BlockCapabilities
         registerInventory(event, TFCBlockEntities.POT);
         event.registerBlockEntity(FLUID, TFCBlockEntities.POT.get(), (object, context) -> {
             final TFCFluidHandler handler = object.getSidedFluidInventory(context);
-            return handler == null ? null : handler.getResourceHandler();
+            return handler == null ? null : handler.getFluidResourceHandler();
         });
         registerInventory(event, TFCBlockEntities.POWDERKEG);
         registerInventory(event, TFCBlockEntities.QUERN);
@@ -86,7 +86,7 @@ public final class BlockCapabilities
         registerInventory(event, TFCBlockEntities.MOLD_TABLE);
         event.registerBlockEntity(FLUID, TFCBlockEntities.MOLD_TABLE.get(), (object, context) -> {
             final TFCFluidHandler handler = object.getSidedFluidInventory(context);
-            return handler == null ? null : handler.getResourceHandler();
+            return handler == null ? null : handler.getFluidResourceHandler();
         });
     }
 

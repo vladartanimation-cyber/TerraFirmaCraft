@@ -33,7 +33,7 @@ public final class PartialFluidHandler extends DelegatingResourceHandler<FluidRe
 
     private PartialFluidHandler(TFCFluidHandler internal, boolean allowInsert)
     {
-        super(internal.getResourceHandler());
+        super(internal.getFluidResourceHandler());
         this.internal = internal;
         this.allowInsert = allowInsert;
     }
@@ -45,7 +45,7 @@ public final class PartialFluidHandler extends DelegatingResourceHandler<FluidRe
     }
 
     @Override
-    public ResourceHandler<FluidResource> getResourceHandler()
+    public ResourceHandler<FluidResource> getFluidResourceHandler()
     {
         return this;
     }

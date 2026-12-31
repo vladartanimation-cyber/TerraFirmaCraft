@@ -55,7 +55,7 @@ public class Barrel extends ComponentView<BarrelComponent> implements FluidConta
     }
 
     @Override
-    public ResourceHandler<FluidResource> getResourceHandler()
+    public ResourceHandler<FluidResource> getFluidResourceHandler()
     {
         return fluidHandler;
     }
