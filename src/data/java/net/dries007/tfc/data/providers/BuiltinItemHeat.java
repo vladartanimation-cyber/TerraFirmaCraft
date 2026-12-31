@@ -211,7 +211,7 @@ public class BuiltinItemHeat extends DataManagerProvider<HeatDefinition> impleme
         add(ingredientOf(
             Ingredient.of(Items.TERRACOTTA),
             Ingredient.of(Items.WHITE_TERRACOTTA),
-            Ingredient.of(TFCTags.Items.COLORED_TERRACOTTA)
+            ingredientOf(TFCTags.Items.COLORED_TERRACOTTA)
         ), 0.5f);
         add(TFCTags.Items.DOUGH, 1.0f);
         add(TFCTags.Items.BREAD, 1.0f);
