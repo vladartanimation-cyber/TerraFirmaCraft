@@ -3,7 +3,7 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-31T01:28:57.012Z",
+  "updatedAt": "2026-12-31T01:30:16.891Z",
   "lastReviewedCommit": "4260800ba655282e0aa52de198730730f27e7e37",
   "method": {
     "title": "Процент по реестру выполненных работ",
@@ -310,6 +310,11 @@
               "type": "commit",
               "sha": "5a04d6d9",
               "label": "5a04d6d9"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/items/RopeItem.java",
+              "label": "Rope item anchor placement and leash attachment flow"
             }
           ]
         },
