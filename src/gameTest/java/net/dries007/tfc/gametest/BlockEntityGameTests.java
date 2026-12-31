@@ -31,7 +31,7 @@ public final class BlockEntityGameTests
             .thenExecute(() -> {
                 assertPlacedBlockEntity(helper, new BlockPos(2, 1, 2), TFCBlocks.FIREPIT.get(), TFCBlockEntities.FIREPIT.get());
                 assertPlacedBlockEntity(helper, new BlockPos(4, 1, 2), TFCBlocks.COMPOSTER.get(), TFCBlockEntities.COMPOSTER.get());
-                assertPlacedBlockEntity(helper, new BlockPos(6, 1, 2), TFCBlocks.BLOOMERY.get(), TFCBlockEntities.BLOOMERY.get());
+                assertPlacedBlockEntity(helper, new BlockPos(6, 1, 2), TFCBlocks.POWER_LOOM.get(), TFCBlockEntities.POWER_LOOM.get());
                 assertPlacedBlockEntity(helper, new BlockPos(8, 1, 2), TFCBlocks.INGOT_PILE.get(), TFCBlockEntities.INGOT_PILE.get());
             })
             .thenSucceed();
