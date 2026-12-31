@@ -7,10 +7,9 @@
 package net.dries007.tfc.common.recipes.outputs;
 
 import net.minecraft.core.DefaultedRegistry;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionResult;
@@ -51,7 +50,7 @@ public interface PotOutput
 
     PotOutput EMPTY_INSTANCE = new PotOutput() {};
 
-    DeferredHolder<OutputType, OutputType> EMPTY = register("empty", (provider, nbt) -> EMPTY_INSTANCE);
+    DeferredHolder<OutputType, OutputType> EMPTY = register("empty", input -> EMPTY_INSTANCE);
     DeferredHolder<OutputType, OutputType> SOUP = register("soup", SoupPotRecipe.OUTPUT_TYPE);
     DeferredHolder<OutputType, OutputType> JAM = register("jam", JamPotRecipe.OUTPUT_TYPE);
 
@@ -61,42 +60,36 @@ public interface PotOutput
     }
 
     /**
-     * Read an output from an NBT tag.
+     * Read an output from its value input.
      */
-    static PotOutput read(HolderLookup.Provider provider, CompoundTag nbt)
+    static PotOutput read(ValueInput input)
     {
-        return REGISTRY.getValue(Helpers.resourceLocation(nbt.getStringOr("type", ""))).read(provider, nbt);
+        return REGISTRY.getValue(Helpers.resourceLocation(input.getStringOr("type", ""))).read(input);
     }
 
     /**
-     * Read an item stack using the registries available to this output.
+     * Read an item stack using the registries available to this input.
      */
-    static ItemStack readItemStack(HolderLookup.Provider provider, CompoundTag nbt, String key)
+    static ItemStack readItemStack(ValueInput input, String key)
     {
-        return ItemStack.CODEC.parse(provider.createSerializationContext(NbtOps.INSTANCE), nbt.getCompoundOrEmpty(key))
-            .result()
-            .orElse(ItemStack.EMPTY);
+        return input.read(key, ItemStack.CODEC).orElse(ItemStack.EMPTY);
     }
 
     /**
-     * Write an item stack using the registries available to this output.
+     * Write an item stack using the output's registry context.
      */
-    static void writeItemStack(HolderLookup.Provider provider, CompoundTag nbt, String key, ItemStack stack)
+    static void writeItemStack(ValueOutput output, String key, ItemStack stack)
     {
-        ItemStack.CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), stack)
-            .result()
-            .ifPresent(tag -> nbt.put(key, tag));
+        output.store(key, ItemStack.CODEC, stack);
     }
 
     /**
-     * Write an output to a NBT tag.
+     * Write an output to a value output.
      */
-    static CompoundTag write(HolderLookup.Provider provider, PotOutput output)
+    static void save(ValueOutput output, PotOutput potOutput)
     {
-        final CompoundTag nbt = new CompoundTag();
-        nbt.putString("type", REGISTRY.getKey(output.getType()).toString());
-        output.write(provider, nbt);
-        return nbt;
+        output.putString("type", REGISTRY.getKey(potOutput.getType()).toString());
+        potOutput.write(output);
     }
 
     /**
@@ -163,7 +156,7 @@ public interface PotOutput
     /**
      * Writes implementation specific output data to disk.
      */
-    default void write(HolderLookup.Provider provider, CompoundTag nbt) {}
+    default void write(ValueOutput output) {}
 
     @Nullable
     default BlockEntityTooltip getTooltip()
@@ -177,6 +170,6 @@ public interface PotOutput
         /**
          * Read the output from the given tag. The tag should contain the key "type", which will equal the registered ID of this output type.
          */
-        PotOutput read(HolderLookup.Provider provider, CompoundTag nbt);
+        PotOutput read(ValueInput input);
     }
 }
