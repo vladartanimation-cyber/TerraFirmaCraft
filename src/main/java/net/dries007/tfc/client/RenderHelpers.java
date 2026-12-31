@@ -258,7 +258,7 @@ public final class RenderHelpers
     public static void renderTexturedVertex(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, float x, float y, float z, float u, float v, float normalX, float normalY, float normalZ, boolean doShade)
     {
         final float shade = doShade ? getShade(normalX, normalY, normalZ) : 1f;
-        final int color = ARGB32.colorFromFloat(1f, shade, shade, shade);
+        final int color = ARGB.colorFromFloat(1f, shade, shade, shade);
         renderTexturedVertex(poseStack, buffer, packedLight, packedOverlay, x, y, z, u, v, normalX, normalY, normalZ, color);
     }
 
