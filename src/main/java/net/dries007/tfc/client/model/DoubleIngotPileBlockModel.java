@@ -33,7 +33,7 @@ public final class DoubleIngotPileBlockModel
         final int ingots = state.getValue(DoubleIngotPileBlock.DOUBLE_COUNT);
         if (ingots <= 0 || metals.isEmpty()) return null;
 
-        final Function<Identifier, TextureAtlasSprite> textureAtlas = Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS);
+        final Function<Identifier, TextureAtlasSprite> textureAtlas = RenderHelpers::blockTexture;
         final BlockEntityModelBaker baker = new BlockEntityModelBaker();
         TextureAtlasSprite sprite = null;
         for (int i = 0; i < Math.min(ingots, metals.size()); i++)
@@ -52,7 +52,7 @@ public final class DoubleIngotPileBlockModel
             if (oddLayer)
             {
                 baker.poseStack().translate(0.5f, 0f, 0.5f);
-                baker.poseStack().mulPose(Axis.YP.rotationDegrees(90f));
+                baker.poseStack().rotate(Axis.YP.rotationDegrees(90f));
                 baker.poseStack().translate(-0.5f, 0f, -0.5f);
             }
             baker.poseStack().translate(x, y, z);

@@ -31,7 +31,7 @@ public final class ScrapingBlockModel
             drawTiles(baker, output, data.positions(), 1, data.color2());
         }
         final TextureAtlasSprite particle = output != null
-            ? Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS).apply(output)
+            ? RenderHelpers.blockTexture(output)
             : RenderHelpers.missingTexture();
         return baker.finish(particle);
     }
@@ -39,7 +39,7 @@ public final class ScrapingBlockModel
     private static void drawTiles(BlockEntityModelBaker baker, Identifier texture, short positions, int condition, int color)
     {
         final Matrix4f mat = baker.poseStack().last().pose();
-        final TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS).apply(texture);
+        final TextureAtlasSprite sprite = RenderHelpers.blockTexture(texture);
         baker.setSprite(sprite);
         for (int xOffset = 0; xOffset < 4; xOffset++)
         {
