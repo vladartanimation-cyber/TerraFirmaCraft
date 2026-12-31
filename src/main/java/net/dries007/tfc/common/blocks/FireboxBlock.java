@@ -76,7 +76,7 @@ public class FireboxBlock extends DeviceBlock implements IBellowsConsumer
             }
             else if (player instanceof ServerPlayer serverPlayer)
             {
-                serverPlayer.openMenu(firebox, pos);
+                serverPlayer.openMenu(firebox);
             }
             return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
@@ -100,7 +100,7 @@ public class FireboxBlock extends DeviceBlock implements IBellowsConsumer
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos)
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction)
     {
         if (level.getBlockEntity(pos) instanceof FireboxBlockEntity firebox)
         {
@@ -111,7 +111,7 @@ public class FireboxBlock extends DeviceBlock implements IBellowsConsumer
                 {
                     if (firebox.getInventory().getStackInSlot(i).isEmpty())
                     {
-                        return Mth.clamp(i * 15 / (maxSlot), 1, 15);
+                        return Math.clamp(i * 15 / (maxSlot), 1, 15);
                     }
                 }
                 return 15;
