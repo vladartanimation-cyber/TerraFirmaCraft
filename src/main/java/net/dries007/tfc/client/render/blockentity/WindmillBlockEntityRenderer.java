@@ -30,6 +30,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -114,7 +115,7 @@ public class WindmillBlockEntityRenderer implements BlockEntityRenderer<Windmill
             final Provider<WindmillBladeModel> provider = item.isEmpty() ? null : bladeModels.get(item.getItem());
             state.models[i] = provider == null ? null : provider.model;
             state.textures[i] = provider == null ? null : provider.texture;
-            state.colors[i] = provider == null ? -1 : provider.color == DyeColor.WHITE ? -1 : provider.color.getMapColor().col;
+            state.colors[i] = provider == null ? -1 : provider.color == DyeColor.WHITE ? -1 : MapColor.DYE_TO_DEFAULT_COLOR.pick(provider.color).col;
             state.offsets[i] = offsetAngle * i;
 
             if (provider == null || (firstModel != null && firstModel != provider.model))
