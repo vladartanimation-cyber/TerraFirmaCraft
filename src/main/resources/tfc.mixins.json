@@ -13,6 +13,7 @@
     "FallingBlockMixin",
     "FishingHookMixin",
     "FlowingFluidMixin",
+    "FoodPropertiesMixin",
     "HeightmapMixin",
     "ItemStackMixin",
     "LavaMixin",
