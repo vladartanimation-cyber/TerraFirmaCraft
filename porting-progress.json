@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-31T02:22:30.000Z",
-  "lastReviewedCommit": "9c375fa81444fba2564ecfb7ec8fe9d571006deb",
+  "updatedAt": "2026-12-31T02:50:54.841Z",
+  "lastReviewedCommit": "ec0dedeb77c7afaf1d3d9c1d1e4b84232f7729fa",
   "method": {
     "title": "Процент по реестру выполненных работ",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи в соответствующем направлении. Знаменатель расширяется, когда аудит выявляет новые задачи. 100% означает, что весь текущий перечень закрыт; процент не является гарантией от будущих регрессий.",
@@ -118,7 +118,7 @@
       "id": "blocks-block-entities",
       "name": "Блоки и блок-сущности",
       "coverage": "partial",
-      "scopeNote": "В CI #1244 больше нет ошибок компиляции в common/blocks, common/blockentities, block-entity renderer/model классах, экранах блок-сущностей и Barrel component. Общая сборка пока падает на командах, общих компонентах, fluid API и несвязанных client handlers. Добавлен отдельный unit-тест фабрик block entity; его выполнение ожидает прохождения общей компиляции. Полный аудит и игровые проверки остаются открытыми.",
+      "scopeNote": "Статический проход по 274 классам блоков, 82 block entities, 38 block-entity renderer и динамическим block models выполнен. Внесена миграция оставшихся renderer API; последние 100 ошибок CI #1247 уже не содержат целевых блоковых классов, но компилятор ограничивает вывод первыми 100 сообщениями. Container screen API и финальные screen-position getter проверены по исходникам; GameTest и unit test фабрик добавлены, но ещё не выполнены, так как общая сборка останавливается на ошибках в других пакетах. Полный runtime-аудит остаётся незавершённым.",
       "tasks": [
         {
           "id": "calendar-tick-plant-entities",
@@ -254,14 +254,45 @@
               "type": "commit",
               "sha": "9c375fa81444fba2564ecfb7ec8fe9d571006deb",
               "label": "9c375fa8"
+            },
+            {
+              "type": "commit",
+              "sha": "a41e0d66d3b59f242b4b6443aa90daf94320c043",
+              "label": "a41e0d66"
+            },
+            {
+              "type": "commit",
+              "sha": "2d7ce81f8efa7fc07f8a0e000a57e1b9d59c8cc3",
+              "label": "2d7ce81f"
+            },
+            {
+              "type": "commit",
+              "sha": "74240e0dfc440699f364dc2b283cb34490ec6d4e",
+              "label": "74240e0d"
+            },
+            {
+              "type": "commit",
+              "sha": "ec0dedeb77c7afaf1d3d9c1d1e4b84232f7729fa",
+              "label": "ec0dedeb"
             }
           ]
         },
         {
           "id": "block-runtime-tests",
           "title": "Проверить взаимодействия с блоками и блок-сущностями в запущенной игре",
-          "status": "todo",
-          "evidence": []
+          "status": "in_progress",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "28dd88105394dd3bd6fd638f0d927734e5df52c8",
+              "label": "28dd8810"
+            },
+            {
+              "type": "commit",
+              "sha": "357f2c859fb06435a3b272a226b1127f299d706b",
+              "label": "357f2c85"
+            }
+          ]
         },
         {
           "id": "block-callback-api-migration",
@@ -342,7 +373,7 @@
         {
           "id": "block-entity-renderer-model-api-migration",
           "title": "Мигрированы block-entity renderer и динамические block models на render-state, RenderTypes, PoseStack и AtlasManager API 26.4",
-          "status": "done",
+          "status": "in_progress",
           "evidence": [
             {
               "type": "commit",
@@ -363,6 +394,21 @@
               "type": "commit",
               "sha": "e88e768f7cd5e0a0102110bd9292dec51ad5060c",
               "label": "e88e768f"
+            },
+            {
+              "type": "commit",
+              "sha": "a41e0d66d3b59f242b4b6443aa90daf94320c043",
+              "label": "a41e0d66"
+            },
+            {
+              "type": "commit",
+              "sha": "2d7ce81f8efa7fc07f8a0e000a57e1b9d59c8cc3",
+              "label": "2d7ce81f"
+            },
+            {
+              "type": "commit",
+              "sha": "74240e0dfc440699f364dc2b283cb34490ec6d4e",
+              "label": "74240e0d"
             }
           ]
         },
@@ -380,6 +426,11 @@
               "type": "commit",
               "sha": "9c375fa81444fba2564ecfb7ec8fe9d571006deb",
               "label": "9c375fa8"
+            },
+            {
+              "type": "commit",
+              "sha": "ec0dedeb77c7afaf1d3d9c1d1e4b84232f7729fa",
+              "label": "ec0dedeb"
             }
           ]
         },
