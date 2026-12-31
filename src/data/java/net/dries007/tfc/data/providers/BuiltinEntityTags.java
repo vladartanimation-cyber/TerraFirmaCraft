@@ -88,12 +88,10 @@ public class BuiltinEntityTags extends EntityTypeTagsProvider
 
         tag(MONSTERS)
             .addTag(EntityTypeTags.UNDEAD)
-            .add(
-                EntityTypeIds.CREEPER,
-                EntityTypeIds.SPIDER,
-                EntityTypeIds.WITCH,
-                EntityTypeIds.SLIME
-            );
+            .add(EntityTypeIds.CREEPER)
+            .add(EntityTypeIds.SPIDER)
+            .add(EntityTypeIds.WITCH)
+            .add(EntityTypeIds.SLIME);
 
         tag(SPAWNS_ON_COLD_BLOCKS)
             .add(
@@ -103,10 +101,8 @@ public class BuiltinEntityTags extends EntityTypeTagsProvider
             );
 
         tag(TURTLE_FRIENDS)
-            .add(
-                EntityTypeIds.PLAYER,
-                TFCEntities.DOLPHIN.get()
-            );
+            .add(EntityTypeIds.PLAYER)
+            .add(TFCEntities.DOLPHIN.get());
 
         tag(SMALL_FISH)
             .add(
