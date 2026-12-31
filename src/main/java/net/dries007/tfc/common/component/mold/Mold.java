@@ -43,6 +43,26 @@ public class Mold extends SnapshotJournal<FluidComponent> implements IMold, Flui
     }
 
     @Override
+    public int size()
+    {
+        return 1;
+    }
+
+    @Override
+    public FluidResource getResource(int index)
+    {
+        Objects.checkIndex(index, 1);
+        return FluidResource.of(fluid.content());
+    }
+
+    @Override
+    public long getAmountAsLong(int index)
+    {
+        Objects.checkIndex(index, 1);
+        return fluid.content().getAmount();
+    }
+
+    @Override
     public FluidStack getFluidInTank(int tank)
     {
         return fluid.content();
