@@ -96,7 +96,7 @@ public final class ClientHelpers
 
     public static void openPetScreen(TamableMammal mammal)
     {
-        Minecraft.getInstance().setScreen(new PetCommandScreen(mammal));
+        Minecraft.getInstance().setScreenAndShow(new PetCommandScreen(mammal));
     }
 
     /**
