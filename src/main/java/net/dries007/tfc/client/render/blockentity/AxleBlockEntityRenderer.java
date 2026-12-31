@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -35,7 +35,7 @@ public class AxleBlockEntityRenderer implements BlockEntityRenderer<AxleBlockEnt
     @Override
     public void extractRenderState(AxleBlockEntity axle, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        super.extractRenderState(axle, state, partialTick, cameraPosition, breakProgress);
+        BlockEntityRenderState.extractBase(axle, state, breakProgress);
         state.texture = null;
         final var blockState = axle.getBlockState();
         if (axle.getLevel() != null && blockState.getBlock() instanceof AxleBlock axleBlock)
@@ -57,7 +57,7 @@ public class AxleBlockEntityRenderer implements BlockEntityRenderer<AxleBlockEnt
         final var sprite = RenderHelpers.blockTexture(state.texture);
         stack.pushPose();
         applyRotation(stack, state.axis, state.rotationAngle);
-        collector.submitCustomGeometry(stack, RenderType.cutout(), (pose, buffer) ->
+        collector.submitCustomGeometry(stack, RenderTypes.cutoutMovingBlock(), (pose, buffer) ->
             RenderHelpers.renderTexturedCuboid(pose, buffer, sprite, state.lightCoords, 0,
                 6F / 16F, 6F / 16F, 0F, 10F / 16F, 10F / 16F, 1F, false));
         stack.popPose();
@@ -69,12 +69,12 @@ public class AxleBlockEntityRenderer implements BlockEntityRenderer<AxleBlockEnt
 
         switch (axis)
         {
-            case X -> stack.mulPose(Axis.YP.rotationDegrees(90F));
-            case Y -> stack.mulPose(Axis.XP.rotationDegrees(-90F));
+            case X -> stack.rotate(Axis.YP.rotationDegrees(90F));
+            case Y -> stack.rotate(Axis.XP.rotationDegrees(-90F));
             case Z -> { }
         }
 
-        stack.mulPose(Axis.ZP.rotation(rotationAngle));
+        stack.rotate(Axis.ZP.rotation(rotationAngle));
         stack.translate(-0.5F, -0.5F, -0.5F);
     }
 

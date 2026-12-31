@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -37,7 +37,7 @@ public class BladedAxleBlockEntityRenderer implements BlockEntityRenderer<Bladed
     @Override
     public void extractRenderState(BladedAxleBlockEntity axle, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        super.extractRenderState(axle, state, partialTick, cameraPosition, breakProgress);
+        BlockEntityRenderState.extractBase(axle, state, breakProgress);
         state.axleTexture = null;
         if (axle.getLevel() != null && axle.getBlockState().getBlock() instanceof BladedAxleBlock block)
         {
@@ -59,7 +59,7 @@ public class BladedAxleBlockEntityRenderer implements BlockEntityRenderer<Bladed
         final var bladeSprite = RenderHelpers.blockTexture(BLADE_TEXTURE);
         stack.pushPose();
         AxleBlockEntityRenderer.applyRotation(stack, state.axis, state.rotationAngle);
-        collector.submitCustomGeometry(stack, RenderType.cutout(), (pose, buffer) -> {
+        collector.submitCustomGeometry(stack, RenderTypes.cutoutMovingBlock(), (pose, buffer) -> {
             RenderHelpers.renderTexturedCuboid(pose, buffer, axleSprite, state.lightCoords, 0,
                 6F / 16F, 6F / 16F, 0F, 10F / 16F, 10F / 16F, 1F, false);
             RenderHelpers.renderTexturedCuboid(pose, buffer, bladeSprite, state.lightCoords, 0,

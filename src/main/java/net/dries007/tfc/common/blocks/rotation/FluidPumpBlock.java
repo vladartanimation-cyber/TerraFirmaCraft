@@ -58,7 +58,7 @@ public class FluidPumpBlock extends ExtendedBlock implements EntityBlockExtensio
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston)
     {
         final BlockEntity entity = level.getBlockEntity(pos);
-        if (entity instanceof PumpBlockEntity pump && !(Helpers.isBlock(state, newState.getBlock())))
+        if (entity instanceof PumpBlockEntity pump)
         {
             pump.onRemoved();
         }

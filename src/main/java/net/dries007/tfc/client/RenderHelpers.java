@@ -100,12 +100,12 @@ public final class RenderHelpers
 
     public static TextureAtlasSprite missingTexture()
     {
-        return Minecraft.getInstance().getTextureAtlas(BLOCKS_ATLAS).apply(MissingTextureAtlasSprite.getLocation());
+        return Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(BLOCKS_ATLAS).getSprite(MissingTextureAtlasSprite.getLocation());
     }
 
     public static TextureAtlasSprite blockTexture(Identifier textureLocation)
     {
-        return Minecraft.getInstance().getTextureAtlas(BLOCKS_ATLAS).apply(textureLocation);
+        return Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(BLOCKS_ATLAS).getSprite(textureLocation);
     }
 
     public static Identifier animalTexture(String name)
@@ -509,18 +509,18 @@ public final class RenderHelpers
         final float tilt = calculateTilt(pitch);
         poseStack.translate(0.0D, 0.04F + equipProgress * -1.2F + tilt * -0.5F, -0.72F);
         // tfc: clamp the tilt amount, and reverse the tilt direction based on the player looking around
-        poseStack.mulPose(Axis.XP.rotationDegrees(Mth.clamp(tilt, 0.3F, 0.51F) * 85.0F));
+        poseStack.rotate(Axis.XP.rotationDegrees(Mth.clamp(tilt, 0.3F, 0.51F) * 85.0F));
         if (!avatarState.isInvisible)
         {
             poseStack.pushPose();
-            poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
+            poseStack.rotate(Axis.YP.rotationDegrees(90.0F));
             renderMapHand(avatarRenderer, avatarState, poseStack, submitNodeCollector, combinedLight, HumanoidArm.RIGHT, skinTexture);
             renderMapHand(avatarRenderer, avatarState, poseStack, submitNodeCollector, combinedLight, HumanoidArm.LEFT, skinTexture);
             poseStack.popPose();
         }
 
         addSiftingMovement(mc.player, poseStack); // tfc: rotate the pan due to sifting
-        poseStack.mulPose(Axis.XP.rotationDegrees(Mth.sin(swingSqrt * (float) Math.PI) * 20.0F));
+        poseStack.rotate(Axis.XP.rotationDegrees(Mth.sin(swingSqrt * (float) Math.PI) * 20.0F));
         poseStack.scale(2.0F, 2.0F, 2.0F);
 
         final boolean right = avatarState.mainArm == HumanoidArm.RIGHT;
@@ -557,7 +557,7 @@ public final class RenderHelpers
 
     public static void renderTexturedFace(PoseStack.Pose pose, VertexConsumer buffer, int color, float minX, float minZ, float maxX, float maxZ, float y, int packedOverlay, int packedLight, Identifier texture)
     {
-        final TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS).apply(texture);
+        final TextureAtlasSprite sprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(RenderHelpers.BLOCKS_ATLAS).getSprite(texture);
         renderTexturedFace(pose, buffer, color, minX, minZ, maxX, maxZ, y, packedOverlay, packedLight, sprite);
     }
 
@@ -577,7 +577,7 @@ public final class RenderHelpers
     public static TextureAtlasSprite getAndBindFluidSprite(FluidStack fluid)
     {
         // The extracted GUI render state carries its own texture and tint.
-        return Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(FluidRendererExtension.of(fluid.getFluid()).stillTexture());
+        return Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(InventoryMenu.BLOCK_ATLAS).getSprite(FluidRendererExtension.of(fluid.getFluid()).stillTexture());
     }
 
     /**
@@ -620,10 +620,10 @@ public final class RenderHelpers
     {
         poseStack.pushPose();
         final float side = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
-        poseStack.mulPose(Axis.YP.rotationDegrees(92.0F));
-        poseStack.mulPose(Axis.XP.rotationDegrees(45.0F));
+        poseStack.rotate(Axis.YP.rotationDegrees(92.0F));
+        poseStack.rotate(Axis.XP.rotationDegrees(45.0F));
         final float degrees = side * -41.0F + calculateArmMovement(Minecraft.getInstance().player);
-        poseStack.mulPose(Axis.ZP.rotationDegrees(degrees)); // tfc: jiggle the arms
+        poseStack.rotate(Axis.ZP.rotationDegrees(degrees)); // tfc: jiggle the arms
         poseStack.translate(side * 0.3D, -1.1D, 0.45D);
         if (arm == HumanoidArm.RIGHT)
         {
@@ -669,9 +669,9 @@ public final class RenderHelpers
             case UP:  
                 renderBox = ChannelBlock.CHANNEL_FLOW_UP_SHAPE;
                 break;
-            case SOUTH: poseStack.mulPose(Axis.YP.rotationDegrees(90f)); // Combined rotation: 270
-            case WEST:  poseStack.mulPose(Axis.YP.rotationDegrees(90f)); // Combined rotation: 180
-            case NORTH: poseStack.mulPose(Axis.YP.rotationDegrees(90f)); // Combined rotation: 90
+            case SOUTH: poseStack.rotate(Axis.YP.rotationDegrees(90f)); // Combined rotation: 270
+            case WEST:  poseStack.rotate(Axis.YP.rotationDegrees(90f)); // Combined rotation: 180
+            case NORTH: poseStack.rotate(Axis.YP.rotationDegrees(90f)); // Combined rotation: 90
             case EAST:
                 // Render a longer box that expands to the source channel if renderFlowSource
                 renderBox = renderFlowSource ? ChannelBlock.CHANNEL_FLOW_EAST_SHAPE_LONG : ChannelBlock.CHANNEL_FLOW_EAST_SHAPE;

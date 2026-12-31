@@ -21,7 +21,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.Direction;
@@ -87,7 +87,7 @@ public class WindmillBlockEntityRenderer implements BlockEntityRenderer<Windmill
     @Override
     public void extractRenderState(WindmillBlockEntity windmill, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        super.extractRenderState(windmill, state, partialTick, cameraPosition, breakProgress);
+        BlockEntityRenderState.extractBase(windmill, state, breakProgress);
         state.visible = false;
         state.axleTexture = null;
         final var blockState = windmill.getBlockState();
@@ -114,7 +114,7 @@ public class WindmillBlockEntityRenderer implements BlockEntityRenderer<Windmill
             final Provider<WindmillBladeModel> provider = item.isEmpty() ? null : bladeModels.get(item.getItem());
             state.models[i] = provider == null ? null : provider.model;
             state.textures[i] = provider == null ? null : provider.texture;
-            state.colors[i] = provider == null ? -1 : provider.color == DyeColor.WHITE ? -1 : provider.color.getTextureDiffuseColor();
+            state.colors[i] = provider == null ? -1 : provider.color == DyeColor.WHITE ? -1 : provider.color.getMapColor().col;
             state.offsets[i] = offsetAngle * i;
 
             if (provider == null || (firstModel != null && firstModel != provider.model))
@@ -153,7 +153,7 @@ public class WindmillBlockEntityRenderer implements BlockEntityRenderer<Windmill
             final TextureAtlasSprite axleSprite = RenderHelpers.blockTexture(state.axleTexture);
             stack.pushPose();
             AxleBlockEntityRenderer.applyRotation(stack, state.axis, state.axleAngle);
-            collector.submitCustomGeometry(stack, RenderType.cutout(), (pose, buffer) ->
+            collector.submitCustomGeometry(stack, RenderTypes.cutoutMovingBlock(), (pose, buffer) ->
                 RenderHelpers.renderTexturedCuboid(pose, buffer, axleSprite, state.lightCoords, 0,
                     6F / 16F, 6F / 16F, 0F, 10F / 16F, 10F / 16F, 1F, false));
             stack.popPose();
@@ -162,12 +162,12 @@ public class WindmillBlockEntityRenderer implements BlockEntityRenderer<Windmill
         stack.pushPose();
         if (!state.axisX)
         {
-            stack.mulPose(Axis.YN.rotationDegrees(90F));
-            stack.mulPose(Axis.XN.rotationDegrees(90F));
+            stack.rotate(Axis.YN.rotationDegrees(90F));
+            stack.rotate(Axis.XN.rotationDegrees(90F));
         }
         else
         {
-            stack.mulPose(Axis.XN.rotationDegrees(90F));
+            stack.rotate(Axis.XN.rotationDegrees(90F));
         }
         stack.translate(0.5F, state.axisX ? -2F : -1F, 0.5F);
 
@@ -191,7 +191,7 @@ public class WindmillBlockEntityRenderer implements BlockEntityRenderer<Windmill
     }
 
     @Override
-    public boolean shouldRenderOffScreen(WindmillBlockEntity windmill)
+    public boolean shouldRenderOffScreen()
     {
         return true;
     }
