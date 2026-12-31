@@ -9,9 +9,8 @@ package net.dries007.tfc.common.component.food;
 import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.function.ToDoubleFunction;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
-import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 import net.dries007.tfc.common.player.PlayerInfo;
 import net.dries007.tfc.config.TFCConfig;
@@ -129,22 +128,26 @@ public class NutritionData implements INutritionData
     }
 
     /**
-     * @return The relevant data for computing nutrition values written to an NBT Tag
+     * Writes the nutrition history under the existing "nutrition" key.
      */
     @Override
-    public Tag writeToNbt()
+    public void writeTo(ValueOutput output)
     {
-        return FoodData.LIST_CODEC.encodeStart(NbtOps.INSTANCE, records).getOrThrow();
+        final ValueOutput.TypedOutputList<FoodData> list = output.list("nutrition", FoodData.CODEC);
+        for (FoodData record : records)
+        {
+            list.add(record);
+        }
     }
 
     /**
-     * Reads relevant data for computing nutrition values from an NBT Tag
+     * Reads the nutrition history from the existing "nutrition" list key.
      */
     @Override
-    public void readFromNbt(@Nullable Tag nbt)
+    public void readFrom(ValueInput input)
     {
         records.clear();
-        FoodData.LIST_CODEC.decode(NbtOps.INSTANCE, nbt).ifSuccess(e -> records.addAll(e.getFirst()));
+        records.addAll(input.listOrEmpty("nutrition", FoodData.CODEC));
         calculateNutrition();
     }
 
