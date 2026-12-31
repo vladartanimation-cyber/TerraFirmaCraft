@@ -21,6 +21,7 @@ import net.dries007.tfc.common.capabilities.FluidTankCallback;
 import net.dries007.tfc.common.capabilities.InventoryFluidTank;
 import net.dries007.tfc.common.capabilities.SidedHandler;
 import net.dries007.tfc.config.TFCConfig;
+import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.util.data.LampFuel;
 
 public class LampBlockEntity extends TickCounterBlockEntity implements FluidTankCallback
@@ -35,17 +36,16 @@ public class LampBlockEntity extends TickCounterBlockEntity implements FluidTank
         this.tank = new InventoryFluidTank(TFCConfig.SERVER.lampCapacity.get(), stack -> LampFuel.get(stack.getFluid(), getBlockState()) != null, this)
         {
             @Override
-            public int fill(FluidStack resource, TFCFluidHandler.FluidAction action)
+            protected void onContentsChanged(int index, FluidStack previousContents)
             {
-                final int filled = super.fill(resource, action);
-                if (filled > 0 && action.execute())
+                super.onContentsChanged(index, previousContents);
+                if (getFluidAmount() > previousContents.getAmount())
                 {
                     lightAfterFilling();
                 }
-                return filled;
             }
         };
-        this.sidedFluidInventory = new SidedHandler<>(tank);
+        this.sidedFluidInventory = new SidedHandler<>(tank).on(tank, Helpers.DIRECTIONS);
     }
 
     @Override

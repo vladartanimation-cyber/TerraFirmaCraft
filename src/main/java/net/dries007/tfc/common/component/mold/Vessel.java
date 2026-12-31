@@ -25,14 +25,13 @@ import net.dries007.tfc.common.component.heat.HeatCapability;
 import net.dries007.tfc.common.component.heat.HeatContainer;
 import net.dries007.tfc.common.component.heat.IHeat;
 import net.dries007.tfc.common.component.item.ItemComponent;
-import net.dries007.tfc.common.component.item.ItemContainer;
 import net.dries007.tfc.common.component.item.ItemContainerInfo;
 import net.dries007.tfc.common.recipes.HeatingRecipe;
 import net.dries007.tfc.util.FluidAlloy;
 import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.util.data.FluidHeat;
 
-public class Vessel extends SnapshotJournal<VesselComponent> implements IMold, ItemContainer, FluidContainer, HeatContainer
+public class Vessel extends SnapshotJournal<VesselComponent> implements IVessel, FluidContainer, HeatContainer
 {
     /**
      * Access a vessel specifically from a given stack. This internally queries that the container exposes itself as a mold. Prefer,

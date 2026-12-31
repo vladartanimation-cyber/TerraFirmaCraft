@@ -6,16 +6,13 @@
 
 package net.dries007.tfc.common.component.mold;
 
-import net.dries007.tfc.common.capabilities.TFCFluidHandlerItem;
-import net.dries007.tfc.common.capabilities.TFCItemHandler;
-
-import net.dries007.tfc.common.component.heat.IHeat;
+import net.dries007.tfc.common.component.item.ItemContainer;
 
 /**
  * A capability that is returned by items implementing a fluid and a heat handler. The internal inventory must act with multiple "modes",
  * where it is always in a specific mode, exclusive with other states.
  */
-public interface IVessel extends TFCItemHandler, TFCFluidHandlerItem, IHeat
+public interface IVessel extends IMold, ItemContainer
 {
 
 }

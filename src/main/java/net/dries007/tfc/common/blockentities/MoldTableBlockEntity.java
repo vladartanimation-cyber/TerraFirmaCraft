@@ -21,7 +21,6 @@ import com.mojang.serialization.Codec;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -30,6 +29,8 @@ import net.neoforged.neoforge.model.data.ModelData;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.RootCommitJournal;
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import net.dries007.tfc.common.capabilities.TFCItemHandler;
@@ -486,13 +487,25 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
         }
     }
 
-    public static class MoldBlockFluidHandler implements TFCFluidHandler
+    public static class MoldBlockFluidHandler extends SnapshotJournal<MoldBlockFluidHandler.Snapshot> implements TFCFluidHandler
     {
+        private record Snapshot(ItemStack mold, ItemStack output) {}
+        private record InstantBarrelMatch(int slot, ItemStack input, InstantBarrelRecipe recipe) {}
+        private record InstantBarrelTransfer(int slot, ItemStack output, int fluidAmount) {}
+
         private final MoldTableBlockEntity moldTable;
+        private final RootCommitJournal notifyJournal;
 
         MoldBlockFluidHandler(MoldTableBlockEntity moldTable)
         {
             this.moldTable = moldTable;
+            this.notifyJournal = new RootCommitJournal(() -> {
+                if (moldTable.getLevel() != null && !moldTable.isRemoved())
+                {
+                    moldTable.setAndUpdateSlots(MOLD_SLOT);
+                    moldTable.setAndUpdateSlots(OUTPUT_SLOT);
+                }
+            });
         }
 
         private Optional<TFCFluidHandlerItem> getMoldFluidHandler()
@@ -500,10 +513,75 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
             return Optional.ofNullable(moldTable.getMoldStack().getCapability(ItemCapabilities.FLUID));
         }
 
+        private Optional<InstantBarrelMatch> findInstantBarrelMatch(FluidStack fluid, boolean requireAmount)
+        {
+            final boolean useOutputStack = !moldTable.getOutputStack().isEmpty();
+            final int slot = useOutputStack ? OUTPUT_SLOT : MOLD_SLOT;
+            final ItemStack stack = useOutputStack ? moldTable.getOutputStack() : moldTable.getMoldStack();
+            if (stack.isEmpty() || !(moldTable.getLevel() instanceof ServerLevel serverLevel))
+            {
+                return Optional.empty();
+            }
+
+            return serverLevel.recipeAccess().recipeMap()
+                .byType(TFCRecipeTypes.BARREL_INSTANT.get())
+                .stream()
+                .filter(recipeHolder -> recipeHolder.value().getInputItem().test(stack)
+                    && (requireAmount
+                        ? recipeHolder.value().getInputFluid().test(fluid)
+                        : recipeHolder.value().getInputFluid().ingredient().test(fluid)))
+                .findFirst()
+                .map(recipeHolder -> new InstantBarrelMatch(slot, stack, recipeHolder.value()));
+        }
+
+        private Optional<InstantBarrelTransfer> getInstantBarrelTransfer(FluidStack fluid)
+        {
+            return findInstantBarrelMatch(fluid, true).map(match -> {
+                final InstantBarrelRecipe recipe = match.recipe();
+                final SizedIngredient inputItem = recipe.getInputItem();
+                final SizedFluidIngredient inputFluid = recipe.getInputFluid();
+
+                final int multiplier;
+                if (inputItem.count() == 0)
+                {
+                    multiplier = inputFluid.amount() == 0 ? 0 : fluid.getAmount() / inputFluid.amount();
+                }
+                else if (inputFluid.amount() == 0)
+                {
+                    multiplier = match.input().getCount() / inputItem.count();
+                }
+                else
+                {
+                    multiplier = Math.min(fluid.getAmount() / inputFluid.amount(), match.input().getCount() / inputItem.count());
+                }
+
+                final ItemStack outputItem = recipe.getOutputItem().getSingleStack(match.input());
+                if (!outputItem.isEmpty())
+                {
+                    outputItem.setCount(Math.min(outputItem.getMaxStackSize(), multiplier * outputItem.getCount()));
+                }
+                return new InstantBarrelTransfer(match.slot(), outputItem, multiplier * inputFluid.amount());
+            });
+        }
+
+        @Override
+        protected Snapshot createSnapshot()
+        {
+            return new Snapshot(moldTable.getMoldStack().copy(), moldTable.getOutputStack().copy());
+        }
+
+        @Override
+        protected void revertToSnapshot(Snapshot snapshot)
+        {
+            final var stacks = moldTable.inventory.inventory.getInternalStacks();
+            stacks.set(MOLD_SLOT, snapshot.mold().copy());
+            stacks.set(OUTPUT_SLOT, snapshot.output().copy());
+        }
+
         @Override
         public int size()
         {
-            return getMoldFluidHandler().map(TFCFluidHandler::size).orElse(0);
+            return getMoldFluidHandler().map(TFCFluidHandler::size).orElse(moldTable.getOutputStack().isEmpty() ? 0 : 1);
         }
 
         @Override
@@ -521,19 +599,82 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
         @Override
         public long getCapacityAsLong(int index, FluidResource resource)
         {
+            if (index != 0)
+            {
+                return 0L;
+            }
+            if (!resource.isEmpty())
+            {
+                final Optional<InstantBarrelMatch> match = findInstantBarrelMatch(resource.toStack(1), false);
+                if (match.isPresent())
+                {
+                    final int requiredItems = match.get().recipe().getInputItem().count();
+                    final int requiredFluid = match.get().recipe().getInputFluid().amount();
+                    if (requiredFluid <= 0)
+                    {
+                        return 0L;
+                    }
+                    return requiredItems <= 0
+                        ? Integer.MAX_VALUE
+                        : (long) (match.get().input().getCount() / requiredItems) * requiredFluid;
+                }
+            }
             return getMoldFluidHandler().map(handler -> handler.getCapacityAsLong(index, resource)).orElse(0L);
         }
 
         @Override
         public boolean isValid(int index, FluidResource resource)
         {
+            if (index != 0)
+            {
+                return false;
+            }
+            if (resource.isEmpty())
+            {
+                return size() > 0;
+            }
+            if (findInstantBarrelMatch(resource.toStack(1), false).isPresent())
+            {
+                return true;
+            }
             return getMoldFluidHandler().map(handler -> handler.isValid(index, resource)).orElse(false);
         }
 
         @Override
         public int insert(int index, FluidResource resource, int amount, TransactionContext transaction)
         {
-            return getMoldFluidHandler().map(handler -> handler.insert(index, resource, amount, transaction)).orElse(0);
+            if (index != 0 || resource.isEmpty() || amount <= 0)
+            {
+                return 0;
+            }
+
+            final FluidStack input = resource.toStack(amount);
+            final Optional<InstantBarrelTransfer> transfer = getInstantBarrelTransfer(input);
+            if (transfer.isPresent())
+            {
+                final InstantBarrelTransfer result = transfer.get();
+                if (result.fluidAmount() <= 0)
+                {
+                    return 0;
+                }
+
+                updateSnapshots(transaction);
+                notifyJournal.updateSnapshots(transaction);
+                moldTable.inventory.inventory.getInternalStacks().set(result.slot(), result.output().copy());
+                return Math.min(amount, result.fluidAmount());
+            }
+
+            final Optional<TFCFluidHandlerItem> handler = getMoldFluidHandler();
+            if (handler.isEmpty())
+            {
+                return 0;
+            }
+            final int inserted = handler.get().insert(index, resource, amount, transaction);
+            if (inserted > 0)
+            {
+                notifyJournal.updateSnapshots(transaction);
+            }
+            return inserted;
         }
 
         @Override
@@ -545,7 +686,7 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
         @Override
         public int getTanks()
         {
-            return getMoldFluidHandler().map(TFCFluidHandler::getTanks).orElse(0);
+            return size();
         }
 
         @Override
@@ -563,82 +704,30 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
         @Override
         public boolean isFluidValid(int tank, FluidStack stack)
         {
-            return getMoldFluidHandler().map(h -> h.isFluidValid(tank, stack)).orElse(false);
+            return !stack.isEmpty() && isValid(tank, FluidResource.of(stack));
         }
 
         @Override
         public int fill(FluidStack fluid, FluidAction action)
         {
-            ItemStack stack;
-            boolean usedMoldStack;
-
-            if (!moldTable.getOutputStack().isEmpty())
+            final Optional<InstantBarrelTransfer> transfer = getInstantBarrelTransfer(fluid);
+            if (transfer.isPresent())
             {
-                stack = moldTable.getOutputStack();
-                usedMoldStack = false;
-            }
-            else
-            {
-                stack = moldTable.getMoldStack();
-                usedMoldStack = true;
-            }
-
-            if (!stack.isEmpty() && moldTable.getLevel() instanceof ServerLevel serverLevel)
-            {
-                final RecipeManager recipeManager = serverLevel.recipeAccess();
-                Optional<Pair<ItemStack, Integer>> recipeResult = recipeManager.recipeMap()
-                    .byType(TFCRecipeTypes.BARREL_INSTANT.get())
-                    .stream()
-                    .filter(recipeHolder -> recipeHolder.value().getInputItem().test(stack)
-                        && recipeHolder.value().getInputFluid().test(fluid))
-                    .findFirst()
-                    .map(recipeHolder -> {
-                        InstantBarrelRecipe recipe = recipeHolder.value();
-                        SizedIngredient inputItem = recipe.getInputItem();
-                        SizedFluidIngredient inputFluid = recipe.getInputFluid();
-
-                        final int multiplier;
-                        if (inputItem.count() == 0)
-                        {
-                            multiplier = fluid.getAmount() / inputFluid.amount();
-                        }
-                        else if (inputFluid.amount() == 0)
-                        {
-                            multiplier = stack.getCount() / inputItem.count();
-                        }
-                        else
-                        {
-                            multiplier = Math.min(fluid.getAmount() / inputFluid.amount(),
-                                stack.getCount() / inputItem.count());
-                        }
-
-                        final ItemStack outputItem = recipe.getOutputItem().getSingleStack(stack);
-                        if (!outputItem.isEmpty())
-                        {
-                            outputItem.setCount(Math.min(outputItem.getMaxStackSize(),
-                                multiplier * outputItem.getCount()));
-                        }
-                        return Pair.of(outputItem, multiplier * inputFluid.amount());
-                    });
-
-                if (recipeResult.isPresent())
+                final InstantBarrelTransfer result = transfer.get();
+                if (action.execute())
                 {
-                    if (action == FluidAction.EXECUTE)
+                    if (result.slot() == MOLD_SLOT)
                     {
-                        if (usedMoldStack)
-                        {
-                            moldTable.setMoldStack(recipeResult.get().getLeft());
-                        }
-                        else
-                        {
-                            moldTable.setOutputStack(recipeResult.get().getLeft());
-                        }
+                        moldTable.setMoldStack(result.output());
                     }
-                    return recipeResult.get().getRight();
+                    else
+                    {
+                        moldTable.setOutputStack(result.output());
+                    }
                 }
+                return result.fluidAmount();
             }
-
-            return getMoldFluidHandler().map(h -> h.fill(fluid, action)).orElse(0);
+            return getMoldFluidHandler().map(handler -> handler.fill(fluid, action)).orElse(0);
         }
 
         @Override
