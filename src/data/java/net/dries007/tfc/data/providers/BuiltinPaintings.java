@@ -9,7 +9,8 @@ package net.dries007.tfc.data.providers;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.entity.decoration.PaintingVariant;
+import java.util.Optional;
+import net.minecraft.world.entity.decoration.painting.PaintingVariant;
 
 import net.dries007.tfc.util.Helpers;
 
@@ -41,6 +42,6 @@ public class BuiltinPaintings
 
     private void register(ResourceKey<PaintingVariant> key, int width, int height)
     {
-        context.register(key, new PaintingVariant(width, height, key.location()));
+        context.register(key, new PaintingVariant(width, height, key.location(), Optional.empty(), Optional.empty()));
     }
 }

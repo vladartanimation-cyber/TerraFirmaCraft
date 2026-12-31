@@ -25,8 +25,8 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.fluids.crafting.CompoundFluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
-import net.neoforged.neoforge.fluids.crafting.SingleFluidIngredient;
-import net.neoforged.neoforge.fluids.crafting.TagFluidIngredient;
+import net.neoforged.neoforge.fluids.crafting.SimpleFluidIngredient;
+
 
 import net.dries007.tfc.TerraFirmaCraft;
 import net.dries007.tfc.common.fluids.Alcohol;
@@ -283,8 +283,7 @@ public class BuiltinFluidTags extends TagsProvider<Fluid> implements Accessors
         {
             switch (ingredient)
             {
-                case TagFluidIngredient tag -> addTag(tag.tag());
-                case SingleFluidIngredient item -> add(item.fluid().value());
+                case SimpleFluidIngredient simple -> simple.fluids().forEach(fluid -> add(fluid.value()));
                 case CompoundFluidIngredient comp -> comp.children().forEach(this::add);
                 default -> throw new AssertionError("Unhandled ingredient type: " + ingredient);
             }
