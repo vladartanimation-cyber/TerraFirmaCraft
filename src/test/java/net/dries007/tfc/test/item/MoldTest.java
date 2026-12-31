@@ -9,6 +9,8 @@ package net.dries007.tfc.test.item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import org.junit.jupiter.api.Test;
 
@@ -31,6 +33,29 @@ public class MoldTest implements TestSetup
         assertNotNull(stack.getCapability(Capabilities.FluidHandler.ITEM));
         assertNotNull(stack.getCapability(ItemCapabilities.HEAT));
         assertNotNull(stack.getCapability(ItemCapabilities.MOLD));
+    }
+
+    @Test
+    public void testTransactionalFluidInsertion()
+    {
+        final ItemStack stack = new ItemStack(TFCItems.MOLDS.get(Metal.ItemType.INGOT));
+        final IMold mold = IMold.get(stack);
+        final FluidStack copper100 = new FluidStack(TFCFluids.METALS.get(Metal.COPPER).getSource(), 100);
+        final FluidResource copperResource = FluidResource.of(copper100);
+
+        assertNotNull(mold);
+        try (Transaction transaction = Transaction.openRoot())
+        {
+            assertEquals(100, mold.insert(0, copperResource, 100, transaction));
+        }
+        assertEquals(FluidStack.EMPTY, mold.getFluidInTank(0), "Uncommitted insertion must roll back");
+
+        try (Transaction transaction = Transaction.openRoot())
+        {
+            assertEquals(100, mold.insert(0, copperResource, 100, transaction));
+            transaction.commit();
+        }
+        assertEquals(copper100, mold.getFluidInTank(0), "Committed insertion must update the mold contents");
     }
 
     @Test

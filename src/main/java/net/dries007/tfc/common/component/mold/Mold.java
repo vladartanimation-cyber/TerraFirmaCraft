@@ -49,6 +49,33 @@ public class Mold extends SnapshotJournal<FluidComponent> implements IMold, Flui
     }
 
     @Override
+    public int insert(int index, FluidResource resource, int amount, TransactionContext transaction)
+    {
+        Objects.checkIndex(index, 1);
+        if (resource.isEmpty())
+        {
+            throw new IllegalArgumentException("Cannot insert an empty fluid resource");
+        }
+        if (amount < 0)
+        {
+            throw new IllegalArgumentException("Amount must be non-negative");
+        }
+        if (amount == 0 || !isValid(index, resource))
+        {
+            return 0;
+        }
+
+        final FluidComponent.FillInfo result = FluidComponent.fill(fluid.content(), resource.toStack(amount), containerInfo);
+        final int inserted = result.filled();
+        if (inserted > 0)
+        {
+            updateSnapshots(transaction);
+            updateFluid(result.content());
+        }
+        return inserted;
+    }
+
+    @Override
     public int extract(int index, FluidResource resource, int amount, TransactionContext transaction)
     {
         Objects.checkIndex(index, 1);
