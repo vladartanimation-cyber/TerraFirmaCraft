@@ -6,6 +6,7 @@
 
 package net.dries007.tfc.common.blockentities.rotation;
 
+import net.minecraft.world.level.storage.ValueInput;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -34,9 +35,9 @@ public class ClutchBlockEntity extends AxleBlockEntity
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider)
+    protected void loadAdditional(ValueInput input)
     {
-        super.loadAdditional(tag, provider);
+        super.loadAdditional(input);
 
         // When we receive an update from client due to the state changing in neighborChanged(), we need to re-update connections
         updateConnections();
