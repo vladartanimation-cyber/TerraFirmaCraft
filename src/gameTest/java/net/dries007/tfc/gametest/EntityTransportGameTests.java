@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.gametest.framework.GameTest;
+import net.neoforged.testframework.gametest.GameTest;
 import net.neoforged.testframework.annotation.TestHolder;
 import net.neoforged.testframework.gametest.EmptyTemplate;
 import net.neoforged.testframework.gametest.ExtendedGameTestHelper;
@@ -61,7 +61,7 @@ public final class EntityTransportGameTests
                 }
 
                 final BlockPos boatPos = helper.absolutePos(new BlockPos(4, 2, 4));
-                boat.moveTo(boatPos, 35.0F, 5.0F);
+                boat.snapTo(boatPos, 35.0F, 5.0F);
                 boat.setDeltaMovement(new Vec3(0.1D, 0.0D, -0.2D));
                 helper.getLevel().addFreshEntity(boat);
 
