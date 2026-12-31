@@ -577,7 +577,7 @@ public final class RenderHelpers
     public static TextureAtlasSprite getAndBindFluidSprite(FluidStack fluid)
     {
         // The extracted GUI render state carries its own texture and tint.
-        return Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(InventoryMenu.BLOCK_ATLAS).getSprite(FluidRendererExtension.of(fluid.getFluid()).stillTexture());
+        return Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(BLOCKS_ATLAS).getSprite(FluidRendererExtension.of(fluid.getFluid()).stillTexture());
     }
 
     /**
