@@ -144,7 +144,7 @@ public final class BuiltinRecipes extends VanillaRecipeProvider implements
         craftingRecipes();
         glassRecipes();
         heatRecipes();
-        knappingRecipes();
+        knappingRecipes(recording.lookup(Registries.INSTRUMENT));
         potRecipes();
         quernRecipes();
         sewingRecipes();
