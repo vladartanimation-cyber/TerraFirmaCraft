@@ -110,7 +110,7 @@ public class GrillBlock extends FirepitBlock implements IHighlightHandler
             if (!stack.isEmpty() && slot != -1 && current.isEmpty() && inventory.isItemValid(slot, stack))
             {
                 Helpers.giveItemToPlayer(player, inventory.insertItem(slot, stack.split(1), false));
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
             if (stack.isEmpty() && slot != -1 && !current.isEmpty())
             {
@@ -118,7 +118,7 @@ public class GrillBlock extends FirepitBlock implements IHighlightHandler
                 if (!inventory.isItemValid(slot, current) || player.isShiftKeyDown())
                 {
                     Helpers.giveItemToPlayer(player, inventory.extractItem(slot, 64, false));
-                    return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                    return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
             }
             if (stack.isEmpty() && player.isShiftKeyDown())
@@ -128,7 +128,7 @@ public class GrillBlock extends FirepitBlock implements IHighlightHandler
                     Helpers.giveItemToPlayer(player, new ItemStack(TFCItems.POWDERS.get(Powder.WOOD_ASH).get(), grill.getAsh()));
                     grill.setAsh(0);
                     Helpers.playSound(level, pos, SoundEvents.SAND_BREAK);
-                    return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                    return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
                 else
                 {
@@ -140,19 +140,19 @@ public class GrillBlock extends FirepitBlock implements IHighlightHandler
                     TFCDamageTypes.grill(player, 1f);
                     Helpers.playSound(level, pos, TFCSounds.ITEM_COOL.get());
                 }
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
             else if (tryInsertLog(player, stack, grill, hitResult.getLocation().y - pos.getY() < 0.6))
             {
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
             else
             {
                 if (player instanceof ServerPlayer serverPlayer)
                 {
-                    serverPlayer.openMenu(grill, pos);
+                    serverPlayer.openMenu(grill);
                 }
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;
