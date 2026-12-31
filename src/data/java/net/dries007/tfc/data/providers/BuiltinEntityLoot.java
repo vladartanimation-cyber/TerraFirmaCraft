@@ -244,13 +244,13 @@ public class BuiltinEntityLoot extends EntityLootSubProvider
 
     // ===== Helper Methods =====
 
-    private static LootTable.Builder killedByPlayerFood(Food food)
+    private LootTable.Builder killedByPlayerFood(Food food)
     {
         return lootTable()
             .withPool(lootPool().add(lootTableItem(TFCItems.FOOD.get(food))).when(killedByPlayerOrDevice()));
     }
 
-    private static LootItemCondition.Builder killedByPlayerOrDevice()
+    private LootItemCondition.Builder killedByPlayerOrDevice()
     {
         return AnyOfCondition.anyOf(
             LootItemKilledByPlayerCondition.killedByPlayer(),
