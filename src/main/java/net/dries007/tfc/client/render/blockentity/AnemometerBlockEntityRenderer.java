@@ -43,7 +43,7 @@ public class AnemometerBlockEntityRenderer implements BlockEntityRenderer<Anemom
     @Override
     public void extractRenderState(AnemometerBlockEntity anemometer, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        super.extractRenderState(anemometer, state, partialTick, cameraPosition, breakProgress);
+        BlockEntityRenderState.extractBase(anemometer, state, breakProgress);
         state.angle = anemometer.getAngle(partialTick);
     }
 
@@ -54,7 +54,7 @@ public class AnemometerBlockEntityRenderer implements BlockEntityRenderer<Anemom
         stack.translate(0.5f, 0f, 0.5f);
         stack.translate(0, 1.0625f + 0.4375f, 0);
         stack.scale(-1, -1, 1);
-        stack.mulPose(Axis.YP.rotationDegrees(0));
+        stack.rotate(Axis.YP.rotationDegrees(0));
 
         model.setupAnim(state);
         collector.submitModel(model, state, stack, TEXTURE, state.lightCoords, 0, 0);

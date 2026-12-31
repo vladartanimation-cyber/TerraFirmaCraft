@@ -43,7 +43,7 @@ public class WaterWheelBlockEntityRenderer implements BlockEntityRenderer<WaterW
     @Override
     public void extractRenderState(WaterWheelBlockEntity wheel, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        super.extractRenderState(wheel, state, partialTick, cameraPosition, breakProgress);
+        BlockEntityRenderState.extractBase(wheel, state, breakProgress);
         if (wheel.getBlockState().getBlock() instanceof WaterWheelBlock block)
         {
             state.texture = block.getTextureLocation();
@@ -65,7 +65,7 @@ public class WaterWheelBlockEntityRenderer implements BlockEntityRenderer<WaterW
 
         if (state.rotateAxisZ)
         {
-            stack.mulPose(Axis.YN.rotationDegrees(90f));
+            stack.rotate(Axis.YN.rotationDegrees(90f));
         }
 
         model.setupAnim(state);

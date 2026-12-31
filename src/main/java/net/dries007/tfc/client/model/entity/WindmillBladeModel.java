@@ -7,7 +7,7 @@
 package net.dries007.tfc.client.model.entity;
 
 import net.minecraft.client.model.Model;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import net.dries007.tfc.client.render.blockentity.WindmillBlockEntityRenderer.RenderState;
 import net.minecraft.client.model.geom.ModelPart;
@@ -25,7 +25,7 @@ public class WindmillBladeModel extends Model<RenderState>
 
     public WindmillBladeModel(ModelPart root)
     {
-        super(root, RenderType::entityCutout);
+        super(root, RenderTypes::entityCutout);
         this.blade = root.getChild("blade");
         this.main = root.getChild("main");
     }

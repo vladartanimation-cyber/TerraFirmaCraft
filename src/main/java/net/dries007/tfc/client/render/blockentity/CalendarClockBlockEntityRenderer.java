@@ -48,7 +48,7 @@ public class CalendarClockBlockEntityRenderer implements BlockEntityRenderer<Cal
     @Override
     public void extractRenderState(CalendarClockBlockEntity clock, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        super.extractRenderState(clock, state, partialTick, cameraPosition, breakProgress);
+        BlockEntityRenderState.extractBase(clock, state, breakProgress);
         final float[] angles = clock.getAngles();
         state.minuteAngle = angles[0];
         state.hourAngle = angles[1];
@@ -71,30 +71,30 @@ public class CalendarClockBlockEntityRenderer implements BlockEntityRenderer<Cal
             case NORTH ->
             {
                 stack.translate(0f, 1f, -1f);
-                stack.mulPose(Axis.XP.rotationDegrees(90));
+                stack.rotate(Axis.XP.rotationDegrees(90));
             }
             case SOUTH ->
             {
                 stack.translate(0f, 1f, 1f);
-                stack.mulPose(Axis.XN.rotationDegrees(90));
-                stack.mulPose(Axis.YN.rotationDegrees(180));
+                stack.rotate(Axis.XN.rotationDegrees(90));
+                stack.rotate(Axis.YN.rotationDegrees(180));
             }
             case EAST ->
             {
                 stack.translate(-1f, 1f, 0f);
-                stack.mulPose(Axis.ZN.rotationDegrees(90));
-                stack.mulPose(Axis.YP.rotationDegrees(90));
+                stack.rotate(Axis.ZN.rotationDegrees(90));
+                stack.rotate(Axis.YP.rotationDegrees(90));
             }
             case WEST ->
             {
                 stack.translate(1f, 1f, 0f);
-                stack.mulPose(Axis.ZP.rotationDegrees(90));
-                stack.mulPose(Axis.YN.rotationDegrees(90));
+                stack.rotate(Axis.ZP.rotationDegrees(90));
+                stack.rotate(Axis.YN.rotationDegrees(90));
             }
             case DOWN ->
             {
                 stack.translate(0f, 2f, 0f);
-                stack.mulPose(Axis.ZP.rotationDegrees(180));
+                stack.rotate(Axis.ZP.rotationDegrees(180));
             }
             case UP -> { }
         }

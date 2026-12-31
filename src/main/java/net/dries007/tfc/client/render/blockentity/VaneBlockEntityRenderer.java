@@ -44,7 +44,7 @@ public class VaneBlockEntityRenderer implements BlockEntityRenderer<VaneBlockEnt
     @Override
     public void extractRenderState(VaneBlockEntity vane, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        super.extractRenderState(vane, state, partialTick, cameraPosition, breakProgress);
+        BlockEntityRenderState.extractBase(vane, state, breakProgress);
         state.angle = (float) (vane.getAngle(partialTick) + Math.PI / 2);
         state.attachedWindDevices = vane.getBlockState().getValue(ATTACHED_WIND_DEVICES);
     }
