@@ -346,7 +346,7 @@ public class MooseModel extends HierarchicalAnimatedModel<RammingPrey>
     public void setupAnim(TFCAnimalRenderState state)
     {
         super.setupAnim(state);
-        Stream.concat(antler1.getAllParts(), antler2.getAllParts()).forEach(p -> p.visible = state.displayMaleCharacteristics);
+        Stream.concat(antler1.getAllParts().stream(), antler2.getAllParts().stream()).forEach(p -> p.visible = state.displayMaleCharacteristics);
         final float limbSwing = state.walkAnimationPos;
         final float limbSwingAmount = state.walkAnimationSpeed;
         final float speed = Math.min(state.landSpeed, 8f);
