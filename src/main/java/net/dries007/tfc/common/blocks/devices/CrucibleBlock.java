@@ -10,6 +10,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.LevelReader;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -191,21 +192,23 @@ public class CrucibleBlock extends DeviceBlock implements EntityBlockExtension, 
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag tooltipFlag)
+    public void appendTooltipText(ItemStack stack, Item.TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag tooltipFlag)
     {
         final CrucibleComponent component = stack.getOrDefault(TFCComponents.CRUCIBLE, CrucibleComponent.EMPTY);
         if (!component.isEmpty())
         {
             if (!TFCConfig.CLIENT.displayItemContentsAsImages.get())
             {
-                tooltip.add(Component.translatable("tfc.tooltip.small_vessel.contents").withStyle(ChatFormatting.DARK_GREEN));
-                Helpers.addInventoryTooltipInfo(component.itemContent(), tooltip);
+                tooltip.accept(Component.translatable("tfc.tooltip.small_vessel.contents").withStyle(ChatFormatting.DARK_GREEN));
+                final List<Component> contentTooltip = new java.util.ArrayList<>();
+                Helpers.addInventoryTooltipInfo(component.itemContent(), contentTooltip);
+                contentTooltip.forEach(tooltip);
             }
 
             final FluidStack fluid = component.fluidContent().getResult();
             if (!fluid.isEmpty())
             {
-                tooltip.add(Tooltips.fluidUnitsOf(fluid));
+                tooltip.accept(Tooltips.fluidUnitsOf(fluid));
             }
         }
     }

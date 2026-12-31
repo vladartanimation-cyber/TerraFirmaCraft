@@ -82,7 +82,7 @@ public class SealableDeviceBlock extends DeviceBlock implements IItemSize, Toolt
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag)
+    public void appendTooltipText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag)
     {
         if (!TFCConfig.CLIENT.displayItemContentsAsImages.get())
         {

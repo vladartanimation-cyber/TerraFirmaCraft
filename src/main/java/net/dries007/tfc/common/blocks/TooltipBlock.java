@@ -8,6 +8,11 @@ package net.dries007.tfc.common.blocks;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 
@@ -39,6 +44,9 @@ public interface TooltipBlock
     {
         return Optional.empty();
     }
+
+    default void appendTooltipText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {}
+
 
     record Instance(List<ItemStack> items, int width, int height) implements TooltipComponent {}
 }
