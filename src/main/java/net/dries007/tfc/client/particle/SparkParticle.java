@@ -18,7 +18,7 @@ public class SparkParticle extends SingleQuadParticle
     public SparkParticle(ClientLevel level, double x, double y, double z, TextureAtlasSprite sprite)
     {
         super(level, x, y, z, sprite);
-        this.rCol = level.random.nextFloat() * 0.3f + 0.6f;
+        this.rCol = level.getRandom().nextFloat() * 0.3f + 0.6f;
         this.gCol = this.rCol - (level.random.nextFloat() / 5f);
         this.bCol = 0;
         this.lifetime = 60 + level.random.nextInt(40);
