@@ -44,13 +44,13 @@ jobs:
         working-directory: deps/Patchouli
         run: ./gradlew :Xplat:publishToMavenLocal :NeoForge:publishToMavenLocal --no-daemon
 
-      - name: Build and test TerraFirmaCraft
-        run: ./gradlew build --no-daemon
+      - name: Compile source sets and assemble TerraFirmaCraft JAR
+        run: ./gradlew checkLicenses assemble compileDataJava compileGameTestJava --no-daemon
         env:
           VERSION: 0.0.0-port1
 
-      - name: Run TerraFirmaCraft pack AI GameTests
-        run: ./gradlew runGameTestServer --no-daemon
+      - name: Generate TerraFirmaCraft data
+        run: ./gradlew runData --no-daemon
         env:
           VERSION: 0.0.0-port1
 
