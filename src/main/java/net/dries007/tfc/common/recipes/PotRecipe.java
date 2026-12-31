@@ -107,6 +107,12 @@ public class PotRecipe implements ISimpleRecipe<IPotInventory>
         return ItemStack.EMPTY;
     }
 
+    @Override
+    public ItemStack getResultItem(HolderLookup.Provider registries)
+    {
+        return getResultItem();
+    }
+
     public SizedFluidIngredient getFluidIngredient()
     {
         return fluidIngredient;
