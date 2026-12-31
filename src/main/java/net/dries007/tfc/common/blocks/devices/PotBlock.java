@@ -81,7 +81,7 @@ public class PotBlock extends FirepitBlock
                     Helpers.giveItemToPlayer(player, new ItemStack(TFCItems.POWDERS.get(Powder.WOOD_ASH).get(), pot.getAsh()));
                     pot.setAsh(0);
                     Helpers.playSound(level, pos, SoundEvents.SAND_BREAK);
-                    return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                    return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
                 else
                 {
@@ -93,13 +93,13 @@ public class PotBlock extends FirepitBlock
                     TFCDamageTypes.pot(player, 1f);
                     Helpers.playSound(level, pos, TFCSounds.ITEM_COOL.get());
                 }
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
             else if (!pot.isBoiling() && FluidHelpers.transferBetweenBlockEntityAndItem(stack, pot, player, hand))
             {
                 pot.setAndUpdateSlots(-1);
                 pot.markForSync();
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
             else
             {
@@ -113,13 +113,13 @@ public class PotBlock extends FirepitBlock
                 }
                 if (tryInsertLog(player, stack, pot, hitResult.getLocation().y - pos.getY() < 0.6))
                 {
-                    return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                    return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
                 if (player instanceof ServerPlayer serverPlayer)
                 {
-                    serverPlayer.openMenu(pot, pos);
+                    serverPlayer.openMenu(pot);
                 }
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;
