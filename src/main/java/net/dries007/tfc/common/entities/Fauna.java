@@ -43,7 +43,7 @@ public record Fauna(
     public static final class Builder
     {
         float minTemperature = Float.NEGATIVE_INFINITY, maxTemperature = Float.POSITIVE_INFINITY;
-        float minRainfall = Float.NEGATIVE_INFINITY, maxRainfall = Float.POSITIVE_INFINITY;
+        float minGroundwater = Float.NEGATIVE_INFINITY, maxGroundwater = Float.POSITIVE_INFINITY;
         float minRainVariance = -1f, maxRainVariance = 1f;
         boolean rainVarianceAbsolute = false;
         int minForest = 0, maxForest = 4;
@@ -70,8 +70,8 @@ public record Fauna(
         public Builder maxGroundwater(float max) { return groundwater(Float.NEGATIVE_INFINITY, max); }
         public Builder groundwater(float min, float max)
         {
-            minRainfall = min;
-            maxRainfall = max;
+            minGroundwater = min;
+            maxGroundwater = max;
             return this;
         }
 
@@ -79,8 +79,8 @@ public record Fauna(
         public Builder maxRainVariance(float max) { return rainVariance(-1f, max, false); }
         public Builder rainVariance(float min, float max, boolean isAbsolute)
         {
-            minRainfall = min;
-            maxRainfall = max;
+            minRainVariance = min;
+            maxRainVariance = max;
             rainVarianceAbsolute = isAbsolute;
 
             return this;
@@ -123,7 +123,7 @@ public record Fauna(
 
         public Fauna build()
         {
-            return new Fauna(chance, distanceBelowSeaLevel, new ClimatePlacement(minTemperature, maxTemperature, minRainfall, maxRainfall, minRainVariance, maxRainVariance, rainVarianceAbsolute, minForest, maxForest, forests, minElevation, maxElevation, fuzzy, ignoreRivers), solidGround, maxBrightness, months);
+            return new Fauna(chance, distanceBelowSeaLevel, new ClimatePlacement(minTemperature, maxTemperature, minGroundwater, maxGroundwater, minRainVariance, maxRainVariance, rainVarianceAbsolute, minForest, maxForest, forests, minElevation, maxElevation, fuzzy, ignoreRivers), solidGround, maxBrightness, months);
         }
     }
 }
