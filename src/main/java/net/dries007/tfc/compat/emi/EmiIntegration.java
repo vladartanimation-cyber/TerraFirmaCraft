@@ -56,6 +56,7 @@ import net.dries007.tfc.common.recipes.TFCRecipeSerializers;
 import net.dries007.tfc.common.recipes.TFCRecipeTypes;
 import net.dries007.tfc.common.recipes.RecipeHelpers;
 import net.dries007.tfc.compat.emi.handlers.EmiAnvilHandler;
+import net.dries007.tfc.compat.emi.handlers.EmiBarrelHandler;
 import net.dries007.tfc.compat.emi.handlers.EmiFirepitHandler;
 import net.dries007.tfc.compat.emi.handlers.EmiForgeHandler;
 import net.dries007.tfc.compat.emi.handlers.EmiGrillHandler;
@@ -349,8 +350,7 @@ public final class EmiIntegration implements EmiPlugin
     {
         registry.addRecipeHandler(TFCContainerTypes.ANVIL.get(), new EmiWeldingHandler());
         registry.addRecipeHandler(TFCContainerTypes.ANVIL.get(), new EmiAnvilHandler());
-        // TODO this will require a custom packet to handle fluids / fluid containers
-        //registry.addRecipeHandler(TFCContainerTypes.BARREL.get(), new EmiBarrelHandler());
+        registry.addRecipeHandler(TFCContainerTypes.BARREL.get(), new EmiBarrelHandler());
         registry.addRecipeHandler(TFCContainerTypes.FIREPIT.get(), new EmiFirepitHandler());
         registry.addRecipeHandler(TFCContainerTypes.GRILL.get(), new EmiGrillHandler());
         registry.addRecipeHandler(TFCContainerTypes.CHARCOAL_FORGE.get(), new EmiForgeHandler());
