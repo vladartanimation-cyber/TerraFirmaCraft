@@ -191,7 +191,7 @@ public class LampBlock extends ExtendedBlock implements EntityBlockExtension
     @Override
     public PushReaction getPistonPushReaction(BlockState state)
     {
-        return PushReaction.DESTROY;
+        return PushReaction.POPPED;
     }
 
     @Override

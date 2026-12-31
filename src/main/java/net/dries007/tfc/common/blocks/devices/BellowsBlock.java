@@ -123,7 +123,7 @@ public class BellowsBlock extends DeviceBlock
     @Override
     public PushReaction getPistonPushReaction(BlockState state)
     {
-        return PushReaction.DESTROY;
+        return PushReaction.POPPED;
     }
 
     @Override

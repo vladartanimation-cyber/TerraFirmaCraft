@@ -40,7 +40,7 @@ public interface IGrassBlock extends ISoilBlock
         }
         else
         {
-            return LightEngine.getLightBlockInto(world, state, pos, stateUp, posUp, Direction.UP, stateUp.getLightBlock(world, posUp)) < world.getMaxLightLevel();
+            return LightEngine.getLightDampeningInto(state, stateUp, Direction.UP, stateUp.getLightDampening()) < LightEngine.MAX_LEVEL;
         }
     }
 

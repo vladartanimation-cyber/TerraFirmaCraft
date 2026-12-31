@@ -47,7 +47,7 @@ public class CrateBlock extends DeviceBlock
                 if (crate.checkDoubleClick(level.getGameTime()))
                 {
                     Helpers.mergeInsertAll(inv, player.getInventory());
-                    Helpers.playSound(level, pos, SoundEvents.WOOD_PLACE);
+                    Helpers.playSound(level, pos, SoundEvents.WOOD.placeSound().orElseThrow().value());
                     return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
                 if (player.isShiftKeyDown())
@@ -84,7 +84,7 @@ public class CrateBlock extends DeviceBlock
                     }
                 }
 
-                Helpers.playSound(level, pos, SoundEvents.WOOD_HIT);
+                Helpers.playSound(level, pos, SoundEvents.WOOD.hitSound().orElseThrow().value());
                 return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
             else if (crate.isItemValid(0, stack))
@@ -97,7 +97,7 @@ public class CrateBlock extends DeviceBlock
                 player.setItemInHand(hand, remainder);
                 crate.recordInsertClick(level.getGameTime());
 
-                Helpers.playSound(level, pos, SoundEvents.WOOD_PLACE);
+                Helpers.playSound(level, pos, SoundEvents.WOOD.placeSound().orElseThrow().value());
                 return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
         }
