@@ -94,7 +94,7 @@ public class BuoyBlockEntityRenderer implements BlockEntityRenderer<BuoyBlockEnt
         final BlockPos.MutableBlockPos cursor = pos.mutable();
         for (int depth = 1; depth <= state.ropeCount; depth++)
         {
-            state.ropeLights[depth - 1] = net.minecraft.client.renderer.LevelRenderer.getLightColor(level, cursor.move(0, -1, 0));
+            state.ropeLights[depth - 1] = LightCoordsUtil.getLightCoords(level, cursor.move(0, -1, 0));
         }
     }
 
