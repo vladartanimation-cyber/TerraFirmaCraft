@@ -54,7 +54,7 @@ public class TFCRootedDirtBlock extends Block implements IMudBlock
     @Override
     public BlockState getToolModifiedState(BlockState state, UseOnContext context, ItemAbility action, boolean simulate)
     {
-        if (context.getItemInHand().canPerformAction(action) && action == ItemAbilities.HOE_TILL && TFCConfig.SERVER.enableRootedDirtToDirtCreation.get())
+        if (context.getItemInHand().canPerformAction(action) && action == ItemAbilities.HOE_DIG && TFCConfig.SERVER.enableRootedDirtToDirtCreation.get())
         {
             return dirt.get().defaultBlockState();
         }

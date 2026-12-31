@@ -27,7 +27,7 @@ public class BambooBlock extends ExtendedRotatedPillarBlock
     @Override
     public BlockState getToolModifiedState(BlockState state, UseOnContext context, ItemAbility action, boolean simulate)
     {
-        if (context.getItemInHand().canPerformAction(action) && action == ItemAbilities.AXE_STRIP)
+        if (context.getItemInHand().canPerformAction(action) && action == ItemAbilities.AXE_DIG)
         {
             return Helpers.copyProperties(Blocks.STRIPPED_BAMBOO_BLOCK.defaultBlockState(), state);
         }

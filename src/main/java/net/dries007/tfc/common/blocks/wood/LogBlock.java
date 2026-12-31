@@ -57,7 +57,7 @@ public class LogBlock extends ExtendedRotatedPillarBlock
     @Override
     public BlockState getToolModifiedState(BlockState state, UseOnContext context, ItemAbility action, boolean simulate)
     {
-        if (context.getItemInHand().canPerformAction(action) && action == ItemAbilities.AXE_STRIP && stripped != null)
+        if (context.getItemInHand().canPerformAction(action) && action == ItemAbilities.AXE_DIG && stripped != null)
         {
             return Helpers.copyProperties(stripped.get().defaultBlockState(), state);
         }

@@ -51,7 +51,7 @@ public interface IMudBlock
         final ItemStack held = player.getItemInHand(hand);
         final int waterRequired = 100;
         final FluidStack water = new FluidStack(Fluids.WATER, waterRequired);
-        final ResourceHandler<FluidResource> rawFluidHandler = held.getCapability(Capabilities.FluidHandler.ITEM);
+        final ResourceHandler<FluidResource> rawFluidHandler = held.getCapability(Capabilities.Fluid.ITEM);
         final TFCFluidHandler fluidHandler = rawFluidHandler == null ? null : TFCFluidHandler.wrap(rawFluidHandler);
 
         if (fluidHandler != null)
@@ -66,19 +66,19 @@ public interface IMudBlock
                 FluidHelpers.playTransferSound(level, pos, water, Transfer.DRAIN);
 
                 // Particles
-                if (!level.isClientSide)
+                if (!level.isClientSide())
                 {
                     for (int i = 0; i < 5; ++i)
                     {
                         ((ServerLevel) level).sendParticles(
                             ParticleTypes.SPLASH,
-                            (double) pos.getX() + level.random.nextDouble(),
+                            (double) pos.getX() + level.getRandom().nextDouble(),
                             (double) pos.getY() + 1,
-                            (double) pos.getZ() + level.random.nextDouble(),
+                            (double) pos.getZ() + level.getRandom().nextDouble(),
                             1, 0.0, 0.0, 0.0, 1.0);
                     }
                 }
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;

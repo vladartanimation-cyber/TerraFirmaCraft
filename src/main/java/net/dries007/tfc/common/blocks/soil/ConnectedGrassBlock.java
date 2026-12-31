@@ -20,6 +20,8 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
@@ -59,7 +61,7 @@ public class ConnectedGrassBlock extends Block implements IGrassBlock
 
     public ConnectedGrassBlock(Properties properties, Supplier<? extends Block> dirt, @Nullable Supplier<? extends Block> path, @Nullable Supplier<? extends Block> farmland)
     {
-        super(properties.hasPostProcess(TFCBlocks::always));
+        super(properties);
 
         this.dirt = dirt;
         this.path = path;
@@ -74,7 +76,7 @@ public class ConnectedGrassBlock extends Block implements IGrassBlock
     }
 
     @Override
-    protected BlockState updateShape(BlockState stateIn, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos)
+    protected BlockState updateShape(BlockState stateIn, LevelReader level, ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random)
     {
         if (facing == Direction.UP)
         {
@@ -181,11 +183,11 @@ public class ConnectedGrassBlock extends Block implements IGrassBlock
     {
         if (context.getItemInHand().canPerformAction(action))
         {
-            if (action == ItemAbilities.SHOVEL_FLATTEN && TFCConfig.SERVER.enableGrassPathCreation.get() && path != null)
+            if (action == ItemAbilities.SHOVEL_DIG && TFCConfig.SERVER.enableGrassPathCreation.get() && path != null)
             {
                 return path.get().defaultBlockState();
             }
-            if (action == ItemAbilities.HOE_TILL && farmland != null && TFCConfig.SERVER.enableFarmlandCreation.get() && context.getLevel().getBlockState(context.getClickedPos().above()).isAir())
+            if (action == ItemAbilities.HOE_DIG && farmland != null && TFCConfig.SERVER.enableFarmlandCreation.get() && context.getLevel().getBlockState(context.getClickedPos().above()).isAir())
             {
                 return farmland.get().defaultBlockState();
             }
