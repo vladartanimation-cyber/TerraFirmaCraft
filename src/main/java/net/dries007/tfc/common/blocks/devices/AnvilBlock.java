@@ -113,7 +113,7 @@ public class AnvilBlock extends DeviceBlock implements Tiered
             // Not shifting, so attempt to open the anvil gui
             if (player instanceof ServerPlayer serverPlayer)
             {
-                serverPlayer.openMenu(anvil.anvilProvider(), pos);
+                serverPlayer.openMenu(anvil.anvilProvider());
             }
             return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
