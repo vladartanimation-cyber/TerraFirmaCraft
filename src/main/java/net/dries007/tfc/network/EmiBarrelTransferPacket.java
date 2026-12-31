@@ -216,6 +216,10 @@ public record EmiBarrelTransferPacket(Identifier recipeId) implements CustomPack
                 return;
             }
             final int filled = inventory.getFluidHandler().fill(drained, FluidAction.EXECUTE);
+            if (filled > 0)
+            {
+                FluidHelpers.playTransferSound(player.level(), barrel.getBlockPos(), drained, FluidHelpers.Transfer.DRAIN);
+            }
             if (filled < drained.getAmount())
             {
                 final FluidStack excess = drained.copy();
