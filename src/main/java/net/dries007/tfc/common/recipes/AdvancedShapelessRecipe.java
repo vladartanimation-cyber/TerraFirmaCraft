@@ -14,6 +14,7 @@ import org.jetbrains.annotations.VisibleForTesting;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -39,7 +40,7 @@ import net.dries007.tfc.common.recipes.outputs.ItemStackProvider;
  *     <li>It uses an {@link ItemStackProvider} to compute the remaining items, allowing damaging inputs or other functions</li>
  * </ul>
  */
-public class AdvancedShapelessRecipe extends ShapelessRecipe
+public class AdvancedShapelessRecipe extends ShapelessRecipe implements IRecipeResult
 {
     public static final MapCodec<AdvancedShapelessRecipe> CODEC = RecordCodecBuilder.<AdvancedShapelessRecipe>mapCodec(i -> i.group(
         // This part of the codec is identical to the shapeless recipe codec
@@ -140,6 +141,12 @@ public class AdvancedShapelessRecipe extends ShapelessRecipe
     public ItemStack getResultItem()
     {
         return result.getEmptyStack();
+    }
+
+    @Override
+    public ItemStack getResultItem(HolderLookup.Provider registries)
+    {
+        return getResultItem();
     }
 
     public NonNullList<Ingredient> ingredients()
