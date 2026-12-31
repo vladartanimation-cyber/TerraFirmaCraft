@@ -221,7 +221,8 @@ public class Faunas
         event.register(type.entity().get(), type.spawnPlacementType(), type.heightmapType(), (mob, level, heightmap, pos, rand) -> {
             final Fauna fauna = type.fauna().get();
             final ChunkGenerator generator = level.getLevel().getChunkSource().getGenerator();
-            if (rand.nextInt(fauna.chance()) != 0)
+            // A zero (or negative) chance disables natural spawning instead of calling nextInt with an invalid bound.
+            if (fauna.chance() <= 0 || rand.nextInt(fauna.chance()) != 0)
             {
                 return false;
             }
