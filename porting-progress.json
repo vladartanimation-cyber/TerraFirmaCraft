@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-31T17:22:00.000Z",
-  "lastReviewedCommit": "d735f0c32e8627ade2e276347158e7f6e926e80f",
+  "updatedAt": "2026-12-31T17:25:00.000Z",
+  "lastReviewedCommit": "e53dc9fd8219c9e88837e9af11c603f18d5d7f25",
   "method": {
     "title": "Процент по реестру миграции и проверяемых задач",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи соответствующего направления. Знаменатель расширяется, когда аудит выявляет новые задачи. Незакрытые компиляционные, GameTest- и внутриигровые задачи остаются в реестре и удерживают раздел ниже 100%; они выполняются на общем финальном этапе после того, как все разделы по очереди доведены до максимально возможного уровня портирования.",
@@ -1761,6 +1761,18 @@
           ]
         },
         {
+          "id": "emi-sewing-optional-input-transfer",
+          "title": "Доработать EMI transfer для sewing recipes с необязательными входными слотами",
+          "status": "todo",
+          "evidence": [
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/compat/emi/handlers/EmiSewingHandler.java",
+              "label": "TODO: handle recipes that do not require one or more of the three slots"
+            }
+          ]
+        },
+        {
           "id": "emi-game-verification",
           "title": "Проверить открытие, отображение и transfer всех TFC-рецептов в EMI внутри Minecraft",
           "status": "todo",
@@ -1796,5 +1808,5 @@
       "note": "Общий финальный этап после миграции всех разделов и устранения оставшихся межраздельных ошибок. Включает блоки/блок-сущности, сущности/транспорт, AI, предметы, рецепты и сохранение; не запускать преждевременно во время текущего раздела."
     }
   ],
-  "registryReviewNote": "Панель актуализирована на HEAD d735f0c32e8627ade2e276347158e7f6e926e80f (31 декабря 2026). Активный раздел «Рецепты и EMI»: статически сверены 20 recipe types, 26 serializers, codec/stream-codec пары, регистрация в NeoForge, EMI categories и recipe mappings. Обновлены workstation mappings коммитом d735f0c3: включая blast furnace tuyères, все loom types и power loom, quern handstones, pot containers, scraping surfaces/tools и sewing stations/materials. Проверены transfer handlers: anvil/welding, firepit, grill, forge и sewing зарегистрированы; barrel handler существует, но не активирован из-за отсутствующего fluid transfer packet. Поэтому статический аудит закрыт, а реализация barrel fluid transfer и проверка EMI в игре остаются открытыми задачами. Раздел не объявляется завершённым до финальных runtime-проверок."
+  "registryReviewNote": "Панель актуализирована на проверенный исходный HEAD d735f0c32e8627ade2e276347158e7f6e926e80f; единственный последующий коммит e53dc9fd меняет только этот JSON-реестр. Раздел «Рецепты и EMI»: статически сверены 20 recipe types, 26 serializers, codec/stream-codec пары, NeoForge registrations, EMI categories и recipe mappings. Workstation mappings дополнены в d735f0c3. Проверены transfer handlers: anvil/welding, firepit, grill, forge и sewing зарегистрированы; barrel transfer остаётся отключённым до отдельного fluid packet, а sewing handler требует корректной обработки необязательных входных слотов. Незакрытыми остаются эти две задачи и внутриигровая проверка EMI. Раздел не объявляется завершённым до финальных runtime-проверок."
 }
