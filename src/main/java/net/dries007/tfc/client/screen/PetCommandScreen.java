@@ -13,7 +13,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 import net.dries007.tfc.client.ClientHelpers;
 import net.dries007.tfc.common.entities.livestock.pet.TamableMammal;
@@ -41,8 +41,8 @@ public class PetCommandScreen extends Screen
             {
                 MutableComponent comp = Helpers.translateEnum(command);
                 addRenderableWidget(Button.builder(comp, b -> {
-                        PacketDistributor.sendToServer(new PetCommandPacket(entity, command));
-                        Minecraft.getInstance().setScreen(null);
+                        ClientPacketDistributor.sendToServer(new PetCommandPacket(entity, command));
+                        Minecraft.getInstance().setScreenAndShow(null);
 
                         final Player player = ClientHelpers.getPlayer();
                         if (player != null)
