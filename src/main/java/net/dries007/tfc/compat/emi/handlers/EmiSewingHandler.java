@@ -35,12 +35,50 @@ public class EmiSewingHandler implements StandardRecipeHandler<SewingTableContai
     @Override
     public List<Slot> getCraftingSlots(SewingTableContainer handler)
     {
-        //TODO handle recipes that do not require one or more of these slots
         return List.of(
             handler.getSlot(SewingTableContainer.SLOT_INPUT_1),
             handler.getSlot(SewingTableContainer.SLOT_INPUT_2),
             handler.getSlot(SewingTableContainer.SLOT_YARN)
         );
+    }
+
+    @Override
+    public List<Slot> getCraftingSlots(EmiRecipe recipe, SewingTableContainer handler)
+    {
+        if (!(recipe instanceof EmiSewingRecipe sewingRecipe))
+        {
+            return getCraftingSlots(handler);
+        }
+
+        boolean needsWool = false;
+        boolean needsBurlap = false;
+        boolean needsYarn = false;
+        for (int i = 0; i < SewingTableContainer.MAX_SQUARES; i++)
+        {
+            int material = sewingRecipe.getRecipe().getSquare(i);
+            needsWool |= material == SewingTableContainer.WOOL_ID;
+            needsBurlap |= material == SewingTableContainer.BURLAP_ID;
+        }
+        for (int i = 0; i < SewingTableContainer.MAX_STITCHES; i++)
+        {
+            needsYarn |= sewingRecipe.getRecipe().getStitch(i);
+        }
+
+        List<Slot> slots = new ArrayList<>(3);
+        int clothSlot = SewingTableContainer.SLOT_INPUT_1;
+        if (needsWool)
+        {
+            slots.add(handler.getSlot(clothSlot++));
+        }
+        if (needsBurlap)
+        {
+            slots.add(handler.getSlot(clothSlot));
+        }
+        if (needsYarn)
+        {
+            slots.add(handler.getSlot(SewingTableContainer.SLOT_YARN));
+        }
+        return slots;
     }
 
     @Override
