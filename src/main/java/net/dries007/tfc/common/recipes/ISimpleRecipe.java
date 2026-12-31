@@ -6,6 +6,8 @@
 
 package net.dries007.tfc.common.recipes;
 
+import net.minecraft.core.HolderLookup;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.PlacementInfo;
@@ -15,8 +17,14 @@ import net.minecraft.world.item.crafting.RecipeBookCategories;
 /**
  * A simple set of implementations for {@link Recipe}, that skips some of the more unused methods for non-crafting uses.
  */
-public interface ISimpleRecipe<C extends RecipeInput> extends Recipe<C>
+public interface ISimpleRecipe<C extends RecipeInput> extends Recipe<C>, IRecipeResult
 {
+    @Override
+    default ItemStack getResultItem(HolderLookup.Provider registries)
+    {
+        return ItemStack.EMPTY;
+    }
+
     /**
      * This is overridden by default for our recipes as vanilla only supports it's own recipe types in the recipe book anyway.
      * There have been forge PRs to try and add support to this, but frankly, nobody cares.
