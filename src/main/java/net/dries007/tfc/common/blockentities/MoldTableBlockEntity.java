@@ -6,11 +6,12 @@
 
 package net.dries007.tfc.common.blockentities;
 
-import net.minecraft.server.level.ServerLevel;
 import java.util.Optional;
+import net.minecraft.server.level.ServerLevel;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;import net.minecraft.core.Direction;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -467,7 +468,7 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
             inventory.deserialize(input.childOrEmpty("inventory"));
         }
 
-ptional<IHeat> getMoldHeatHandler()
+        private Optional<IHeat> getMoldHeatHandler()
         {
             return Optional.ofNullable(moldTable.getMoldStack().getCapability(ItemCapabilities.HEAT));
         }
@@ -483,8 +484,7 @@ ptional<IHeat> getMoldHeatHandler()
         {
             getMoldHeatHandler().ifPresent(h -> h.setTemperature(temp));
         }
-
-        @Override    }
+    }
 
     public static class MoldBlockFluidHandler implements TFCFluidHandler
     {
@@ -542,7 +542,6 @@ ptional<IHeat> getMoldHeatHandler()
             return getMoldFluidHandler().map(handler -> handler.extract(index, resource, amount, transaction)).orElse(0);
         }
 
-
         @Override
         public int getTanks()
         {
@@ -570,9 +569,6 @@ ptional<IHeat> getMoldHeatHandler()
         @Override
         public int fill(FluidStack fluid, FluidAction action)
         {
-            // if mold or output are present, try to apply instantaneous barrel recipes
-            // Essentially this allows cooling down the molds,
-            // although it accepts other recipes if added
             ItemStack stack;
             boolean usedMoldStack;
 
@@ -590,52 +586,40 @@ ptional<IHeat> getMoldHeatHandler()
             if (!stack.isEmpty() && moldTable.getLevel() instanceof ServerLevel serverLevel)
             {
                 final RecipeManager recipeManager = serverLevel.recipeAccess();
-
-                // If there is an instant barrel recipe with the mold stack
-                // and the filled liquid, then this returns a Pair with the
-                // result ItemStack and the amount of fluid that would be consumed
-                Optional<Pair<ItemStack, Integer>> recipeResult = recipeManager
-                    .recipeMap().byType(
-                        TFCRecipeTypes.BARREL_INSTANT.get())
+                Optional<Pair<ItemStack, Integer>> recipeResult = recipeManager.recipeMap()
+                    .byType(TFCRecipeTypes.BARREL_INSTANT.get())
                     .stream()
-                    .filter(
-                        recipeHolder -> recipeHolder.value().getInputItem().test(stack)
-                            && recipeHolder.value().getInputFluid().test(fluid))
-                    .findFirst().map(
-                        recipeHolder -> {
-                            InstantBarrelRecipe recipe = recipeHolder.value();
-                            SizedIngredient inputItem = recipe.getInputItem();
-                            SizedFluidIngredient inputFluid = recipe.getInputFluid();
+                    .filter(recipeHolder -> recipeHolder.value().getInputItem().test(stack)
+                        && recipeHolder.value().getInputFluid().test(fluid))
+                    .findFirst()
+                    .map(recipeHolder -> {
+                        InstantBarrelRecipe recipe = recipeHolder.value();
+                        SizedIngredient inputItem = recipe.getInputItem();
+                        SizedFluidIngredient inputFluid = recipe.getInputFluid();
 
-                            // Evaluates an instant barrel recipe, similar to InstantFluidBarrelRecipe#assembleOutputs
+                        final int multiplier;
+                        if (inputItem.count() == 0)
+                        {
+                            multiplier = fluid.getAmount() / inputFluid.amount();
+                        }
+                        else if (inputFluid.amount() == 0)
+                        {
+                            multiplier = stack.getCount() / inputItem.count();
+                        }
+                        else
+                        {
+                            multiplier = Math.min(fluid.getAmount() / inputFluid.amount(),
+                                stack.getCount() / inputItem.count());
+                        }
 
-                            // Calculate the multiplier in use for this recipe
-                            int multiplier;
-                            if (inputItem.count() == 0)
-                            {
-                                multiplier = fluid.getAmount() / inputFluid.amount();
-                            }
-                            else if (inputFluid.amount() == 0)
-                            {
-                                multiplier = stack.getCount() / inputItem.count();
-                            }
-                            else
-                            {
-                                multiplier = Math.min(fluid.getAmount() / inputFluid.amount(),
-                                    stack.getCount() / inputItem.count());
-                            }
-
-                            // Compute output
-                            final ItemStack outputItem = recipe.getOutputItem().getSingleStack(stack);
-                            if (!outputItem.isEmpty())
-                            {
-                                outputItem.setCount(Math.min(outputItem.getMaxStackSize(),
-                                    multiplier * outputItem.getCount()));
-                            }
-
-                            // Amount of fluid that would be consumed
-                            return Pair.of(outputItem, multiplier * inputFluid.amount());
-                        });
+                        final ItemStack outputItem = recipe.getOutputItem().getSingleStack(stack);
+                        if (!outputItem.isEmpty())
+                        {
+                            outputItem.setCount(Math.min(outputItem.getMaxStackSize(),
+                                multiplier * outputItem.getCount()));
+                        }
+                        return Pair.of(outputItem, multiplier * inputFluid.amount());
+                    });
 
                 if (recipeResult.isPresent())
                 {
@@ -669,4 +653,5 @@ ptional<IHeat> getMoldHeatHandler()
             return getMoldFluidHandler().map(h -> h.drain(maxDrain, action)).orElse(FluidStack.EMPTY.copy());
         }
     }
+}
 }
