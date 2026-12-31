@@ -91,7 +91,7 @@ public final class ClientHelpers
 
     public static boolean hasShiftDown()
     {
-        return Screen.hasShiftDown();
+        return Minecraft.getInstance().options.keyShift.isDown();
     }
 
     public static void openPetScreen(TamableMammal mammal)
