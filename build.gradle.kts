@@ -112,7 +112,7 @@ neoForge {
             programArgument("--nogui")
         }
         register("data") {
-            data()
+            clientData()
             sourceSet = sourceSets["data"]
             programArguments.addAll("--all", "--mod", modId, "--output", file(modDataOutput).absolutePath, "--existing",  file("src/main/resources").absolutePath)
         }
