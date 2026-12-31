@@ -17,7 +17,6 @@
     "HeightmapMixin",
     "ItemStackMixin",
     "LavaMixin",
-    "LevelAccessorMixin",
     "LevelMixin",
     "MilkBucketItemMixin",
     "MobMixin",
