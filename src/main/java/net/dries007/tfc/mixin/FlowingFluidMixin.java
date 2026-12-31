@@ -11,7 +11,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FlowingFluid;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 
 import net.dries007.tfc.common.fluids.FluidHelpers;
@@ -26,7 +25,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * This modifies vanilla fluid behavior (enabled via the "mixing" fluid tag), in order to play nicely with {@link MixingFluid}.
  */
 @Mixin(FlowingFluid.class)
-public abstract class FlowingFluidMixin extends Fluid
+public abstract class FlowingFluidMixin
 {
 
     @Shadow
@@ -35,9 +34,10 @@ public abstract class FlowingFluidMixin extends Fluid
     @Inject(method = "getNewLiquid", at = @At("HEAD"), cancellable = true)
     private void getNewLiquidWithMixing(ServerLevel level, BlockPos pos, BlockState state, CallbackInfoReturnable<FluidState> cir)
     {
-        if (FluidHelpers.canMixFluids(this))
+        final FlowingFluid fluid = (FlowingFluid) (Object) this;
+        if (FluidHelpers.canMixFluids(fluid))
         {
-            cir.setReturnValue(FluidHelpers.getNewFluidWithMixing((FlowingFluid) (Object) this, level, pos, state, getDropOff(level)));
+            cir.setReturnValue(FluidHelpers.getNewFluidWithMixing(fluid, level, pos, state, getDropOff(level)));
         }
     }
 }

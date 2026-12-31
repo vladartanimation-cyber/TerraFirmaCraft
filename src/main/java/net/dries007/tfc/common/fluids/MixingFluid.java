@@ -8,11 +8,9 @@ package net.dries007.tfc.common.fluids;
 
 import java.util.function.Supplier;
 
-import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -67,13 +65,12 @@ public class MixingFluid extends BaseFlowingFluid
 
     public boolean isSourceBlockOfThisType(FluidState state)
     {
-        return state.getType().isSame(this) && state.isSource();
+        return isSameFluid(state.getType()) && state.isSource();
     }
 
-    @Override
-    public boolean isSame(Fluid fluid)
+    public boolean isSameFluid(Fluid fluid)
     {
-        return super.isSame(fluid) || Helpers.isFluid(fluid, TFCTags.Fluids.ANY_INFINITE_WATER);
+        return fluid == this || Helpers.isFluid(fluid, TFCTags.Fluids.ANY_INFINITE_WATER);
     }
 
     @Override
@@ -85,7 +82,7 @@ public class MixingFluid extends BaseFlowingFluid
     @Override
     protected void animateTick(Level level, BlockPos pos, FluidState state, RandomSource random)
     {
-        if (!state.isSource() && !state.getValue(FALLING))
+        if (!state.isSource() && !state.isFalling())
         {
             if (random.nextInt(64) == 0)
             {
@@ -115,10 +112,4 @@ public class MixingFluid extends BaseFlowingFluid
         }
     }
 
-    @Nullable
-    @Override
-    protected ParticleOptions getDripParticle()
-    {
-        return ParticleTypes.DRIPPING_WATER;
-    }
 }

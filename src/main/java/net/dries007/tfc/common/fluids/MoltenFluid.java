@@ -9,7 +9,6 @@ package net.dries007.tfc.common.fluids;
 import java.util.function.Supplier;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
@@ -22,7 +21,6 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.LavaFluid;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
-import org.jetbrains.annotations.Nullable;
 
 public class MoltenFluid extends BaseFlowingFluid
 {
@@ -47,16 +45,9 @@ public class MoltenFluid extends BaseFlowingFluid
     }
 
     @Override
-    protected void randomTick(Level level, BlockPos pos, FluidState state, RandomSource random)
+    protected void randomTick(ServerLevel level, BlockPos pos, FluidState state, RandomSource random)
     {
         lava.randomTick(level, pos, state, random);
-    }
-
-    @Nullable
-    @Override
-    protected ParticleOptions getDripParticle()
-    {
-        return lava.getDripParticle();
     }
 
     @Override

@@ -12,7 +12,6 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -33,31 +32,24 @@ public class RiverWaterFluid extends WaterFluid implements FlowingFluidExtension
 
     public static final EnumProperty<Flow> FLOW = TFCBlockStateProperties.FLOW;
 
-    private static boolean isSameAbove(FluidState fluid, BlockGetter level, BlockPos pos)
+    private boolean isSameAbove(BlockGetter level, BlockPos pos)
     {
-        return fluid.getType().isSame(level.getFluidState(pos.above()).getType());
+        return isSameFluid(level.getFluidState(pos.above()).getType());
     }
 
-    @Override
-    public boolean isSource(FluidState state)
+    public boolean isSameFluid(Fluid fluid)
     {
-        return true;
-    }
-
-    @Override
-    public boolean isSame(Fluid fluid)
-    {
-        return super.isSame(fluid) || fluid == TFCFluids.SALT_WATER.getSource()
+        return fluid == this || fluid == TFCFluids.SALT_WATER.getSource()
             || fluid == Fluids.WATER;
     }
 
     /**
-     * Override to check {@link #isSame(Fluid)} for the above block, including river water.
+     * Check {@link #isSameFluid(Fluid)} for the above block, including salt water and vanilla water.
      */
     @Override
     public float getHeight(FluidState fluid, BlockGetter level, BlockPos pos)
     {
-        return isSameAbove(fluid, level, pos) ? 1f : getOwnHeight(fluid);
+        return isSameAbove(level, pos) ? 1f : getOwnHeight(fluid);
     }
 
     @Override
@@ -77,11 +69,8 @@ public class RiverWaterFluid extends WaterFluid implements FlowingFluidExtension
             getFlowFromDirection(level, pos, Direction.SOUTH),
             0.5f, 0.5f
         );
-        if (flow == Flow.NONE)
-        {
-            return getSource().setValue(BlockStateProperties.FALLING, falling);
-        }
-        return TFCFluids.RIVER_WATER.get().defaultFluidState().setValue(BlockStateProperties.FALLING, falling).setValue(FLOW, flow);
+        final FluidState state = falling ? getFlowing(8) : getSource();
+        return state.setValue(FLOW, flow);
     }
 
     @Override
@@ -99,7 +88,7 @@ public class RiverWaterFluid extends WaterFluid implements FlowingFluidExtension
         final Flow flow = fluid.getValue(FLOW);
 
         Vec3 vector = flow.getVector();
-        if (fluid.getValue(FALLING))
+        if (fluid.isFalling())
         {
             final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
             for (Direction direction : Direction.Plane.HORIZONTAL)
@@ -113,12 +102,6 @@ public class RiverWaterFluid extends WaterFluid implements FlowingFluidExtension
             }
         }
         return vector.normalize();
-    }
-
-    @Override
-    public int getAmount(FluidState state)
-    {
-        return 8;
     }
 
     private Flow getFlowFromDirection(LevelReader level, BlockPos pos, Direction direction)

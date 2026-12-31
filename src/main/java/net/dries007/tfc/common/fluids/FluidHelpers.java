@@ -7,6 +7,7 @@
 package net.dries007.tfc.common.fluids;
 
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Prediction;
 import java.util.function.Consumer;
 import it.unimi.dsi.fastutil.objects.Object2IntArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
@@ -419,7 +420,7 @@ public final class FluidHelpers
             }
             return true;
         }
-        else if (block instanceof LiquidBlockContainer container && container.canPlaceLiquid(null, level, pos, state, fluid) && simulatedDrained.getAmount() >= BUCKET_VOLUME)
+        else if (block instanceof LiquidBlockContainer container && container.canPlaceLiquid(null, level, pos, state, fluid.defaultFluidState()) && simulatedDrained.getAmount() >= BUCKET_VOLUME)
         {
             if (allowPlacingSourceBlocks)
             {
@@ -619,7 +620,7 @@ public final class FluidHelpers
 
     public static boolean isSame(FluidState state, Fluid expected)
     {
-        return state.getType().isSame(expected);
+        return state.getType() == expected;
     }
 
     public static boolean canMixFluids(Fluid left, Fluid right)
@@ -642,6 +643,19 @@ public final class FluidHelpers
         return fluid instanceof FlowingFluid && Helpers.isFluid(fluid, TFCTags.Fluids.MIXABLE);
     }
 
+    private static boolean isSameFluid(FlowingFluid self, FlowingFluid other)
+    {
+        if (self instanceof MixingFluid mixing)
+        {
+            return mixing.isSameFluid(other);
+        }
+        if (self instanceof RiverWaterFluid river)
+        {
+            return river.isSameFluid(other);
+        }
+        return self == other;
+    }
+
     /**
      * This is the main logic from {@link FlowingFluid#getNewLiquid(Level, BlockPos, BlockState)}, but modified to support fluid mixing, and extracted into a static helper method to allow other {@link FlowingFluid} classes (namely, vanilla water) to be modified.
      *
@@ -654,7 +668,7 @@ public final class FluidHelpers
      * @see FlowingFluid#getNewLiquid(Level, BlockPos, BlockState)
      */
     @SuppressWarnings("deprecation")
-    public static FluidState getNewFluidWithMixing(FlowingFluid self, Level level, BlockPos pos, BlockState blockStateIn, int dropOff)
+    public static FluidState getNewFluidWithMixing(FlowingFluid self, ServerLevel level, BlockPos pos, BlockState blockStateIn, int dropOff)
     {
         int maxAdjacentFluidAmount = 0; // The maximum height of fluids flowing into this block from the sides
         FlowingFluid maxAdjacentFluid = self;
@@ -672,13 +686,13 @@ public final class FluidHelpers
             // canPassThroughWall detects if a fluid state has a barrier - e.g. via a stair edge - that would prevent it from connecting to the current block.
             if (offsetFluid.getType() instanceof FlowingFluid && FlowingFluidAccessor.invoke$canPassThroughWall(direction, level, pos, blockStateIn, offsetPos, offsetState))
             {
-                if (offsetFluid.isSource() && EventHooks.canCreateFluidSource(level, offsetPos, offsetState))
+                if (offsetFluid.isSource() && EventHooks.canCreateFluidSource((FlowingFluid) offsetFluid.getType(), level, offsetPos, offsetState))
                 {
                     adjacentSourceBlocks++;
                     adjacentSourceBlocksByFluid.mergeInt((FlowingFluid) offsetFluid.getType(), 1, Integer::sum);
                 }
                 // Also record the maximum adjacent fluid, breaking ties with the current fluid
-                if (offsetFluid.getAmount() > maxAdjacentFluidAmount || (offsetFluid.getAmount() == maxAdjacentFluidAmount && self.isSame(offsetFluid.getType())))
+                if (offsetFluid.getAmount() > maxAdjacentFluidAmount || (offsetFluid.getAmount() == maxAdjacentFluidAmount && isSameFluid(self, (FlowingFluid) offsetFluid.getType())))
                 {
                     maxAdjacentFluidAmount = offsetFluid.getAmount();
                     maxAdjacentFluid = (FlowingFluid) offsetFluid.getType();
@@ -713,7 +727,7 @@ public final class FluidHelpers
                 }
 
                 // Three adjacent (if not same), or two (if same)
-                if (maximumAdjacentSourceBlocks >= 3 || (maximumAdjacentSourceBlocks >= 2 && self.isSame(maximumAdjacentSourceFluid)))
+                if (maximumAdjacentSourceBlocks >= 3 || (maximumAdjacentSourceBlocks >= 2 && isSameFluid(self, maximumAdjacentSourceFluid)))
                 {
                     return FlowingFluidExtension.getSourceOrDefault(level, pos, maximumAdjacentSourceFluid, false);
                 }
@@ -726,9 +740,9 @@ public final class FluidHelpers
         BlockPos abovePos = pos.above();
         BlockState aboveState = level.getBlockState(abovePos);
         FluidState aboveFluid = aboveState.getFluidState();
-        if (!aboveFluid.isEmpty() && aboveFluid.getType() instanceof FlowingFluid && ((FlowingFluidAccessor) self).invoke$canPassThroughWall(Direction.UP, level, pos, blockStateIn, abovePos, aboveState))
+        if (!aboveFluid.isEmpty() && aboveFluid.getType() instanceof FlowingFluid && FlowingFluidAccessor.invoke$canPassThroughWall(Direction.UP, level, pos, blockStateIn, abovePos, aboveState))
         {
-            return ((FlowingFluid) aboveFluid.getType()).getFlowing(8).setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FALLING, true);
+            return FlowingFluidExtension.getSourceOrDefault(level, pos, (FlowingFluid) aboveFluid.getType(), true);
         }
         else
         {
@@ -748,7 +762,7 @@ public final class FluidHelpers
     {
         if (fluid instanceof FlowingFluid flow)
         {
-            level.setBlock(pos, flow.getSource().defaultFluidState().createLegacyBlock(), 3);
+            level.setBlock(pos, flow.getSource().createLegacyBlock(), 3);
         }
         else
         {
@@ -821,7 +835,7 @@ public final class FluidHelpers
                 // Always ensure that we've only created one new container stack.
                 if (!player.addItem(newContainerStack.copyWithCount(1)))
                 {
-                    player.drop(newContainerStack.copyWithCount(1), false);
+                    player.drop(newContainerStack.copyWithCount(1), false, player.level().isClientSide ? Prediction.PREDICTED : Prediction.SERVER_ONLY);
                 }
             }
         };

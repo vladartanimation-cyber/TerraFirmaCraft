@@ -15,6 +15,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -50,7 +51,7 @@ public final class TFCFluids
     public static final Map<Metal, FluidHolder<MoltenFluid>> METALS = Helpers.mapOf(Metal.class, metal -> register(
         "metal/" + metal.getSerializedName(),
         TFCBlocks.METAL_FLUIDS.get(metal),
-        () -> TFCItems.FLUID_BUCKETS.get(FluidId.asType(metal)).holder().getKey(),
+        () -> TFCItems.FLUID_BUCKETS.get(FluidId.asType(metal)).holder().unwrapKey().orElseThrow(),
         properties -> lavaLike(properties, "fluid.tfc.metal." + metal.getSerializedName(), metal.rarity()),
         (properties, block) -> new MoltenFluid(properties, block)
     ));
@@ -58,7 +59,7 @@ public final class TFCFluids
     public static final FluidHolder<MixingFluid> SALT_WATER = register(
         "salt_water",
         TFCBlocks.SALT_WATER,
-        () -> TFCItems.FLUID_BUCKETS.get(FluidId.SALT_WATER).holder().getKey(),
+        () -> TFCItems.FLUID_BUCKETS.get(FluidId.SALT_WATER).holder().unwrapKey().orElseThrow(),
         properties -> waterLike(properties, "fluid.tfc.salt_water"),
         (properties, block) -> new MixingFluid(properties, block, true)
     );
@@ -66,7 +67,7 @@ public final class TFCFluids
     public static final FluidHolder<MixingFluid> SPRING_WATER = register(
         "spring_water",
         TFCBlocks.SPRING_WATER,
-        () -> TFCItems.FLUID_BUCKETS.get(FluidId.SPRING_WATER).holder().getKey(),
+        () -> TFCItems.FLUID_BUCKETS.get(FluidId.SPRING_WATER).holder().unwrapKey().orElseThrow(),
         properties -> waterLike(properties, "fluid.tfc.spring_water"),
         (properties, block) -> new MixingFluid(properties, block, true)
     );
@@ -75,6 +76,7 @@ public final class TFCFluids
         new RiverWaterFluid(Fluid.Properties.of()
             .bucketItem(BuiltInRegistries.ITEM.getResourceKey(Items.WATER_BUCKET).orElseThrow())
             .soundEvent(SoundEvents.BUCKET_FILL)
+            .dripParticle(ParticleTypes.DRIPPING_WATER)
             .applyExtendedWaterProperties()
             .adjacentPathType(PathType.WATER)
             .supportsBoating(true)
@@ -84,7 +86,7 @@ public final class TFCFluids
     public static final Map<SimpleFluid, FluidHolder<MixingFluid>> SIMPLE_FLUIDS = Helpers.mapOf(SimpleFluid.class, fluid -> register(
         fluid.getId(),
         TFCBlocks.SIMPLE_FLUIDS.get(fluid),
-        () -> TFCItems.FLUID_BUCKETS.get(FluidId.asType(fluid)).holder().getKey(),
+        () -> TFCItems.FLUID_BUCKETS.get(FluidId.asType(fluid)).holder().unwrapKey().orElseThrow(),
         properties -> waterLike(properties, "fluid.tfc." + fluid.getId()),
         (properties, block) -> new MixingFluid(properties, block, false)
     ));
@@ -92,7 +94,7 @@ public final class TFCFluids
     public static final Map<DyeColor, FluidHolder<MixingFluid>> COLORED_FLUIDS = Helpers.mapOf(DyeColor.class, color -> register(
         color.getName() + "_dye",
         TFCBlocks.COLORED_FLUIDS.get(color),
-        () -> TFCItems.FLUID_BUCKETS.get(FluidId.asType(color)).holder().getKey(),
+        () -> TFCItems.FLUID_BUCKETS.get(FluidId.asType(color)).holder().unwrapKey().orElseThrow(),
         properties -> waterLike(properties, "fluid.tfc." + color.getName() + "_dye"),
         (properties, block) -> new MixingFluid(properties, block, false)
     ));
@@ -100,8 +102,8 @@ public final class TFCFluids
     private static void lavaLike(Fluid.Properties properties, String descriptionId, Rarity rarity)
     {
         properties.applyExtendedLavaProperties()
+            .dripParticle(ParticleTypes.DRIPPING_LAVA)
             .explosionResistance(100f)
-            .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
             .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY_LAVA)
             .lightEmission(15)
             .pathType(PathType.LAVA)
@@ -115,8 +117,8 @@ public final class TFCFluids
     private static void waterLike(Fluid.Properties properties, String descriptionId)
     {
         properties.applyExtendedWaterProperties()
+            .dripParticle(ParticleTypes.DRIPPING_WATER)
             .explosionResistance(100f)
-            .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
             .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)
             .adjacentPathType(PathType.WATER)
             .descriptionId(descriptionId)
