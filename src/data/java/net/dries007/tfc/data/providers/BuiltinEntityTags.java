@@ -8,11 +8,16 @@ package net.dries007.tfc.data.providers;
 
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.data.PackOutput;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.data.tags.TagAppender;
+import net.minecraft.tags.TagBuilder;
 import net.minecraft.data.tags.EntityTypeTagsProvider;
 import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.world.entity.EntityTypeIds;
 import net.minecraft.world.entity.EntityType;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.data.event.GatherDataEvent;
 
 import net.dries007.tfc.TerraFirmaCraft;
 import net.dries007.tfc.common.blocks.wood.Wood;
@@ -23,10 +28,17 @@ import static net.dries007.tfc.common.TFCTags.Entities.*;
 
 public class BuiltinEntityTags extends EntityTypeTagsProvider
 {
-    public BuiltinEntityTags(GatherDataEvent event, CompletableFuture<HolderLookup.Provider> provider)
+    public BuiltinEntityTags(PackOutput output, CompletableFuture<HolderLookup.Provider> provider)
     {
-        super(event.getGenerator().getPackOutput(), provider, TerraFirmaCraft.MOD_ID, event.getExistingFileHelper());
+        super(output, provider);
     }
+
+    @Override
+    protected EntityTagAppender tag(net.minecraft.tags.TagKey<EntityType<?>> tag)
+    {
+        return new EntityTagAppender(getOrCreateRawBuilder(tag));
+    }
+
 
     @Override
     protected void addTags(HolderLookup.Provider provider)
@@ -77,10 +89,10 @@ public class BuiltinEntityTags extends EntityTypeTagsProvider
         tag(MONSTERS)
             .addTag(EntityTypeTags.UNDEAD)
             .add(
-                EntityType.CREEPER,
-                EntityType.SPIDER,
-                EntityType.WITCH,
-                EntityType.SLIME
+                EntityTypeIds.CREEPER,
+                EntityTypeIds.SPIDER,
+                EntityTypeIds.WITCH,
+                EntityTypeIds.SLIME
             );
 
         tag(SPAWNS_ON_COLD_BLOCKS)
@@ -92,7 +104,7 @@ public class BuiltinEntityTags extends EntityTypeTagsProvider
 
         tag(TURTLE_FRIENDS)
             .add(
-                EntityType.PLAYER,
+                EntityTypeIds.PLAYER,
                 TFCEntities.DOLPHIN.get()
             );
 
@@ -351,4 +363,23 @@ public class BuiltinEntityTags extends EntityTypeTagsProvider
             .add(TFCEntities.BACTRIAN_CAMEL.get());
 
     }
+    
+    static class EntityTagAppender extends DataTagAppender<EntityType<?>>
+    {
+        EntityTagAppender(TagBuilder builder) { super(builder); }
+
+        EntityTagAppender add(EntityType<?>... types)
+        {
+            for (EntityType<?> type : types) add(BuiltInRegistries.ENTITY_TYPE.getResourceKey(type).orElseThrow());
+            return this;
+        }
+
+        @Override
+        public EntityTagAppender addTag(net.minecraft.tags.TagKey<EntityType<?>> tag)
+        {
+            super.addTag(tag);
+            return this;
+        }
+    }
 }
+

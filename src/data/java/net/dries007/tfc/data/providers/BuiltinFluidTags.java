@@ -13,6 +13,7 @@ import java.util.stream.Stream;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.FluidTags;
@@ -22,7 +23,6 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.fluids.crafting.CompoundFluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.SimpleFluidIngredient;
@@ -44,9 +44,9 @@ public class BuiltinFluidTags extends TagsProvider<Fluid> implements Accessors
 {
     private final CompletableFuture<?> before;
 
-    public BuiltinFluidTags(GatherDataEvent event, CompletableFuture<HolderLookup.Provider> provider, CompletableFuture<?> before)
+    public BuiltinFluidTags(PackOutput output, CompletableFuture<HolderLookup.Provider> provider, CompletableFuture<?> before)
     {
-        super(event.getGenerator().getPackOutput(), Registries.FLUID, provider, TerraFirmaCraft.MOD_ID, event.getExistingFileHelper());
+        super(output, Registries.FLUID, provider);
         this.before = before;
     }
 
@@ -258,7 +258,7 @@ public class BuiltinFluidTags extends TagsProvider<Fluid> implements Accessors
     }
 
     @SuppressWarnings("UnusedReturnValue")
-    static class FluidTagAppender extends TagAppender<Fluid> implements Accessors
+    static class FluidTagAppender extends DataTagAppender<Fluid> implements Accessors
     {
         FluidTagAppender(TagBuilder builder, String modId)
         {
@@ -291,7 +291,7 @@ public class BuiltinFluidTags extends TagsProvider<Fluid> implements Accessors
         }
 
         @Override
-        public FluidTagAppender addTag(TagKey<Fluid> tag) {return (FluidTagAppender) super.addTag(tag);}
+        public FluidTagAppender addTag(TagKey<Fluid> tag) {super.addTag(tag); return this;}
 
         private ResourceKey<Fluid> key(Fluid fluid)
         {

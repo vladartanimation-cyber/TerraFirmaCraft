@@ -19,7 +19,8 @@ import com.google.common.base.Predicate;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.tags.ItemTagsProvider;
+import net.neoforged.neoforge.common.data.ItemTagsProvider;
+import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.data.tags.VanillaItemTagsProvider;
 import net.minecraft.resources.ResourceKey;
@@ -35,9 +36,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.common.data.internal.NeoForgeItemTagsProvider;
-import net.neoforged.neoforge.data.event.GatherDataEvent;
 
 import net.dries007.tfc.TerraFirmaCraft;
 import net.dries007.tfc.common.TFCTags;
@@ -62,33 +61,33 @@ import static net.dries007.tfc.common.TFCTags.Items.*;
 
 public class BuiltinItemTags extends TagsProvider<Item> implements Accessors
 {
-    private static final Field TAGS_TO_COPY = Helpers.uncheck(() -> {
-        final Field field = ItemTagsProvider.class.getDeclaredField("tagsToCopy");
+    private static final Field BUILDERS = Helpers.uncheck(() -> {
+        final Field field = TagsProvider.class.getDeclaredField("builders");
         field.setAccessible(true);
         return field;
     });
 
-    private final ExistingFileHelper.IResourceType resourceType;
-    private final Function<HolderLookup.Provider, ItemTagsProvider> vanillaItemTags;
-    private final Function<HolderLookup.Provider, ItemTagsProvider> neoItemTags;
+    private final PackOutput output;
+    private final CompletableFuture<HolderLookup.Provider> lookup;
     private final CompletableFuture<TagsProvider.TagLookup<Block>> blockTags;
     private final Map<TagKey<Block>, TagKey<Item>> tagsToCopy = new HashMap<>();
 
-    @SuppressWarnings("UnstableApiUsage")
-    public BuiltinItemTags(GatherDataEvent event, CompletableFuture<HolderLookup.Provider> lookup, CompletableFuture<TagLookup<Block>> blockTags)
+    public BuiltinItemTags(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup, CompletableFuture<TagsProvider.TagLookup<Block>> blockTags)
     {
-        super(event.getGenerator().getPackOutput(), Registries.ITEM, lookup, TerraFirmaCraft.MOD_ID, event.getExistingFileHelper());
+        super(output, Registries.ITEM, lookup);
+        this.output = output;
+        this.lookup = lookup;
         this.blockTags = blockTags;
-        this.resourceType = new ExistingFileHelper.ResourceType(PackType.SERVER_DATA, ".json", Registries.tagsDirPath(registryKey));
-        this.vanillaItemTags = provider -> new VanillaItemTagsProvider(event.getGenerator().getPackOutput(), lookup, blockTags)
-        {{
-            addTags(provider);
-        }};
-        this.neoItemTags = provider -> {
-            final var tags = new NeoForgeItemTagsProvider(event.getGenerator().getPackOutput(), lookup, blockTags, event.getExistingFileHelper());
-            tags.addTags(provider);
-            return tags;
-        };
+    }
+
+    @SuppressWarnings("unchecked")
+    private void copyProviderTags(TagsProvider<Item> provider)
+    {
+        final Map<Identifier, TagBuilder> source = Helpers.uncheck(() -> (Map<Identifier, TagBuilder>) BUILDERS.get(provider));
+        source.forEach((id, builder) -> {
+            final TagBuilder target = getOrCreateRawBuilder(TagKey.create(Registries.ITEM, id));
+            builder.build().forEach(target::add);
+        });
     }
 
     @Override
@@ -96,10 +95,15 @@ public class BuiltinItemTags extends TagsProvider<Item> implements Accessors
     {
         // ===== Copy BlockTags => ItemTags ===== //
 
-        // Uses the vanilla and neo builders to establish which tags need to be copied,
-        // and our tag provider knows not to copy empty tags, so it saves us some effort
-        this.tagsToCopy.putAll(Helpers.uncheck(() -> TAGS_TO_COPY.get(vanillaItemTags.apply(provider))));
-        this.tagsToCopy.putAll(Helpers.uncheck(() -> TAGS_TO_COPY.get(neoItemTags.apply(provider))));
+        // Merge the platform tag builders into this provider so each item tag is written once.
+        final VanillaItemTagsProvider vanilla = new VanillaItemTagsProvider(output, lookup)
+        {{
+            addTags(provider);
+        }};
+        copyProviderTags(vanilla);
+        final NeoForgeItemTagsProvider neoForge = new NeoForgeItemTagsProvider(output, lookup);
+        neoForge.addTags(provider);
+        copyProviderTags(neoForge);
 
         // ===== Common Tags ===== //
 
@@ -865,7 +869,6 @@ public class BuiltinItemTags extends TagsProvider<Item> implements Accessors
     @Override
     protected TagBuilder getOrCreateRawBuilder(TagKey<Item> tag)
     {
-        if (existingFileHelper != null) existingFileHelper.trackGenerated(tag.location(), resourceType);
         return this.builders.computeIfAbsent(tag.location(), key -> new TagBuilder()
         {
             @Override
@@ -917,7 +920,7 @@ public class BuiltinItemTags extends TagsProvider<Item> implements Accessors
     }
 
     @SuppressWarnings("UnusedReturnValue")
-    static class ItemTagAppender extends TagAppender<Item> implements Accessors
+    static class ItemTagAppender extends DataTagAppender<Item> implements Accessors
     {
         ItemTagAppender(TagBuilder builder)
         {
@@ -977,14 +980,16 @@ public class BuiltinItemTags extends TagsProvider<Item> implements Accessors
         @Override
         public ItemTagAppender addTag(TagKey<Item> tag)
         {
-            return (ItemTagAppender) super.addTag(tag);
+            super.addTag(tag);
+            return this;
         }
 
         @Override
         @SafeVarargs
         public final ItemTagAppender addTags(TagKey<Item>... values)
         {
-            return (ItemTagAppender) super.addTags(values);
+            for (TagKey<Item> value : values) addTag(value);
+            return this;
         }
 
         ItemTagAppender remove(ItemLike... items)

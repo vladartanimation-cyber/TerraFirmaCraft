@@ -18,10 +18,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.PackType;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagBuilder;
 import net.minecraft.tags.TagEntry;
@@ -32,9 +32,6 @@ import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
-import net.neoforged.neoforge.common.data.ExistingFileHelper.ResourceType;
-import net.neoforged.neoforge.data.event.GatherDataEvent;
 
 import net.dries007.tfc.TerraFirmaCraft;
 import net.dries007.tfc.common.TFCTags;
@@ -59,12 +56,9 @@ import static net.dries007.tfc.common.TFCTags.Blocks.*;
 
 public class BuiltinBlockTags extends TagsProvider<Block> implements Accessors
 {
-    private final ExistingFileHelper.IResourceType resourceType;
-
-    public BuiltinBlockTags(GatherDataEvent event, CompletableFuture<HolderLookup.Provider> lookup)
+    public BuiltinBlockTags(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup)
     {
-        super(event.getGenerator().getPackOutput(), Registries.BLOCK, lookup, TerraFirmaCraft.MOD_ID, event.getExistingFileHelper());
-        this.resourceType = new ResourceType(PackType.SERVER_DATA, ".json", Registries.tagsDirPath(registryKey));
+        super(output, Registries.BLOCK, lookup);
     }
 
     @Override
@@ -963,7 +957,6 @@ public class BuiltinBlockTags extends TagsProvider<Block> implements Accessors
     @Override
     protected TagBuilder getOrCreateRawBuilder(TagKey<Block> tag)
     {
-        if (existingFileHelper != null) existingFileHelper.trackGenerated(tag.location(), resourceType);
         return this.builders.computeIfAbsent(tag.location(), key -> new TagBuilder()
         {
             @Override
@@ -976,7 +969,7 @@ public class BuiltinBlockTags extends TagsProvider<Block> implements Accessors
     }
 
     @SuppressWarnings("UnusedReturnValue")
-    static class BlockTagAppender extends TagAppender<Block> implements Accessors
+    static class BlockTagAppender extends DataTagAppender<Block> implements Accessors
     {
         BlockTagAppender(TagBuilder builder)
         {
@@ -1072,14 +1065,16 @@ public class BuiltinBlockTags extends TagsProvider<Block> implements Accessors
         @Override
         public BlockTagAppender addTag(TagKey<Block> tag)
         {
-            return (BlockTagAppender) super.addTag(tag);
+            super.addTag(tag);
+            return this;
         }
 
         @Override
         @SafeVarargs
         public final BlockTagAppender addTags(TagKey<Block>... values)
         {
-            return (BlockTagAppender) super.addTags(values);
+            for (TagKey<Block> value : values) addTag(value);
+            return this;
         }
 
         BlockTagAppender remove(Block... blocks)

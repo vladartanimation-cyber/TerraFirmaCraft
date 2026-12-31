@@ -8,10 +8,10 @@ package net.dries007.tfc.data.providers;
 
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.data.PackOutput;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.tags.BiomeTagsProvider;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.data.event.GatherDataEvent;
 
 import net.dries007.tfc.TerraFirmaCraft;
 import net.dries007.tfc.data.Accessors;
@@ -22,11 +22,11 @@ import static net.dries007.tfc.common.TFCTags.Biomes.*;
 public class BuiltinBiomeTags extends BiomeTagsProvider implements Accessors
 {
     public BuiltinBiomeTags(
-        GatherDataEvent event,
+        PackOutput output,
         CompletableFuture<HolderLookup.Provider> lookup
     )
     {
-        super(event.getGenerator().getPackOutput(), lookup, TerraFirmaCraft.MOD_ID, event.getExistingFileHelper());
+        super(output, lookup);
     }
 
     @Override
