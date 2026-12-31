@@ -25,9 +25,8 @@ public class GrillScreen extends BlockEntityScreen<GrillBlockEntity, GrillContai
 
     public GrillScreen(GrillContainer container, Inventory playerInventory, Component name)
     {
-        super(container, playerInventory, name, BACKGROUND);
+        super(container, playerInventory, name, BACKGROUND, 186);
         inventoryLabelY += 20;
-        imageHeight += 20;
     }
 
     @Override

@@ -29,10 +29,9 @@ public class BlastFurnaceScreen extends BlockEntityScreen<BlastFurnaceBlockEntit
 
     public BlastFurnaceScreen(BlastFurnaceContainer container, Inventory playerInventory, Component name)
     {
-        super(container, playerInventory, name, BLAST_FURNACE);
+        super(container, playerInventory, name, BLAST_FURNACE, 186);
 
         inventoryLabelY += 20;
-        imageHeight += 20;
     }
 
     @Override

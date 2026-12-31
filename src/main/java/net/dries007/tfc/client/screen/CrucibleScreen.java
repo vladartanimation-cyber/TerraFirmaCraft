@@ -43,10 +43,9 @@ public class CrucibleScreen extends BlockEntityScreen<CrucibleBlockEntity, Cruci
 
     public CrucibleScreen(CrucibleContainer container, Inventory playerInventory, Component name)
     {
-        super(container, playerInventory, name, BACKGROUND);
+        super(container, playerInventory, name, BACKGROUND, 221);
 
         inventoryLabelY += 55;
-        imageHeight += 55;
 
         scrollPos = 0;
         scrollPress = false;

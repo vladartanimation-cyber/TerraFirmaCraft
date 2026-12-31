@@ -33,7 +33,7 @@ public class LargeVesselScreen extends BlockEntityScreen<LargeVesselBlockEntity,
     public void init()
     {
         super.init();
-        addRenderableWidget(new VesselSealButton(blockEntity, getGuiLeft() + 9, getGuiTop(), isSealed() ? UNSEAL : SEAL));
+        addRenderableWidget(new VesselSealButton(blockEntity, leftPos + 9, topPos, isSealed() ? UNSEAL : SEAL));
     }
 
     @Override

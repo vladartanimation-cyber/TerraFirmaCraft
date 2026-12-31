@@ -25,9 +25,8 @@ public class CharcoalForgeScreen extends BlockEntityScreen<CharcoalForgeBlockEnt
 
     public CharcoalForgeScreen(CharcoalForgeContainer container, Inventory playerInventory, Component name)
     {
-        super(container, playerInventory, name, FORGE);
+        super(container, playerInventory, name, FORGE, 186);
         inventoryLabelY += 20;
-        imageHeight += 20;
     }
 
     @Override

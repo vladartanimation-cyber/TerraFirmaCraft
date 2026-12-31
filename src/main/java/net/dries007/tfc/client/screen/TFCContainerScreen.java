@@ -35,7 +35,17 @@ public class TFCContainerScreen<C extends AbstractContainerMenu> extends Abstrac
 
     public TFCContainerScreen(C container, Inventory playerInventory, Component name, Identifier texture)
     {
-        super(container, playerInventory, name);
+        this(container, playerInventory, name, texture, 176, 166);
+    }
+
+    public TFCContainerScreen(C container, Inventory playerInventory, Component name, Identifier texture, int imageHeight)
+    {
+        this(container, playerInventory, name, texture, 176, imageHeight);
+    }
+
+    public TFCContainerScreen(C container, Inventory playerInventory, Component name, Identifier texture, int imageWidth, int imageHeight)
+    {
+        super(container, playerInventory, name, imageWidth, imageHeight);
         this.texture = texture;
         this.playerInventory = playerInventory;
     }

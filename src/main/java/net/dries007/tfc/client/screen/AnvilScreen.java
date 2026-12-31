@@ -34,10 +34,9 @@ public class AnvilScreen extends BlockEntityScreen<AnvilBlockEntity, AnvilContai
 
     public AnvilScreen(AnvilContainer container, Inventory playerInventory, Component name)
     {
-        super(container, playerInventory, name, BACKGROUND);
+        super(container, playerInventory, name, BACKGROUND, 207);
 
         inventoryLabelY += 41;
-        imageHeight += 41;
     }
 
     @Override
@@ -45,12 +44,12 @@ public class AnvilScreen extends BlockEntityScreen<AnvilBlockEntity, AnvilContai
     {
         super.init();
 
-        addRenderableWidget(new AnvilPlanButton(blockEntity, getGuiLeft(), getGuiTop()));
-        addRenderableWidget(new AnvilWeldButton(blockEntity, getGuiLeft(), getGuiTop()));
+        addRenderableWidget(new AnvilPlanButton(blockEntity, leftPos, topPos));
+        addRenderableWidget(new AnvilWeldButton(blockEntity, leftPos, topPos));
 
         for (ForgeStep step : ForgeStep.VALUES)
         {
-            addRenderableWidget(new AnvilStepButton(step, getGuiLeft(), getGuiTop()));
+            addRenderableWidget(new AnvilStepButton(step, leftPos, topPos));
         }
     }
 
@@ -60,7 +59,7 @@ public class AnvilScreen extends BlockEntityScreen<AnvilBlockEntity, AnvilContai
         super.extractBackground(graphics);
 
         final Level level = blockEntity.getLevel();
-        final int guiLeft = getGuiLeft(), guiTop = getGuiTop();
+        final int guiLeft = leftPos, guiTop = topPos;
 
         if (TerraFirmaCraft.JEI)
         {
@@ -173,8 +172,8 @@ public class AnvilScreen extends BlockEntityScreen<AnvilBlockEntity, AnvilContai
                     if (rule != null)
                     {
                         final int xOffset = i * 19;
-                        final int x = getGuiLeft() + 64 + xOffset;
-                        final int y = getGuiTop() + 16;
+                        final int x = leftPos + 64 + xOffset;
+                        final int y = topPos + 16;
                         if (mouseX > x && mouseX < x + 10 && mouseY > y && mouseY < y + 10)
                         {
                             graphics.setTooltipForNextFrame(font, Component.translatable(rule.getDescriptionId()), mouseX, mouseY);

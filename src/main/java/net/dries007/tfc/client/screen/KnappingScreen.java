@@ -57,8 +57,7 @@ public class KnappingScreen extends TFCContainerScreen<KnappingContainer>
 
     public KnappingScreen(KnappingContainer container, Inventory inv, Component name)
     {
-        super(container, inv, name, BACKGROUND);
-        imageHeight = 186;
+        super(container, inv, name, BACKGROUND, 186);
         inventoryLabelY += 22;
         titleLabelY -= 2;
 

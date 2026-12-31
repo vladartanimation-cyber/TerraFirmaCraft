@@ -36,9 +36,8 @@ public class PotScreen extends BlockEntityScreen<PotBlockEntity, PotContainer>
 
     public PotScreen(PotContainer container, Inventory playerInventory, Component name)
     {
-        super(container, playerInventory, name, BACKGROUND);
+        super(container, playerInventory, name, BACKGROUND, 186);
         inventoryLabelY += 20;
-        imageHeight += 20;
     }
 
     @Override
@@ -84,7 +83,7 @@ public class PotScreen extends BlockEntityScreen<PotBlockEntity, PotContainer>
         final int mouseX = graphics.mouseX();
         final int mouseY = graphics.mouseY();
 
-        if (RenderHelpers.isInside(mouseX, mouseY, getGuiLeft() + 121, getGuiTop() + 30, 162 - 121, 58 - 30))
+        if (RenderHelpers.isInside(mouseX, mouseY, leftPos + 121, topPos + 30, 162 - 121, 58 - 30))
         {
             final FluidStack fluid = blockEntity.getInventory().getFluidInTank(0);
             if (!fluid.isEmpty())
@@ -110,7 +109,7 @@ public class PotScreen extends BlockEntityScreen<PotBlockEntity, PotContainer>
 
         if (TerraFirmaCraft.JEI)
         {
-            graphics.blit(GuiPipeline.TEXTURED, texture, getGuiLeft() + 77, getGuiTop() + 6, 247, 0, 9, 14, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, texture, leftPos + 77, topPos + 6, 247, 0, 9, 14, 256, 256);
         }
 
         int temp = Heat.scaleTemperatureForGui(blockEntity.getTemperature());

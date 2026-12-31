@@ -37,16 +37,15 @@ public class BarrelScreen extends BlockEntityScreen<BarrelBlockEntity, BarrelCon
 
     public BarrelScreen(BarrelContainer container, Inventory playerInventory, Component name)
     {
-        super(container, playerInventory, name, BACKGROUND);
+        super(container, playerInventory, name, BACKGROUND, 178);
         inventoryLabelY += 12;
-        imageHeight += 12;
     }
 
     @Override
     public void init()
     {
         super.init();
-        addRenderableWidget(new BarrelSealButton(blockEntity, getGuiLeft(), getGuiTop(), isSealed() ? UNSEAL : SEAL));
+        addRenderableWidget(new BarrelSealButton(blockEntity, leftPos, topPos, isSealed() ? UNSEAL : SEAL));
     }
 
     @Override
@@ -88,7 +87,7 @@ public class BarrelScreen extends BlockEntityScreen<BarrelBlockEntity, BarrelCon
 
         if (TerraFirmaCraft.JEI)
         {
-            graphics.blit(GuiPipeline.TEXTURED, texture, getGuiLeft() + 92, getGuiTop() + 21, 227, 0, 9, 14, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, texture, leftPos + 92, topPos + 21, 227, 0, 9, 14, 256, 256);
         }
 
         final FluidStack fluidStack = blockEntity.getInventory().getFluidInTank(0);
@@ -101,7 +100,7 @@ public class BarrelScreen extends BlockEntityScreen<BarrelBlockEntity, BarrelCon
 
         }
 
-        graphics.blit(GuiPipeline.TEXTURED, texture, getGuiLeft() + 7, getGuiTop() + 19, 176, 0, 18, 52, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, texture, leftPos + 7, topPos + 19, 176, 0, 18, 52, 256, 256);
     }
 
     @Override
@@ -110,8 +109,8 @@ public class BarrelScreen extends BlockEntityScreen<BarrelBlockEntity, BarrelCon
         super.extractRenderState(graphics);
         final int mouseX = graphics.mouseX();
         final int mouseY = graphics.mouseY();
-        final int relX = mouseX - getGuiLeft();
-        final int relY = mouseY - getGuiTop();
+        final int relX = mouseX - leftPos;
+        final int relY = mouseY - topPos;
 
         if (relX >= 7 && relY >= 19 && relX < 25 && relY < 71)
         {

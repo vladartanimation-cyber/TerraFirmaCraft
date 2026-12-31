@@ -34,7 +34,7 @@ public class PowderkegScreen extends BlockEntityScreen<PowderkegBlockEntity, Pow
     public void init()
     {
         super.init();
-        addRenderableWidget(new PowderkegSealButton(blockEntity, getGuiLeft(), getGuiTop(), isSealed() ? UNSEAL : SEAL));
+        addRenderableWidget(new PowderkegSealButton(blockEntity, leftPos, topPos, isSealed() ? UNSEAL : SEAL));
     }
 
     private boolean isSealed()

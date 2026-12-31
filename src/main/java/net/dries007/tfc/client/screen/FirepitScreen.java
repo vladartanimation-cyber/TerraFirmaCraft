@@ -25,9 +25,8 @@ public class FirepitScreen extends BlockEntityScreen<FirepitBlockEntity, Firepit
 
     public FirepitScreen(FirepitContainer container, Inventory playerInventory, Component name)
     {
-        super(container, playerInventory, name, FIREPIT);
+        super(container, playerInventory, name, FIREPIT, 186);
         inventoryLabelY += 20;
-        imageHeight += 20;
     }
 
     @Override

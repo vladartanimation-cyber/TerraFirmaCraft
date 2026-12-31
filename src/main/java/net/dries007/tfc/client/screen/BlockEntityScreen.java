@@ -20,7 +20,12 @@ public class BlockEntityScreen<T extends InventoryBlockEntity<?>, C extends Bloc
 
     public BlockEntityScreen(C container, Inventory playerInventory, Component name, Identifier texture)
     {
-        super(container, playerInventory, name, texture);
+        this(container, playerInventory, name, texture, 166);
+    }
+
+    public BlockEntityScreen(C container, Inventory playerInventory, Component name, Identifier texture, int imageHeight)
+    {
+        super(container, playerInventory, name, texture, imageHeight);
         this.blockEntity = container.getBlockEntity();
     }
 

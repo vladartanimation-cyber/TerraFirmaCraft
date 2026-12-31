@@ -28,10 +28,9 @@ public class FireboxScreen extends BlockEntityScreen<FireboxBlockEntity, Firebox
 
     public FireboxScreen(FireboxContainer container, Inventory playerInventory, Component name)
     {
-        super(container, playerInventory, name, TEXTURE);
+        super(container, playerInventory, name, TEXTURE, 202);
 
         inventoryLabelY += 36;
-        imageHeight += 36;
     }
 
     @Override

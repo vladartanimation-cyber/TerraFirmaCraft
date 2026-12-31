@@ -83,8 +83,7 @@ public class SewingTableScreen extends TFCContainerScreen<SewingTableContainer>
 
     public SewingTableScreen(SewingTableContainer menu, Inventory playerInventory, Component title)
     {
-        super(menu, playerInventory, title, TEXTURE);
-        imageHeight += 30;
+        super(menu, playerInventory, title, TEXTURE, 196);
         inventoryLabelY += 30;
         titleLabelY -= 1;
     }
