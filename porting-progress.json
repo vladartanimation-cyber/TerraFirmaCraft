@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-31T17:30:00.000Z",
-  "lastReviewedCommit": "19d4a662cf9e6838680499984945eaaf38512a25",
+  "updatedAt": "2026-12-31T17:32:00.000Z",
+  "lastReviewedCommit": "dcf3c22bdbb4598789fe1351570e3890ef2a1be2",
   "method": {
     "title": "Процент по реестру миграции и проверяемых задач",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи соответствующего направления. Знаменатель расширяется, когда аудит выявляет новые задачи. Незакрытые компиляционные, GameTest- и внутриигровые задачи остаются в реестре и удерживают раздел ниже 100%; они выполняются на общем финальном этапе после того, как все разделы по очереди доведены до максимально возможного уровня портирования.",
@@ -1872,5 +1872,5 @@
       "note": "Общий финальный этап после миграции всех разделов и устранения оставшихся межраздельных ошибок. Включает блоки/блок-сущности, сущности/транспорт, AI, предметы, рецепты и сохранение; не запускать преждевременно во время текущего раздела."
     }
   ],
-  "registryReviewNote": "Панель актуализирована на проверенный исходный HEAD d735f0c32e8627ade2e276347158e7f6e926e80f; единственный последующий коммит 5e62d655 меняет только JSON-реестр. Раздел «Рецепты и EMI»: статически сверены 20 recipe types, 26 serializers, codec/stream-codec пары, NeoForge registrations, EMI categories и recipe mappings. Workstation mappings дополнены в d735f0c3. Проверены transfer handlers: anvil/welding, firepit, grill, forge и sewing зарегистрированы; barrel transfer отключён до fluid packet, sewing handler требует поддержки необязательных входных слотов. Дополнительно найдены нерешённые EMI preview-вопросы для input-dependent advanced crafting и динамических custom crafting recipes (FoodCombining/Casting). Внутриигровая проверка не выполнялась и остаётся на финальном этапе."
+  "registryReviewNote": "Панель актуализирована на проверенный исходный HEAD d735f0c32e8627ade2e276347158e7f6e926e80f. Все последующие коммиты до текущего состояния меняли только porting-progress.json; код после d735f0c3 не менялся. Раздел «Рецепты и EMI»: статически сверены 20 recipe types, 26 serializers, codec/stream-codec пары, NeoForge registrations, EMI categories и recipe mappings. Workstation mappings дополнены в d735f0c3. Проверены transfer handlers: anvil/welding, firepit, grill, forge и sewing зарегистрированы; barrel transfer отключён до fluid packet, sewing handler требует поддержки необязательных входных слотов. Дополнительно найдены нерешённые EMI preview-вопросы для input-dependent advanced crafting и динамических custom crafting recipes (FoodCombining/Casting). Внутриигровая проверка не выполнялась и остаётся на финальном этапе."
 }
