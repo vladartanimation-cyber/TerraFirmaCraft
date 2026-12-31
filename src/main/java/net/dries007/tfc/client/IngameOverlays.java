@@ -499,7 +499,7 @@ public enum IngameOverlays
 
     public static boolean setup(GuiGraphicsExtractor gui, Minecraft minecraft)
     {
-        if (minecraft.getCameraEntity() instanceof Player)
+        if (!minecraft.gui.hud.isHidden() && minecraft.getCameraEntity() instanceof Player)
         {
 //            gui.setupOverlayRenderState(true, false);
             return true;
