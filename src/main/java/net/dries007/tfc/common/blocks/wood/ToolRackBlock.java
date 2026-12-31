@@ -6,6 +6,8 @@
 
 package net.dries007.tfc.common.blocks.wood;
 
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.dries007.tfc.common.capabilities.TFCItemHandler;
 
 import net.minecraft.core.BlockPos;
@@ -67,14 +69,14 @@ public class ToolRackBlock extends DeviceBlock implements IFluidLoggable
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos)
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random)
     {
         if (facing.getOpposite() == state.getValue(FACING) && !state.canSurvive(level, currentPos))
         {
             return Blocks.AIR.defaultBlockState();
         }
-        FluidHelpers.tickFluid(level, currentPos, state);
-        return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+        FluidHelpers.tickFluid(ticks, level, currentPos, state);
+        return super.updateShape(state, level, ticks, currentPos, facing, facingPos, facingState, random);
     }
 
     @Override
