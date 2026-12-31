@@ -162,7 +162,7 @@ public record EmiBarrelTransferPacket(Identifier recipeId) implements CustomPack
                 {
                     continue;
                 }
-                final FluidStack contained = FluidHelpers.getContainedFluid(stack);
+                final FluidStack contained = FluidHelpers.getContainedFluid(stack.copyWithCount(1));
                 if (!contained.isEmpty() && contained.getAmount() >= missingFluid && fluidIngredient.ingredient().test(contained))
                 {
                     final @Nullable TFCFluidHandlerItem handler = FluidHelpers.getItemFluidHandler(stack.copyWithCount(1));
@@ -207,7 +207,7 @@ public record EmiBarrelTransferPacket(Identifier recipeId) implements CustomPack
             {
                 return;
             }
-            final FluidStack contained = FluidHelpers.getContainedFluid(source);
+            final FluidStack contained = FluidHelpers.getContainedFluid(source.copyWithCount(1));
             final FluidStack requested = contained.copy();
             requested.setAmount(missingFluid);
             final FluidStack drained = handler.drain(requested, FluidAction.EXECUTE);
@@ -251,7 +251,7 @@ public record EmiBarrelTransferPacket(Identifier recipeId) implements CustomPack
             {
                 continue;
             }
-            final FluidStack contained = FluidHelpers.getContainedFluid(source);
+            final FluidStack contained = FluidHelpers.getContainedFluid(source.copyWithCount(1));
             if (!recipe.getAddedFluid().test(contained))
             {
                 continue;
