@@ -7,6 +7,7 @@
 package net.dries007.tfc.common.blocks.rotation;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -54,14 +55,13 @@ public class FluidPumpBlock extends ExtendedBlock implements EntityBlockExtensio
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving)
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston)
     {
         final BlockEntity entity = level.getBlockEntity(pos);
         if (entity instanceof PumpBlockEntity pump && !(Helpers.isBlock(state, newState.getBlock())))
         {
             pump.onRemoved();
         }
-        super.onRemove(state, level, pos, newState, isMoving);
     }
 
     @Override

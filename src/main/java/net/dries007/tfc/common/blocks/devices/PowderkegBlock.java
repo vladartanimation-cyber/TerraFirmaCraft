@@ -10,6 +10,9 @@ package net.dries007.tfc.common.blocks.devices;
 import java.util.Optional;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.redstone.Orientation;
+import java.util.function.BiConsumer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -67,7 +70,7 @@ public class PowderkegBlock extends SealableDeviceBlock
             }
             else
             {
-                level.neighborChanged(pos, TFCBlocks.POWDERKEG.get(), pos); // Update the powderkeg so it checks if it should light
+                level.neighborChanged(pos, TFCBlocks.POWDERKEG.get(), null); // Update the powderkeg so it checks if it should light
                 powderkeg.onSeal();
             }
         });
@@ -97,11 +100,11 @@ public class PowderkegBlock extends SealableDeviceBlock
                     toggleSeal(level, pos, state);
                     Helpers.playPlaceSound(player, level, pos, state);
                 }
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
             else if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer)
             {
-                serverPlayer.openMenu(powderkeg, powderkeg.getBlockPos());
+                serverPlayer.openMenu(powderkeg);
             }
             return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
@@ -117,7 +120,7 @@ public class PowderkegBlock extends SealableDeviceBlock
     }
 
     @Override
-    public void onBlockExploded(BlockState state, Level level, BlockPos pos, Explosion explosion)
+    protected void onExplosionHit(BlockState state, ServerLevel level, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> onHit)
     {
         if (!state.getValue(LIT))
         {
@@ -147,11 +150,6 @@ public class PowderkegBlock extends SealableDeviceBlock
         super.createBlockStateDefinition(builder.add(LIT));
     }
 
-    @Override
-    public boolean canDropFromExplosion(BlockState state, BlockGetter level, BlockPos pos, Explosion explosion)
-    {
-        return false;
-    }
 
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving)
@@ -163,7 +161,7 @@ public class PowderkegBlock extends SealableDeviceBlock
     }
 
     @Override
-    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block blockIn, BlockPos fromPos, boolean isMoving)
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block blockIn, Orientation orientation, boolean movedByPiston)
     {
         if (level.hasNeighborSignal(pos) && !state.getValue(LIT) && state.getValue(SEALED))
         {
