@@ -223,7 +223,7 @@ public class FirepitBlock extends BottomSupportedDeviceBlock implements IGhostBl
             {
                 Helpers.giveItemToPlayer(player, new ItemStack(TFCItems.POWDERS.get(Powder.WOOD_ASH).get(), firepit.getAsh()));
                 firepit.setAsh(0);
-                Helpers.playSound(level, pos, Blocks.SAND.defaultBlockState().getSoundType().getBreakSound());
+                Helpers.playSound(level, pos, SoundEvents.SAND.breakSound().orElseThrow().value());
                 return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
             else
