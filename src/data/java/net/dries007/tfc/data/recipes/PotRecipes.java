@@ -117,7 +117,7 @@ public interface PotRecipes extends Recipes
             ), new ItemStack(TFCItems.UNSEALED_FRUIT_PRESERVES.get(fruit), n), new ItemStack(TFCItems.FRUIT_PRESERVES.get(fruit), n), Helpers.identifier("block/jar/" + name)));
         for (int n = 1; n <= 5; n++)
         {
-            final Ingredient ingredient = AndIngredient.of(Ingredient.of(new ItemStack(TFCItems.FRUIT_PRESERVES.get(fruit))), LacksTraitIngredient.of(FoodTraits.CANNED), NotRottenIngredient.INSTANCE);
+            final Ingredient ingredient = AndIngredient.of(Ingredient.of(TFCItems.FRUIT_PRESERVES.get(fruit)), LacksTraitIngredient.of(FoodTraits.CANNED), NotRottenIngredient.INSTANCE);
             add("jam_" + name + "_canning_" + n, new SimplePotRecipe(new PotRecipe(
                 Collections.nCopies(n, ingredient),
                 SizedFluidIngredient.of(Fluids.WATER, 100 * n),
