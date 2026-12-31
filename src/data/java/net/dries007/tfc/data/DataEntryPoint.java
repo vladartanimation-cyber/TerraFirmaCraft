@@ -72,6 +72,7 @@ public final class DataEntryPoint
     @SubscribeEvent
     public static void gatherRegistries(GatherDataRegistryEntriesEvent event)
     {
+        event.recipe(BuiltinRecipes::new);
         event.add(Registries.DENSITY_FUNCTION, BuiltinDensityFunctions::load)
             .add(net.dries007.tfc.world.settings.RockSettings.KEY, BuiltinRockSettings::new)
             .add(Registries.WORLD_PRESET, BuiltinWorldPreset::load)
@@ -86,13 +87,11 @@ public final class DataEntryPoint
         final PackOutput output = event.getGenerator().getPackOutput();
 
         final var fluidHeat = event.addProvider((packOutput, registries) -> new BuiltinFluidHeat(packOutput, registries)).output();
-        final var itemHeat = event.addProvider((packOutput, registries) -> new BuiltinItemHeat(packOutput, registries, fluidHeat));
+        event.addProvider((packOutput, registries) -> new BuiltinItemHeat(packOutput, registries, fluidHeat));
 
         final var drinkables = event.addProvider((packOutput, registries) -> new BuiltinDrinkables(packOutput, registries)).output();
         final var knappingTypes = event.addProvider((packOutput, registries) -> new BuiltinKnappingTypes(packOutput, registries)).output();
 
-        event.addProvider((packOutput, registries) ->
-            new BuiltinRecipes(packOutput, registries, CompletableFuture.allOf(fluidHeat, knappingTypes), itemHeat));
 
         final var blockTags = event.addProvider((packOutput, registries) -> new BuiltinBlockTags(packOutput, registries)).contentsGetter();
 
