@@ -364,6 +364,13 @@ public class BuiltinEntityTags extends EntityTypeTagsProvider
     {
         EntityTagAppender(TagBuilder builder) { super(builder); }
 
+        @Override
+        public EntityTagAppender add(ResourceKey<EntityType<?>> element)
+        {
+            super.add(element);
+            return this;
+        }
+
         EntityTagAppender add(EntityType<?>... types)
         {
             for (EntityType<?> type : types) add(BuiltInRegistries.ENTITY_TYPE.getResourceKey(type).orElseThrow());
