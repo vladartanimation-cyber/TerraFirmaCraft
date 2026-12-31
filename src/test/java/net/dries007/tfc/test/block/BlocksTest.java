@@ -18,6 +18,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
@@ -61,6 +62,13 @@ public class BlocksTest implements TestSetup
                 assertInstanceOf(EntityBlockExtension.class, block);
                 assertNotNull(method);
                 assertFalse(method.getDeclaringClass().getSimpleName().startsWith("net.minecraft"), "Block " + holder.getId() + " declared newBlockEntity() in " + method.getDeclaringClass());
+                final BlockEntity blockEntity = ((EntityBlock) block).newBlockEntity(BlockPos.ZERO, block.defaultBlockState());
+                assertNotNull(blockEntity, "Block " + holder.getId() + " failed to create its registered block entity");
+                assertSame(
+                    ((EntityBlockExtension) block).getExtendedProperties().<BlockEntity>blockEntity(),
+                    blockEntity.getType(),
+                    "Block " + holder.getId() + " created the wrong block entity type"
+                );
             }
             if (block instanceof IFluidLoggable fluidBlock)
             {
