@@ -96,6 +96,18 @@ neoForge {
     addModdingDependenciesTo(sourceSets["gameTest"])
     validateAccessTransformers = true
 
+    // Declare mods before runs so individual runs can choose their exact mod set.
+    mods {
+        create(modId) {
+            sourceSet(sourceSets.main.get())
+            sourceSet(sourceSets["data"])
+        }
+
+        create("tfc_gametests") {
+            sourceSet(sourceSets["gameTest"])
+        }
+    }
+
     runs {
         configureEach {
             // Only JBR allows enhanced class redefinition, so ignore the option for any other JDKs
@@ -114,24 +126,14 @@ neoForge {
         register("data") {
             clientData()
             sourceSet = sourceSets["data"]
-            programArguments.addAll("--all", "--mod", modId, "--output", file(modDataOutput).absolutePath, "--existing",  file("src/main/resources").absolutePath)
+            loadedMods = listOf(mods[modId])
+            programArguments.addAll("--all", "--mod", modId, "--output", file(modDataOutput).absolutePath, "--existing", file("src/main/resources").absolutePath)
         }
 
         register("gameTestServer") {
             type = "gameTestServer"
             gameDirectory = file("run/gameTestServer")
             systemProperty("neoforge.enabledGameTestNamespaces", "tfc_gametests")
-        }
-    }
-
-    mods {
-        create(modId) {
-            sourceSet(sourceSets.main.get())
-            sourceSet(sourceSets["data"])
-        }
-
-        create("tfc_gametests") {
-            sourceSet(sourceSets["gameTest"])
         }
     }
 
@@ -160,6 +162,8 @@ dependencies {
     // We need to compile against the full JAR, not just the API, because we do some egregious hacks.
     implementation("vazkii.patchouli:patchouli-neoforge:$patchouliVersion")
     "dataImplementation"("vazkii.patchouli:patchouli-xplat:$patchouliVersion")
+    // The isolated data run loads TFC as a mod and must therefore see its required Patchouli mod at runtime.
+    "dataRuntimeOnly"("vazkii.patchouli:patchouli-neoforge:$patchouliVersion")
 
     // Jade / The One Probe
     implementation(group = "curse.maven", name = "jade-324717", version = "10398159")
