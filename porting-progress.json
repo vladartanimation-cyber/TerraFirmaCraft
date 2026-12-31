@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-31T17:51:41.937Z",
-  "lastReviewedCommit": "1377f91884c101bfad503d83c10042f26d71d606",
+  "updatedAt": "2026-12-31T19:23:11.403Z",
+  "lastReviewedCommit": "14d036f879f76e616e9176f86a881aa3daa7fe97",
   "method": {
     "title": "Процент по реестру миграции и проверяемых задач",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи соответствующего направления. Знаменатель расширяется, когда аудит выявляет новые задачи. Незакрытые компиляционные, GameTest- и внутриигровые задачи остаются в реестре и удерживают раздел ниже 100%; они выполняются на общем финальном этапе после того, как все разделы по очереди доведены до максимально возможного уровня портирования.",
@@ -1615,7 +1615,7 @@
       "id": "recipes-emi",
       "name": "Рецепты и EMI",
       "coverage": "partial",
-      "scopeNote": "Статический аудит основной системы рецептов и EMI охватывает 20 recipe types, 26 serializers, codec/stream-codec регистрации и все поддерживаемые processing-recipe mappings. Реализованы input-dependent previews для Advanced Shaped и Shapeless, а также recipe-aware sewing transfer: в crafting slots передаются только действительно используемые категории ткани и нить в том же порядке, что и EMI inputs. Открыты barrel fluid transfer, динамическое отображение FoodCombining/Casting и финальная проверка в игре; компиляция этого раздела пока не подтверждена.",
+      "scopeNote": "Статический проход по рецептам и EMI завершён до максимального уровня без запуска Minecraft. Сверены 20 recipe types, 26 serializers, codec/stream-codec регистрации, NeoForge hookup, EMI categories/mappings/workstations. Реализованы input-dependent previews для Advanced Shaped и Shapeless, optional-input transfer для Sewing и server-validated item/fluid transfer для sealed/instant barrel families. Добавлена отдельная EMI category с репрезентативным отображением FoodCombining для каждого зарегистрированного food item; CastingCraftingRecipe использует тот же CastingRecipe, уже полностью отображаемый в Casting category. Остаётся только проверка открытия категорий, отображения и transfer внутри Minecraft.",
       "tasks": [
         {
           "id": "glassworking-widget-render-state",
@@ -1770,13 +1770,63 @@
         },
         {
           "id": "emi-barrel-fluid-transfer",
-          "title": "Реализовать безопасный EMI transfer для barrel recipes с жидкостями через отдельный packet",
-          "status": "todo",
+          "title": "Реализован серверно-проверяемый EMI transfer для sealed и instant barrel recipes, включая перенос жидкостей",
+          "status": "done",
           "evidence": [
+            {
+              "type": "commit",
+              "sha": "ae5c5da3b66ed9e7d0d5ceeb591d98c2beea81b3",
+              "label": "ae5c5da3"
+            },
+            {
+              "type": "commit",
+              "sha": "e5371eae2b218999c11034cfecb283707d035adf",
+              "label": "e5371eae"
+            },
+            {
+              "type": "commit",
+              "sha": "89c31b27b689e7ff60073449d0f0d20d80300eaf",
+              "label": "89c31b27"
+            },
+            {
+              "type": "commit",
+              "sha": "2d7d0bce9fb1ec69876c9bb32c33f6d9c3440d8d",
+              "label": "2d7d0bce"
+            },
+            {
+              "type": "commit",
+              "sha": "2394eef0f170b641e9c49025b9462cec94149ff5",
+              "label": "2394eef0"
+            },
+            {
+              "type": "commit",
+              "sha": "0a5d6da58714699a82f03ea8ba886211503405d8",
+              "label": "0a5d6da5"
+            },
+            {
+              "type": "commit",
+              "sha": "1be020105040b715f8a088f951819f8de9264798",
+              "label": "1be02010"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/network/EmiBarrelTransferPacket.java",
+              "label": "Server-side recipe validation and fluid/item transfer"
+            },
             {
               "type": "file",
               "path": "src/main/java/net/dries007/tfc/compat/emi/handlers/EmiBarrelHandler.java",
-              "label": "TODO: custom fluid handler transfer packet"
+              "label": "EMI handler for all three barrel recipe families"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/network/PacketHandler.java",
+              "label": "Client-to-server payload registration"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/compat/emi/EmiIntegration.java",
+              "label": "Barrel handler registration"
             }
           ]
         },
@@ -1831,23 +1881,53 @@
         },
         {
           "id": "emi-dynamic-custom-crafting-display",
-          "title": "Оценить и при необходимости добавить понятное EMI-представление динамических FoodCombining и Casting custom crafting recipes",
-          "status": "todo",
+          "title": "Добавлено EMI-представление FoodCombining; Casting custom crafting покрыт существующим отображением CastingRecipe",
+          "status": "done",
           "evidence": [
             {
-              "type": "file",
-              "path": "src/main/java/net/dries007/tfc/common/recipes/FoodCombiningCraftingRecipe.java",
-              "label": "Dynamic custom food-combining recipe"
+              "type": "commit",
+              "sha": "623db04fd2d17050944df92c6574b5cee1350c64",
+              "label": "623db04f"
+            },
+            {
+              "type": "commit",
+              "sha": "cccd25f026c046d2d6a20552ae40c8f45dda2cf5",
+              "label": "cccd25f0"
+            },
+            {
+              "type": "commit",
+              "sha": "1830cd4e7b21b9b9ae10a954b753dc230e668287",
+              "label": "1830cd4e"
+            },
+            {
+              "type": "commit",
+              "sha": "e8fe78e5f553670383c3180bae234b74bec0bb31",
+              "label": "e8fe78e5"
             },
             {
               "type": "file",
-              "path": "src/main/java/net/dries007/tfc/common/recipes/CastingCraftingRecipe.java",
-              "label": "Dynamic custom mold-casting recipe"
+              "path": "src/main/java/net/dries007/tfc/compat/emi/recipe/EmiFoodCombiningRecipe.java",
+              "label": "Representative same-food merge display for registered food items"
             },
             {
               "type": "file",
               "path": "src/main/java/net/dries007/tfc/compat/emi/EmiIntegration.java",
-              "label": "CustomRecipe exclusion behavior and EMI overrides"
+              "label": "Food combining category, workstation and recipe registration; existing Casting mapping"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/recipes/FoodCombiningCraftingRecipe.java",
+              "label": "Food merge semantics"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/recipes/CastingCraftingRecipe.java",
+              "label": "Casting custom crafting semantics"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/compat/emi/recipe/EmiCastingRecipe.java",
+              "label": "Casting ingredient and output display"
             }
           ]
         },
@@ -1872,7 +1952,7 @@
       "id": "compile-head",
       "name": "Полная сборка текущего HEAD",
       "source": "github-actions",
-      "note": "Полную компиляцию намеренно не запускать во время текущего последовательного прохода по разделам. CI #1269 (HEAD f5d2d225) остановился до компиляции на единственном license-header нарушении RestrictedChestScreen; исправлено в 50a42ddf. Автоматический workflow #1270 для HEAD 78865729 был запущен новым push и диагностически отслеживается, но не являлся ручным запуском полной финальной проверки. Финальная сборка будет отдельным quality gate после миграции всех разделов и межраздельных исправлений. Автоматический CI #1274 для HEAD 27ab77dc завершился ошибкой на этапе компиляции TerraFirmaCraft: журнал содержит 200 Java diagnostics в основном в client/mixin и FoodCapability участках; сообщений об ошибках из common/recipes и compat/emi в этом запуске нет. Это диагностический запуск, а не финальный контрольный gate; полная сборка и игровые проверки остаются отложены до завершения всех разделов."
+      "note": "Полную компиляцию намеренно не запускать во время текущего последовательного прохода по разделам. CI #1269 (HEAD f5d2d225) остановился до компиляции на единственном license-header нарушении RestrictedChestScreen; исправлено в 50a42ddf. Автоматический workflow #1270 для HEAD 78865729 был запущен новым push и диагностически отслеживается, но не являлся ручным запуском полной финальной проверки. Финальная сборка будет отдельным quality gate после миграции всех разделов и межраздельных исправлений. Автоматический CI #1274 для HEAD 27ab77dc завершился ошибкой на этапе компиляции TerraFirmaCraft: журнал содержит 200 Java diagnostics в основном в client/mixin и FoodCapability участках; сообщений об ошибках из common/recipes и compat/emi в этом запуске нет. Это диагностический запуск, а не финальный контрольный gate; полная сборка и игровые проверки остаются отложены до завершения всех разделов. CI #1274 для старого HEAD 27ab77dc завершился ошибкой компиляции (200 Java diagnostics в основном в client/mixin и FoodCapability; ошибок recipes/EMI в журнале нет). Новые изменения раздела вносятся с [skip ci] согласно порядку проекта; компиляция новых изменений не заявляется и остаётся финальным quality gate после миграции всех разделов."
     },
     {
       "id": "launch-game",
@@ -1887,5 +1967,5 @@
       "note": "Общий финальный этап после миграции всех разделов и устранения оставшихся межраздельных ошибок. Включает блоки/блок-сущности, сущности/транспорт, AI, предметы, рецепты и сохранение; не запускать преждевременно во время текущего раздела."
     }
   ],
-  "registryReviewNote": "Панель актуализирована на кодовый HEAD 1377f91884c101bfad503d83c10042f26d71d606 (31 декабря 2026). В «Рецептах и EMI» статически сверены 20 recipe types, 26 serializers, codec/stream-codec пары, NeoForge registrations, EMI categories и recipe mappings. Реализованы input-dependent previews для Advanced Shaped и Shapeless. Sewing transfer теперь использует recipe-specific getCraftingSlots overload: сопоставляет только необходимые cloth/yarn slots с inputs рецепта и сохраняет порядок wool, burlap, string; обычный overload оставлен как fallback. Компиляция и runtime для новых изменений ещё не подтверждены. Предыдущий автоматический CI #1274 на HEAD 27ab77dc упал во время компиляции: 200 Java errors в client/mixin/FoodCapability областях, без диагностик в recipes или EMI. Открыты barrel fluid transfer, dynamic FoodCombining/Casting display и EMI in-game verification."
+  "registryReviewNote": "Панель актуализирована на кодовый HEAD 14d036f879f76e616e9176f86a881aa3daa7fe97 (31 декабря 2026). В «Рецептах и EMI» статически сверены 20 recipe types, 26 serializers, codec/stream-codec пары, NeoForge registrations, EMI recipe/category/workstation mappings. Реализованы dynamic Advanced Shaped и Shapeless previews; recipe-aware sewing optional input transfer; custom server-validated EMI barrel transfer для sealed, instant item+fluid и instant fluid-container recipes (packet берёт recipe ID, проверяет открытое меню, незапечатанную бочку, recipe inputs, inventory/tank capacity и симулирует вставку до мутации); добавлено FoodCombining EMI отображение для registered food items. CastingCraftingRecipe использует тот же CastingRecipe, для которого уже существует EMI mapping с mold/fluid/result. Осталась одна задача — runtime/in-game EMI verification. Никакая новая сборка или runtime-проверка не была заявлена. Старый CI #1274 на HEAD 27ab77dc завершился 200 Java diagnostics в client/mixin/FoodCapability участках, без ошибок recipes/EMI в том журнале."
 }
