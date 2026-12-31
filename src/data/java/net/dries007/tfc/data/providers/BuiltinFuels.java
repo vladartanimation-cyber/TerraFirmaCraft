@@ -65,8 +65,8 @@ public class BuiltinFuels extends DataManagerProvider<Fuel> implements Accessors
         add(TFCItems.STICK_BUNDLE, 600, 900, 0.8f);
         add(TFCBlocks.GROUNDCOVER.get(GroundcoverBlockType.DRIFTWOOD), 400, 650, 0.4f);
         add(TFCBlocks.GROUNDCOVER.get(GroundcoverBlockType.PINECONE), 220, 150, 0.15f);
-        add("paper", Ingredient.of(TFCTags.Items.BOOKS), 150, 199, 0.7f);
-        add("leaves", Ingredient.of(ItemTags.LEAVES), 600, 100, 0.25f);
+        add("paper", ingredientOf(TFCTags.Items.BOOKS), 150, 199, 0.7f);
+        add("leaves", ingredientOf(ItemTags.LEAVES), 600, 100, 0.25f);
     }
 
     private void add(Wood wood, float temperature, int duration, float purity)
