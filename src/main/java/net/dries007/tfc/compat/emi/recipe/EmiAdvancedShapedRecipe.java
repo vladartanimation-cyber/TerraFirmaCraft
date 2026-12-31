@@ -43,24 +43,42 @@ public class EmiAdvancedShapedRecipe extends EmiCraftingRecipe
         // Match EMI's shaped-crafting layout, but use the provider widget for input-dependent outputs.
         widgets.addTexture(EmiTexture.EMPTY_ARROW, 60, 18);
 
+        int sOff = 0;
+        if (canFit(1, 3))
+        {
+            sOff -= 1;
+        }
+        if (canFit(3, 1))
+        {
+            sOff -= 3;
+        }
+
         SlotWidget primary = null;
         for (int i = 0; i < 9; i++)
         {
-            EmiIngredient ingredient = input.get(i);
+            int s = i + sOff;
             int x = i % 3 * 18;
             int y = i / 3 * 18;
 
-            if (ingredient.getEmiStacks().isEmpty())
+            if (s >= 0 && s < input.size())
             {
-                widgets.addSlot(EmiStack.of(ItemStack.EMPTY), x, y);
+                EmiIngredient ingredient = input.get(s);
+                if (ingredient.isEmpty())
+                {
+                    widgets.addSlot(EmiStack.of(ItemStack.EMPTY), x, y);
+                }
+                else
+                {
+                    SlotWidget slot = widgets.add(new CyclingSlotWidget(ingredient, s, x, y));
+                    if (s == inputSlot)
+                    {
+                        primary = slot;
+                    }
+                }
             }
             else
             {
-                SlotWidget slot = widgets.add(new CyclingSlotWidget(ingredient, i, x, y));
-                if (i == inputSlot)
-                {
-                    primary = slot;
-                }
+                widgets.addSlot(EmiStack.of(ItemStack.EMPTY), x, y);
             }
         }
 
