@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-31T16:51:36.046Z",
-  "lastReviewedCommit": "f5d2d2255aac2c8c6b66e512feff01b2fb17ea6d",
+  "updatedAt": "2026-12-31T16:58:22.417Z",
+  "lastReviewedCommit": "35ca1d22c9f60e37926a6c90c54f47225a3ef002",
   "method": {
     "title": "Процент по реестру миграции и проверяемых задач",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи соответствующего направления. Знаменатель расширяется, когда аудит выявляет новые задачи. Незакрытые компиляционные, GameTest- и внутриигровые задачи остаются в реестре и удерживают раздел ниже 100%; они выполняются на общем финальном этапе после того, как все разделы по очереди доведены до максимально возможного уровня портирования.",
@@ -118,7 +118,7 @@
       "id": "blocks-block-entities",
       "name": "Блоки и блок-сущности",
       "coverage": "partial",
-      "scopeNote": "ТЕКУЩИЙ АКТИВНЫЙ РАЗДЕЛ. Закрыто 11 из 13 зарегистрированных задач (85%). Статический проход охватил 274 класса блоков, 82 block entities и 38 block-entity renderer. Финальный аудит жидкостных block capabilities подтвердил шесть зарегистрированных устройств: barrel, blast furnace, crucible, lamp, pot и mold table. Для barrel/pot/crucible/blast furnace проверены sided-доступ, automation locks и условия вставки/извлечения; у lamp восстановлены all-side capability и запуск после транзакционного заполнения; у mold table транзакционный insert сохранён совместимым с instant barrel recipes, откатом двух слотов и root-commit уведомлениями. Устранён конфликт generic ResourceHandler в IVessel через отдельные item/fluid интерфейсы. Sluice использует актуальные world-fluid helpers; Firepit и GlassBasin не выставляют отдельный fluid block capability. Кодовые исправления зафиксированы в 8890c2df; экранные миграции block entities — в 6193a968 и f5d2d225 (включая Restricted Chest screens). Две оставшиеся задачи — unit-проверка фабрик block entities и внутриигровые сценарии — остаются TODO до общего финального этапа после максимального прохода по всем разделам. CI #1269 для актуального HEAD f5d2d225 ещё выполняется; предыдущий #1268 завершился ошибкой, поэтому успешная общая сборка пока не подтверждена.",
+      "scopeNote": "СТАТИЧЕСКАЯ МИГРАЦИЯ ЗАВЕРШЕНА ДО МАКСИМАЛЬНО ВОЗМОЖНОГО УРОВНЯ: закрыто 11 из 13 зарегистрированных задач (85%). Охват — 274 класса блоков, 82 block entities и 38 block-entity renderer. Проверены callbacks, устройства, культуры, fluid/plant/rotation блоки, renderer/models, контейнерные экраны и capability регистрации. По жидкостям проверены шесть зарегистрированных устройств; исправлены транзакционные пути лампы и mold table, конфликт IVessel. Для GUI проверено соответствие 25 меню и 25 регистраций экранов без пропусков и дублей; RestrictedChestScreen приведён к стандартному EUPL заголовку. Существующая BlocksTest содержит проверку фабрик для каждого TFC block entity block, но выполнять unit-тесты и внутриигровые сценарии в этом проходе не будем. Единственные TODO: unit-проверка фабрик всех зарегистрированных block entities и внутриигровая проверка взаимодействий. Они остаются на общем финальном этапе после прохода по всем разделам.",
       "tasks": [
         {
           "id": "calendar-tick-plant-entities",
@@ -354,6 +354,51 @@
               "type": "file",
               "path": "src/main/java/net/dries007/tfc/common/component/mold/Vessel.java",
               "label": "Vessel implements combined internal capability interface"
+            },
+            {
+              "type": "commit",
+              "sha": "50a42ddf9dfa0bc32b942471444fe5ccd889295c",
+              "label": "50a42ddf"
+            },
+            {
+              "type": "commit",
+              "sha": "78865729f81e72e952c4c938dc414975377c405b",
+              "label": "78865729"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/client/screen/RestrictedChestScreen.java",
+              "label": "Restricted chest screen: standard license header and subtype-specific UI"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/container/RestrictedChestContainer.java",
+              "label": "Restricted chest container: preserves TFC slot filter while extending 26.4 ChestMenu"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/container/TFCContainerTypes.java",
+              "label": "25 container types inspected against screen registry"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/client/ClientEventHandler.java",
+              "label": "Static parity check: all 25 menu types have exactly one screen registration"
+            },
+            {
+              "type": "file",
+              "path": "src/test/java/net/dries007/tfc/test/block/BlocksTest.java",
+              "label": "Existing unit test statically covers BE factory creation/type for every TFC block; execution remains deferred"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/blockentities/TFCBlockEntities.java",
+              "label": "All registered block entity types and block supplier lists reviewed"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/util/registry/RegistrationHelpers.java",
+              "label": "BlockEntityType registrations checked against NeoForge 26.4 constructor API"
             }
           ]
         },
@@ -521,6 +566,11 @@
               "type": "commit",
               "sha": "f5d2d2255aac2c8c6b66e512feff01b2fb17ea6d",
               "label": "f5d2d225"
+            },
+            {
+              "type": "commit",
+              "sha": "78865729f81e72e952c4c938dc414975377c405b",
+              "label": "78865729"
             }
           ]
         },
@@ -1642,7 +1692,7 @@
       "id": "compile-head",
       "name": "Полная сборка текущего HEAD",
       "source": "github-actions",
-      "note": "Не запускать отдельную финальную компиляцию до завершения последовательного прохода по всем разделам и оставшихся межраздельных задач. Последние автоматические workflow #1266 и #1268 запускались push-событиями; #1266 завершился failure (сводка Gradle: 100 errors, включая IVessel и FoodCapability, остальное преимущественно client GUI/rendering), #1267 был отменён более новым push, #1268 на HEAD 6193a968 — текущий диагностический запуск. Исправление IVessel внесено в 8890c2df; FoodCapability относится к рецептам/еде и не затрагивалось в текущем разделе. Автоматические push-workflow не считаются запланированной финальной компиляцией."
+      "note": "Полную компиляцию намеренно не запускать во время текущего последовательного прохода по разделам. CI #1269 (HEAD f5d2d225) остановился до компиляции на единственном license-header нарушении RestrictedChestScreen; исправлено в 50a42ddf. Автоматический workflow #1270 для HEAD 78865729 был запущен новым push и диагностически отслеживается, но не являлся ручным запуском полной финальной проверки. Финальная сборка будет отдельным quality gate после миграции всех разделов и межраздельных исправлений."
     },
     {
       "id": "launch-game",
@@ -1657,5 +1707,5 @@
       "note": "Общий финальный этап после миграции всех разделов и устранения оставшихся межраздельных ошибок. Включает блоки/блок-сущности, сущности/транспорт, AI, предметы, рецепты и сохранение; не запускать преждевременно во время текущего раздела."
     }
   ],
-  "registryReviewNote": "Панель актуализирована на HEAD f5d2d2255aac2c8c6b66e512feff01b2fb17ea6d (31 декабря 2026). Текущий рабочий приоритет — блоки и блок-сущности: 11/13 задач закрыты (85%). Основная статическая миграция и аудит жидкостных устройств завершены; последний коммит добавил регистрацию TFC Restricted Chest экранов на обновлённом screen API. В разделе остаются две проверки, отложенные на общий финальный этап: фабрики всех block entities и внутриигровые взаимодействия. Глобальный CI #1269 для HEAD f5d2d225 выполняется; #1268 для предыдущего HEAD 6193a968 завершился failure, поэтому успешная общая компиляция пока не подтверждена. Согласованный порядок сохранён: один раздел за раз до максимального процента; затем оставшиеся межраздельные пробелы; затем полная компиляция, GameTests и внутриигровая проверка."
+  "registryReviewNote": "Панель актуализирована на HEAD 35ca1d22c9f60e37926a6c90c54f47225a3ef002 (31 декабря 2026). Текущий активный раздел «Блоки и блок-сущности» доведён до максимально возможного статического состояния: 11/13 задач (85%); единственные оставшиеся задачи — unit-проверка фабрик всех block entities и внутриигровые сценарии. Дополнительно устранён лицензионный блокер RestrictedChestScreen (50a42ddf), проверены 25/25 регистраций экранов для 25 типов меню, просмотрены TFCBlockEntities/RegistrationHelpers и существующая unit-проверка BlocksTest. Последние screen/fluid UI API уточнения находятся в 78865729. Полную сборку и GameTests в этом проходе вручную не запускали; автоматический CI #1270 был запущен внешним push и на момент обновления ещё выполнялся. После этого раздел закрывается на максимально возможном переносимом уровне; две проверки сохраняются для общего финального этапа. Следующий раздел по согласованному порядку — рецепты и EMI, затем сериализация и оставшиеся направления."
 }
