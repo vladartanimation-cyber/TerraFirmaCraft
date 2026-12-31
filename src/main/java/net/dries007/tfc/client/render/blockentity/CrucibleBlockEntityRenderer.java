@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -32,7 +32,7 @@ public class CrucibleBlockEntityRenderer implements BlockEntityRenderer<Crucible
     @Override
     public void extractRenderState(CrucibleBlockEntity crucible, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        super.extractRenderState(crucible, state, partialTick, cameraPosition, breakProgress);
+        BlockEntityRenderState.extractBase(crucible, state, breakProgress);
 
         final var fluidStack = crucible.getAlloyResult();
         state.visible = !fluidStack.isEmpty();
@@ -52,7 +52,7 @@ public class CrucibleBlockEntityRenderer implements BlockEntityRenderer<Crucible
             return;
         }
 
-        collector.submitCustomGeometry(poseStack, RenderType.entityTranslucentCull(RenderHelpers.BLOCKS_ATLAS), (pose, buffer) ->
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(RenderHelpers.BLOCKS_ATLAS), (pose, buffer) ->
             RenderHelpers.renderTexturedFace(pose, buffer, state.color, 3f / 16, 3f / 16, 13f / 16, 13f / 16, state.height, 0, state.lightCoords, state.texture)
         );
     }

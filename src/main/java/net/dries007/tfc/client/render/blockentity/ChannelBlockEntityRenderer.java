@@ -18,7 +18,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.Direction;
@@ -44,7 +44,7 @@ public class ChannelBlockEntityRenderer implements BlockEntityRenderer<ChannelBl
     @Override
     public void extractRenderState(ChannelBlockEntity channel, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        super.extractRenderState(channel, state, partialTick, cameraPosition, breakProgress);
+        BlockEntityRenderState.extractBase(channel, state, breakProgress);
         state.flowTexture = null;
         state.flowColor = 0xFFFFFFFF;
         state.flowing = channel.hasFlow();
@@ -70,8 +70,8 @@ public class ChannelBlockEntityRenderer implements BlockEntityRenderer<ChannelBl
             return;
         }
 
-        final TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS).apply(state.flowTexture);
-        collector.submitCustomGeometry(poseStack, RenderType.cutout(), (pose, buffer) -> {
+        final TextureAtlasSprite sprite = RenderHelpers.blockTexture(state.flowTexture);
+        collector.submitCustomGeometry(poseStack, RenderTypes.cutoutMovingBlock(), (pose, buffer) -> {
             drawCuboid(pose, buffer, sprite, state.flowColor, state.lightCoords, ChannelBlock.CHANNEL_FLOW_CENTER_SHAPE.bounds(), new Matrix4f());
 
             final Direction direction = state.sourceDirection;

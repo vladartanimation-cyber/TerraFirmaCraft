@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -48,7 +48,7 @@ public class BarrelBlockEntityRenderer implements BlockEntityRenderer<BarrelBloc
     @Override
     public void extractRenderState(BarrelBlockEntity barrel, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        super.extractRenderState(barrel, state, partialTick, cameraPosition, breakProgress);
+        BlockEntityRenderState.extractBase(barrel, state, breakProgress);
 
         final var blockState = barrel.getBlockState();
         state.visible = !blockState.getValue(BarrelBlock.SEALED) && blockState.getValue(BarrelBlock.FACING) == Direction.UP;
@@ -88,7 +88,7 @@ public class BarrelBlockEntityRenderer implements BlockEntityRenderer<BarrelBloc
         {
             collector.submitCustomGeometry(
                 poseStack,
-                RenderType.entityTranslucentCull(RenderHelpers.BLOCKS_ATLAS),
+                RenderTypes.entityTranslucentCull(RenderHelpers.BLOCKS_ATLAS),
                 (pose, buffer) -> RenderHelpers.renderTexturedFace(
                     pose, buffer, state.fluidColor,
                     state.fluidMin, state.fluidMin, state.fluidMax, state.fluidMax,
@@ -102,7 +102,7 @@ public class BarrelBlockEntityRenderer implements BlockEntityRenderer<BarrelBloc
             poseStack.pushPose();
             poseStack.translate(0.5F, 0.15625F, 0.5F);
             poseStack.scale(0.5F, 0.5F, 0.5F);
-            poseStack.mulPose(Axis.XP.rotationDegrees(90F));
+            poseStack.rotate(Axis.XP.rotationDegrees(90F));
             state.item.submit(poseStack, collector, state.lightCoords, 0, 0);
             poseStack.popPose();
         }

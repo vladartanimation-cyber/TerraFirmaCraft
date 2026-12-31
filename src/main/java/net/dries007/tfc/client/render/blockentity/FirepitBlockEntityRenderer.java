@@ -86,7 +86,7 @@ public class FirepitBlockEntityRenderer<T extends AbstractFirepitBlockEntity<?>>
     @Override
     public void extractRenderState(T firepit, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        super.extractRenderState(firepit, state, partialTick, cameraPosition, breakProgress);
+        BlockEntityRenderState.extractBase(firepit, state, breakProgress);
 
         state.rotateAxisZ = firepit.getBlockState().getValue(FirepitBlock.AXIS) == Direction.Axis.Z;
         state.stoveOffset = firepit.getBlockState().is(TFCBlocks.STOVE.get()) || firepit.getBlockState().is(TFCBlocks.STOVE_POT.get());
@@ -135,7 +135,7 @@ public class FirepitBlockEntityRenderer<T extends AbstractFirepitBlockEntity<?>>
                 if (state.rotateAxisZ)
                 {
                     poseStack.translate(0.5f, 0.5f, 0.5f);
-                    poseStack.mulPose(Axis.YP.rotationDegrees(90f));
+                    poseStack.rotate(Axis.YP.rotationDegrees(90f));
                     poseStack.translate(-0.5f, -0.5f, -0.5f);
                 }
                 if (state.stoveOffset)

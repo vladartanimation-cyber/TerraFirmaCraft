@@ -44,7 +44,7 @@ public class AnvilBlockEntityRenderer implements BlockEntityRenderer<AnvilBlockE
     @Override
     public void extractRenderState(AnvilBlockEntity anvil, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        super.extractRenderState(anvil, state, partialTick, cameraPosition, breakProgress);
+        BlockEntityRenderState.extractBase(anvil, state, breakProgress);
 
         final var blockState = anvil.getBlockState();
         state.rotation = blockState.hasProperty(BlockStateProperties.HORIZONTAL_FACING)
@@ -82,8 +82,8 @@ public class AnvilBlockEntityRenderer implements BlockEntityRenderer<AnvilBlockE
         poseStack.pushPose();
         poseStack.translate(0.5, 0.003125D + state.yOffset, 0.5);
         poseStack.scale(0.3f, 0.3f, 0.3f);
-        poseStack.mulPose(Axis.XP.rotationDegrees(90f));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(90f * state.rotation + 270f));
+        poseStack.rotate(Axis.XP.rotationDegrees(90f));
+        poseStack.rotate(Axis.ZP.rotationDegrees(90f * state.rotation + 270f));
         poseStack.translate(-0.4f, 0, 0);
 
         submitItem(state.hammer, poseStack, collector, state.lightCoords);

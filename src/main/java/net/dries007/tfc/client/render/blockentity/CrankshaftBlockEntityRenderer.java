@@ -19,7 +19,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -63,7 +63,7 @@ public class CrankshaftBlockEntityRenderer implements BlockEntityRenderer<Cranks
     @Override
     public void extractRenderState(CrankshaftBlockEntity crankshaft, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        super.extractRenderState(crankshaft, state, partialTick, cameraPosition, breakProgress);
+        BlockEntityRenderState.extractBase(crankshaft, state, breakProgress);
 
         state.part = crankshaft.getBlockState().getValue(CrankshaftBlock.PART);
         state.face = crankshaft.getBlockState().getValue(CrankshaftBlock.FACING);
@@ -132,11 +132,11 @@ public class CrankshaftBlockEntityRenderer implements BlockEntityRenderer<Cranks
 
         stack.pushPose();
         stack.translate(0.5f, 0.5f, 0.5f);
-        stack.mulPose(Axis.YP.rotationDegrees(180f - 90f * state.face.get2DDataValue()));
+        stack.rotate(Axis.YP.rotationDegrees(180f - 90f * state.face.get2DDataValue()));
 
         if (state.part == CrankshaftBlock.Part.BASE)
         {
-            stack.mulPose(Axis.XP.rotation(state.rotationAngle + (float) Math.PI));
+            stack.rotate(Axis.XP.rotation(state.rotationAngle + (float) Math.PI));
             stack.translate(-0.5f, -0.5f, -0.5f);
 
             if (!state.wheelModel.isEmpty())
@@ -147,7 +147,7 @@ public class CrankshaftBlockEntityRenderer implements BlockEntityRenderer<Cranks
             if (state.connectedAxleTexture != null)
             {
                 final var axleSprite = RenderHelpers.blockTexture(state.connectedAxleTexture);
-                collector.submitCustomGeometry(stack, RenderType.cutout(), (pose, buffer) ->
+                collector.submitCustomGeometry(stack, RenderTypes.cutoutMovingBlock(), (pose, buffer) ->
                     RenderHelpers.renderTexturedCuboid(pose, buffer, axleSprite, state.lightCoords, 0,
                         0, 6f / 16f, 6f / 16f, 6f / 16f, 10f / 16f, 10f / 16f, false));
             }
@@ -162,7 +162,7 @@ public class CrankshaftBlockEntityRenderer implements BlockEntityRenderer<Cranks
             final float boxRadius = 2f / 16f;
             stack.translate(8f / 16f + armRadius, 8f / 16f, state.lengthEH);
 
-            collector.submitCustomGeometry(stack, RenderType.cutout(), (pose, buffer) -> {
+            collector.submitCustomGeometry(stack, RenderTypes.cutoutMovingBlock(), (pose, buffer) -> {
                 // Connecting box
                 RenderHelpers.renderTexturedCuboid(pose, buffer, rodSprite, state.lightCoords, 0,
                     -boxRadius, -boxRadius, -boxRadius, boxRadius, boxRadius, boxRadius);
@@ -180,8 +180,8 @@ public class CrankshaftBlockEntityRenderer implements BlockEntityRenderer<Cranks
                 }
             });
 
-            stack.mulPose(Axis.XP.rotation(state.raiseAngle));
-            collector.submitCustomGeometry(stack, RenderType.cutout(), (pose, buffer) ->
+            stack.rotate(Axis.XP.rotation(state.raiseAngle));
+            collector.submitCustomGeometry(stack, RenderTypes.cutoutMovingBlock(), (pose, buffer) ->
                 RenderHelpers.renderTexturedCuboid(pose, buffer, rodSprite, state.lightCoords, 0,
                     -armRadius, -armRadius, -armRadius, armRadius, armRadius, state.armLength + armRadius));
         }

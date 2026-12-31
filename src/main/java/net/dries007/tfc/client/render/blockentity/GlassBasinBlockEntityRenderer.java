@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
@@ -36,7 +36,7 @@ public class GlassBasinBlockEntityRenderer implements BlockEntityRenderer<GlassB
     @Override
     public void extractRenderState(GlassBasinBlockEntity glass, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        super.extractRenderState(glass, state, partialTick, cameraPosition, breakProgress);
+        BlockEntityRenderState.extractBase(glass, state, breakProgress);
         state.visible = glass.getAnimationTicks() > -1;
         if (state.visible)
         {
@@ -52,8 +52,8 @@ public class GlassBasinBlockEntityRenderer implements BlockEntityRenderer<GlassB
             return;
         }
 
-        final TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS).apply(TEXTURE);
-        collector.submitCustomGeometry(poseStack, RenderType.solid(), (pose, buffer) -> renderFace(pose, buffer, sprite, state.lightCoords, state.fillHeight));
+        final TextureAtlasSprite sprite = RenderHelpers.blockTexture(TEXTURE);
+        collector.submitCustomGeometry(poseStack, RenderTypes.solidMovingBlock(), (pose, buffer) -> renderFace(pose, buffer, sprite, state.lightCoords, state.fillHeight));
     }
 
     private static void renderFace(PoseStack.Pose pose, VertexConsumer buffer, TextureAtlasSprite sprite, int light, float height)

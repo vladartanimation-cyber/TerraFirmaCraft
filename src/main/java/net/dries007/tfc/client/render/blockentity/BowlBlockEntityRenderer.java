@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -59,7 +59,7 @@ public class BowlBlockEntityRenderer implements BlockEntityRenderer<BowlBlockEnt
     @Override
     public void extractRenderState(BowlBlockEntity bowl, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        super.extractRenderState(bowl, state, partialTick, cameraPosition, breakProgress);
+        BlockEntityRenderState.extractBase(bowl, state, breakProgress);
         final ItemStack item = bowl.getInventory().getStackInSlot(0);
         state.visible = !item.isEmpty();
         if (state.visible)
@@ -77,8 +77,8 @@ public class BowlBlockEntityRenderer implements BlockEntityRenderer<BowlBlockEnt
             return;
         }
 
-        final TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS).apply(state.texture);
-        collector.submitCustomGeometry(poseStack, RenderType.solid(), (pose, buffer) -> {
+        final TextureAtlasSprite sprite = RenderHelpers.blockTexture(state.texture);
+        collector.submitCustomGeometry(poseStack, RenderTypes.solidMovingBlock(), (pose, buffer) -> {
             buffer.addVertex(pose, 4f / 16, state.height, 4f / 16).setColor(0xFFFFFF).setUv(sprite.getU(4f / 16), sprite.getV(4f / 16)).setOverlay(0).setLight(state.lightCoords).setNormal(pose, 0, 1, 0);
             buffer.addVertex(pose, 4f / 16, state.height, 12f / 16).setColor(0xFFFFFF).setUv(sprite.getU(4f / 16), sprite.getV(12f / 16)).setOverlay(0).setLight(state.lightCoords).setNormal(pose, 0, 1, 0);
             buffer.addVertex(pose, 12f / 16, state.height, 12f / 16).setColor(0xFFFFFF).setUv(sprite.getU(12f / 16), sprite.getV(12f / 16)).setOverlay(0).setLight(state.lightCoords).setNormal(pose, 0, 1, 0);

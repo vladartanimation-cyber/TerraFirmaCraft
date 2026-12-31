@@ -18,7 +18,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
@@ -67,7 +67,7 @@ public class BuoyBlockEntityRenderer implements BlockEntityRenderer<BuoyBlockEnt
     @Override
     public void extractRenderState(BuoyBlockEntity buoy, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        super.extractRenderState(buoy, state, partialTick, cameraPosition, breakProgress);
+        BlockEntityRenderState.extractBase(buoy, state, breakProgress);
 
         final Level level = buoy.getLevel();
         if (level == null)
@@ -107,8 +107,8 @@ public class BuoyBlockEntityRenderer implements BlockEntityRenderer<BuoyBlockEnt
 
         if (state.ropeCount > 0)
         {
-            final TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS).apply(ROPE_TEXTURE);
-            collector.submitCustomGeometry(stack, RenderType.cutout(), (pose, buffer) -> renderRope(pose, buffer, sprite, state));
+            final TextureAtlasSprite sprite = RenderHelpers.blockTexture(ROPE_TEXTURE);
+            collector.submitCustomGeometry(stack, RenderTypes.cutoutMovingBlock(), (pose, buffer) -> renderRope(pose, buffer, sprite, state));
         }
 
         stack.pushPose();
@@ -120,12 +120,12 @@ public class BuoyBlockEntityRenderer implements BlockEntityRenderer<BuoyBlockEnt
         final float windLength = Mth.sqrt(state.windX * state.windX + state.windZ * state.windZ);
         if (windLength > 1e-4f)
         {
-            stack.mulPose(new Quaternionf().rotationAxis(state.windStrength * MAX_LEAN_DEGREES * Mth.DEG_TO_RAD, state.windZ / windLength, 0, -state.windX / windLength));
+            stack.rotate(new Quaternionf().rotationAxis(state.windStrength * MAX_LEAN_DEGREES * Mth.DEG_TO_RAD, state.windZ / windLength, 0, -state.windX / windLength));
         }
 
-        stack.mulPose(Axis.XP.rotationDegrees((float) Math.sin(state.time * ROCK_SPEED) * rockDegrees));
-        stack.mulPose(Axis.ZP.rotationDegrees((float) Math.cos(state.time * ROCK_SPEED * 0.7f) * rockDegrees));
-        stack.mulPose(Axis.YP.rotationDegrees((float) ((state.time * SPIN_DEGREES_PER_TICK) % 360)));
+        stack.rotate(Axis.XP.rotationDegrees((float) Math.sin(state.time * ROCK_SPEED) * rockDegrees));
+        stack.rotate(Axis.ZP.rotationDegrees((float) Math.cos(state.time * ROCK_SPEED * 0.7f) * rockDegrees));
+        stack.rotate(Axis.YP.rotationDegrees((float) ((state.time * SPIN_DEGREES_PER_TICK) % 360)));
 
         stack.translate(-0.5f, -PIVOT_Y, -0.5f);
         state.model.submit(stack, collector, state.lightCoords, 0, 0);

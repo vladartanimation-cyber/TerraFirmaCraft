@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
@@ -53,7 +53,7 @@ public class BellowsBlockEntityRenderer implements BlockEntityRenderer<BellowsBl
     @Override
     public void extractRenderState(BellowsBlockEntity bellows, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        super.extractRenderState(bellows, state, partialTick, cameraPosition, breakProgress);
+        BlockEntityRenderState.extractBase(bellows, state, breakProgress);
         state.facing = bellows.getBlockState().getValue(BellowsBlock.FACING);
         state.width = 1F - bellows.getExtensionLength(partialTick);
     }
@@ -61,17 +61,16 @@ public class BellowsBlockEntityRenderer implements BlockEntityRenderer<BellowsBl
     @Override
     public void submit(RenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera)
     {
-        final var atlas = Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS);
-        final TextureAtlasSprite endSprite = atlas.apply(BACK_TEXTURE);
-        final TextureAtlasSprite sideSprite = atlas.apply(SIDE_TEXTURE);
+        final TextureAtlasSprite endSprite = RenderHelpers.blockTexture(BACK_TEXTURE);
+        final TextureAtlasSprite sideSprite = RenderHelpers.blockTexture(SIDE_TEXTURE);
         final int meta = state.facing.get2DDataValue();
 
         poseStack.pushPose();
         poseStack.translate(0.5D, 0D, 0.5D);
-        poseStack.mulPose(Axis.YP.rotationDegrees(180F - 90F * meta));
+        poseStack.rotate(Axis.YP.rotationDegrees(180F - 90F * meta));
         poseStack.translate(-0.5D, 0D, -0.5D);
 
-        collector.submitCustomGeometry(poseStack, RenderType.cutout(), (pose, buffer) -> {
+        collector.submitCustomGeometry(poseStack, RenderTypes.cutoutMovingBlock(), (pose, buffer) -> {
             drawMiddle(buffer, pose, sideSprite, state.facing, state.width, state.lightCoords, 0);
             RenderHelpers.renderTexturedCuboid(
                 pose, buffer, endSprite, state.lightCoords, 0,
