@@ -3,7 +3,7 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-31T20:43:18.390Z",
+  "updatedAt": "2026-12-31T20:43:42.634Z",
   "lastReviewedCommit": "39fa55394e2c67b3c5f4885c9521a620dd63c5eb",
   "method": {
     "title": "Процент по реестру миграции и проверяемых задач",
@@ -2624,7 +2624,7 @@
       "id": "compile-head",
       "name": "Полная сборка текущего HEAD",
       "source": "github-actions",
-      "note": "Полный workflow #1292 на исходном кодовом snapshot a56b1b4f7b35be76a161a89e7f8f78954a0f07f7 завершился failure на компиляции: Gradle сообщил 51 error и 60 warning; после дедупликации обнаружено 47 уникальных диагностик в 26.4 API. Исправления внесены в 26 файлов коммитом 784f9efb74e0f6f1a8e4c91839687eb87c7ead9a; дополнительный follow-up 39fa55394e2c67b3c5f4885c9521a620dd63c5eb восстановил проверку скрытого HUD через minecraft.gui.hud.isHidden(), поскольку hideGui удалён в 26.4. Workflow #1301 тестирует code commit 784f9ef и пока in_progress; новый workflow #1302 для полного code head 39fa553 находится pending. Результат повторной компиляции, pack AI GameTests и публикации JAR ещё не получен; compile gate остаётся открытым. Runtime save/reload round-trip — отдельная ручная проверка."
+      "note": "Полный workflow #1292 на исходном кодовом snapshot a56b1b4f7b35be76a161a89e7f8f78954a0f07f7 завершился failure на компиляции: Gradle сообщил 51 error и 60 warning; после дедупликации обнаружено 47 уникальных диагностик в 26.4 API. Исправления внесены в 26 файлов коммитом 784f9efb74e0f6f1a8e4c91839687eb87c7ead9a; дополнительный follow-up 39fa55394e2c67b3c5f4885c9521a620dd63c5eb восстановил проверку скрытого HUD через minecraft.gui.hud.isHidden(), поскольку hideGui удалён в 26.4. Workflow #1301 на code commit 784f9ef был отменён после follow-up коммита; актуальный полный workflow #1302 на code head 39fa553 запущен 2026-12-31T20:42:58Z и находится in_progress. Результат повторной компиляции, pack AI GameTests и публикации JAR ещё не получен; compile gate остаётся открытым. Runtime save/reload round-trip — отдельная ручная проверка."
     },
     {
       "id": "launch-game",
