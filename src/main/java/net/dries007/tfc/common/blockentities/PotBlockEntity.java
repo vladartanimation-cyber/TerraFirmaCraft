@@ -9,8 +9,6 @@ package net.dries007.tfc.common.blockentities;
 import java.util.Comparator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import com.mojang.serialization.Codec;
@@ -96,7 +94,7 @@ public class PotBlockEntity extends AbstractFirepitBlockEntity<PotBlockEntity.Po
     @Override
     protected void loadAdditional(ValueInput input)
     {
-        input.read("output", CompoundTag.CODEC).ifPresent(tag -> output = PotOutput.read((HolderLookup.Provider) input.lookup(), tag));
+        input.child("output").ifPresent(child -> output = PotOutput.read(child));
         boilingTicks = input.read("boilingTicks", Codec.INT).orElse(0);
         preBoilingTicks = input.read("preBoilingTicks", Codec.INT).orElse(0);
         super.loadAdditional(input);
@@ -107,7 +105,7 @@ public class PotBlockEntity extends AbstractFirepitBlockEntity<PotBlockEntity.Po
     {
         if (output != null)
         {
-            valueOutput.store("output", CompoundTag.CODEC, PotOutput.write(level.registryAccess(), output));
+            PotOutput.save(valueOutput.child("output"), output);
         }
         valueOutput.store("boilingTicks", Codec.INT, boilingTicks);
         valueOutput.store("preBoilingTicks", Codec.INT, preBoilingTicks);
