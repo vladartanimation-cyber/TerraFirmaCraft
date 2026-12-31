@@ -67,7 +67,7 @@ public class CreateTFCWorldScreen extends Screen
     public void onClose()
     {
         assert minecraft != null;
-        minecraft.setScreen(parent);
+        minecraft.setScreenAndShow(parent);
     }
 
     @Override
@@ -114,10 +114,10 @@ public class CreateTFCWorldScreen extends Screen
 
         builder.addChild(Button.builder(CommonComponents.GUI_DONE, button -> {
             applySettings();
-            minecraft.setScreen(parent);
+            minecraft.setScreenAndShow(parent);
         }).width(400).build(), 2);
         builder.addChild(Button.builder(CommonComponents.GUI_CANCEL, button -> {
-            minecraft.setScreen(parent);
+            minecraft.setScreenAndShow(parent);
         }).width(400).build(), 2);
 
         grid.arrangeElements();
