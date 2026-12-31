@@ -117,7 +117,7 @@ public class DeerModel extends HierarchicalAnimatedModel<Prey>
     public void setupAnim(TFCAnimalRenderState state)
     {
         super.setupAnim(state);
-        Stream.concat(antler1.getAllParts(), antler2.getAllParts()).forEach(p -> p.visible = state.displayMaleCharacteristics);
+        Stream.concat(antler1.getAllParts().stream(), antler2.getAllParts().stream()).forEach(p -> p.visible = state.displayMaleCharacteristics);
         final float speed = Math.min(state.landSpeed, 8f);
         if (speed > 1.1f)
         {
