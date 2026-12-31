@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-31T20:31:18.255Z",
-  "lastReviewedCommit": "db3f08888a9639b42c8f3f0979ee77aee535ff64",
+  "updatedAt": "2026-12-31T20:41:50.412Z",
+  "lastReviewedCommit": "784f9efb74e0f6f1a8e4c91839687eb87c7ead9a",
   "method": {
     "title": "Процент по реестру миграции и проверяемых задач",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи соответствующего направления. Знаменатель расширяется, когда аудит выявляет новые задачи. Незакрытые компиляционные, GameTest- и внутриигровые задачи остаются в реестре и удерживают раздел ниже 100%; они выполняются на общем финальном этапе после того, как все разделы по очереди доведены до максимально возможного уровня портирования.",
@@ -2624,7 +2624,7 @@
       "id": "compile-head",
       "name": "Полная сборка текущего HEAD",
       "source": "github-actions",
-      "note": "Статическая миграция сериализации завершена на проверенном кодовом HEAD db3f08888a9639b42c8f3f0979ee77aee535ff64. Полный workflow #1292 запущен push-коммитом a56b1b4f7b35be76a161a89e7f8f78954a0f07f7 (2026-12-31T20:27:49Z); на последней проверке run находится в pending, jobs ещё не опубликованы, результат gradle build / pack AI GameTests пока отсутствует. После появления результата нужно разобрать compile diagnostics и при необходимости исправить межраздельные ошибки. Runtime save/reload round-trip остаётся отдельной незакрытой ручной проверкой. Предыдущий CI #1274 относится к старому HEAD 27ab77dc и не подтверждает состояние текущей ветки."
+      "note": "Полный workflow #1292 на исходном кодовом snapshot a56b1b4f7b35be76a161a89e7f8f78954a0f07f7 завершился failure на компиляции: Gradle сообщил 51 error и 60 warning; после дедупликации обнаружено 47 уникальных диагностик в 26.4 API. Исправления внесены в 26 файлов коммитом 784f9efb74e0f6f1a8e4c91839687eb87c7ead9a (включая WorldPresets/Tadpole, NutritionData, renderer state/PoseStack, fluid и block-entity renderers). Полный workflow #1301 запущен на этом коммите 2026-12-31T20:41:30Z и пока in_progress; результат повторной компиляции, pack AI GameTests и публикации JAR ещё не получен. Не отмечать compile gate успешным до завершения CI и анализа логов. Runtime save/reload round-trip остаётся отдельной ручной проверкой."
     },
     {
       "id": "launch-game",
@@ -2639,5 +2639,5 @@
       "note": "Общий финальный этап после миграции всех разделов и устранения оставшихся межраздельных ошибок. Включает блоки/блок-сущности, сущности/транспорт, AI, предметы, рецепты и сохранение; не запускать преждевременно во время текущего раздела."
     }
   ],
-  "registryReviewNote": "The serialization section's remaining static NBT / Optional audit is complete on reviewed HEAD db3f08888a9639b42c8f3f0979ee77aee535ff64 (5/6 tasks, 83%). Save/reload round-trip remains deferred to final validation. All remaining CompoundTag uses in the reviewed persistence paths were classified as structured payloads, codec representations, or compatibility helpers rather than obsolete save/load hooks."
+  "registryReviewNote": "Статический аудит сериализации завершён на reviewed code commit db3f08888a9639b42c8f3f0979ee77aee535ff64 (5/6, 83%); сохранение/загрузка round-trip остаётся ручной проверкой. Межраздельная компиляционная стабилизация продолжена на 784f9efb74e0f6f1a8e4c91839687eb87c7ead9a: устранены compiler diagnostics в value-input nutrition persistence и runtime rendering bridge. Остальные CompoundTag в проверенных persistence paths классифицированы как структурированные payloads, codec representations или compatibility helpers, а не устаревшие save/load hooks."
 }
