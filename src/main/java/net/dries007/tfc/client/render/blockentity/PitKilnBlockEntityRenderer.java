@@ -6,6 +6,7 @@
 
 package net.dries007.tfc.client.render.blockentity;
 
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
@@ -26,7 +27,7 @@ public class PitKilnBlockEntityRenderer extends PlacedItemBlockEntityRenderer<Pi
         net.minecraft.world.phys.Vec3 cameraPosition,
         @org.jetbrains.annotations.Nullable net.minecraft.client.renderer.feature.ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        super.extractRenderState(pitKiln, state, partialTick, cameraPosition, breakProgress);
+        BlockEntityRenderState.extractBase(pitKiln, state, breakProgress);
         state.shouldRender = pitKiln.getBlockState().getValue(PitKilnBlock.STAGE) <= 9;
     }
 

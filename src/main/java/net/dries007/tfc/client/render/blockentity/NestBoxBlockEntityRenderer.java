@@ -42,7 +42,7 @@ public class NestBoxBlockEntityRenderer implements BlockEntityRenderer<NestBoxBl
     @Override
     public void extractRenderState(NestBoxBlockEntity nestBox, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        super.extractRenderState(nestBox, state, partialTick, cameraPosition, breakProgress);
+        BlockEntityRenderState.extractBase(nestBox, state, breakProgress);
         final int slots = nestBox.getInventory().getSlots();
         if (state.items.length != slots)
         {
@@ -78,7 +78,7 @@ public class NestBoxBlockEntityRenderer implements BlockEntityRenderer<NestBoxBl
 
             poseStack.pushPose();
             poseStack.translate((i % 2 == 0 ? -1 : 1) * 0.33F, 0, (i < 2 ? -1 : 1) * 0.33F);
-            poseStack.mulPose(Axis.YP.rotationDegrees(state.rotation));
+            poseStack.rotate(Axis.YP.rotationDegrees(state.rotation));
             item.submit(poseStack, collector, state.lightCoords, 0, 0);
             poseStack.popPose();
         }

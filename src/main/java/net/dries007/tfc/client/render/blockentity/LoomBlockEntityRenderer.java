@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
@@ -36,7 +36,7 @@ public class LoomBlockEntityRenderer implements BlockEntityRenderer<LoomBlockEnt
     @Override
     public void extractRenderState(LoomBlockEntity loom, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        super.extractRenderState(loom, state, partialTick, cameraPosition, breakProgress);
+        BlockEntityRenderState.extractBase(loom, state, breakProgress);
 
         state.planksTexture = loom.getBlockState().getBlock() instanceof TFCLoomBlock block ? block.getTextureLocation() : null;
         state.facing = loom.getBlockState().getValue(TFCLoomBlock.FACING).get2DDataValue();
@@ -62,13 +62,13 @@ public class LoomBlockEntityRenderer implements BlockEntityRenderer<LoomBlockEnt
 
         poseStack.pushPose();
         poseStack.translate(0.5D, 0.0D, 0.5D);
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - 90.0F * state.facing));
+        poseStack.rotate(Axis.YP.rotationDegrees(180.0F - 90.0F * state.facing));
         poseStack.translate(-0.5D, 0.0D, -0.5D);
 
         if (state.planksTexture != null)
         {
-            final TextureAtlasSprite planks = Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS).apply(state.planksTexture);
-            collector.submitCustomGeometry(poseStack, RenderType.cutout(), (pose, buffer) -> {
+            final TextureAtlasSprite planks = RenderHelpers.blockTexture(state.planksTexture);
+            collector.submitCustomGeometry(poseStack, RenderTypes.cutoutMovingBlock(), (pose, buffer) -> {
                 final float upperOffset = state.currentBoolean ? state.tileZ : 0;
                 RenderHelpers.renderTexturedCuboid(pose, buffer, planks, state.lightCoords, 0,
                     0.0625F, 0.3125F, 0.5626F - upperOffset, 0.9375F, 0.375F, 0.625F - upperOffset);
@@ -80,8 +80,8 @@ public class LoomBlockEntityRenderer implements BlockEntityRenderer<LoomBlockEnt
 
         if (state.texture != null)
         {
-            final TextureAtlasSprite progressSprite = Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS).apply(state.texture);
-            collector.submitCustomGeometry(poseStack, RenderType.cutout(), (pose, buffer) -> {
+            final TextureAtlasSprite progressSprite = RenderHelpers.blockTexture(state.texture);
+            collector.submitCustomGeometry(poseStack, RenderTypes.cutoutMovingBlock(), (pose, buffer) -> {
                 if (state.hasRecipe)
                 {
                     drawMaterial(pose, buffer, progressSprite, state, state.tileZ * 2F / 3F);

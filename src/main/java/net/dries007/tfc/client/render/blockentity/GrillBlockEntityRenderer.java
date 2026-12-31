@@ -55,8 +55,8 @@ public class GrillBlockEntityRenderer extends FirepitBlockEntityRenderer<GrillBl
                 poseStack.pushPose();
                 poseStack.translate(pos.x, 0.003125D + pos.y, pos.z);
                 poseStack.scale(0.3f, 0.3f, 0.3f);
-                poseStack.mulPose(Axis.XP.rotationDegrees(90F));
-                poseStack.mulPose(Axis.ZP.rotationDegrees(180F));
+                poseStack.rotate(Axis.XP.rotationDegrees(90F));
+                poseStack.rotate(Axis.ZP.rotationDegrees(180F));
                 item.submit(poseStack, collector, state.lightCoords, 0, 0);
                 poseStack.popPose();
             }

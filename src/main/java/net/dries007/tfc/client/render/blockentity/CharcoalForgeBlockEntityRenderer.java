@@ -55,7 +55,7 @@ public class CharcoalForgeBlockEntityRenderer implements BlockEntityRenderer<Cha
     @Override
     public void extractRenderState(CharcoalForgeBlockEntity forge, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        super.extractRenderState(forge, state, partialTick, cameraPosition, breakProgress);
+        BlockEntityRenderState.extractBase(forge, state, breakProgress);
         state.rotation = RenderHelpers.itemTimeRotation();
 
         for (int slot = CharcoalForgeBlockEntity.SLOT_INPUT_MIN; slot <= CharcoalForgeBlockEntity.SLOT_EXTRA_MAX; slot++)
@@ -88,7 +88,7 @@ public class CharcoalForgeBlockEntityRenderer implements BlockEntityRenderer<Cha
             poseStack.pushPose();
             poseStack.translate(position.x, 15f / 16f, position.y);
             poseStack.scale(0.33f, 0.33f, 0.33f);
-            poseStack.mulPose(Axis.YP.rotationDegrees(state.rotation));
+            poseStack.rotate(Axis.YP.rotationDegrees(state.rotation));
             item.submit(poseStack, collector, state.itemLights[index], 0, 0);
             poseStack.popPose();
         }

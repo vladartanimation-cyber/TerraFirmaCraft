@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -113,10 +114,10 @@ public class PotBlockEntityRenderer extends FirepitBlockEntityRenderer<PotBlockE
 
         if (state.hasFill && state.fillTexture != null)
         {
-            final TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS).apply(state.fillTexture);
+            final TextureAtlasSprite sprite = RenderHelpers.blockTexture(state.fillTexture);
             final RenderType renderType = state.fillIsFluid
-                ? RenderType.entityTranslucentCull(RenderHelpers.BLOCKS_ATLAS)
-                : RenderType.solid();
+                ? RenderTypes.entityTranslucentCull(RenderHelpers.BLOCKS_ATLAS)
+                : RenderTypes.solidMovingBlock();
             collector.submitCustomGeometry(poseStack, renderType, (pose, buffer) ->
                 renderFillFace(pose, buffer, sprite, state.fillColor, state.lightCoords, state.fillHeight)
             );
@@ -131,8 +132,8 @@ public class PotBlockEntityRenderer extends FirepitBlockEntityRenderer<PotBlockE
                 poseStack.pushPose();
                 poseStack.translate(0.5, 0.003125D + 0.46f, 0.5);
                 poseStack.scale(0.3f, 0.3f, 0.3f);
-                poseStack.mulPose(Axis.XP.rotationDegrees(90F));
-                poseStack.mulPose(Axis.ZP.rotationDegrees(180F));
+                poseStack.rotate(Axis.XP.rotationDegrees(90F));
+                poseStack.rotate(Axis.ZP.rotationDegrees(180F));
                 poseStack.translate(0, 0, -0.12F * ordinal);
                 item.submit(poseStack, collector, state.lightCoords, 0, 0);
                 poseStack.popPose();

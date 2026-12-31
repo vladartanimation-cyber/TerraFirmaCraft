@@ -23,6 +23,7 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -74,12 +75,12 @@ public class PlacedItemBlockEntityRenderer<T extends PlacedItemBlockEntity> impl
 
     private static Provider translucent(String model)
     {
-        return provider(model, RenderType.translucent());
+        return provider(model, RenderTypes.translucentMovingBlock());
     }
 
     private static Provider cutout(String model)
     {
-        return provider(model, RenderType.cutout());
+        return provider(model, RenderTypes.cutoutMovingBlock());
     }
 
     private static Provider provider(String path, RenderType renderType)
@@ -104,7 +105,7 @@ public class PlacedItemBlockEntityRenderer<T extends PlacedItemBlockEntity> impl
     @Override
     public void extractRenderState(T placedItem, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        super.extractRenderState(placedItem, state, partialTick, cameraPosition, breakProgress);
+        BlockEntityRenderState.extractBase(placedItem, state, breakProgress);
 
         state.large = placedItem.holdingLargeItem();
         state.inventorySize = placedItem.getInventory().getSlots();
@@ -138,7 +139,7 @@ public class PlacedItemBlockEntityRenderer<T extends PlacedItemBlockEntity> impl
             if (custom != null)
             {
                 final BlockStateModelPart modelPart = modelManager.getStandaloneModel(custom.key());
-                blockModelState.setupModel(new Matrix4f(), custom.renderType() == RenderType.translucent()).add(modelPart);
+                blockModelState.setupModel(new Matrix4f(), custom.renderType() == RenderTypes.translucentMovingBlock()).add(modelPart);
                 state.customModel[slot] = true;
             }
             else
@@ -199,12 +200,12 @@ public class PlacedItemBlockEntityRenderer<T extends PlacedItemBlockEntity> impl
 
                 if (renderAsBlock)
                 {
-                    poseStack.mulPose(Axis.YP.rotationDegrees(state.rotations[slot]));
+                    poseStack.rotate(Axis.YP.rotationDegrees(state.rotations[slot]));
                 }
                 else
                 {
-                    poseStack.mulPose(Axis.XP.rotationDegrees(90f));
-                    poseStack.mulPose(Axis.ZP.rotationDegrees(state.rotations[slot]));
+                    poseStack.rotate(Axis.XP.rotationDegrees(90f));
+                    poseStack.rotate(Axis.ZP.rotationDegrees(state.rotations[slot]));
                 }
 
                 item.submit(poseStack, collector, state.lightCoords, 0, 0);

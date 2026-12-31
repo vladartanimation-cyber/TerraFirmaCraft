@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -39,7 +39,7 @@ public class HotPouredGlassBlockEntityRenderer implements BlockEntityRenderer<Ho
     @Override
     public void extractRenderState(HotPouredGlassBlockEntity glass, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        super.extractRenderState(glass, state, partialTick, cameraPosition, breakProgress);
+        BlockEntityRenderState.extractBase(glass, state, breakProgress);
 
         final float ticks = (40f - glass.getAnimationTicks()) / 40f;
         state.visible = false;
@@ -80,8 +80,8 @@ public class HotPouredGlassBlockEntityRenderer implements BlockEntityRenderer<Ho
             return;
         }
 
-        final TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS).apply(state.texture);
-        collector.submitCustomGeometry(poseStack, RenderType.cutout(), (pose, buffer) ->
+        final TextureAtlasSprite sprite = RenderHelpers.blockTexture(state.texture);
+        collector.submitCustomGeometry(poseStack, RenderTypes.cutoutMovingBlock(), (pose, buffer) ->
             renderCuboid(pose, buffer, sprite, state.lightCoords, 0,
                 state.minX, state.minY, state.minZ, state.maxX, state.maxY, state.maxZ)
         );

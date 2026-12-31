@@ -16,6 +16,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -54,7 +55,7 @@ public class MoldBlockEntityRenderer implements BlockEntityRenderer<MoldTableBlo
     @Override
     public void extractRenderState(MoldTableBlockEntity mold, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        super.extractRenderState(mold, state, partialTick, cameraPosition, breakProgress);
+        BlockEntityRenderState.extractBase(mold, state, breakProgress);
 
         state.hasFlow = mold.hasSource();
         state.flowTexture = null;
@@ -122,8 +123,8 @@ public class MoldBlockEntityRenderer implements BlockEntityRenderer<MoldTableBlo
     {
         if (state.hasFlow && state.flowTexture != null)
         {
-            final TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS).apply(state.flowTexture);
-            collector.submitCustomGeometry(poseStack, RenderType.cutout(), (pose, buffer) -> {
+            final TextureAtlasSprite sprite = RenderHelpers.blockTexture(state.flowTexture);
+            collector.submitCustomGeometry(poseStack, RenderTypes.cutoutMovingBlock(), (pose, buffer) -> {
                 if (state.flowDirection == Direction.UP)
                 {
                     renderShape(pose, buffer, sprite, state.flowColor, state.lightCoords, ChannelBlock.CHANNEL_FLOW_CENTER_SHAPE.bounds(), 0, 0);
@@ -151,8 +152,8 @@ public class MoldBlockEntityRenderer implements BlockEntityRenderer<MoldTableBlo
 
         if (state.hasContent && state.contentTexture != null)
         {
-            final TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS).apply(state.contentTexture);
-            final RenderType renderType = state.contentIsFluid ? RenderType.entityTranslucentCull(RenderHelpers.BLOCKS_ATLAS) : RenderType.cutout();
+            final TextureAtlasSprite sprite = RenderHelpers.blockTexture(state.contentTexture);
+            final RenderType renderType = state.contentIsFluid ? RenderTypes.entityTranslucentCull(RenderHelpers.BLOCKS_ATLAS) : RenderTypes.cutoutMovingBlock();
             final float y = (1f + state.fillPercent * 0.95f) / 16f;
             collector.submitCustomGeometry(poseStack, renderType, (pose, buffer) ->
                 renderMoldFill(pose, buffer, sprite, state.contentColor, state.lightCoords, y)

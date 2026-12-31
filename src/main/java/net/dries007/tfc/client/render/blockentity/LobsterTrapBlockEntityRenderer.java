@@ -49,7 +49,7 @@ public class LobsterTrapBlockEntityRenderer implements BlockEntityRenderer<Lobst
     @Override
     public void extractRenderState(LobsterTrapBlockEntity trap, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        super.extractRenderState(trap, state, partialTick, cameraPosition, breakProgress);
+        BlockEntityRenderState.extractBase(trap, state, breakProgress);
         state.facing = trap.getBlockState().getValue(LobsterTrapBlock.FACING);
 
         for (int slot = 0; slot < LobsterTrapBlockEntity.CATCH_SLOTS; slot++)
@@ -69,7 +69,7 @@ public class LobsterTrapBlockEntityRenderer implements BlockEntityRenderer<Lobst
     {
         stack.pushPose();
         stack.translate(0.5f, 0, 0.5f);
-        stack.mulPose(Axis.YP.rotationDegrees(180f - state.facing.toYRot()));
+        stack.rotate(Axis.YP.rotationDegrees(180f - state.facing.toYRot()));
         stack.translate(-0.5f, 0, -0.5f);
 
         for (int slot = 0; slot < state.items.length; slot++)
@@ -79,8 +79,8 @@ public class LobsterTrapBlockEntityRenderer implements BlockEntityRenderer<Lobst
             {
                 stack.pushPose();
                 stack.translate(SLOT_POSITIONS[slot][0] / 16f, 1.1f / 16f, SLOT_POSITIONS[slot][1] / 16f);
-                stack.mulPose(Axis.XP.rotationDegrees(90f));
-                stack.mulPose(Axis.ZP.rotationDegrees(slot * 47f));
+                stack.rotate(Axis.XP.rotationDegrees(90f));
+                stack.rotate(Axis.ZP.rotationDegrees(slot * 47f));
                 stack.scale(0.35f, 0.35f, 0.35f);
                 item.submit(stack, collector, state.lightCoords, 0, 0);
                 stack.popPose();
