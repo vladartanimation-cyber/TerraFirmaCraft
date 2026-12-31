@@ -177,14 +177,14 @@ public class CrucibleBlock extends DeviceBlock implements EntityBlockExtension, 
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos)
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction)
     {
         if (level.getBlockEntity(pos) instanceof CrucibleBlockEntity crucible)
         {
             final FluidStack fluid = crucible.getInventory().getFluidInTank(0);
             if (!fluid.isEmpty())
             {
-                return Mth.clamp(fluid.getAmount() * 15 / TFCConfig.SERVER.crucibleCapacity.get(), 1, 15);
+                return Math.clamp(fluid.getAmount() * 15 / TFCConfig.SERVER.crucibleCapacity.get(), 1, 15);
             }
         }
         return 0;
