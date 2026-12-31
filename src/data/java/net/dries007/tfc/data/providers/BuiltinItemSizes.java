@@ -10,6 +10,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
+import net.minecraft.tags.BlockItemTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -40,17 +41,17 @@ public class BuiltinItemSizes extends DataManagerProvider<ItemSizeDefinition> im
     {
         // Vanilla Tags
         add("logs", ItemTags.LOGS, Size.VERY_LARGE, Weight.MEDIUM);
-        add("slabs", ItemTags.SLABS, Size.SMALL, Weight.VERY_LIGHT);
-        add("stairs", ItemTags.STAIRS, Size.SMALL, Weight.LIGHT);
-        add("doors", ItemTags.DOORS, Size.VERY_LARGE, Weight.HEAVY);
-        add("trapdoors", ItemTags.TRAPDOORS, Size.LARGE, Weight.HEAVY);
+        add("slabs", BlockItemTags.SLABS.item(), Size.SMALL, Weight.VERY_LIGHT);
+        add("stairs", BlockItemTags.STAIRS.item(), Size.SMALL, Weight.LIGHT);
+        add("doors", BlockItemTags.DOORS.item(), Size.VERY_LARGE, Weight.HEAVY);
+        add("trapdoors", BlockItemTags.TRAPDOORS.item(), Size.LARGE, Weight.HEAVY);
         add("signs", ItemTags.SIGNS, Size.VERY_SMALL, Weight.MEDIUM);
         add("hanging_signs", ItemTags.HANGING_SIGNS, Size.VERY_SMALL, Weight.MEDIUM);
         add("boats", ItemTags.BOATS, Size.VERY_LARGE, Weight.HEAVY);
         add("rails", ItemTags.RAILS, Size.LARGE, Weight.VERY_LIGHT);
 
         // Common Tags
-        add("chests", Tags.Items.CHESTS, Size.LARGE, Weight.LIGHT);
+        add("chests", Tags.BlockItems.CHESTS.item(), Size.LARGE, Weight.LIGHT);
         add("ingots", DifferenceIngredient.of(ingredientOf(Tags.Items.INGOTS), ingredientOf(Tags.Items.BRICKS)), Size.LARGE, Weight.MEDIUM);
         add("double_ingots", TFCTags.Items.DOUBLE_INGOTS, Size.LARGE, Weight.MEDIUM);
         add("sheets", TFCTags.Items.SHEETS, Size.LARGE, Weight.MEDIUM);
@@ -144,7 +145,7 @@ public class BuiltinItemSizes extends DataManagerProvider<ItemSizeDefinition> im
 
     private void add(String name, TagKey<Item> item, Size size, Weight weight)
     {
-        add(name, new ItemSizeDefinition(Ingredient.of(item), size, weight));
+        add(name, new ItemSizeDefinition(ingredientOf(item), size, weight));
     }
 
     private void add(String name, ItemLike item, Size size, Weight weight)
