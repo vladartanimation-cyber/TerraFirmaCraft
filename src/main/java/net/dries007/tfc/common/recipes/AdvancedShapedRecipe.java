@@ -13,6 +13,7 @@ import org.jetbrains.annotations.VisibleForTesting;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -34,7 +35,7 @@ import net.dries007.tfc.common.recipes.outputs.ItemStackProvider;
  * A shaped recipe type which uses {@link ItemStackProvider} as it's output mechanism
  * It also requires that the recipe specify which (of the crafting grid) inputs is responsible for the item stack provider's "input" stack.
  */
-public class AdvancedShapedRecipe extends ShapedRecipe
+public class AdvancedShapedRecipe extends ShapedRecipe implements IRecipeResult
 {
     public static final MapCodec<AdvancedShapedRecipe> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
         // Copied from ShapedRecipe.Serializer.CODEC, as we want to avoid the "result" field as a strict item stack
@@ -88,6 +89,12 @@ public class AdvancedShapedRecipe extends ShapedRecipe
     public ItemStack getResultItem()
     {
         return result.getEmptyStack();
+    }
+
+    @Override
+    public ItemStack getResultItem(HolderLookup.Provider registries)
+    {
+        return getResultItem();
     }
 
     public ItemStackProvider getResultProvider()
