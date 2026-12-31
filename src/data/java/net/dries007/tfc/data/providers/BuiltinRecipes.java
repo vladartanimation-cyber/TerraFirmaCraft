@@ -124,8 +124,8 @@ public final class BuiltinRecipes extends VanillaRecipeProvider implements
     @Override
     protected void buildRecipes()
     {
-        // Capture the vanilla recipe set first. TFC removals and replacements are then validated
-        // against the exact set this provider would otherwise bootstrap.
+        // Record vanilla recipes instead of registering them immediately. TFC can then remove,
+        // replace, or preserve them while keeping the registry bootstrap deterministic.
         recording.capture = true;
         try
         {
@@ -256,51 +256,20 @@ public final class BuiltinRecipes extends VanillaRecipeProvider implements
         });
         add(new LandslideRecipe(BlockIngredient.of(TFCBlocks.KAOLIN_CLAY_GRASS.get()), TFCBlocks.RED_KAOLIN_CLAY.get().defaultBlockState()));
 
-        // Persist all vanilla recipes not explicitly removed or replaced by TFC.
+        // Register every vanilla recipe not explicitly removed or replaced by TFC.
         vanillaRecipes.forEach((id, recipe) -> {
             if (!removedRecipes.contains(id) && !replacedRecipes.contains(id))
             {
-                output.accept(ResourceKey.create(Registries.RECIPE, id), recipe, null);
+                recording.register(ResourceKey.create(Registries.RECIPE, id), recipe);
             }
         });
     }
 
     @Override
-    public HolderLookup.Provider lookup()
-    {
-        return lookup;
-    }
-
-    @Override
-    public void add(String prefix, String name, Recipe<?> recipe)
-    {
-        output.accept(Helpers.identifier((prefix + "/" + name).toLowerCase(Locale.ROOT)), recipe, null);
-    }
-
-    @Override
-    public void remove(String... names)
-    {
-        for (String name : names)
-        {
-            final Identifier id = Identifier.withDefaultNamespace(name);
-            assert vanillaRecipes.containsKey(id) : "Recipe " + id + " was not a legal vanilla recipe to remove";
-            assert !removedRecipes.contains(id) && !replacedRecipes.contains(id) : "Recipe " + id + " was already replaced or removed";
-            removedRecipes.add(id);
-        }
-    }
-
-    @Override
-    public void replace(String name, Recipe<?> recipe)
-    {
-        final Identifier id = Identifier.withDefaultNamespace(name);
-        final ItemStack before, after;
-
-        assert vanillaRecipes.containsKey(id) : "Recipe " + id + " was not a legal vanilla recipe to replace";
-        assert !removedRecipes.contains(id) && !replacedRecipes.co    @Override
     public void add(String prefix, String name, Recipe<?> recipe)
     {
         final Identifier id = Helpers.identifier((prefix + "/" + name).toLowerCase(Locale.ROOT));
-        output.accept(ResourceKey.create(Registries.RECIPE, id), recipe, null);
+        recording.register(ResourceKey.create(Registries.RECIPE, id), recipe);
     }
 
     @Override
@@ -322,7 +291,7 @@ public final class BuiltinRecipes extends VanillaRecipeProvider implements
         assert vanillaRecipes.containsKey(id) : "Recipe " + id + " was not a legal vanilla recipe to replace";
         assert !removedRecipes.contains(id) && !replacedRecipes.contains(id) : "Recipe " + id + " was already replaced or removed";
         replacedRecipes.add(id);
-        output.accept(ResourceKey.create(Registries.RECIPE, id), recipe, null);
+        recording.register(ResourceKey.create(Registries.RECIPE, id), recipe);
     }
 
     private static final class RecordingRecipeContext implements BootstrapContext<Recipe<?>>
