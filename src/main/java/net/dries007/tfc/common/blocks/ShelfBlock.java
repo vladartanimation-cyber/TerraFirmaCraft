@@ -8,6 +8,8 @@ package net.dries007.tfc.common.blocks;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -47,13 +49,13 @@ public class ShelfBlock extends PlacedItemBlock
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos)
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random)
     {
         if (facing == state.getValue(FACING) && !state.canSurvive(level, currentPos))
         {
             return Blocks.AIR.defaultBlockState();
         }
-        return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+        return super.updateShape(state, level, ticks, currentPos, facing, facingPos, facingState, random);
     }
 
     @Override
@@ -77,7 +79,7 @@ public class ShelfBlock extends PlacedItemBlock
                     level.setBlockAndUpdate(above, toPlace);
                     if (level.getBlockEntity(above, TFCBlockEntities.PLACED_ITEM.get()).map(e -> e.insertItem(player, stack, hitResult)).orElse(false))
                     {
-                        return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                        return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                     }
                     level.removeBlock(above, false);
                 }
@@ -90,7 +92,7 @@ public class ShelfBlock extends PlacedItemBlock
             final PlacedItemBlockEntity placedItem = level.getBlockEntity(pos, TFCBlockEntities.SHELF.get()).orElse(null);
             if (placedItem != null && placedItem.onRightClick(player, player.getItemInHand(hand), hitResult))
             {
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;

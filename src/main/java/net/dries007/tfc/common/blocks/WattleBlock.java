@@ -8,6 +8,9 @@ package net.dries007.tfc.common.blocks;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -123,9 +126,9 @@ public class WattleBlock extends StainedWattleBlock implements IGhostBlockHandle
     }
 
     @Override
-    protected VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos)
+    protected VoxelShape getOcclusionShape(BlockState state)
     {
-        return state.getValue(WOVEN) ? super.getOcclusionShape(state, level, pos) : Shapes.empty();
+        return state.getValue(WOVEN) ? super.getOcclusionShape(state) : Shapes.empty();
     }
 
     @Override
@@ -135,14 +138,14 @@ public class WattleBlock extends StainedWattleBlock implements IGhostBlockHandle
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos)
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random)
     {
-        FluidHelpers.tickFluid(level, currentPos, state);
-        return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+        FluidHelpers.tickFluid(ticks, level, currentPos, state);
+        return super.updateShape(state, level, ticks, currentPos, facing, facingPos, facingState, random);
     }
 
     @Override
-    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float distance)
+    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, double distance)
     {
         super.fallOn(level, state, pos, entity, distance);
         if (distance > 3f)

@@ -8,6 +8,9 @@ package net.dries007.tfc.common.blocks;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -49,11 +52,11 @@ public class BuoyBlock extends ExtendedBlock implements EntityBlockExtension
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos)
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random)
     {
         return facing == Direction.DOWN && !canSurvive(state, level, currentPos)
             ? Blocks.AIR.defaultBlockState()
-            : super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+            : super.updateShape(state, level, ticks, currentPos, facing, facingPos, facingState, random);
     }
 
     @Override
@@ -66,15 +69,15 @@ public class BuoyBlock extends ExtendedBlock implements EntityBlockExtension
         }
         if (buoy.isTrapDisconnected())
         {
-            if (!level.isClientSide)
+            if (!level.isClientSide())
             {
                 buoy.releaseLine(player);
             }
-            return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+            return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
         if (!buoy.hasTrap() && Helpers.isItem(stack, TFCBlocks.LOBSTER_TRAP.get().asItem()) && BuoyBlockEntity.canTrapOccupy(level, pos.below()))
         {
-            if (!level.isClientSide)
+            if (!level.isClientSide())
             {
                 final BlockPos trapPos = pos.below();
                 final BlockState trap = FluidHelpers.fillWithFluid(TFCBlocks.LOBSTER_TRAP.get().defaultBlockState().setValue(LobsterTrapBlock.FACING, player.getDirection().getOpposite()), level.getFluidState(trapPos).getType());
@@ -91,15 +94,15 @@ public class BuoyBlock extends ExtendedBlock implements EntityBlockExtension
                     buoy.attachTrap();
                 }
             }
-            return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+            return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
         if (Helpers.isItem(stack, TFCItems.ROPE.get()) && buoy.isTrapConnected())
         {
-            if (!level.isClientSide)
+            if (!level.isClientSide())
             {
                 stack.consume(buoy.sinkTrap(stack.getCount()), player);
             }
-            return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+            return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
         return stack.isEmpty() ? InteractionResult.TRY_WITH_EMPTY_HAND : InteractionResult.PASS;
     }
@@ -110,7 +113,7 @@ public class BuoyBlock extends ExtendedBlock implements EntityBlockExtension
         final BuoyBlockEntity buoy = level.getBlockEntity(pos, TFCBlockEntities.BUOY.get()).orElse(null);
         if (buoy != null && (buoy.isTrapDisconnected() || (buoy.isTrapConnected() && buoy.getRopes() > 0)))
         {
-            if (!level.isClientSide)
+            if (!level.isClientSide())
             {
                 if (buoy.isTrapDisconnected())
                 {
@@ -121,19 +124,19 @@ public class BuoyBlock extends ExtendedBlock implements EntityBlockExtension
                     buoy.recallTrap(player);
                 }
             }
-            return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+            return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
         return InteractionResult.PASS;
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving)
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston)
     {
-        if (!Helpers.isBlock(state, newState.getBlock()) && level.getBlockEntity(pos) instanceof BuoyBlockEntity buoy)
+        if (level.getBlockEntity(pos) instanceof BuoyBlockEntity buoy)
         {
             buoy.dropContents();
         }
-        super.onRemove(state, level, pos, newState, isMoving);
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
 
     @Override

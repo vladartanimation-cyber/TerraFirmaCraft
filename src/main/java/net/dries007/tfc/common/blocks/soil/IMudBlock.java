@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 
@@ -48,10 +49,9 @@ public interface IMudBlock
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
 
-        final ItemStack held = player.getItemInHand(hand);
         final int waterRequired = 100;
         final FluidStack water = new FluidStack(Fluids.WATER, waterRequired);
-        final ResourceHandler<FluidResource> rawFluidHandler = held.getCapability(Capabilities.Fluid.ITEM);
+        final ResourceHandler<FluidResource> rawFluidHandler = ItemAccess.forPlayerInteraction(player, hand).getCapability(Capabilities.Fluid.ITEM);
         final TFCFluidHandler fluidHandler = rawFluidHandler == null ? null : TFCFluidHandler.wrap(rawFluidHandler);
 
         if (fluidHandler != null)
