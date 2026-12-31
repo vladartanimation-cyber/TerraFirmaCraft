@@ -6,6 +6,8 @@
 
 package net.dries007.tfc.common.blocks.devices;
 
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -108,13 +110,13 @@ public class ThermometerBlock extends DeviceBlock
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos blockpos, BlockPos facingPos)
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos blockpos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random)
     {
         if (facing == state.getValue(FACING).getOpposite() && !this.canSurvive(state, level, blockpos))
         {
             return Blocks.AIR.defaultBlockState();
         }
-        return super.updateShape(state, facing, facingState, level, blockpos, facingPos);
+        return super.updateShape(state, level, ticks, blockpos, facing, facingPos, facingState, random);
     }
 
     @Override
