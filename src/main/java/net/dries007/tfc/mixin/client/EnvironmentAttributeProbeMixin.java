@@ -82,7 +82,7 @@ public abstract class EnvironmentAttributeProbeMixin
         if (attribute.equals(EnvironmentAttributes.STAR_BRIGHTNESS))
         {
             final float solarZenith = ClientSolarCalculatorBridge.getSunPosition(level, pos).zenith();
-            final float brightness = Mth.clamp((solarZenith - Mth.HALF_PI) / Mth.HALF_PI, 0.0F, 1.0F);
+            final float brightness = Math.clamp((solarZenith - Mth.HALF_PI) / Mth.HALF_PI, 0.0F, 1.0F);
             cir.setReturnValue((Value) Float.valueOf(brightness));
             return;
         }
@@ -91,7 +91,7 @@ public abstract class EnvironmentAttributeProbeMixin
         {
             final float solarZenith = ClientSolarCalculatorBridge.getSunPosition(level, pos).zenith();
             final float distanceFromHorizon = Math.abs(solarZenith - Mth.HALF_PI);
-            final float alpha = Mth.clamp(1.0F - distanceFromHorizon / 0.42F, 0.0F, 1.0F);
+            final float alpha = Math.clamp(1.0F - distanceFromHorizon / 0.42F, 0.0F, 1.0F);
             cir.setReturnValue((Value) new Vector4f(1.0F, 0.42F, 0.16F, alpha));
             return;
         }
