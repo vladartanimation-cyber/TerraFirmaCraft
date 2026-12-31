@@ -7,8 +7,8 @@
 package net.dries007.tfc.data.recipes;
 
 import java.util.Optional;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Instrument;
@@ -34,7 +34,7 @@ import static net.dries007.tfc.util.DataGenerationHelpers.Builder;
 
 public interface KnappingRecipes extends Recipes
 {
-    default void knappingRecipes()
+    default void knappingRecipes(HolderGetter<Instrument> instruments)
     {
         rockKnapping(RockCategory.ItemType.AXE_HEAD, " X   ", "XXXX ", "XXXXX", "XXXX ", " X   ");
         rockKnapping(RockCategory.ItemType.SHOVEL_HEAD, "XXX", "XXX", "XXX", "XXX", " X ");
@@ -102,14 +102,14 @@ public interface KnappingRecipes extends Recipes
         leatherKnapping(Items.SADDLE, "  X  ", "XXXXX", "XXXXX", "XXXXX", "  X  ");
         leatherKnapping(Items.LEATHER_HORSE_ARMOR, "    X", " XXXX", "XXX  ", "XX X ", "X   X");
 
-        goatKnapping(Instruments.PONDER_GOAT_HORN, "XXXXX", "X X X", "X  XX", "XXX X", "XXXXX");
-        goatKnapping(Instruments.SING_GOAT_HORN, "XXXXX", "X XXX", "XX XX", "X   X", "XXXXX");
-        goatKnapping(Instruments.SEEK_GOAT_HORN, "XXXXX", "XXXXX", "X   X", "X XXX", "XXXXX");
-        goatKnapping(Instruments.FEEL_GOAT_HORN, "XXXXX", "XX  X", "XXXXX", "XX  X", "XXXXX");
-        goatKnapping(Instruments.ADMIRE_GOAT_HORN, "XXXXX", "XX XX", "XX XX", "X   X", "XXXXX");
-        goatKnapping(Instruments.CALL_GOAT_HORN, "XXXXX", "X   X", "X XXX", "XX XX", "XXXXX");
-        goatKnapping(Instruments.YEARN_GOAT_HORN, "XXXXX", "XXX X", "X  XX", "X XXX", "XXXXX");
-        goatKnapping(Instruments.DREAM_GOAT_HORN, "XXXXX", "X  XX", "X  XX", "X X X", "XXXXX");
+        goatKnapping(instruments, Instruments.PONDER_GOAT_HORN, "XXXXX", "X X X", "X  XX", "XXX X", "XXXXX");
+        goatKnapping(instruments, Instruments.SING_GOAT_HORN, "XXXXX", "X XXX", "XX XX", "X   X", "XXXXX");
+        goatKnapping(instruments, Instruments.SEEK_GOAT_HORN, "XXXXX", "XXXXX", "X   X", "X XXX", "XXXXX");
+        goatKnapping(instruments, Instruments.FEEL_GOAT_HORN, "XXXXX", "XX  X", "XXXXX", "XX  X", "XXXXX");
+        goatKnapping(instruments, Instruments.ADMIRE_GOAT_HORN, "XXXXX", "XX XX", "XX XX", "X   X", "XXXXX");
+        goatKnapping(instruments, Instruments.CALL_GOAT_HORN, "XXXXX", "X   X", "X XXX", "XX XX", "XXXXX");
+        goatKnapping(instruments, Instruments.YEARN_GOAT_HORN, "XXXXX", "XXX X", "X  XX", "X XXX", "XXXXX");
+        goatKnapping(instruments, Instruments.DREAM_GOAT_HORN, "XXXXX", "X  XX", "X  XX", "X X X", "XXXXX");
     }
 
     private void rockKnapping(RockCategory.ItemType output, String... pattern)
@@ -196,11 +196,11 @@ public interface KnappingRecipes extends Recipes
         knapping(BuiltinKnappingTypes.LEATHER, pattern, output, false, 1);
     }
 
-    private void goatKnapping(ResourceKey<Instrument> instrument, String... pattern)
+    private void goatKnapping(HolderGetter<Instrument> instruments, ResourceKey<Instrument> instrument, String... pattern)
     {
         final ItemStack output = Items.GOAT_HORN.getDefaultInstance();
-        output.set(DataComponents.INSTRUMENT, BuiltInRegistries.INSTRUMENT.getHolderOrThrow(instrument));
-        knapping(BuiltinKnappingTypes.GOAT_HORN, pattern, output, true, instrument.location().getPath() + "_goat_horn");
+        output.set(DataComponents.INSTRUMENT, instruments.getOrThrow(instrument));
+        knapping(BuiltinKnappingTypes.GOAT_HORN, pattern, output, true, instrument.identifier().getPath() + "_goat_horn");
     }
 
     private void knapping(Identifier knappingType, String[] pattern, ItemLike output, boolean defaultOn, int count)
