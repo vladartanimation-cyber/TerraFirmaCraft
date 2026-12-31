@@ -6,6 +6,7 @@
 
 package net.dries007.tfc.common.blocks;
 
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -83,7 +84,7 @@ public class TFCLightBlock extends Block implements IFluidLoggable
     }
 
     @Override
-    public boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos)
+    protected boolean propagatesSkylightDown(BlockState state)
     {
         return true;
     }
@@ -102,10 +103,10 @@ public class TFCLightBlock extends Block implements IFluidLoggable
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction facing, BlockState faceState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos)
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState faceState, RandomSource random)
     {
-        FluidHelpers.tickFluid(level, currentPos, state);
-        return super.updateShape(state, facing, faceState, level, currentPos, facingPos);
+        FluidHelpers.tickFluid(ticks, level, currentPos, state);
+        return super.updateShape(state, level, ticks, currentPos, facing, facingPos, faceState, random);
     }
 
     @Override
@@ -122,8 +123,8 @@ public class TFCLightBlock extends Block implements IFluidLoggable
 
     @Override
     @SuppressWarnings("deprecation")
-    public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player)
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player)
     {
-        return LightBlock.setLightOnStack(super.getCloneItemStack(level, pos, state), state.getValue(LEVEL));
+        return LightBlock.setLightOnStack(super.getCloneItemStack(level, pos, state, includeData, player), state.getValue(LEVEL));
     }
 }
