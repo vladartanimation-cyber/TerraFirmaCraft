@@ -19,10 +19,10 @@ public class SparkParticle extends SingleQuadParticle
     {
         super(level, x, y, z, sprite);
         this.rCol = level.getRandom().nextFloat() * 0.3f + 0.6f;
-        this.gCol = this.rCol - (level.random.nextFloat() / 5f);
+        this.gCol = this.rCol - (level.getRandom().nextFloat() / 5f);
         this.bCol = 0;
-        this.lifetime = 60 + level.random.nextInt(40);
-        scale(Mth.nextFloat(level.random, 0.7f, 0.9f));
+        this.lifetime = 60 + level.getRandom().nextInt(40);
+        scale(Mth.nextFloat(level.getRandom(), 0.7f, 0.9f));
     }
 
     @Override
