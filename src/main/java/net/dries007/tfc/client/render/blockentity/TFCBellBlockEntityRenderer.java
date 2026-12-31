@@ -112,7 +112,7 @@ public class TFCBellBlockEntityRenderer implements BlockEntityRenderer<BellBlock
 
         private BellModel(ModelPart root)
         {
-            super(root, RenderType::entitySolid);
+            super(root, RenderTypes::entitySolid);
             this.bellBody = root;
         }
 
