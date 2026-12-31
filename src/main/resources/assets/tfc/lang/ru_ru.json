@@ -22,6 +22,7 @@
   "effect.tfc.thirst": "Жажда",
   "effect.tfc.exhausted": "Истощение",
   "tfc.key.place_block": "Разместить блок",
+  "key.category.tfc.controls": "TerraFirmaCraft",
   "tfc.key.cycle_chisel_mode": "Изменить режим обработки долотом",
   "tfc.key.stack_food": "Объединить еду",
   "glass.tfc.complete": "Готово",
