@@ -119,7 +119,7 @@ public class LampBlock extends ExtendedBlock implements EntityBlockExtension
                 Helpers.playSound(level, pos, SoundEvents.FIRE_EXTINGUISH);
                 level.setBlockAndUpdate(pos, state.setValue(LIT, false));
                 lamp.resetCounter();
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
             else if (FluidHelpers.transferBetweenBlockEntityAndItem(stack, lamp, player, hand))
             {
@@ -128,7 +128,7 @@ public class LampBlock extends ExtendedBlock implements EntityBlockExtension
                 {
                     TFCAdvancements.LAVA_LAMP.trigger(serverPlayer);
                 }
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
             else if (!FluidHelpers.getContainedFluid(player.getItemInHand(hand)).isEmpty())
             {
@@ -209,7 +209,7 @@ public class LampBlock extends ExtendedBlock implements EntityBlockExtension
             if (state.getValue(LIT))
             {
                 projectile.igniteForTicks(5 * 20);
-                final Direction fireDir = Direction.Plane.HORIZONTAL.getRandomDirection(level.random);
+                final Direction fireDir = Direction.Plane.HORIZONTAL.getRandomDirection(level.getRandom());
                 final BlockPos pos = projectile.blockPosition();
                 if (FireBlock.canBePlacedAt(level, pos, fireDir))
                 {
