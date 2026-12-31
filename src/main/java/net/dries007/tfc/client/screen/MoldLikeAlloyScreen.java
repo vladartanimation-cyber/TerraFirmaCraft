@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.dries007.tfc.common.capabilities.TFCFluidHandlerItem;
 import net.dries007.tfc.common.fluids.FluidHelpers;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -47,14 +48,14 @@ public class MoldLikeAlloyScreen extends TFCContainerScreen<MoldLikeAlloyContain
             final FluidHeat metal = FluidHeat.get(fluid.getFluid());
             if (metal != null)
             {
-                drawLine(stack, fluid.getHoverName(), CENTER, 14);
-                drawLine(stack, Tooltips.fluidUnits(fluid.getAmount()), CENTER, 23);
+                drawLine(graphics, fluid.getHoverName(), CENTER, 14);
+                drawLine(graphics, Tooltips.fluidUnits(fluid.getAmount()), CENTER, 23);
 
                 final float temperature = mold.getTemperature();
                 final MutableComponent tooltip = TFCConfig.CLIENT.heatTooltipStyle.get().format(temperature);
                 if (tooltip != null)
                 {
-                    drawLine(stack, tooltip, CENTER, 56);
+                    drawLine(graphics, tooltip, CENTER, 56);
                 }
 
                 final ItemStack outputStack = this.menu.getInventory().getStackInSlot(0);
@@ -64,7 +65,7 @@ public class MoldLikeAlloyScreen extends TFCContainerScreen<MoldLikeAlloyContain
 
                 if (outputFluidHandler != null && !outputFluidHandler.isValid(0, FluidResource.of(fluid)))
                 {
-                    drawLine(stack, Component.translatable("tfc.tooltip.mold.fluid_incompatible"), CENTER, 65);
+                    drawLine(graphics, Component.translatable("tfc.tooltip.mold.fluid_incompatible"), CENTER, 65);
                 }
             }
         }

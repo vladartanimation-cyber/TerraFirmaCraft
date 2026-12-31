@@ -11,7 +11,7 @@ import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 import net.dries007.tfc.client.RenderHelpers;
 import net.dries007.tfc.client.screen.AnvilScreen;
@@ -26,7 +26,7 @@ public class AnvilWeldButton extends Button
     public AnvilWeldButton(AnvilBlockEntity anvil, int guiLeft, int guiTop)
     {
         super(guiLeft + 21, guiTop + 56, 18, 18, Component.translatable("tfc.tooltip.anvil_weld"), button -> {
-            PacketDistributor.sendToServer(new ScreenButtonPacket(AnvilContainer.WELD_ID));
+            ClientPacketDistributor.sendToServer(new ScreenButtonPacket(AnvilContainer.WELD_ID));
         }, RenderHelpers.NARRATION);
         setTooltip(Tooltip.create(Component.translatable("tfc.tooltip.anvil_weld")));
 
@@ -34,7 +34,7 @@ public class AnvilWeldButton extends Button
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics)
+    protected void extractContents(GuiGraphicsExtractor graphics)
     {
         final boolean canWeld = anvil.canWeldNow();
         int x = getX();

@@ -10,7 +10,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 import net.dries007.tfc.client.RenderHelpers;
 import net.dries007.tfc.client.screen.AnvilScreen;
@@ -25,7 +25,7 @@ public class AnvilStepButton extends Button
     public AnvilStepButton(ForgeStep step, int guiLeft, int guiTop)
     {
         super(guiLeft + step.buttonX(), guiTop + step.buttonY(), 16, 16, Helpers.translateEnum(step), button -> {
-            PacketDistributor.sendToServer(new ScreenButtonPacket(step.ordinal()));
+            ClientPacketDistributor.sendToServer(new ScreenButtonPacket(step.ordinal()));
         }, RenderHelpers.NARRATION);
         setTooltip(Tooltip.create(Helpers.translateEnum(step)));
 
@@ -33,7 +33,7 @@ public class AnvilStepButton extends Button
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics)
+    protected void extractContents(GuiGraphicsExtractor graphics)
     {
         graphics.blit(GuiPipeline.TEXTURED, AnvilScreen.BACKGROUND, getX(), getY(), 16, 16, step.iconX(), step.iconY(), 16, 16, 256, 256);
     }

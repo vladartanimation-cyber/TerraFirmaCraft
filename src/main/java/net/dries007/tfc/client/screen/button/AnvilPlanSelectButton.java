@@ -15,7 +15,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 import net.dries007.tfc.client.ClientHelpers;
 import net.dries007.tfc.client.RenderHelpers;
@@ -37,7 +37,7 @@ public class AnvilPlanSelectButton extends Button
             {
                 final CompoundTag tag = new CompoundTag();
                 tag.putString("recipe", recipe.id().toString());
-                PacketDistributor.sendToServer(new ScreenButtonPacket(0, tag));
+                ClientPacketDistributor.sendToServer(new ScreenButtonPacket(0, tag));
             }
         }, RenderHelpers.NARRATION);
         this.component = tooltip;
@@ -60,7 +60,7 @@ public class AnvilPlanSelectButton extends Button
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics)
+    protected void extractContents(GuiGraphicsExtractor graphics)
     {
         if (this.visible)
         {

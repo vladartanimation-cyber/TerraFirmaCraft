@@ -7,12 +7,13 @@
 package net.dries007.tfc.client.screen.button;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 import net.dries007.tfc.client.RenderHelpers;
 import net.dries007.tfc.client.screen.LargeVesselScreen;
@@ -32,14 +33,14 @@ public class VesselSealButton extends Button
     }
 
     @Override
-    public void onPress()
+    public void onPress(InputWithModifiers input)
     {
-        PacketDistributor.sendToServer(new ScreenButtonPacket(0));
+        ClientPacketDistributor.sendToServer(new ScreenButtonPacket(0));
         playDownSound(Minecraft.getInstance().getSoundManager());
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics)
+    protected void extractContents(GuiGraphicsExtractor graphics)
     {
         final int v = vessel.getBlockState().getValue(LargeVesselBlock.SEALED) ? 0 : 20;
         graphics.blit(GuiPipeline.TEXTURED, LargeVesselScreen.BACKGROUND, getX(), getY(), 236, v, 20, 20, 256, 256);

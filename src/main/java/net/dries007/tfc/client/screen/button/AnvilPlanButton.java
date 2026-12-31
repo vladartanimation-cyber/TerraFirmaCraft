@@ -13,7 +13,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.client.ClientHelpers;
@@ -31,7 +31,7 @@ public class AnvilPlanButton extends Button
     public AnvilPlanButton(AnvilBlockEntity anvil, int guiLeft, int guiTop)
     {
         super(guiLeft + 137, guiTop + 56, 18, 18, Component.translatable("tfc.tooltip.anvil_plan"), button -> {
-            PacketDistributor.sendToServer(new ScreenButtonPacket(AnvilContainer.PLAN_ID));
+            ClientPacketDistributor.sendToServer(new ScreenButtonPacket(AnvilContainer.PLAN_ID));
         }, RenderHelpers.NARRATION);
         setTooltip(Tooltip.create(Component.translatable("tfc.tooltip.anvil_plan")));
 
@@ -39,7 +39,7 @@ public class AnvilPlanButton extends Button
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics)
+    protected void extractContents(GuiGraphicsExtractor graphics)
     {
         int x = getX();
         int y = getY();
