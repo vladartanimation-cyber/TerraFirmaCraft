@@ -1,12 +1,12 @@
 /*
  * Licensed under the EUPL, Version 1.2.
- * You may not use this file except in compliance with the Licence.
  * You may obtain a copy of the Licence at:
  * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  */
 
 package net.dries007.tfc.common.capabilities;
 
+import java.util.Objects;
 import java.util.function.BooleanSupplier;
 import net.neoforged.neoforge.transfer.DelegatingResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -29,9 +29,9 @@ public final class ConditionalFluidHandler extends DelegatingResourceHandler<Flu
     public ConditionalFluidHandler(TFCFluidHandler internal, BooleanSupplier canInsert, BooleanSupplier canExtract)
     {
         super(internal.getFluidResourceHandler());
-        this.internal = internal;
-        this.canInsert = canInsert;
-        this.canExtract = canExtract;
+        this.internal = Objects.requireNonNull(internal);
+        this.canInsert = Objects.requireNonNull(canInsert);
+        this.canExtract = Objects.requireNonNull(canExtract);
     }
 
     @Override

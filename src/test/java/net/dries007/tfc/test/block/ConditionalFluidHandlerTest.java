@@ -1,6 +1,5 @@
 /*
  * Licensed under the EUPL, Version 1.2.
- * You may not use this file except in compliance with the Licence.
  * You may obtain a copy of the Licence at:
  * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  */
@@ -15,6 +14,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.junit.jupiter.api.Test;
 
 import net.dries007.tfc.common.capabilities.ConditionalFluidHandler;
+import net.dries007.tfc.common.capabilities.FluidTankCallback;
 import net.dries007.tfc.common.capabilities.InventoryFluidTank;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -26,7 +26,7 @@ public class ConditionalFluidHandlerTest
     {
         final AtomicBoolean allowInsert = new AtomicBoolean(false);
         final AtomicBoolean allowExtract = new AtomicBoolean(false);
-        final InventoryFluidTank tank = new InventoryFluidTank(1000, () -> {});
+        final InventoryFluidTank tank = new InventoryFluidTank(1000, new FluidTankCallback() {});
         final ConditionalFluidHandler handler = new ConditionalFluidHandler(tank, allowInsert::get, allowExtract::get);
         final FluidResource water = FluidResource.of(new FluidStack(Fluids.WATER, 100));
 
