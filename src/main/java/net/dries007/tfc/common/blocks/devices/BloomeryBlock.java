@@ -271,7 +271,7 @@ public class BloomeryBlock extends DeviceBlock implements EntityBlockExtension
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston)
     {
-        if (!(Helpers.isBlock(state, newState.getBlock())) && level.getBlockEntity(pos) instanceof BloomeryBlockEntity bloomery)
+        if (!movedByPiston && level.getBlockEntity(pos) instanceof BloomeryBlockEntity bloomery)
         {
             bloomery.ejectInventory();
         }

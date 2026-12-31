@@ -125,7 +125,7 @@ public class MoldTableBlock extends ExtendedBlock implements EntityBlockExtensio
     }
 
     @Override
-    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos)
+    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction)
     {
         return level.getBlockEntity(pos, TFCBlockEntities.MOLD_TABLE.get()).map(
             mold -> {
@@ -154,7 +154,7 @@ public class MoldTableBlock extends ExtendedBlock implements EntityBlockExtensio
     @Override
     public void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston)
     {
-        if (newState.getBlock() != state.getBlock() && !movedByPiston)
+        if (!movedByPiston)
         {
             level.getBlockEntity(pos, TFCBlockEntities.MOLD_TABLE.get()).ifPresent(
                 mold -> {
