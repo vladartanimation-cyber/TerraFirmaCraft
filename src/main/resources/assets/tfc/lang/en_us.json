@@ -17,6 +17,7 @@
   "effect.tfc.thirst": "Thirst",
   "effect.tfc.exhausted": "Exhausted",
   "tfc.key.place_block": "Place Block",
+  "key.category.tfc.controls": "TerraFirmaCraft",
   "tfc.key.cycle_chisel_mode": "Cycle Chisel Mode",
   "tfc.key.stack_food": "Stack Food",
   "glass.tfc.complete": "Complete",
