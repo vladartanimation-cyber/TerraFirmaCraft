@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-31T21:11:36.000Z",
-  "lastReviewedCommit": "ca800c4517bb27696c5860ffc6d2a23ac59920c3",
+  "updatedAt": "2026-12-31T21:28:52.234Z",
+  "lastReviewedCommit": "5360a592a2fa88b7267f5e216624d6392549e241",
   "method": {
     "title": "Процент по реестру миграции и проверяемых задач",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи соответствующего направления. Знаменатель расширяется, когда аудит выявляет новые задачи. Незакрытые компиляционные, GameTest- и внутриигровые задачи остаются в реестре и удерживают раздел ниже 100%; они выполняются на общем финальном этапе после того, как все разделы по очереди доведены до максимально возможного уровня портирования.",
@@ -2624,7 +2624,7 @@
       "id": "compile-head",
       "name": "Полная сборка текущего HEAD",
       "source": "github-actions",
-      "note": "Полный workflow #1295 на code head cebc253b4e5a3ec8762e184be822cb7aab7ca4e0 завершился failure на :compileJava: 6 ошибок и 60 предупреждений. Диагностики сведены к трём причинам: отсутствующий import GenderedRenderAnimal в ClientEventHandler (4 ссылки), несовместимые float-аргументы blit в PlayerInventoryTabButton и отсутствующий import Component в ProspectedPacket. Исправления внесены в ветку: коммит 4e93b4f исправил целочисленные UV-аргументы blit и лишнюю пунктуацию; c8ea987 добавил GenderedRenderAnimal; 7a55fbb добавил Component; повторный импорт в ca800c4 устранил обе ошибки, но дублирует строку GenderedRenderAnimal в ClientEventHandler (косметическая очистка отдельно). GitHub Actions run #1299 (id 53038621138) для code head ca800c4517bb27696c5860ffc6d2a23ac59920c3: публикация Patchouli завершилась успешно, шаг Build and test TerraFirmaCraft сейчас выполняется. Компиляционный вывод пока недоступен, AI GameTests и публикация JAR ещё не начались; compile gate остаётся открытым. Run #1296 отменён; промежуточные #1297–#1298 отменены как superseded. Ручные save/load и in-game gates остаются отдельными проверками."
+      "note": "Компиляционный gate остаётся открытым. Run #1299 на code head ca800c4 подтвердил успешный compileJava основного source set, но завершился ошибкой в compileDataJava и compileGameTestJava из-за перехода на 26.4 API. После этого внесены миграции: ResourceLocation → Identifier в data/recipe; новые density/painting/loot API и registry Holder-провайдеры; DataTagAppender и tag providers на 26.4; DataEntryPoint перенесён с DatapackBuiltinEntriesProvider/старого GatherDataEvent на GatherDataRegistryEntriesEvent + GatherDataEvent.Server.addProvider factory; GameTest source set получил main compile/runtime classpath, а тесты переведены на net.neoforged.testframework.gametest.GameTest; loot count переведён на ContextIntProviders и Holder-based float provider. Run #1304 остановился до компиляции только из-за отсутствовавшего EUPL header у нового DataTagAppender.java; header добавлен в d25b931. Дополнительно исправлены вызовы EntityTypeIds как ResourceKey по одному (коммит 5360a59). На момент обновления run #1309 (id 53041134343) для code head 5360a59 проходит подготовку и публикацию Patchouli; TFC compile, data/GameTest compile, AI GameTests и JAR upload ещё не подтверждены. Предыдущие #1305–#1308 отменялись новыми коммитами. Следующий критерий закрытия — успешное завершение полного workflow на актуальном code head, включая data/GameTest и pack AI GameTests."
     },
     {
       "id": "launch-game",
