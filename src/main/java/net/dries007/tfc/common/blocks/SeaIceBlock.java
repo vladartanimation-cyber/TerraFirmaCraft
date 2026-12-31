@@ -8,6 +8,9 @@ package net.dries007.tfc.common.blocks;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -29,13 +32,13 @@ public class SeaIceBlock extends IceBlock
     }
 
     @Override
-    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float fallDistance)
+    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, double fallDistance)
     {
         if (fallDistance > 5)
         {
             melt(state, level, pos);
             level.addDestroyBlockEffect(pos, state);
-            Helpers.playSound(level, pos, SoundEvents.GLASS_BREAK);
+            Helpers.playSound(level, pos, SoundEvents.GLASS.breakSound().orElseThrow().value());
             for (BlockPos testPos : BlockPos.betweenClosed(pos.offset(-1, 0, -1), pos.offset(1, 0, 1)))
             {
                 if (level.getBlockState(testPos).getBlock() instanceof SeaIceBlock)
@@ -56,19 +59,19 @@ public class SeaIceBlock extends IceBlock
      */
     @Override
     @SuppressWarnings("deprecation")
-    public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity te, ItemStack stack)
+    public void playerDestroy(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state, @Nullable BlockEntity te, ItemStack stack)
     {
         super.playerDestroy(level, player, pos, state, te, stack);
         if (EnchantmentHelper.hasTag(stack, EnchantmentTags.PREVENTS_ICE_MELTING))
         {
-            if (level.dimensionType().ultraWarm())
+            if (level.environmentAttributes().getDimensionValue(EnvironmentAttributes.WATER_EVAPORATES))
             {
                 level.removeBlock(pos, false);
                 return;
             }
 
             final BlockState belowState = level.getBlockState(pos.below());
-            if (belowState.blocksMotion() || belowState.liquid())
+            if (belowState.isSolid() || !belowState.getFluidState().isEmpty())
             {
                 level.setBlockAndUpdate(pos, TFCBlocks.SALT_WATER.get().defaultBlockState());
             }
@@ -78,7 +81,7 @@ public class SeaIceBlock extends IceBlock
     @Override
     protected void melt(BlockState state, Level level, BlockPos pos)
     {
-        if (level.dimensionType().ultraWarm())
+        if (level.environmentAttributes().getDimensionValue(EnvironmentAttributes.WATER_EVAPORATES))
         {
             level.removeBlock(pos, false);
         }
@@ -86,7 +89,7 @@ public class SeaIceBlock extends IceBlock
         {
             // Use salt water here
             level.setBlockAndUpdate(pos, TFCBlocks.SALT_WATER.get().defaultBlockState());
-            level.neighborChanged(pos, TFCBlocks.SALT_WATER.get(), pos);
+            level.neighborChanged(pos, TFCBlocks.SALT_WATER.get(), null);
         }
     }
 }
