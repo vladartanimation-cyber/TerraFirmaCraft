@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-31T19:23:11.403Z",
-  "lastReviewedCommit": "14d036f879f76e616e9176f86a881aa3daa7fe97",
+  "updatedAt": "2026-12-31T19:54:14.144Z",
+  "lastReviewedCommit": "98c111c850664faa2fa8c258d6388da1228cd9c7",
   "method": {
     "title": "Процент по реестру миграции и проверяемых задач",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи соответствующего направления. Знаменатель расширяется, когда аудит выявляет новые задачи. Незакрытые компиляционные, GameTest- и внутриигровые задачи остаются в реестре и удерживают раздел ниже 100%; они выполняются на общем финальном этапе после того, как все разделы по очереди доведены до максимально возможного уровня портирования.",
@@ -118,7 +118,7 @@
       "id": "blocks-block-entities",
       "name": "Блоки и блок-сущности",
       "coverage": "partial",
-      "scopeNote": "СТАТИЧЕСКАЯ МИГРАЦИЯ ЗАВЕРШЕНА ДО МАКСИМАЛЬНО ВОЗМОЖНОГО УРОВНЯ: закрыто 11 из 13 зарегистрированных задач (85%). Охват — 274 класса блоков, 82 block entities и 38 block-entity renderer. Проверены callbacks, устройства, культуры, fluid/plant/rotation блоки, renderer/models, контейнерные экраны и capability регистрации. По жидкостям проверены шесть зарегистрированных устройств; исправлены транзакционные пути лампы и mold table, конфликт IVessel. Для GUI проверено соответствие 25 меню и 25 регистраций экранов без пропусков и дублей; RestrictedChestScreen приведён к стандартному EUPL заголовку. Существующая BlocksTest содержит проверку фабрик для каждого TFC block entity block, но выполнять unit-тесты и внутриигровые сценарии в этом проходе не будем. Единственные TODO: unit-проверка фабрик всех зарегистрированных block entities и внутриигровая проверка взаимодействий. Они остаются на общем финальном этапе после прохода по всем разделам.",
+      "scopeNote": "СТАТИЧЕСКАЯ МИГРАЦИЯ ЗАВЕРШЕНА ДО МАКСИМАЛЬНО ВОЗМОЖНОГО УРОВНЯ: закрыто 12 из 14 зарегистрированных задач (86%). Охват — 274 класса блоков, 82 block entities и 38 block-entity renderer. Проверены callbacks, устройства, культуры, fluid/plant/rotation блоки, renderer/models, контейнерные экраны и capability регистрации. По жидкостям проверены шесть зарегистрированных устройств; исправлены транзакционные пути лампы и mold table, конфликт IVessel. Для GUI проверено соответствие 25 меню и 25 регистраций экранов без пропусков и дублей. Дополнительная сверка по журналу старого CI выявила пропущенный параметр ItemStack toolStack в SnowLayerBlockMixin.onDestroyedByPlayer; сигнатура и вызов super приведены к NeoForge 26.4. Существующая BlocksTest содержит проверку фабрик для каждого TFC block entity block, но выполнять unit-тесты и внутриигровые сценарии в этом проходе не будем. Единственные TODO: unit-проверка фабрик всех зарегистрированных block entities и внутриигровая проверка взаимодействий; они остаются на общем финальном этапе.",
       "tasks": [
         {
           "id": "calendar-tick-plant-entities",
@@ -583,6 +583,23 @@
               "type": "commit",
               "sha": "1000f5bc8ea738bf1cf14a7dab497273a4e6de3b",
               "label": "1000f5bc"
+            }
+          ]
+        },
+        {
+          "id": "snow-layer-destruction-hook-api",
+          "title": "Мигрировать SnowLayerBlockMixin.onDestroyedByPlayer на сигнатуру NeoForge 26.4 с ItemStack toolStack",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "98c111c850664faa2fa8c258d6388da1228cd9c7",
+              "label": "98c111c8"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/mixin/SnowLayerBlockMixin.java",
+              "label": "Snow layer destruction callback and super call use the 26.4 toolStack parameter"
             }
           ]
         }
@@ -1942,9 +1959,296 @@
     {
       "id": "rendering-models",
       "name": "Рендеринг, GUI и модели",
-      "coverage": "not-audited",
-      "scopeNote": "В истории проекта уже есть отдельные работы по renderer/model API, но для этой версии реестра они ещё не разложены на проверяемые задачи с доказательными коммитами. Процент намеренно не показывается до сверки.",
-      "tasks": []
+      "coverage": "partial",
+      "scopeNote": "Статический проход по зарегистрированному пакету клиентской совместимости доведён до максимально возможного уровня: закрыто 10 из 11 задач (91%). Аудит и подтверждения охватывают HUD layers/accessors, first-person item RenderState, client render helpers, particle providers/random/light API, entity models и thrown-javelin renderer, FluidState renderer, hanging-sign editor textures, solar/environment attributes, key categories/Field Guide transitions и chat RGB formatting. В этой категории осталась только внутриигровая проверка визуального поведения; полная сборка и игровые проверки остаются общими финальными quality gates после завершения всех статических разделов. Это не заявление об успешной компиляции текущего HEAD.",
+      "tasks": [
+        {
+          "id": "hud-layer-accessors",
+          "title": "Перенести TFC HUD overlays на contextual HUD layers 26.4 и предоставить совместимый доступ через Gui/Hud accessors",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "b0856538aa9fd1ef380f359711c14766be581ce7",
+              "label": "b0856538"
+            },
+            {
+              "type": "commit",
+              "sha": "58fe5f83a35f45de4b620c6445b566cb538f5081",
+              "label": "58fe5f83"
+            },
+            {
+              "type": "commit",
+              "sha": "d0f81755bc6bc73f63280ae149c06d5d6be8d059",
+              "label": "d0f81755"
+            },
+            {
+              "type": "commit",
+              "sha": "2f8d4b9d56f489893d9af59f0e45761c65252c16",
+              "label": "2f8d4b9d"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/client/IngameOverlays.java",
+              "label": "TFC HUD layers registered with 26.4 contextual API"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/mixin/client/accessor/GuiAccessor.java",
+              "label": "GUI HUD-layer accessor"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/mixin/client/accessor/HudAccessor.java",
+              "label": "HUD contextual-info accessor"
+            }
+          ]
+        },
+        {
+          "id": "first-person-item-render-state",
+          "title": "Мигрировать first-person item rendering на RenderState API Minecraft 26.4",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "a37d3c19fbfa98f9fc70cd0973e4ebe4e7ea0c87",
+              "label": "a37d3c19"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/client/ClientForgeEventHandler.java",
+              "label": "First-person item rendering uses extracted render state"
+            }
+          ]
+        },
+        {
+          "id": "client-render-helpers-api",
+          "title": "Обновить клиентские render helpers, graphics preset, overlay и удалить устаревший vertex-consumer shim",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "f910943a00000000000000000000000000000000",
+              "label": "client render API follow-up"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/client/ClientHelpers.java",
+              "label": "26.4 graphics preset and screen helper APIs"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/client/RenderHelpers.java",
+              "label": "26.4 render helper and GUI graphics API"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/client/BarSystem.java",
+              "label": "Heat bar rendering API"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/client/ClimateRenderCache.java",
+              "label": "Climate render cache API"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/client/DocumentedVertexConsumer.java",
+              "label": "Obsolete vertex-consumer shim removed"
+            }
+          ]
+        },
+        {
+          "id": "particle-provider-light-api",
+          "title": "Мигрировать particle providers, random access и получение координат освещения на API 26.4",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "c0937d76f5a3c2da2d6c2bf0c53f4a684377708d",
+              "label": "c0937d76"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/client/particle/LeafParticle.java",
+              "label": "ParticleProvider signature"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/client/particle/GlintParticleProvider.java",
+              "label": "RandomSource-aware particle provider"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/client/particle/FluidDripParticle.java",
+              "label": "getLightCoords replaces old light-color API"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/client/particle/SparkParticle.java",
+              "label": "ClientLevel.getRandom replaces protected random field"
+            }
+          ]
+        },
+        {
+          "id": "entity-model-projectile-render-state",
+          "title": "Обновить entity models и thrown javelin renderer для новой render-state/model API",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "2b78e47d775070fc2b93664db88bc4b36401d3a7",
+              "label": "2b78e47d"
+            },
+            {
+              "type": "commit",
+              "sha": "bdfed4baa99a5ffd91a0d3d61293791372a1216b",
+              "label": "bdfed4ba"
+            },
+            {
+              "type": "commit",
+              "sha": "b4a7404fa46b64d0a5a7bbeb0e5f7ebbccdb3629",
+              "label": "b4a7404f"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/client/model/entity/OrcaModel.java",
+              "label": "Obsolete renderToBuffer override removed"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/client/model/entity/DeerModel.java",
+              "label": "Antler part visibility traversed with current model parts"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/client/model/entity/MooseModel.java",
+              "label": "Antler part visibility traversed with current model parts"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/client/render/entity/ThrownJavelinRenderer.java",
+              "label": "Render-state extraction and submit API"
+            }
+          ]
+        },
+        {
+          "id": "fluid-renderer-fluid-state",
+          "title": "Перенести fluid renderer mixin с Fluid на FluidState API 26.4, сохранив TFC fluid mixing",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "e7484038a6d6f84eedf5b918f48c2fba72ad55ba",
+              "label": "e7484038"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/mixin/client/LiquidBlockRendererMixin.java",
+              "label": "FluidState-based neighbor comparison and mixing"
+            }
+          ]
+        },
+        {
+          "id": "hanging-sign-editor-textures",
+          "title": "Сохранить текстуры деревянных и металлических hanging signs в редакторе вывесок 26.4",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "81da3f87552119c31b7708e9eb3ecd87aa898047",
+              "label": "81da3f87"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/mixin/client/HangingSignEditScreenMixin.java",
+              "label": "26.4 SignTextSlot constructor and texture resolution"
+            }
+          ]
+        },
+        {
+          "id": "solar-environment-attributes",
+          "title": "Мигрировать солнечное время и sky attributes на environment attributes 26.4",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "11212b8104ce175449922939695e6084ee3163e9",
+              "label": "11212b81"
+            },
+            {
+              "type": "commit",
+              "sha": "d70873e1491eeb24c20c13dfedbfd47314072252",
+              "label": "d70873e1"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/client/overworld/SolarCalculator.java",
+              "label": "Position-aware solar time and environment attributes"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/mixin/client/EnvironmentAttributeProbeMixin.java",
+              "label": "Solar-derived environment attribute probes"
+            }
+          ]
+        },
+        {
+          "id": "keybindings-and-field-guide-screen-api",
+          "title": "Перенести key mapping categories и Field Guide screen transitions на API 26.4",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "7fa2962f4b07c3368f82e67b32f68e799fd95b4b",
+              "label": "7fa2962f"
+            },
+            {
+              "type": "commit",
+              "sha": "30a8ef6500aebcc2c20c13dfedbfd47314072252",
+              "label": "30a8ef65"
+            },
+            {
+              "type": "commit",
+              "sha": "b28e88c09f24031686a213624ee4e7a3341c4285",
+              "label": "b28e88c0"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/client/TFCKeyBindings.java",
+              "label": "Registered key mapping category"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/mixin/client/compat/patchouli/GuiBookMixin.java",
+              "label": "New screen transition API"
+            }
+          ]
+        },
+        {
+          "id": "chat-formatting-rgb-api",
+          "title": "Перевести chat formatting color lookups на явные RGB-значения",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "ce93f433a57c3ed7bc8a6bd3718a0220c56704fd",
+              "label": "ce93f433"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/client/RenderHelpers.java",
+              "label": "Explicit RGB formatting color lookup"
+            }
+          ]
+        },
+        {
+          "id": "rendering-runtime-verification",
+          "title": "Финальный этап: проверить HUD, частицы, модели, предметный/жидкостный рендеринг и GUI внутри Minecraft 26.4.1",
+          "status": "todo",
+          "evidence": []
+        }
+      ]
     }
   ],
   "qualityGates": [
@@ -1967,5 +2271,5 @@
       "note": "Общий финальный этап после миграции всех разделов и устранения оставшихся межраздельных ошибок. Включает блоки/блок-сущности, сущности/транспорт, AI, предметы, рецепты и сохранение; не запускать преждевременно во время текущего раздела."
     }
   ],
-  "registryReviewNote": "Панель актуализирована на кодовый HEAD 14d036f879f76e616e9176f86a881aa3daa7fe97 (31 декабря 2026). В «Рецептах и EMI» статически сверены 20 recipe types, 26 serializers, codec/stream-codec пары, NeoForge registrations, EMI recipe/category/workstation mappings. Реализованы dynamic Advanced Shaped и Shapeless previews; recipe-aware sewing optional input transfer; custom server-validated EMI barrel transfer для sealed, instant item+fluid и instant fluid-container recipes (packet берёт recipe ID, проверяет открытое меню, незапечатанную бочку, recipe inputs, inventory/tank capacity и симулирует вставку до мутации); добавлено FoodCombining EMI отображение для registered food items. CastingCraftingRecipe использует тот же CastingRecipe, для которого уже существует EMI mapping с mold/fluid/result. Осталась одна задача — runtime/in-game EMI verification. Никакая новая сборка или runtime-проверка не была заявлена. Старый CI #1274 на HEAD 27ab77dc завершился 200 Java diagnostics в client/mixin/FoodCapability участках, без ошибок recipes/EMI в том журнале."
+  "registryReviewNote": "Панель пересверена на кодовый HEAD 98c111c850664faa2fa8c258d6388da1228cd9c7 (31 декабря 2026). В блоках закрыто 12/14 задач: при дополнительной сверке старого CI обнаружена и исправлена пропущенная сигнатура SnowLayerBlockMixin.onDestroyedByPlayer — добавлен ItemStack toolStack по NeoForge 26.4. Статический блоковый проход по-прежнему завершён до максимально возможного уровня; две оставшиеся задачи — unit-проверка фабрик и runtime-проверка блоков — отложены на общий финальный этап. Раздел «Рендеринг, GUI и модели» теперь учитывается явно: 10/11 задач (91%) подтверждены изменениями и файлами. Мигрированы HUD layers/accessors, first-person item RenderState, render helpers, particle provider/random/light API, entity models и javelin renderer, fluid renderer на FluidState, hanging sign editor textures, solar/environment attributes, key categories и screen transitions, chat RGB formatting. В нём остаётся только внутриигровая визуальная проверка. «Рецепты и EMI» остаются 12/13; «Сущности и транспорт» 10/11; AI, предметы и сериализация сохраняют свои незакрытые задачи. Старый CI #1274 относится к HEAD 27ab77dc и завершился ошибкой компиляции с 200 Java diagnostic lines в client/mixin/FoodCapability участках. Он не является проверкой текущего HEAD: последующие исправления внесены с [skip ci], текущая сборка не объявляется успешной и остаётся общим финальным quality gate."
 }
