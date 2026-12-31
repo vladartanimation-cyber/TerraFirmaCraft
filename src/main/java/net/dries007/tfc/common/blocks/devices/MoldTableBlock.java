@@ -69,7 +69,7 @@ public class MoldTableBlock extends ExtendedBlock implements EntityBlockExtensio
         return level.getBlockEntity(pos, TFCBlockEntities.MOLD_TABLE.get()).map(
             moldTable -> moldTable.onRightClick(player)
         ).orElse(
-            (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER)
+            (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER)
         );
     }
 
