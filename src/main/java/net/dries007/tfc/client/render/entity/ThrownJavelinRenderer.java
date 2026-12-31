@@ -81,8 +81,8 @@ public class ThrownJavelinRenderer extends EntityRenderer<ThrownJavelin, ThrownJ
     public void submit(RenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera)
     {
         poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees(state.yaw));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(state.pitch));
+        poseStack.rotate(Axis.YP.rotationDegrees(state.yaw));
+        poseStack.rotate(Axis.ZP.rotationDegrees(state.pitch));
 
         model.setupAnim(state);
         collector.submitModel(model, state, poseStack, model.renderType(state.texture), state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
