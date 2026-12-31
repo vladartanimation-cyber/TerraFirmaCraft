@@ -99,7 +99,7 @@ public final class EntityTransportGameTests
                     throw new IllegalStateException("Could not create TFC boat for creative transport GameTest.");
                 }
 
-                boat.moveTo(helper.absolutePos(new BlockPos(4, 2, 4)), 0.0F, 0.0F);
+                boat.snapTo(helper.absolutePos(new BlockPos(4, 2, 4)), 0.0F, 0.0F);
                 helper.getLevel().addFreshEntity(boat);
                 helper.assertTrue(player.startRiding(boat), "The test player should be able to board the original boat.");
 

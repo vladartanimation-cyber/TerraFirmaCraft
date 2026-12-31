@@ -122,7 +122,7 @@ public final class PackAiGameTests
         }
         wolf.setBaby(baby);
         wolf.setRespect(respect);
-        wolf.moveTo(helper.absolutePos(new BlockPos(x, y, z)), 0.0F, 0.0F);
+        wolf.snapTo(helper.absolutePos(new BlockPos(x, y, z)), 0.0F, 0.0F);
         helper.getLevel().addFreshEntity(wolf);
         return wolf;
     }
@@ -136,7 +136,7 @@ public final class PackAiGameTests
         }
         hyena.setBaby(false);
         hyena.setRespect(respect);
-        hyena.moveTo(helper.absolutePos(new BlockPos(x, y, z)), 0.0F, 0.0F);
+        hyena.snapTo(helper.absolutePos(new BlockPos(x, y, z)), 0.0F, 0.0F);
         helper.getLevel().addFreshEntity(hyena);
         return hyena;
     }
