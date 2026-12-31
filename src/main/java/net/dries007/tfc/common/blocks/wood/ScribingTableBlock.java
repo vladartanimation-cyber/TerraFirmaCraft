@@ -112,9 +112,4 @@ public class ScribingTableBlock extends HorizontalDirectionalBlock implements IF
         builder.add(FACING);
     }
 
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec()
-    {
-        return fakeBlockCodec();
-    }
 }
