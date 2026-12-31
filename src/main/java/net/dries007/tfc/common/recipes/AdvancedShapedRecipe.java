@@ -90,6 +90,21 @@ public class AdvancedShapedRecipe extends ShapedRecipe
         return result.getEmptyStack();
     }
 
+    public ItemStackProvider getResultProvider()
+    {
+        return result;
+    }
+
+    public int getInputRow()
+    {
+        return inputRow;
+    }
+
+    public int getInputColumn()
+    {
+        return inputColumn;
+    }
+
     @Override
     public NonNullList<ItemStack> getRemainingItems(CraftingInput input)
     {
