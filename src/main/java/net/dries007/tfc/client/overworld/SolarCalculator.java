@@ -9,6 +9,7 @@ package net.dries007.tfc.client.overworld;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 
 import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.util.calendar.Calendars;
@@ -186,7 +187,7 @@ public final class SolarCalculator
     public static float getSunAngle(Level level, BlockPos pos)
     {
         if (level.dimension() != Level.OVERWORLD)
-            return level.getSunAngle(1f);
+            return level.environmentAttributes().getValue(EnvironmentAttributes.SUN_ANGLE, pos);
         return getTimeOfDay(level, pos) * Mth.TWO_PI;
     }
 
@@ -194,7 +195,7 @@ public final class SolarCalculator
     {
         final ICalendar calendar = Calendars.get(level);
         final int dayTime = getSunBasedDayTime(pos.getZ(), Climate.get(level).hemisphereScale(), calendar.getCalendarFractionOfYear(), calendar.getCalendarFractionOfDay());
-        return level.dimensionType().timeOfDay(dayTime);
+        return Mth.positiveModulo(dayTime, 24_000) / 24_000f;
     }
 
     /**
