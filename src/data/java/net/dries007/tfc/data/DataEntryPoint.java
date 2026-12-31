@@ -6,16 +6,10 @@
 
 package net.dries007.tfc.data;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Set;
-import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.DataProvider;
-import net.minecraft.data.PackOutput;
 import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.data.tags.TagAppender;
 import net.minecraft.data.tags.TagsProvider;
@@ -78,13 +72,12 @@ public final class DataEntryPoint
             .add(Registries.WORLD_PRESET, BuiltinWorldPreset::load)
             .add(Registries.PAINTING_VARIANT, BuiltinPaintings::new)
             .add(Registries.DAMAGE_TYPE, BuiltinDamageTypes::new);
+        event.lootTable(new LootTableProvider.SubProviderEntry(BuiltinEntityLoot::new, LootContextParamSets.ENTITY));
     }
 
     @SubscribeEvent
     public static void gatherData(GatherDataEvent.Server event)
     {
-        final CompletableFuture<HolderLookup.Provider> lookup = event.registries();
-        final PackOutput output = event.getGenerator().getPackOutput();
 
         final var fluidHeat = event.addProvider((packOutput, registries) -> new BuiltinFluidHeat(packOutput, registries)).output();
         event.addProvider((packOutput, registries) -> new BuiltinItemHeat(packOutput, registries, fluidHeat));
@@ -151,13 +144,6 @@ public final class DataEntryPoint
         event.addProvider((packOutput, registries) -> new BuiltinFieldGuideConfig(packOutput));
 
         event.addProvider((packOutput, registries) -> new BuiltinDataMaps(packOutput, registries));
-        event.addProvider((packOutput, registries) ->
-            new LootTableProvider(
-                packOutput,
-                Collections.emptySet(),
-                List.of(new LootTableProvider.SubProviderEntry(BuiltinEntityLoot::new, LootContextParamSets.ENTITY)),
-                registries
-            ));
     }
 
     private static <T> void tags(
