@@ -96,7 +96,10 @@ public class TFCMinecartItem extends Item
 
             beforeEntityAdded(level, stack, entity);
 
-            level.addFreshEntity(entity);
+            if (!level.addFreshEntity(entity))
+            {
+                return false;
+            }
             stack.shrink(1);
 
             return true;

@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-31T01:12:38.457Z",
-  "lastReviewedCommit": "22bec6bfd84a04af27920e5274f7fbcc2b759faf",
+  "updatedAt": "2026-12-31T01:14:27.011Z",
+  "lastReviewedCommit": "a2739c90ab9312660bd84ce11316429c57533dcd",
   "method": {
     "title": "Процент по реестру выполненных работ",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи в соответствующем направлении. Знаменатель расширяется, когда аудит выявляет новые задачи. 100% означает, что весь текущий перечень закрыт; процент не является гарантией от будущих регрессий.",
@@ -266,6 +266,11 @@
               "type": "file",
               "path": "src/main/java/net/dries007/tfc/util/DispenserBehaviors.java",
               "label": "Built-in PlaceBoatDispenseBehavior wiring for TFC boat items"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/misc/Seat.java",
+              "label": "Seat lookup scans occupied seats instead of assuming first nearby seat is occupied"
             }
           ]
         },
@@ -375,7 +380,7 @@
             {
               "type": "file",
               "path": "src/gameTest/java/net/dries007/tfc/gametest/EntityTransportGameTests.java",
-              "label": "4 transport GameTest scenarios authored; execution pending successful build"
+              "label": "5 transport GameTest scenarios authored; execution pending successful build"
             },
             {
               "type": "file",

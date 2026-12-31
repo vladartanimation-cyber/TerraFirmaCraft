@@ -95,7 +95,10 @@ public class TFCBoatItem extends BoatItem
                 {
                     if (!level.isClientSide())
                     {
-                        level.addFreshEntity(boat);
+                        if (!level.addFreshEntity(boat))
+                        {
+                            return InteractionResult.FAIL;
+                        }
                         level.gameEvent(player, GameEvent.ENTITY_PLACE, hitresult.getLocation());
                         if (!player.getAbilities().instabuild)
                         {

@@ -41,13 +41,12 @@ public class Seat extends Entity
     @Nullable
     public static Entity getSittingEntity(Level level, BlockPos pos)
     {
-        List<Seat> entities = level.getEntitiesOfClass(Seat.class, new AABB(pos));
-        if (!entities.isEmpty())
+        for (Seat seat : level.getEntitiesOfClass(Seat.class, new AABB(pos)))
         {
-            List<Entity> passengers = entities.get(0).getPassengers();
+            final List<Entity> passengers = seat.getPassengers();
             if (!passengers.isEmpty())
             {
-                return passengers.get(0);
+                return passengers.getFirst();
             }
         }
         return null;
