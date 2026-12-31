@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-31T16:58:22.417Z",
-  "lastReviewedCommit": "35ca1d22c9f60e37926a6c90c54f47225a3ef002",
+  "updatedAt": "2026-12-31T17:22:00.000Z",
+  "lastReviewedCommit": "d735f0c32e8627ade2e276347158e7f6e926e80f",
   "method": {
     "title": "Процент по реестру миграции и проверяемых задач",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи соответствующего направления. Знаменатель расширяется, когда аудит выявляет новые задачи. Незакрытые компиляционные, GameTest- и внутриигровые задачи остаются в реестре и удерживают раздел ниже 100%; они выполняются на общем финальном этапе после того, как все разделы по очереди доведены до максимально возможного уровня портирования.",
@@ -1615,7 +1615,7 @@
       "id": "recipes-emi",
       "name": "Рецепты и EMI",
       "coverage": "partial",
-      "scopeNote": "Учтены миграции трёх пользовательских EMI-интерфейсов и их UI hooks; общая система рецептов и игровые проверки ещё требуют отдельной инвентаризации.",
+      "scopeNote": "СТАТИЧЕСКИЙ АУДИТ РЕЦЕПТОВ И EMI ПРОВЕДЁН НА HEAD d735f0c3: сверены 20 recipe types, 26 serializers, codec/stream-codec регистрации и подключение реестров; все типы, предназначенные для обработки рецептов, имеют EMI-представление. COLLAPSE/LANDSLIDE исключены из EMI как механики блоков. Проверены EMI categories, recipe mappings, workstation mappings и transfer handlers. Известные незакрытые ограничения: barrel transfer требует отдельного fluid packet; sewing handler пока жёстко заполняет три слота. Внутриигровая проверка EMI остаётся на финальном этапе.",
       "tasks": [
         {
           "id": "glassworking-widget-render-state",
@@ -1667,13 +1667,102 @@
         },
         {
           "id": "recipe-system-audit",
-          "title": "Завершить аудит recipe serializers, registrations и оставшихся рецептурных интерфейсов",
+          "title": "Проверены все 20 recipe types, 26 serializers, их codec/stream-codec пары, getSerializer() и регистрации в NeoForge",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/recipes/TFCRecipeSerializers.java",
+              "label": "26 serializer registrations"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/recipes/TFCRecipeTypes.java",
+              "label": "20 recipe type registrations"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/recipes/RecipeSerializerImpl.java",
+              "label": "MapCodec / StreamCodec serializer factories"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/TerraFirmaCraft.java",
+              "label": "Recipe type and serializer DeferredRegister hookup"
+            }
+          ]
+        },
+        {
+          "id": "emi-recipe-coverage",
+          "title": "Сверены EMI категории и отображение всех поддерживаемых TFC recipe families; block-only collapse/landslide исключены обоснованно",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/compat/emi/EmiIntegration.java",
+              "label": "EMI categories and recipe mappings"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/compat/emi/recipe/",
+              "label": "TFC EMI recipe adapters"
+            }
+          ]
+        },
+        {
+          "id": "emi-workstation-coverage",
+          "title": "Дополнены и сверены привязки рабочих станций для EMI recipe categories",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "d735f0c32e8627ade2e276347158e7f6e926e80f",
+              "label": "d735f0c3"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/compat/emi/EmiIntegration.java",
+              "label": "Workstation mappings"
+            }
+          ]
+        },
+        {
+          "id": "emi-transfer-handler-audit",
+          "title": "Проверены EMI transfer handlers и их регистрации; документированы оставшиеся ограничения barrel/sewing",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/compat/emi/EmiIntegration.java",
+              "label": "Registered EMI recipe handlers"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/compat/emi/handlers/EmiBarrelHandler.java",
+              "label": "Existing but intentionally unregistered fluid-aware barrel handler"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/compat/emi/handlers/EmiSewingHandler.java",
+              "label": "Sewing handler slot behavior"
+            }
+          ]
+        },
+        {
+          "id": "emi-barrel-fluid-transfer",
+          "title": "Реализовать безопасный EMI transfer для barrel recipes с жидкостями через отдельный packet",
           "status": "todo",
-          "evidence": []
+          "evidence": [
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/compat/emi/handlers/EmiBarrelHandler.java",
+              "label": "TODO: custom fluid handler transfer packet"
+            }
+          ]
         },
         {
           "id": "emi-game-verification",
-          "title": "Проверить открытие и отображение всех TFC-рецептов в EMI внутри Minecraft",
+          "title": "Проверить открытие, отображение и transfer всех TFC-рецептов в EMI внутри Minecraft",
           "status": "todo",
           "evidence": []
         }
@@ -1707,5 +1796,5 @@
       "note": "Общий финальный этап после миграции всех разделов и устранения оставшихся межраздельных ошибок. Включает блоки/блок-сущности, сущности/транспорт, AI, предметы, рецепты и сохранение; не запускать преждевременно во время текущего раздела."
     }
   ],
-  "registryReviewNote": "Панель актуализирована на HEAD 35ca1d22c9f60e37926a6c90c54f47225a3ef002 (31 декабря 2026). Текущий активный раздел «Блоки и блок-сущности» доведён до максимально возможного статического состояния: 11/13 задач (85%); единственные оставшиеся задачи — unit-проверка фабрик всех block entities и внутриигровые сценарии. Дополнительно устранён лицензионный блокер RestrictedChestScreen (50a42ddf), проверены 25/25 регистраций экранов для 25 типов меню, просмотрены TFCBlockEntities/RegistrationHelpers и существующая unit-проверка BlocksTest. Последние screen/fluid UI API уточнения находятся в 78865729. Полную сборку и GameTests в этом проходе вручную не запускали; автоматический CI #1270 был запущен внешним push и на момент обновления ещё выполнялся. После этого раздел закрывается на максимально возможном переносимом уровне; две проверки сохраняются для общего финального этапа. Следующий раздел по согласованному порядку — рецепты и EMI, затем сериализация и оставшиеся направления."
+  "registryReviewNote": "Панель актуализирована на HEAD d735f0c32e8627ade2e276347158e7f6e926e80f (31 декабря 2026). Активный раздел «Рецепты и EMI»: статически сверены 20 recipe types, 26 serializers, codec/stream-codec пары, регистрация в NeoForge, EMI categories и recipe mappings. Обновлены workstation mappings коммитом d735f0c3: включая blast furnace tuyères, все loom types и power loom, quern handstones, pot containers, scraping surfaces/tools и sewing stations/materials. Проверены transfer handlers: anvil/welding, firepit, grill, forge и sewing зарегистрированы; barrel handler существует, но не активирован из-за отсутствующего fluid transfer packet. Поэтому статический аудит закрыт, а реализация barrel fluid transfer и проверка EMI в игре остаются открытыми задачами. Раздел не объявляется завершённым до финальных runtime-проверок."
 }
