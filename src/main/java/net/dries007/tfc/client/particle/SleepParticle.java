@@ -18,7 +18,7 @@ public class SleepParticle extends SingleQuadParticle
     {
         super(level, x, y, z, texture);
         quadSize *= 0.75f;
-        lifetime = 60 + level.random.nextInt(12);
+        lifetime = 60 + level.getRandom().nextInt(12);
     }
 
     @Override
