@@ -9,7 +9,6 @@ package net.dries007.tfc.client;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -23,7 +22,7 @@ import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.fog.FogRenderer;
+import net.minecraft.client.renderer.fog.environment.AtmosphericFogEnvironment;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.block.model.BlockDisplayContext;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
@@ -318,8 +317,8 @@ public class ClientForgeEventHandler
         Player player = Minecraft.getInstance().player;
         if (event.getScreen() instanceof InventoryScreen screen && player != null && !player.isCreative())
         {
-            int guiLeft = screen.getGuiLeft();
-            int guiTop = screen.getGuiTop();
+            int guiLeft = screen.getLeftPos();
+            int guiTop = screen.getTopPos();
 
             event.addListener(new PlayerInventoryTabButton(guiLeft, guiTop, true, false, PlayerInventoryTabButton.Tab.INVENTORY, button -> {}).setRecipeBookCallback(screen));
             event.addListener(new PlayerInventoryTabButton(guiLeft, guiTop, false, false, PlayerInventoryTabButton.Tab.CALENDAR).setRecipeBookCallback(screen));
@@ -329,8 +328,8 @@ public class ClientForgeEventHandler
         }
         else if (event.getScreen() instanceof CreativeModeInventoryScreen screen && player != null && TFCConfig.CLIENT.enableTabsInCreative.get())
         {
-            int guiLeft = screen.getGuiLeft() + (195 - 176);
-            int guiTop = screen.getGuiTop();
+            int guiLeft = screen.getLeftPos() + (195 - 176);
+            int guiTop = screen.getTopPos();
 
             event.addListener(new PlayerInventoryTabButton(guiLeft, guiTop, true, false, PlayerInventoryTabButton.Tab.INVENTORY, button -> {}));
             event.addListener(new PlayerInventoryTabButton(guiLeft, guiTop, false, false, PlayerInventoryTabButton.Tab.CALENDAR));
@@ -436,9 +435,9 @@ public class ClientForgeEventHandler
 
     public static void onScreenKey(ScreenEvent.KeyPressed.Pre event)
     {
-        if (TFCKeyBindings.STACK_FOOD.isActiveAndMatches(InputConstants.getKey(event.getKeyCode(), event.getScanCode())) && event.getScreen() instanceof InventoryScreen inv)
+        if (TFCKeyBindings.STACK_FOOD.isActiveAndMatches(event.getKeyEvent()) && event.getScreen() instanceof InventoryScreen inv)
         {
-            Slot slot = inv.getSlotUnderMouse();
+            Slot slot = inv.getRawHoveredSlot();
             if (slot != null)
             {
                 ClientPacketDistributor.sendToServer(new StackFoodPacket(slot.index));
@@ -484,7 +483,7 @@ public class ClientForgeEventHandler
                 level, player, stateAt, hit.getDirection(), pos,
                 hitLocation.x - pos.getX(), hitLocation.y - pos.getY(), hitLocation.z - pos.getZ(), heldItem
             );
-            if (ghostState != null && level.isClientSide)
+            if (ghostState != null && level.isClientSide())
             {
                 final BlockModelRenderState modelState = new BlockModelRenderState();
                 Minecraft.getInstance().getBlockModelResolver().update(modelState, ghostState, BlockDisplayContext.create());
@@ -574,42 +573,41 @@ public class ClientForgeEventHandler
 
     public static void onFogRender(ViewportEvent.RenderFog event)
     {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.level != null && event.getMode() == FogRenderer.FogMode.FOG_TERRAIN)
+        final Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null)
         {
-            final FogType fluid = event.getCamera().getFluidInCamera();
-            final BlockPos pos = event.getCamera().blockPosition();
-            if (fluid == FogType.NONE)
-            {
-                final float fog = Climate.get(mc.level).getFog(mc.level, pos);
-                if (fog != 0)
-                {
-                    final float renderDistance = mc.gameRenderer.getRenderDistance();
-                    final float density = renderDistance * (1 - Math.min(0.86f, fog));
+            return;
+        }
 
-                    event.setNearPlaneDistance(density - Math.clamp(renderDistance / 10.0F, 4.0F, 64.0F));
-                    event.setFarPlaneDistance(density);
-                    event.setCanceled(true);
-                }
+        final FogType fluid = event.getType();
+        final BlockPos pos = event.getCamera().blockPosition();
+        if (fluid == FogType.NONE && event.getEnvironment() instanceof AtmosphericFogEnvironment)
+        {
+            final float fog = Climate.get(mc.level).getFog(mc.level, pos);
+            if (fog != 0)
+            {
+                final float renderDistance = event.getFarPlaneDistance();
+                final float density = renderDistance * (1 - Math.min(0.86f, fog));
+                event.setNearPlaneDistance(density - Math.clamp(renderDistance / 10.0F, 4.0F, 64.0F));
+                event.setFarPlaneDistance(density);
             }
-            else if (fluid == FogType.WATER)
-            {
-                // Custom water fog for TFC (?) - water gets foggier at low brightness
-                final Player player = mc.player;
-                final float fog = Helpers.isFluid(mc.level.getFluidState(pos), Fluids.WATER)
-                    ? Mth.clampedMap(mc.level.getRawBrightness(pos, 0), 0f, 15f, 0.6f, 1.0f)
-                    : 1f;
+        }
+        else if (fluid == FogType.WATER)
+        {
+            // Water gets foggier at low brightness.
+            final Player player = mc.player;
+            final float fog = Helpers.isFluid(mc.level.getFluidState(pos), Fluids.WATER)
+                ? Mth.clampedMap(mc.level.getRawBrightness(pos, 0), 0f, 15f, 0.6f, 1.0f)
+                : 1f;
 
-                if (fog != 1f)
-                {
-                    waterFogLevel = player != null && player.hasEffect(MobEffects.NIGHT_VISION) ? 1f : Mth.lerp(0.01f, waterFogLevel, fog);
-                    event.scaleFarPlaneDistance(waterFogLevel);
-                    event.setCanceled(true);
-                }
-                else
-                {
-                    waterFogLevel = 1f;
-                }
+            if (fog != 1f)
+            {
+                waterFogLevel = player != null && player.hasEffect(MobEffects.NIGHT_VISION) ? 1f : Mth.lerp(0.01f, waterFogLevel, fog);
+                event.scaleFarPlaneDistance(waterFogLevel);
+            }
+            else
+            {
+                waterFogLevel = 1f;
             }
         }
     }

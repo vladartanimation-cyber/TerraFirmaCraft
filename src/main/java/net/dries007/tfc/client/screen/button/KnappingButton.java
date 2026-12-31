@@ -8,6 +8,7 @@ package net.dries007.tfc.client.screen.button;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -41,12 +42,12 @@ public class KnappingButton extends Button
     }
 
     @Override
-    public void onPress()
+    public void onPress(InputWithModifiers input)
     {
         onPress.onPress(this);
         if (active)
         {
-            visible = false;
+            setVisible(false);
             ClientPacketDistributor.sendToServer(new ScreenButtonPacket(id));
             playDownSound(Minecraft.getInstance().getSoundManager());
         }
@@ -55,13 +56,13 @@ public class KnappingButton extends Button
     @Override
     public void playDownSound(SoundManager handler)
     {
-        handler.play(SimpleSoundInstance.forUI(sound, 1.0F));
+        handler.play(SimpleSoundInstance.forUI(sound));
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics)
+    protected void extractContents(GuiGraphicsExtractor graphics)
     {
-        if (visible)
+        if (isVisible())
         {
             int x = getX();
             int y = getY();

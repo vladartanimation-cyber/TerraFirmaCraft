@@ -93,33 +93,19 @@ public class PlayerInventoryTabButton extends Button
 
     public PlayerInventoryTabButton setRecipeBookCallback(InventoryScreen screen)
     {
-        // Because forge is ass and removed the event for "button clicked", and I don't care to deal with the shit in MinecraftForge#5548, this will do for now
-        this.tickCallback = new Runnable()
-        {
-            boolean recipeBookVisible = screen.getRecipeBookComponent().isVisible();
-
-            @Override
-            public void run()
-            {
-                boolean newRecipeBookVisible = screen.getRecipeBookComponent().isVisible();
-                if (newRecipeBookVisible != recipeBookVisible)
-                {
-                    recipeBookVisible = newRecipeBookVisible;
-                    PlayerInventoryTabButton.this.updateGuiSize(screen.getLeftPos(), screen.getTopPos());
-                }
-            }
-        };
+        // The recipe book can resize the inventory screen. Track its public position instead of its private visibility state.
+        this.tickCallback = () -> PlayerInventoryTabButton.this.updateGuiSize(screen.getLeftPos(), screen.getTopPos());
         return this;
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics)
+    protected void extractContents(GuiGraphicsExtractor graphics)
     {
         final int mouseX = graphics.mouseX();
         final int mouseY = graphics.mouseY();
         tickCallback.run();
 
-        graphics.blit(GuiPipeline.TEXTURED, ClientHelpers.GUI_ICONS, getX(), getY(), 0, (float) textureU, (float) textureV, width, height, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, ClientHelpers.GUI_ICONS, getX(), getY(), 0, textureU, textureV, width, height, 256, 256);
         graphics.blit(GuiPipeline.TEXTURED, ClientHelpers.GUI_ICONS, iconX, iconY, 16, 16, (float) tab.iconU, (float) tab.iconV, 16, 16, 256, 256);
 
         if (this.isHovered() && !this.active)
@@ -130,7 +116,7 @@ public class PlayerInventoryTabButton extends Button
                 case INVENTORY ->
                 {
                     final Component title = Component.translatable("container.inventory");
-                    graphics.renderTooltip(font, title, mouseX, mouseY);
+                    graphics.setTooltipForNextFrame(font, title, mouseX, mouseY);
                 }
                 case CALENDAR ->
                 {
@@ -152,7 +138,7 @@ public class PlayerInventoryTabButton extends Button
                     }
 
                     final Component season = Component.literal(seasonIcon).append(monthToSeason);
-                    graphics.renderComponentTooltip(font, List.of(title, season, timeAndDate), mouseX, mouseY);
+                    graphics.setComponentTooltipForNextFrame(font, List.of(title, season, timeAndDate), mouseX, mouseY);
                 }
                 case NUTRITION ->
                 {
@@ -186,7 +172,7 @@ public class PlayerInventoryTabButton extends Button
                     }
 
                     final Component title = Component.translatable("tfc.screen.nutrition");
-                    graphics.renderComponentTooltip(font, List.of(title, components), mouseX, mouseY);
+                    graphics.setComponentTooltipForNextFrame(font, List.of(title, components), mouseX, mouseY);
                 }
                 case CLIMATE ->
                 {
@@ -219,12 +205,12 @@ public class PlayerInventoryTabButton extends Button
 
                     final Component avgTemp = Component.literal(tempIcon).append(Objects.requireNonNull(tempStyle.formatRange(getAvgTemp)));
                     final Component avgRain = Component.literal(rainIcon).append(String.format("%.0f", getAvgRain) + "mm");
-                    graphics.renderComponentTooltip(font, List.of(title, avgRain, avgTemp), mouseX, mouseY);
+                    graphics.setComponentTooltipForNextFrame(font, List.of(title, avgRain, avgTemp), mouseX, mouseY);
                 }
                 case BOOK ->
                 {
                     final Component hoverText = Component.translatable("tfc.tab.field_guide");
-                    graphics.renderTooltip(font, hoverText, mouseX, mouseY);
+                    graphics.setTooltipForNextFrame(font, hoverText, mouseX, mouseY);
                 }
             }
         }

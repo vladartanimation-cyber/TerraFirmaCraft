@@ -14,6 +14,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.Nullable;
 
@@ -42,7 +43,7 @@ public record PetCommandPacket(
 
     void handle(@Nullable ServerPlayer player)
     {
-        if (player != null && player.serverLevel().getEntity(entityId) instanceof TamableMammal pet)
+        if (player != null && ((ServerLevel) player.level()).getEntity(entityId) instanceof TamableMammal pet)
         {
             if (pet.willListenTo(command, false))
             {
@@ -50,7 +51,7 @@ public record PetCommandPacket(
             }
             else
             {
-                player.displayClientMessage(Component.translatable("tfc.pet.will_not_listen"), true);
+                player.sendOverlayMessage(Component.translatable("tfc.pet.will_not_listen"));
             }
         }
     }

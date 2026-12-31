@@ -12,6 +12,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.component.SwingAnimation;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.util.data.Drinkable;
@@ -38,9 +39,9 @@ public enum PlayerDrinkPacket implements CustomPacketPayload
         if (player != null)
         {
             final InteractionResult result = Drinkable.attemptDrink(player.level(), player, true);
-            if (result.shouldSwing())
+            if (result instanceof InteractionResult.Success success && success.shouldSwing())
             {
-                player.swing(InteractionHand.MAIN_HAND);
+                player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
             }
         }
     }

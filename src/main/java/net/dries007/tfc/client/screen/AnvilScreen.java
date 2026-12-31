@@ -176,7 +176,7 @@ public class AnvilScreen extends BlockEntityScreen<AnvilBlockEntity, AnvilContai
                         final int y = topPos + 16;
                         if (mouseX > x && mouseX < x + 10 && mouseY > y && mouseY < y + 10)
                         {
-                            graphics.setTooltipForNextFrame(font, Component.translatable(rule.getDescriptionId()), mouseX, mouseY);
+                            graphics.setTooltipForNextFrame(font, rule.getDescriptionId(), mouseX, mouseY);
                         }
                     }
                 }

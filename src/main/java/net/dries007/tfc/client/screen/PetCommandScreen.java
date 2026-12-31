@@ -72,7 +72,7 @@ public class PetCommandScreen extends Screen
         final int mouseY = graphics.mouseY();
         for (var child : children())
         {
-            if (child instanceof Button button && button.isHoveredOrFocused())
+            if (child instanceof Button button && (button.isHovered() || button.isFocused()))
             {
                 graphics.setTooltipForNextFrame(font, button.getMessage(), mouseX, mouseY);
                 break;

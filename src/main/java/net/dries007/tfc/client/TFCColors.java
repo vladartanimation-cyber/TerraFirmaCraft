@@ -10,6 +10,8 @@ import java.util.function.ToIntFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ARGB;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.CommonLevelAccessor;
 import net.minecraft.world.level.Level;
@@ -108,12 +110,12 @@ public final class TFCColors
 
     public static int getSkyColor(CommonLevelAccessor level, Biome biome, BlockPos pos)
     {
-        return TFCBiomes.hasExtension(level, biome) ? getClimateColor(SKY_COLORS_CACHE, pos) : biome.getSkyColor();
+        return TFCBiomes.hasExtension(level, biome) ? getClimateColor(SKY_COLORS_CACHE, pos) : ARGB.colorFromVector3f(level.environmentAttributes().getValue(EnvironmentAttributes.SKY_COLOR, pos));
     }
 
     public static int getFogColor(CommonLevelAccessor level, Biome biome, BlockPos pos)
     {
-        return TFCBiomes.hasExtension(level, biome) ? getClimateColor(FOG_COLORS_CACHE, pos) : biome.getFogColor();
+        return TFCBiomes.hasExtension(level, biome) ? getClimateColor(FOG_COLORS_CACHE, pos) : ARGB.colorFromVector3f(level.environmentAttributes().getValue(EnvironmentAttributes.FOG_COLOR, pos));
     }
 
     public static int getWaterColor(@Nullable BlockPos pos)
@@ -123,7 +125,7 @@ public final class TFCColors
 
     public static int getWaterFogColor(CommonLevelAccessor level, Biome biome, BlockPos pos)
     {
-        return TFCBiomes.hasExtension(level, biome) ? getClimateColor(WATER_FOG_COLORS_CACHE, pos) : biome.getWaterFogColor();
+        return TFCBiomes.hasExtension(level, biome) ? getClimateColor(WATER_FOG_COLORS_CACHE, pos) : ARGB.colorFromVector3f(level.environmentAttributes().getValue(EnvironmentAttributes.WATER_FOG_COLOR, pos));
     }
 
     public static int getSeasonalFoliageColor(@Nullable BlockPos pos, int tintIndex, int autumnIndex)

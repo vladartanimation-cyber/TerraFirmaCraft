@@ -88,7 +88,7 @@ public class PotScreen extends BlockEntityScreen<PotBlockEntity, PotContainer>
             final FluidStack fluid = blockEntity.getInventory().getFluidInTank(0);
             if (!fluid.isEmpty())
             {
-                graphics.setComponentTooltipForNextFrame(font, Tooltips.fluidUnitsAndCapacityOf(fluid, FluidHelpers.BUCKET_VOLUME), mouseX, mouseY);
+                graphics.setTooltipForNextFrame(font, Tooltips.fluidUnitsAndCapacityOf(fluid, FluidHelpers.BUCKET_VOLUME), mouseX, mouseY);
             }
         }
 

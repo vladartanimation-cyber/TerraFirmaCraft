@@ -12,6 +12,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -43,7 +44,7 @@ public class TFCBellBlockEntityRenderer implements BlockEntityRenderer<BellBlock
 
     public TFCBellBlockEntityRenderer(BlockEntityRendererProvider.Context context)
     {
-        this.model = new BellModel(context.bakeLayer(RenderHelpers.layerId("bell_body")).getChild("bell_body"));
+        this.model = new BellModel(context.bakeLayer(ModelLayers.BELL).getChild("bell_body"));
     }
 
     @Override

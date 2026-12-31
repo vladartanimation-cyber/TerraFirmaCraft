@@ -8,9 +8,9 @@ package net.dries007.tfc.client.screen;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -75,8 +75,8 @@ public class KnappingScreen extends TFCContainerScreen<KnappingContainer>
         {
             for (int y = 0; y < KnappingPattern.MAX_HEIGHT; y++)
             {
-                int bx = (width - getXSize()) / 2 + 12 + 16 * x;
-                int by = (height - getYSize()) / 2 + 12 + 16 * y;
+                int bx = getLeftPos() + 12 + 16 * x;
+                int by = getTopPos() + 12 + 16 * y;
                 addRenderableWidget(new KnappingButton(x + 5 * y, bx, by, 16, 16, buttonLocation, menu.getKnappingType().clickSound(), this::spawnParticles));
             }
         }
@@ -87,7 +87,7 @@ public class KnappingScreen extends TFCContainerScreen<KnappingContainer>
     {
         if (button instanceof KnappingButton knappingButton && menu.getKnappingType().spawnsParticles() && TFCConfig.CLIENT.enableScreenParticles.get() && ClientHelpers.useFancyGraphics())
         {
-            final RandomSource random = Minecraft.getInstance().font.random;
+            final RandomSource random = RandomSource.create();
             final int amount = Mth.nextInt(random, 0, 3);
             for (int i = 0; i < amount; i++)
             {
@@ -118,7 +118,7 @@ public class KnappingScreen extends TFCContainerScreen<KnappingContainer>
             {
                 if (widget instanceof KnappingButton button)
                 {
-                    button.visible = menu.getPattern().get(button.id);
+                    button.setVisible(menu.getPattern().get(button.id));
                 }
             }
             menu.setRequiresReset(false);
@@ -130,7 +130,7 @@ public class KnappingScreen extends TFCContainerScreen<KnappingContainer>
         {
             if (widget instanceof KnappingButton button)
             {
-                if (button.visible) // Active button
+                if (button.isVisible()) // Active button
                 {
                     graphics.blit(GuiPipeline.TEXTURED, buttonLocation, button.getX(), button.getY(), 0f, 0f, 16, 16, 16, 16, 16, 16);
                 }
@@ -153,23 +153,23 @@ public class KnappingScreen extends TFCContainerScreen<KnappingContainer>
     }
 
     @Override
-    public boolean mouseDragged(double x, double y, int clickType, double dragX, double dragY)
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY)
     {
-        if (clickType == 0)
+        if (event.isLeftMouse())
         {
-            mouseClicked(x, y, clickType);
+            mouseClicked(event, false);
         }
-        return super.mouseDragged(x, y, clickType, dragX, dragY);
+        return super.mouseDragged(event, dragX, dragY);
     }
 
     @Override
-    public boolean mouseClicked(double x, double y, int clickType)
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick)
     {
-        if (clickType == 0)
+        if (event.isLeftMouse())
         {
-            undoAccidentalButtonPress(x, y);
+            undoAccidentalButtonPress(event.x(), event.y());
         }
-        return super.mouseClicked(x, y, clickType);
+        return super.mouseClicked(event, doubleClick);
     }
 
     private void undoAccidentalButtonPress(double x, double y)

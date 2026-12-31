@@ -99,7 +99,9 @@ public class AnvilPlanScreen extends BlockEntityScreen<AnvilBlockEntity, AnvilPl
             button.setCurrentPage(currentPage);
         }
 
-        leftButton.active = leftButton.visible = currentPage > 0;
-        rightButton.active = rightButton.visible = currentPage < maxPageInclusive;
+        leftButton.active = currentPage > 0;
+        leftButton.setVisible(currentPage > 0);
+        rightButton.active = currentPage < maxPageInclusive;
+        rightButton.setVisible(currentPage < maxPageInclusive);
     }
 }
