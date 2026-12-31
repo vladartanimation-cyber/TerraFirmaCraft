@@ -80,7 +80,7 @@ public class EmiBarrelHandler implements StandardRecipeHandler<BarrelContainer>
 
     private static void addContainedFluid(List<EmiStack> stacks, ItemStack item)
     {
-        FluidStack fluid = FluidHelpers.getContainedFluid(item);
+        FluidStack fluid = FluidHelpers.getContainedFluid(item.copyWithCount(1));
         if (!fluid.isEmpty())
         {
             stacks.add(EmiStack.of(fluid.getFluid(), fluid.getAmount()));
