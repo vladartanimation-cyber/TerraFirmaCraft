@@ -87,7 +87,7 @@ public final class TFCWeatherEffectRenderer implements CustomWeatherEffectRender
         if (rainLevel > 0.0F)
         {
             final RandomSource random = RandomSource.create(ticks * 312987231L);
-            final BlockPos cameraPos = BlockPos.containing(camera.getPosition());
+            final BlockPos cameraPos = BlockPos.containing(camera.position());
             final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
             final float rainIntensity = calculateRainIntensity(level, cameraPos);
 
