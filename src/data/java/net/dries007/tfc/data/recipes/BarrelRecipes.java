@@ -109,16 +109,16 @@ public interface BarrelRecipes extends Recipes
         alcohol(of(TFCItems.FOOD.get(Food.MAIZE_FLOUR)), SimpleFluid.CORN_WHISKEY);
         alcohol(of(TFCItems.FOOD.get(Food.RYE_FLOUR)), SimpleFluid.RYE_WHISKEY);
         barrel()
-            .input(notRotten(of(TFCTags.Items.FRUITS)))
+            .input(notRotten(ingredientOf(TFCTags.Items.FRUITS)))
             .input(TFCTags.Fluids.ALCOHOLS, 250)
             .output(fluidOf(SimpleFluid.VINEGAR), 250)
             .sealed(hours(6));
 
         final Ingredient foods = ingredientOf(
-            Ingredient.of(TFCTags.Items.FRUITS),
-            Ingredient.of(TFCTags.Items.VEGETABLES),
-            Ingredient.of(TFCTags.Items.MEATS),
-            Ingredient.of(TFCTags.Items.FISH)
+            Ingredient.ingredientOf(TFCTags.Items.FRUITS),
+            ingredientOf(TFCTags.Items.VEGETABLES),
+            ingredientOf(TFCTags.Items.MEATS),
+            ingredientOf(TFCTags.Items.FISH)
         );
         barrel("brined")
             .input(AndIngredient.of(
@@ -157,7 +157,7 @@ public interface BarrelRecipes extends Recipes
                 ItemStackProvider.of(CopyInputModifier.INSTANCE, RemoveTraitModifier.of(FoodTraits.PRESERVED_IN_VINEGAR))
             );
         barrel()
-            .input(Tags.Items.SANDS)
+            .input(Tags.BlockItems.SANDS.item())
             .input(fluidOf(SimpleFluid.LIMEWATER), 100)
             .output(ItemStackProvider.of(TFCItems.MORTAR, 16))
             .sealed(hours(6));
@@ -179,10 +179,10 @@ public interface BarrelRecipes extends Recipes
             .input(fluidOf(SimpleFluid.TALLOW), 40)
             .output(TFCBlocks.CANDLE)
             .sealed(hours(3));
-        removeDye(TFCTags.Items.COLORED_WOOL, Items.WHITE_WOOL);
-        removeDye(TFCTags.Items.COLORED_CARPETS, Items.WHITE_CARPET);
-        removeDye(TFCTags.Items.COLORED_BEDS, Items.WHITE_BED);
-        removeDye(ItemTags.BANNERS, Items.WHITE_BANNER); // White banner should still be lye-able to clear patterns
+        removeDye(TFCTags.Items.COLORED_WOOL, Items.WOOL.pick(DyeColor.WHITE));
+        removeDye(TFCTags.Items.COLORED_CARPETS, Items.CARPET.pick(DyeColor.WHITE));
+        removeDye(TFCTags.Items.COLORED_BEDS, Items.BED.pick(DyeColor.WHITE));
+        removeDye(ItemTags.BANNERS, Items.BANNER.pick(DyeColor.WHITE)); // White banner should still be lye-able to clear patterns
         removeDye(TFCTags.Items.COLORED_TERRACOTTA, Items.TERRACOTTA);
         removeDye("glazed", TFCTags.Items.COLORED_GLAZED_TERRACOTTA, Items.TERRACOTTA);
         removeDye(TFCTags.Items.COLORED_SHULKER_BOXES, Items.SHULKER_BOX);
@@ -194,12 +194,12 @@ public interface BarrelRecipes extends Recipes
         removeDye(TFCTags.Items.COLORED_POLISHED_ALABASTER, TFCBlocks.PLAIN_POLISHED_ALABASTER);
         removeDye(TFCTags.Items.COLORED_VESSELS, TFCItems.UNFIRED_VESSEL);
         removeDye(TFCTags.Items.COLORED_LARGE_VESSELS, TFCItems.UNFIRED_LARGE_VESSEL);
-        dye(Items.WHITE_WOOL, "wool");
-        dye(Items.WHITE_CARPET, "carpet");
-        dye(Items.WHITE_BED, "bed");
-        dye(Items.WHITE_BANNER, "banner");
+        dye(Items.WOOL.pick(DyeColor.WHITE), "wool");
+        dye(Items.CARPET.pick(DyeColor.WHITE), "carpet");
+        dye(Items.BED.pick(DyeColor.WHITE), "bed");
+        dye(Items.BANNER.pick(DyeColor.WHITE), "banner");
         dye(Items.TERRACOTTA, "terracotta");
-        dye(Items.WHITE_GLAZED_TERRACOTTA, "glazed_terracotta");
+        dye(Items.GLAZED_TERRACOTTA.pick(DyeColor.WHITE), "glazed_terracotta");
         dye(Items.SHULKER_BOX, "shulker_box");
         dye(TFCBlocks.AGGREGATE, "concrete_powder");
         dye(TFCBlocks.CANDLE, TFCBlocks.DYED_CANDLE::get);
@@ -213,13 +213,13 @@ public interface BarrelRecipes extends Recipes
         for (DyeColor color : DyeColor.values())
             barrel(color.name() + "_dyeable")
                 .input(fluidOf(color), 25)
-                .input(Ingredient.of(ItemTags.DYEABLE))
+                .input(ingredientOf(Tags.BlockItems.DYEABLE.item()))
                 .output(ItemStackProvider.of(CopyInputModifier.INSTANCE, DyeLeatherModifier.of(color)))
                 .sealed(hours(1));
 
         barrel("bleach_dyeable")
             .input(fluidOf(SimpleFluid.LYE), 25)
-            .input(Ingredient.of(ItemTags.DYEABLE))
+            .input(ingredientOf(Tags.BlockItems.DYEABLE.item()))
             .output(ItemStackProvider.of(CopyInputModifier.INSTANCE, RemoveDyeModifier.INSTANCE))
             .sealed(hours(1));
 
@@ -277,16 +277,16 @@ public interface BarrelRecipes extends Recipes
         cooling(fluidOf(SimpleFluid.CANOLA_OIL), -40f);
         barrel("clean_bowl")
             .input(ingredientOf(
-                Ingredient.of(TFCTags.Items.SOUPS),
-                Ingredient.of(TFCTags.Items.SALADS)
+                ingredientOf(TFCTags.Items.SOUPS),
+                ingredientOf(TFCTags.Items.SALADS)
             ))
             .input(Fluids.WATER, 100)
             .output(ItemStackProvider.of(EmptyBowlModifier.INSTANCE))
             .instant();
         barrel("clean_jar")
             .input(ingredientOf(
-                Ingredient.of(TFCTags.Items.PRESERVES),
-                Ingredient.of(TFCTags.Items.SEALED_PRESERVES)
+                ingredientOf(TFCTags.Items.PRESERVES),
+                ingredientOf(TFCTags.Items.SEALED_PRESERVES)
             ))
             .input(Fluids.WATER, 100)
             .output(TFCItems.EMPTY_JAR)
