@@ -8,6 +8,8 @@ package net.dries007.tfc.common.blocks;
 
 import java.util.Arrays;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -187,7 +189,7 @@ public class StainedWattleBlock extends ExtendedBlock implements IGhostBlockHand
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos)
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random)
     {
         return canSurvive(state, level, currentPos) ? state : Blocks.AIR.defaultBlockState();
     }

@@ -16,6 +16,7 @@ import net.dries007.tfc.util.tracker.WorldTracker;
 import net.dries007.tfc.world.chunkdata.ChunkData;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -257,7 +258,7 @@ public class FarmlandBlock extends Block implements ISoilBlock, HoeOverlayBlock,
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
     {
         return CropHelpers.useFertilizer(level, player, hand, pos)
-            ? (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER)
+            ? (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER)
             : InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
@@ -269,11 +270,11 @@ public class FarmlandBlock extends Block implements ISoilBlock, HoeOverlayBlock,
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos)
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random)
     {
         if (facing == Direction.UP && !state.canSurvive(level, currentPos))
         {
-            level.scheduleTick(currentPos, this, 1);
+            ticks.scheduleTick(currentPos, this, 1);
         }
         return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
     }
