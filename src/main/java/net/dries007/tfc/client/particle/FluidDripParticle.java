@@ -54,9 +54,9 @@ public class FluidDripParticle extends SingleQuadParticle
     }
 
     @Override
-    public int getLightColor(float partialTick)
+    protected int getLightCoords(float partialTick)
     {
-        return isGlowing ? 240 : super.getLightColor(partialTick);
+        return isGlowing ? 240 : super.getLightCoords(partialTick);
     }
 
     @Override
