@@ -101,7 +101,7 @@ public class QuernBlock extends DeviceBlock implements IHighlightHandler
         }
         quern.setAndUpdateSlots(slot);
         quern.markForSync();
-        return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+        return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
     }
 
     public static final BooleanProperty HAS_HANDSTONE = TFCBlockStateProperties.HAS_HANDSTONE;
@@ -159,7 +159,7 @@ public class QuernBlock extends DeviceBlock implements IHighlightHandler
     private InteractionResult attemptGrind(Level level, BlockPos pos, QuernBlockEntity quern)
     {
         return !quern.isConnectedToNetwork() && quern.startGrinding()
-            ? (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER)
+            ? (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER)
             : InteractionResult.FAIL;
     }
 
