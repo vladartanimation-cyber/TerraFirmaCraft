@@ -57,7 +57,7 @@ public class GlassblowingOverlays
                 color = Objects.requireNonNull(Heat.getHeat(HeatCapability.getTemperature(held))).getColor();
             }
 
-            if (player.getCooldowns().isOnCooldown(held.getItem()))
+            if (player.getCooldowns().isOnCooldown(held))
             {
                 Component line = Component.translatable("glass.tfc.complete");
                 drawCenteredText(minecraft, graphics, line, x, y);
