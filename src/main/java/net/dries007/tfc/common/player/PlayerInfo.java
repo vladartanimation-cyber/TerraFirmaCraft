@@ -6,12 +6,9 @@
 
 package net.dries007.tfc.common.player;
 
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.Dynamic;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -381,7 +378,7 @@ public final class PlayerInfo extends net.minecraft.world.food.FoodData implemen
             }
         });
         nutrition.setHunger(getFoodLevel());
-        tag.read("nutrition", Codec.PASSTHROUGH).ifPresent(value -> nutrition.readFromNbt((Tag) value.getValue()));
+        nutrition.readFrom(tag);
         intoxicationTick = tag.getLongOr("intoxication", Long.MIN_VALUE);
         trackedExhaustionLevel = tag.getFloatOr("trackedExhaustion", 0f);
     }
@@ -394,7 +391,7 @@ public final class PlayerInfo extends net.minecraft.world.food.FoodData implemen
         tag.putLong("lastDrinkTick", lastDrinkTick);
         tag.putFloat("thirst", thirst);
         tag.putString("chiselMode", ChiselMode.REGISTRY.getKey(chiselMode).toString());
-        tag.store("nutrition", Codec.PASSTHROUGH, new Dynamic<>(NbtOps.INSTANCE, nutrition.writeToNbt()));
+        nutrition.writeTo(tag);
         tag.putLong("intoxication", intoxicationTick);
         tag.putFloat("trackedExhaustion", trackedExhaustionLevel);
     }
