@@ -91,15 +91,16 @@ public final class TFCComponents
     public static void onModifyDefaultComponents(ModifyDefaultComponentsEvent event)
     {
         // Modify the damage value of flint and steel to match other TFC steel items
-        event.modify(Items.FLINT_AND_STEEL, b -> b
-            .set(DataComponents.MAX_DAMAGE, TFCTiers.STEEL.getUses())
-            .set(DataComponents.DISPENSE_BEHAVIOR, Holder.direct(List.of(DispenserBehaviors.FLINT_AND_STEEL, DispenserBehaviors.vanillaIgniteFallback()))));
+        event.modify(Items.FLINT_AND_STEEL, (b, context, item) -> {
+            b.set(DataComponents.MAX_DAMAGE, TFCTiers.STEEL.getUses());
+            b.set(DataComponents.DISPENSE_BEHAVIOR, Holder.direct(List.of(DispenserBehaviors.FLINT_AND_STEEL, DispenserBehaviors.vanillaIgniteFallback())));
+        });
 
         // Modify eggs to add the egg component's default non-fertilized value
-        event.modify(Items.EGG, b -> b.set(EGG.get(), EggComponent.DEFAULT));
+        event.modify(Items.EGG, (b, context, item) -> b.set(EGG.get(), EggComponent.DEFAULT));
 
         // Bump minecarts default stack size up, to make them modifiable
-        event.modify(Items.MINECART, b -> b.set(DataComponents.MAX_STACK_SIZE, 64));
+        event.modify(Items.MINECART, (b, context, item) -> b.set(DataComponents.MAX_STACK_SIZE, 64));
     }
 
     /**

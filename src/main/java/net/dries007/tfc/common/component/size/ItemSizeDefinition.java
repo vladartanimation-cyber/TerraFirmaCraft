@@ -6,6 +6,7 @@
 
 package net.dries007.tfc.common.component.size;
 
+import java.util.stream.Stream;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -34,7 +35,7 @@ public record ItemSizeDefinition(
 
     public ItemSizeDefinition(Size size, Weight weight)
     {
-        this(Ingredient.EMPTY, size, weight);
+        this(Ingredient.of(Stream.empty()), size, weight);
     }
 
     @Override

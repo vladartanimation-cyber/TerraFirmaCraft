@@ -7,7 +7,6 @@
 package net.dries007.tfc.common.component.heat;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
 public enum Heat
@@ -34,7 +33,7 @@ public enum Heat
      */
     public static int scaleTemperatureForGui(float temperature)
     {
-        return Mth.clamp((int) (51 * temperature / BRILLIANT_WHITE.getMax()), 0, 51);
+        return Math.clamp((int) (51 * temperature / BRILLIANT_WHITE.getMax()), 0, 51);
     }
 
     /**

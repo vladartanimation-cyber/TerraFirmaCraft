@@ -6,6 +6,7 @@
 
 package net.dries007.tfc.common.component.heat;
 
+import java.util.stream.Stream;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -41,7 +42,7 @@ public record HeatDefinition(
         HeatDefinition::new
     );
 
-    public static final HeatDefinition DEFAULT = new HeatDefinition(Ingredient.EMPTY, 0f, 0f, 0f);
+    public static final HeatDefinition DEFAULT = new HeatDefinition(Ingredient.of(Stream.empty()), 0f, 0f, 0f);
 
     @Override
     public boolean matches(ItemStack input)

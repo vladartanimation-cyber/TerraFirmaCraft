@@ -11,14 +11,18 @@ import java.util.function.Consumer;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntitySpawnRequest;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.TagValueOutput;
 
 import net.dries007.tfc.common.component.food.FoodCapability;
 import net.dries007.tfc.common.entities.livestock.OviparousAnimal;
@@ -54,8 +58,9 @@ public record EggComponent(
 
     public static EggComponent of(OviparousAnimal entity, long hatchDay)
     {
-        final CompoundTag entityTag = new CompoundTag();
-        entity.save(entityTag);
+        final TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, entity.level().registryAccess());
+        entity.save(output);
+        final CompoundTag entityTag = output.buildResult();
         return new EggComponent(true, hatchDay, Optional.of(entityTag));
     }
 
@@ -92,6 +97,6 @@ public record EggComponent(
      */
     public Optional<Entity> hatch(Level level)
     {
-        return entity.flatMap(e -> EntityType.create(e, level));
+        return entity.map(tag -> EntityType.loadEntityRecursive(tag, level, new EntitySpawnRequest(EntitySpawnReason.LOAD, false), loaded -> loaded)).map(Optional::ofNullable).orElseGet(Optional::empty);
     }
 }
