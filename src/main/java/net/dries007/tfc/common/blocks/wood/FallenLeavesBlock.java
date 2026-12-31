@@ -57,7 +57,7 @@ public class FallenLeavesBlock extends GroundcoverBlock implements ISlowEntities
                 item.shrink(1);
             final BlockState toPlace = layers + 1 == MAX_LAYERS ? leaves.get().defaultBlockState().setValue(TFCLeavesBlock.PERSISTENT, true) : state.setValue(LAYERS, layers + 1);
             level.setBlockAndUpdate(pos, toPlace);
-            return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+            return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
         else if (layers == 1 && item.getItem() != asItem())
         {
