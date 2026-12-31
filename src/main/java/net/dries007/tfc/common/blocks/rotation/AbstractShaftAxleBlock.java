@@ -93,7 +93,7 @@ public abstract class AbstractShaftAxleBlock extends ExtendedRotatedPillarBlock 
     @Override
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random)
     {
-        FluidHelpers.tickFluid(level, currentPos, state);
+        FluidHelpers.tickFluid(ticks, level, currentPos, state);
         return super.updateShape(state, level, ticks, currentPos, facing, facingPos, facingState, random);
     }
 

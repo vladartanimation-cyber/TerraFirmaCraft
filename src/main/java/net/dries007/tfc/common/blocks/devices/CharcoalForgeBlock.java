@@ -59,8 +59,8 @@ public class CharcoalForgeBlock extends DeviceBlock implements IBellowsConsumer
 
     static
     {
-        BiPredicate<LevelAccessor, BlockPos> skyMatcher = LevelAccessor::canSeeSky;
-        BiPredicate<LevelAccessor, BlockPos> isValidSide = (level, pos) -> isForgeInsulationBlock(level.getBlockState(pos));
+        BiPredicate<LevelReader, BlockPos> skyMatcher = LevelReader::canSeeSky;
+        BiPredicate<LevelReader, BlockPos> isValidSide = (level, pos) -> isForgeInsulationBlock(level.getBlockState(pos));
         BlockPos origin = BlockPos.ZERO;
         FORGE_MULTIBLOCK = new MultiBlock()
             // Top block
@@ -75,7 +75,7 @@ public class CharcoalForgeBlock extends DeviceBlock implements IBellowsConsumer
             .matchEachDirection(origin, isValidSide, new Direction[] {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.DOWN}, 1);
     }
 
-    public static boolean isValid(LevelAccessor level, BlockPos pos)
+    public static boolean isValid(LevelReader level, BlockPos pos)
     {
         return FORGE_MULTIBLOCK.test(level, pos);
     }

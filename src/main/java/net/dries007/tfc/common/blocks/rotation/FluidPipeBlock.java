@@ -140,7 +140,7 @@ public class FluidPipeBlock extends ExtendedBlock implements DirectionPropertyBl
         return DirectionPropertyBlock.mirror(state, mirror);
     }
 
-    private BlockState updateConnectedSides(LevelAccessor level, BlockPos pos, BlockState state, @Nullable Direction defaultDirection)
+    private BlockState updateConnectedSides(LevelReader level, BlockPos pos, BlockState state, @Nullable Direction defaultDirection)
     {
         int openSides = 0;
         @Nullable Direction openDirection = null;

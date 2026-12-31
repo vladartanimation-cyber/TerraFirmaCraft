@@ -103,7 +103,7 @@ public class BloomeryBlock extends DeviceBlock implements EntityBlockExtension
 
     static
     {
-        BiPredicate<LevelAccessor, BlockPos> stoneMatcher = (level, pos) -> isBloomeryInsulationBlock(level.getBlockState(pos));
+        BiPredicate<LevelReader, BlockPos> stoneMatcher = (level, pos) -> isBloomeryInsulationBlock(level.getBlockState(pos));
         Predicate<BlockState> insideChimney = state -> state.getBlock() == TFCBlocks.MOLTEN.get() || state.isAir();
         Predicate<BlockState> center = state -> Helpers.isBlock(state, TFCBlocks.MOLTEN.get()) || Helpers.isBlock(state, TFCBlocks.BLOOM.get()) || state.isAir();
         BlockPos origin = BlockPos.ZERO;
@@ -158,7 +158,7 @@ public class BloomeryBlock extends DeviceBlock implements EntityBlockExtension
         return TFCConfig.SERVER.bloomeryMaxChimneyHeight.get();
     }
 
-    public static boolean canGateStayInPlace(LevelAccessor level, BlockPos pos, Direction.Axis axis)
+    public static boolean canGateStayInPlace(LevelReader level, BlockPos pos, Direction.Axis axis)
     {
         if (axis == Direction.Axis.X)
         {
