@@ -25,7 +25,7 @@ public abstract class LiquidBlockRendererMixin
     @Redirect(method = "isNeighborSameFluid", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/material/Fluid;isSame(Lnet/minecraft/world/level/material/Fluid;)Z"), require = 0)
     private static boolean isNeighborSameFluidWithMixing(Fluid fluid, Fluid fluidIn)
     {
-        return fluid.isSame(fluidIn) || FluidHelpers.canMixFluids(fluid, fluidIn);
+        return fluid == fluidIn || FluidHelpers.canMixFluids(fluid, fluidIn);
     }
 
     /**
