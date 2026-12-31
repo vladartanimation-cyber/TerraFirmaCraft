@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-31T20:43:42.634Z",
-  "lastReviewedCommit": "39fa55394e2c67b3c5f4885c9521a620dd63c5eb",
+  "updatedAt": "2026-12-31T21:04:29.251Z",
+  "lastReviewedCommit": "cebc253b4e5a3ec8762e184be822cb7aab7ca4e0",
   "method": {
     "title": "Процент по реестру миграции и проверяемых задач",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи соответствующего направления. Знаменатель расширяется, когда аудит выявляет новые задачи. Незакрытые компиляционные, GameTest- и внутриигровые задачи остаются в реестре и удерживают раздел ниже 100%; они выполняются на общем финальном этапе после того, как все разделы по очереди доведены до максимально возможного уровня портирования.",
@@ -2624,7 +2624,7 @@
       "id": "compile-head",
       "name": "Полная сборка текущего HEAD",
       "source": "github-actions",
-      "note": "Полный workflow #1292 на исходном кодовом snapshot a56b1b4f7b35be76a161a89e7f8f78954a0f07f7 завершился failure на компиляции: Gradle сообщил 51 error и 60 warning; после дедупликации обнаружено 47 уникальных диагностик в 26.4 API. Исправления внесены в 26 файлов коммитом 784f9efb74e0f6f1a8e4c91839687eb87c7ead9a; дополнительный follow-up 39fa55394e2c67b3c5f4885c9521a620dd63c5eb восстановил проверку скрытого HUD через minecraft.gui.hud.isHidden(), поскольку hideGui удалён в 26.4. Workflow #1301 на code commit 784f9ef был отменён после follow-up коммита; актуальный полный workflow #1302 на code head 39fa553 запущен 2026-12-31T20:42:58Z и находится in_progress. Результат повторной компиляции, pack AI GameTests и публикации JAR ещё не получен; compile gate остаётся открытым. Runtime save/reload round-trip — отдельная ручная проверка."
+      "note": "Полный workflow #1302 на code head 39fa55394e2c67b3c5f4885c9521a620dd63c5eb завершился failure на компиляции: Gradle сообщил 73 errors и 60 warnings. Диагностики сгруппированы по 26.4 несовместимостям в screen/GUI API, fog/environment attributes, renderer registrations и player/network APIs. Исправления внесены в 18 файлов коммитом cebc253b4e5a3ec8762e184be822cb7aab7ca4e0: WorldPreset registry lookup, camera/keyboard/slot/fog APIs, biome environment colors, knapping and inventory GUI, buttons/tooltips, menu and entity/block-entity renderer registration, Minecraft 26.4 packet/player methods and ChunkPos accessors. Полный workflow #1303 на текущем code HEAD cebc253 запущен 2026-12-31T21:03:02Z; сейчас выполняется Patchouli publish, затем ожидается TFC Gradle build и pack AI GameTests. Результат компиляции ещё не получен; compile gate остаётся открытым. Ранее закрытые сохранение/загрузка и runtime gates остаются отдельными ручными проверками."
     },
     {
       "id": "launch-game",
@@ -2639,5 +2639,5 @@
       "note": "Общий финальный этап после миграции всех разделов и устранения оставшихся межраздельных ошибок. Включает блоки/блок-сущности, сущности/транспорт, AI, предметы, рецепты и сохранение; не запускать преждевременно во время текущего раздела."
     }
   ],
-  "registryReviewNote": "Статический аудит сериализации завершён на reviewed code commit db3f08888a9639b42c8f3f0979ee77aee535ff64 (5/6, 83%); сохранение/загрузка round-trip остаётся ручной проверкой. Межраздельная компиляционная стабилизация продолжена на 39fa55394e2c67b3c5f4885c9521a620dd63c5eb: исправлены compiler diagnostics в value-input nutrition persistence и runtime rendering bridge; HUD visibility переведена на 26.4 Hud.isHidden(). Остальные CompoundTag в проверенных persistence paths классифицированы как структурированные payloads, codec representations или compatibility helpers, а не устаревшие save/load hooks."
+  "registryReviewNote": "Статический аудит сериализации завершён на reviewed code commit db3f08888a9639b42c8f3f0979ee77aee535ff64 (5/6, 83%); сохранение/загрузка round-trip остаётся ручной проверкой. Межраздельная компиляционная стабилизация продолжена на cebc253b4e5a3ec8762e184be822cb7aab7ca4e0: к ранее переведённым ValueInput/ValueOutput persistence paths добавлены компиляционные исправления для экранов, player packet messages, ChunkPos codecs и client renderer integration. Остальные CompoundTag в проверенных persistence paths классифицированы как структурированные payloads, codec representations или compatibility helpers, а не устаревшие save/load hooks."
 }
