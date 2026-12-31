@@ -7,7 +7,8 @@
 package net.dries007.tfc.mixin;
 
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.WaterFluid;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -16,13 +17,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.util.Helpers;
 
-@Mixin(WaterFluid.class)
-public class WaterMixin
+@Mixin(FluidState.class)
+public abstract class FluidStateMixin
 {
-    @Inject(method = "isSame", at = @At("HEAD"), cancellable = true)
-    private void inject$isSame(Fluid fluid, CallbackInfoReturnable<Boolean> cir)
+    @Inject(method = "isSourceOfType(Lnet/minecraft/world/level/material/Fluid;)Z", at = @At("HEAD"), cancellable = true)
+    private void tfc$recognizeInfiniteWater(Fluid fluidType, CallbackInfoReturnable<Boolean> cir)
     {
-        if (Helpers.isFluid(fluid, TFCTags.Fluids.ANY_INFINITE_WATER))
+        final FluidState state = (FluidState) (Object) this;
+        if (fluidType == Fluids.WATER && state.isSource() && Helpers.isFluid(state.getType(), TFCTags.Fluids.ANY_INFINITE_WATER))
         {
             cir.setReturnValue(true);
         }

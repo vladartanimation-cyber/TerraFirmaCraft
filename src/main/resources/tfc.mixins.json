@@ -33,7 +33,7 @@
     "TadpoleMixin",
     "TagLoaderMixin",
     "VineBlockMixin",
-    "WaterMixin",
+    "FluidStateMixin",
     "WorldPresetsMixin",
     "accessor.BiomeAccessor",
     "accessor.BlockBehaviourAccessor",
