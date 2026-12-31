@@ -18,7 +18,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.Fluids;
 
 import net.dries007.tfc.client.TFCSounds;
 import net.dries007.tfc.common.TFCTags;
@@ -87,7 +86,7 @@ public class FreshwaterFish extends Salmon implements AquaticMob
     @Override
     public boolean canSpawnIn(Fluid fluid)
     {
-        return fluid == Fluids.WATER;
+        return Helpers.isFluid(fluid, TFCTags.Fluids.ANY_FRESH_WATER);
     }
 
     @Override
