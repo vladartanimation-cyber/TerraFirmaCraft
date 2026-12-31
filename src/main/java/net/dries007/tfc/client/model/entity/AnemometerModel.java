@@ -14,7 +14,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import net.dries007.tfc.client.render.blockentity.AnemometerBlockEntityRenderer.RenderState;
 
@@ -46,7 +46,7 @@ public class AnemometerModel extends Model<RenderState>
 
     public AnemometerModel(ModelPart root)
     {
-        super(root, RenderType::entityCutoutNoCull);
+        super(root, RenderTypes::entityCutout);
         this.post = root.getChild("post");
         this.base = root.getChild("base");
         this.spinny = root.getChild("spinny");

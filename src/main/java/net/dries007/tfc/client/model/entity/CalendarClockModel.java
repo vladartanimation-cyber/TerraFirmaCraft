@@ -16,7 +16,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.Mth;
 
 import net.dries007.tfc.client.render.blockentity.CalendarClockBlockEntityRenderer.RenderState;
@@ -30,7 +30,7 @@ public class CalendarClockModel extends Model<RenderState>
 
     public CalendarClockModel(ModelPart root)
     {
-        super(RenderType::entityCutoutNoCull);
+        super(root, RenderTypes::entityCutout);
         this.static_parts = root.getChild("static_parts");
         this.month_hand = root.getChild("month_hand");
         this.hour_hand = root.getChild("hour_hand");
@@ -63,12 +63,4 @@ public class CalendarClockModel extends Model<RenderState>
         month_hand.yRot = state.monthAngle + Mth.PI;
     }
 
-    @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color)
-    {
-        static_parts.render(poseStack, buffer, packedLight, packedOverlay, color);
-        hour_hand.render(poseStack, buffer, packedLight, packedOverlay, color);
-        minute_hand.render(poseStack, buffer, packedLight, packedOverlay, color);
-        month_hand.render(poseStack, buffer, packedLight, packedOverlay, color);
-    }
 }
