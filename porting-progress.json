@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-31T21:04:29.251Z",
-  "lastReviewedCommit": "cebc253b4e5a3ec8762e184be822cb7aab7ca4e0",
+  "updatedAt": "2026-12-31T21:09:41.488Z",
+  "lastReviewedCommit": "ca800c4517bb27696c5860ffc6d2a23ac59920c3",
   "method": {
     "title": "Процент по реестру миграции и проверяемых задач",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи соответствующего направления. Знаменатель расширяется, когда аудит выявляет новые задачи. Незакрытые компиляционные, GameTest- и внутриигровые задачи остаются в реестре и удерживают раздел ниже 100%; они выполняются на общем финальном этапе после того, как все разделы по очереди доведены до максимально возможного уровня портирования.",
@@ -2624,7 +2624,7 @@
       "id": "compile-head",
       "name": "Полная сборка текущего HEAD",
       "source": "github-actions",
-      "note": "Полный workflow #1302 на code head 39fa55394e2c67b3c5f4885c9521a620dd63c5eb завершился failure на компиляции: Gradle сообщил 73 errors и 60 warnings. Диагностики сгруппированы по 26.4 несовместимостям в screen/GUI API, fog/environment attributes, renderer registrations и player/network APIs. Исправления внесены в 18 файлов коммитом cebc253b4e5a3ec8762e184be822cb7aab7ca4e0: WorldPreset registry lookup, camera/keyboard/slot/fog APIs, biome environment colors, knapping and inventory GUI, buttons/tooltips, menu and entity/block-entity renderer registration, Minecraft 26.4 packet/player methods and ChunkPos accessors. Полный workflow #1303 на текущем code HEAD cebc253 запущен 2026-12-31T21:03:02Z; сейчас выполняется Patchouli publish, затем ожидается TFC Gradle build и pack AI GameTests. Результат компиляции ещё не получен; compile gate остаётся открытым. Ранее закрытые сохранение/загрузка и runtime gates остаются отдельными ручными проверками."
+      "note": "Полный workflow #1302 на code head 39fa55394e2c67b3c5f4885c9521a620dd63c5eb завершился failure на компиляции: 73 errors и 60 warnings. После миграции экранов/renderer/network API workflow #1303 на cebc253 завершился failure всего с 6 compiler diagnostics: четыре ошибочных import reference GenderedRenderAnimal, один отсутствующий import Component в ProspectedPacket и одно расхождение float/int для UV в PlayerInventoryTabButton. Follow-up коммит 4e93b4f устранил GUI float/int и лишнюю пунктуацию в menu registration; коммит ca800c4517bb27696c5860ffc6d2a23ac59920c3 добавил недостающие импорты GenderedRenderAnimal и Component. Промежуточный workflow #1303 завершился failure, #1304 и промежуточный запуск были отменены после новых коммитов; актуальный полный workflow #1305 для code head ca800c4 создан 2026-12-31T21:08:38Z и находится queued. Повторная компиляция, pack AI GameTests и публикация JAR ещё не подтверждены; compile gate остаётся открытым. Ручные save/load и in-game gates остаются отдельными проверками."
     },
     {
       "id": "launch-game",
@@ -2639,5 +2639,5 @@
       "note": "Общий финальный этап после миграции всех разделов и устранения оставшихся межраздельных ошибок. Включает блоки/блок-сущности, сущности/транспорт, AI, предметы, рецепты и сохранение; не запускать преждевременно во время текущего раздела."
     }
   ],
-  "registryReviewNote": "Статический аудит сериализации завершён на reviewed code commit db3f08888a9639b42c8f3f0979ee77aee535ff64 (5/6, 83%); сохранение/загрузка round-trip остаётся ручной проверкой. Межраздельная компиляционная стабилизация продолжена на cebc253b4e5a3ec8762e184be822cb7aab7ca4e0: к ранее переведённым ValueInput/ValueOutput persistence paths добавлены компиляционные исправления для экранов, player packet messages, ChunkPos codecs и client renderer integration. Остальные CompoundTag в проверенных persistence paths классифицированы как структурированные payloads, codec representations или compatibility helpers, а не устаревшие save/load hooks."
+  "registryReviewNote": "Статический аудит сериализации завершён на reviewed code commit db3f08888a9639b42c8f3f0979ee77aee535ff64 (5/6, 83%); save/load round-trip остаётся ручной проверкой. Межраздельная компиляционная стабилизация продолжена на ca800c4517bb27696c5860ffc6d2a23ac59920c3: переведены GUI event/button/tooltips APIs, renderer registrations и player/network APIs, включая typed interaction result, overlay/system messages, SwingAnimation и ChunkPos accessors. Compilation gate остаётся открытым до завершения CI и последующего анализа диагностики."
 }
