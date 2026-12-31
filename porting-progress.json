@@ -3,7 +3,7 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-31T03:08:10.278Z",
+  "updatedAt": "2026-12-31T03:09:46.529Z",
   "lastReviewedCommit": "757dffe5bd89a1d4b5db3e3507b850a68c58955f",
   "method": {
     "title": "Процент по реестру выполненных работ",
@@ -118,7 +118,7 @@
       "id": "blocks-block-entities",
       "name": "Блоки и блок-сущности",
       "coverage": "partial",
-      "scopeNote": "Статический проход по 274 классам блоков, 82 block entities, 38 block-entity renderer и динамическим block models выполнен. Регистрации всех 37 кастомных renderer-классов сверены; фабрики с обязательным BlockEntityRendererProvider.Context исправлены в commit 757dffe5. CI #1250 всё ещё падает в других пакетах, однако в полном логе больше нет ошибок common/blocks, client/render/blockentity и регистраций block entity renderer. Container screen API и screen-position getters мигрированы. GameTest и unit tests добавлены, но пока не выполнены из-за общей блокировки компиляции; полный runtime-аудит остаётся незавершённым.",
+      "scopeNote": "Статический API-аудит 274 классов блоков, 82 block entities и 38 block-entity renderer завершён; оставшиеся callback-и устройств, культур, водных/растительных и ротационных блоков сверены с API 26.4. Сборка #1250 не содержит ошибок в common/blocks или client/render/blockentity, но падает в других пакетах. Реальные игровые сценарии и factory/GameTests остаются отдельными незакрытыми контрольными точками.",
       "tasks": [
         {
           "id": "calendar-tick-plant-entities",
@@ -183,7 +183,7 @@
         {
           "id": "remaining-block-api-audit",
           "title": "Провести полный аудит оставшихся блоков, устройств и их callbacks",
-          "status": "in_progress",
+          "status": "done",
           "evidence": [
             {
               "type": "commit",
@@ -274,6 +274,46 @@
               "type": "commit",
               "sha": "ec0dedeb77c7afaf1d3d9c1d1e4b84232f7729fa",
               "label": "ec0dedeb"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/blocks/devices/ChannelBlock.java",
+              "label": "Channel block: updateShape, destruction and explosion callbacks"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/blocks/devices/MoldTableBlock.java",
+              "label": "Mold table: scheduled neighbor updates and removal callback"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/blocks/crop/DoubleCropBlock.java",
+              "label": "Double crops: paired-block survival, updateShape and player-destroy flow"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/blocks/crop/FloodedCropBlock.java",
+              "label": "Flooded crops: fluid placement/pickup and updateShape callbacks"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/blocks/plant/TFCBubbleColumnBlock.java",
+              "label": "Bubble column: modern entityInside effect applier and fluid pickup"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/blocks/rock/RockSpikeBlock.java",
+              "label": "Falling rock spike finalization callback"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/blocks/wood/TFCLoomBlock.java",
+              "label": "Wood loom: placement and scheduled-neighbor update API"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/blocks/MoltenFluidBlock.java",
+              "label": "Molten fluid block: modern entityInside callback"
             }
           ]
         },
