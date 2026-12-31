@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-31T17:28:00.000Z",
-  "lastReviewedCommit": "5e62d65543c6baef49ff77e750b13c2d3613b02b",
+  "updatedAt": "2026-12-31T17:30:00.000Z",
+  "lastReviewedCommit": "19d4a662cf9e6838680499984945eaaf38512a25",
   "method": {
     "title": "Процент по реестру миграции и проверяемых задач",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи соответствующего направления. Знаменатель расширяется, когда аудит выявляет новые задачи. Незакрытые компиляционные, GameTest- и внутриигровые задачи остаются в реестре и удерживают раздел ниже 100%; они выполняются на общем финальном этапе после того, как все разделы по очереди доведены до максимально возможного уровня портирования.",
@@ -1689,6 +1689,11 @@
               "type": "file",
               "path": "src/main/java/net/dries007/tfc/TerraFirmaCraft.java",
               "label": "Recipe type and serializer DeferredRegister hookup"
+            },
+            {
+              "type": "commit",
+              "sha": "df54a3b1ed184e088c673f9eb27a2dc0a6bc8cba",
+              "label": "df54a3b1"
             }
           ]
         },
@@ -1706,6 +1711,16 @@
               "type": "file",
               "path": "src/main/java/net/dries007/tfc/compat/emi/recipe/",
               "label": "TFC EMI recipe adapters"
+            },
+            {
+              "type": "commit",
+              "sha": "ec3457b64b19ad8b01af7eaaa8b52da1632c50dd",
+              "label": "ec3457b6"
+            },
+            {
+              "type": "commit",
+              "sha": "928cd6f18d57be4b0de82062ffecbf118fc8d837",
+              "label": "928cd6f1"
             }
           ]
         },
@@ -1745,6 +1760,11 @@
               "type": "file",
               "path": "src/main/java/net/dries007/tfc/compat/emi/handlers/EmiSewingHandler.java",
               "label": "Sewing handler slot behavior"
+            },
+            {
+              "type": "commit",
+              "sha": "928cd6f18d57be4b0de82062ffecbf118fc8d837",
+              "label": "928cd6f1"
             }
           ]
         },
