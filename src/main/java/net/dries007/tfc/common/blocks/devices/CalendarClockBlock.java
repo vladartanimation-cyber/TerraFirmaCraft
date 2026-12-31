@@ -97,7 +97,7 @@ public class CalendarClockBlock extends DeviceBlock
     {
         if (player.mayBuild())
         {
-            if (level.isClientSide)
+            if (level.isClientSide())
             {
                 if (level.getBlockEntity(pos) instanceof CalendarClockBlockEntity clock)
                 {
