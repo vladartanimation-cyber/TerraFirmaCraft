@@ -9,6 +9,7 @@ package net.dries007.tfc.data.providers;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.common.NeoForgeMod;
@@ -43,7 +44,7 @@ public class BuiltinDrinkables extends DataManagerProvider<Drinkable> implements
             FoodData.ofDrink(-1, 0),
             new Effect(TFCEffects.THIRST.holder(), 600, 1, 0.25f));
         add("alcohol",
-            FluidIngredient.tag(TFCTags.Fluids.ALCOHOLS),
+            FluidIngredient.of(provider.lookupOrThrow(Registries.FLUID).getOrThrow(TFCTags.Fluids.ALCOHOLS)),
             true,
             FoodData.ofDrink(5, 4000));
         add("milk",
