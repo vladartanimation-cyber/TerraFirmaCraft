@@ -123,7 +123,7 @@ public interface KnappingRecipes extends Recipes
             add(nameOf(TFCItems.ROCK_TOOLS.get(type).get(output)) + (suffix.isEmpty() ? "" : "_" + suffix), new KnappingRecipe(
                 KnappingType.MANAGER.getCheckedReference(BuiltinKnappingTypes.ROCK),
                 KnappingPattern.from(false, pattern),
-                Optional.of(Ingredient.of(TFCTags.Items.STONES_LOOSE_CATEGORY.get(type))),
+                Optional.of(ingredientOf(TFCTags.Items.STONES_LOOSE_CATEGORY.get(type))),
                 new ItemStack(TFCItems.ROCK_TOOLS.get(type).get(output), count)
             ));
     }
