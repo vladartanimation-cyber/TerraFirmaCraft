@@ -92,10 +92,8 @@ public class FarmlandBlockEntity extends TFCBlockEntity implements IFarmland, IC
     protected void loadAdditional(ValueInput input)
     {
         super.loadAdditional(input);
-        setNutrientWithoutSync(NITROGEN, input.getFloatOr("n", 0f));
-        setNutrientWithoutSync(PHOSPHOROUS, input.getFloatOr("p", 0f));
-        setNutrientWithoutSync(POTASSIUM, input.getFloatOr("k", 0f));
-        setAdditionalWaterWithoutSync(input.getFloatOr("water", 0f));
+        loadNutrientsWithoutSync(input);
+        loadAdditionalWaterWithoutSync(input);
         lastUpdateTick = input.getLongOr("tick", Integer.MIN_VALUE);
         lastWaterTick = input.getLongOr("waterTick", 0L);
     }
@@ -104,10 +102,8 @@ public class FarmlandBlockEntity extends TFCBlockEntity implements IFarmland, IC
     protected void saveAdditional(ValueOutput output)
     {
         super.saveAdditional(output);
-        output.putFloat("n", getNutrient(NITROGEN));
-        output.putFloat("p", getNutrient(PHOSPHOROUS));
-        output.putFloat("k", getNutrient(POTASSIUM));
-        output.putFloat("water", getAdditionalWater());
+        saveNutrients(output);
+        saveAdditionalWater(output);
         output.putLong("tick", lastUpdateTick);
         output.putLong("waterTick", lastWaterTick);
     }
