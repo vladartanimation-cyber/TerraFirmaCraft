@@ -141,9 +141,9 @@ public class LampBlock extends ExtendedBlock implements EntityBlockExtension
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player)
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player)
     {
-        ItemStack stack = super.getCloneItemStack(state, target, level, pos, player);
+        ItemStack stack = super.getCloneItemStack(level, pos, state, includeData, player);
         CopyFluidFunction.copyToItem(stack, level.getBlockEntity(pos));
         return stack;
     }
@@ -233,14 +233,14 @@ public class LampBlock extends ExtendedBlock implements EntityBlockExtension
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos)
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction)
     {
         if (level.getBlockEntity(pos) instanceof LampBlockEntity lamp)
         {
             final int capacity = TFCConfig.SERVER.lampCapacity.get();
             if (lamp.getFuelAmount() > 0 && capacity != 0)
             {
-                return Mth.clamp(lamp.getFuelAmount() * 15 / capacity, 1, 15);
+                return Math.clamp(lamp.getFuelAmount() * 15 / capacity, 1, 15);
             }
         }
         return 0;
