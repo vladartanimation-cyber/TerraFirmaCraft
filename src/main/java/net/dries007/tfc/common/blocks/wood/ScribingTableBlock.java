@@ -81,11 +81,11 @@ public class ScribingTableBlock extends HorizontalDirectionalBlock implements IF
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
     {
-        if (!level.isClientSide)
+        if (!level.isClientSide())
         {
             player.openMenu(state.getMenuProvider(level, pos));
         }
-        return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+        return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
     }
 
     @Override
