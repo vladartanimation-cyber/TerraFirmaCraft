@@ -23,6 +23,7 @@ import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -43,9 +44,11 @@ import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.blocks.TFCBlocks;
 import net.dries007.tfc.common.blocks.wood.Wood;
 import net.dries007.tfc.common.container.TFCContainerTypes;
+import net.dries007.tfc.common.component.food.FoodCapability;
 import net.dries007.tfc.common.items.TFCItems;
 import net.dries007.tfc.common.recipes.AdvancedShapedRecipe;
 import net.dries007.tfc.common.recipes.AdvancedShapelessRecipe;
+import net.dries007.tfc.common.recipes.FoodCombiningCraftingRecipe;
 import net.dries007.tfc.common.recipes.JamPotRecipe;
 import net.dries007.tfc.common.recipes.KnappingRecipe;
 import net.dries007.tfc.common.recipes.PotRecipe;
@@ -72,6 +75,7 @@ import net.dries007.tfc.compat.emi.recipe.EmiBloomeryRecipe;
 import net.dries007.tfc.compat.emi.recipe.EmiCastingRecipe;
 import net.dries007.tfc.compat.emi.recipe.EmiChiselRecipe;
 import net.dries007.tfc.compat.emi.recipe.EmiGlassworkingRecipe;
+import net.dries007.tfc.compat.emi.recipe.EmiFoodCombiningRecipe;
 import net.dries007.tfc.compat.emi.recipe.EmiHeatingRecipe;
 import net.dries007.tfc.compat.emi.recipe.EmiInstantBarrelRecipe;
 import net.dries007.tfc.compat.emi.recipe.EmiInstantFluidBarrelRecipe;
@@ -112,6 +116,7 @@ public final class EmiIntegration implements EmiPlugin
     public static final EmiRecipeCategory SCRAPING = createCategory("scraping", TFCItems.METAL_ITEMS.get(Metal.BLACK_BRONZE).get(Metal.ItemType.KNIFE));
     public static final EmiRecipeCategory SEWING = createCategory("sewing", TFCItems.BONE_NEEDLE);
     public static final EmiRecipeCategory LAMP_FUEL = createCategory("lamp_fuel", TFCBlocks.METALS.get(Metal.BLUE_STEEL).get(Metal.BlockType.LAMP));
+    public static final EmiRecipeCategory FOOD_COMBINING = createCategory("food_combining", Items.APPLE);
 
     public static final HashMap<KnappingType, EmiRecipeCategory> KNAPPING = new HashMap<>();
 
@@ -201,6 +206,7 @@ public final class EmiIntegration implements EmiPlugin
         registry.addWorkstation(SEWING, EmiIngredient.of(TFCTags.Items.SEWING_DARK_CLOTH));
         registry.addWorkstation(SEWING, EmiIngredient.of(TFCTags.Items.SEWING_LIGHT_CLOTH));
         registry.addWorkstation(LAMP_FUEL, EmiIngredient.of(TFCBlocks.METALS.values().stream().map(map -> map.get(Metal.BlockType.LAMP)).filter(java.util.Objects::nonNull).map(EmiStack::of).toList()));
+        registry.addWorkstation(FOOD_COMBINING, EmiStack.of(Items.CRAFTING_TABLE));
 
         for (var knap : KNAPPING.entrySet())
         {
@@ -227,6 +233,19 @@ public final class EmiIntegration implements EmiPlugin
         basicRecipeMapping(registry, TFCRecipeTypes.BARREL_SEALED, EmiSealedBarrelRecipe::new);
         basicRecipeMapping(registry, TFCRecipeTypes.BARREL_INSTANT, EmiInstantBarrelRecipe::new);
         basicRecipeMapping(registry, TFCRecipeTypes.BARREL_INSTANT_FLUID, EmiInstantFluidBarrelRecipe::new);
+
+        for (var item : BuiltInRegistries.ITEM.stream().toList())
+        {
+            ItemStack stack = new ItemStack(item);
+            if (FoodCapability.has(stack))
+            {
+                Identifier itemId = BuiltInRegistries.ITEM.getKey(item);
+                registry.addRecipe(new EmiFoodCombiningRecipe(
+                    Helpers.identifier("food_combining/" + itemId.getNamespace() + "/" + itemId.getPath()),
+                    stack
+                ));
+            }
+        }
 
         for (RecipeHolder<PotRecipe> entry : recipes(Helpers.getUnsafeRecipeMap(), TFCRecipeTypes.POT))
         {
