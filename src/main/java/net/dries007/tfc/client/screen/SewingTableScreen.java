@@ -15,6 +15,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.CommonComponents;
@@ -27,7 +28,7 @@ import net.minecraft.world.inventory.ContainerInput;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.apache.commons.lang3.function.TriFunction;
 import org.apache.logging.log4j.util.TriConsumer;
 import org.jetbrains.annotations.Nullable;
@@ -126,7 +127,7 @@ public class SewingTableScreen extends TFCContainerScreen<SewingTableContainer>
                 }
                 if (menu.getCarried().isEmpty() && !showRecipes)
                 {
-                    PacketDistributor.sendToServer(new ScreenButtonPacket(packetButtonId));
+                    ClientPacketDistributor.sendToServer(new ScreenButtonPacket(packetButtonId));
                 }
             }, Component.translatable(translationKey));
             button.setTooltip(Tooltip.create(Component.translatable(translationKey)));
@@ -136,7 +137,7 @@ public class SewingTableScreen extends TFCContainerScreen<SewingTableContainer>
             button = new LegacyImageButton(x, y, sizeX, sizeY, u, v, yDiffTex, true, TEXTURE, btn -> {
                 if (menu.getCarried().isEmpty() && !showRecipes)
                 {
-                    PacketDistributor.sendToServer(new ScreenButtonPacket(packetButtonId));
+                    ClientPacketDistributor.sendToServer(new ScreenButtonPacket(packetButtonId));
                 }
             }, CommonComponents.EMPTY);
         }
@@ -189,7 +190,7 @@ public class SewingTableScreen extends TFCContainerScreen<SewingTableContainer>
                     final CompoundTag tag = new CompoundTag();
                     tag.putInt("id", i);
                     tag.putInt("stitchType", mat == SewingTableContainer.NEEDLE_ID ? 1 : 0);
-                    PacketDistributor.sendToServer(new ScreenButtonPacket(SewingTableContainer.PLACE_STITCH_ID, tag));
+                    ClientPacketDistributor.sendToServer(new ScreenButtonPacket(SewingTableContainer.PLACE_STITCH_ID, tag));
                     return true;
                 }
                 return false;
@@ -370,9 +371,9 @@ public class SewingTableScreen extends TFCContainerScreen<SewingTableContainer>
         return posY == -1 ? 0 : posY + Y_OFFSET + topPos;
     }
 
-    private void playSound(SoundEvent sound)
+    private void playSound(Holder<SoundEvent> sound)
     {
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, 1.0F));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound));
     }
 
     public void setRecipe(SewingRecipe recipe)

@@ -9,6 +9,7 @@ package net.dries007.tfc.client.screen;
 import java.util.List;
 import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.KeyEvent;
@@ -25,7 +26,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.container.ScribingTableContainer;
@@ -65,14 +66,14 @@ public class ScribingTableScreen extends ItemCombinerScreen<ScribingTableContain
         setInitialFocus(name);
         name.setEditable(false);
         // Should this be done here?
-        valid = Stream.concat(Helpers.allItems(TFCTags.Items.SCRIBING_INK), Helpers.allFluids(TFCTags.Fluids.USABLE_IN_SCRIBING_TABLE).map(Fluid::getBucket)).toList();
+        valid = Stream.concat(Helpers.allItems(TFCTags.Items.SCRIBING_INK), Helpers.allFluids(TFCTags.Fluids.USABLE_IN_SCRIBING_TABLE).map(fluid -> BuiltInRegistries.ITEM.get(fluid.getBucket()))).toList();
     }
 
     @Override
-    public void resize(Minecraft minecraft, int width, int height)
+    public void resize(int width, int height)
     {
         String text = name.getValue();
-        init(minecraft, width, height);
+        super.resize(width, height);
         name.setValue(text);
         if (menu.getSlot(0).hasItem())
         {
@@ -102,7 +103,7 @@ public class ScribingTableScreen extends ItemCombinerScreen<ScribingTableContain
             }
 
             menu.setItemName(text);
-            PacketDistributor.sendToServer(new ScribingTablePacket(text));
+            ClientPacketDistributor.sendToServer(new ScribingTablePacket(text));
         }
     }
 

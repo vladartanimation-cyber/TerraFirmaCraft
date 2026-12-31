@@ -36,14 +36,14 @@ public class LegacyImageButton extends Button
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics)
+    protected void extractContents(GuiGraphicsExtractor graphics)
     {
         int vOffset = yTexStart;
         if (!isActive())
         {
             vOffset = yTexStart + yDiffTex * 2;
         }
-        else if (isHoveredOrFocused())
+        else if ((isHovered() || isFocused()))
         {
             vOffset = yTexStart + yDiffTex;
         }

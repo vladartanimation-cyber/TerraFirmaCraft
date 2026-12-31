@@ -35,7 +35,7 @@ public class NextPageButton extends Button
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics)
+    protected void extractContents(GuiGraphicsExtractor graphics)
     {
         graphics.blit(GuiPipeline.TEXTURED, AnvilPlanScreen.BACKGROUND, getX(), getY(), left ? 201 : 212, 3, 9, 13, 256, 256);
     }
