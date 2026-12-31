@@ -128,7 +128,7 @@ public class CrateBlock extends DeviceBlock
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos)
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction)
     {
         return level.getBlockEntity(pos) instanceof CrateBlockEntity crate ? calculateRedstoneSignal(crate.getInventory()) : 0;
     }
