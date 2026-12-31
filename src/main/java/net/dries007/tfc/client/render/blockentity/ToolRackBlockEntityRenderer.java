@@ -78,7 +78,7 @@ public class ToolRackBlockEntityRenderer implements BlockEntityRenderer<ToolRack
     @Override
     public void extractRenderState(ToolRackBlockEntity toolRack, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        super.extractRenderState(toolRack, state, partialTick, cameraPosition, breakProgress);
+        BlockEntityRenderState.extractBase(toolRack, state, breakProgress);
         state.visible = toolRack.getLevel() != null;
         state.facing = toolRack.getBlockState().getValue(ToolRackBlock.FACING).get2DDataValue();
 
@@ -109,7 +109,7 @@ public class ToolRackBlockEntityRenderer implements BlockEntityRenderer<ToolRack
             {
                 poseStack.pushPose();
                 poseStack.translate(ITEM_LOCATION[state.facing][i][0], ITEM_LOCATION[state.facing][i][1], ITEM_LOCATION[state.facing][i][2]);
-                poseStack.mulPose(Axis.YP.rotationDegrees(META_TO_ANGLE[state.facing]));
+                poseStack.rotate(Axis.YP.rotationDegrees(META_TO_ANGLE[state.facing]));
                 poseStack.scale(ITEM_SCALE, ITEM_SCALE, ITEM_SCALE);
                 item.submit(poseStack, collector, state.lightCoords, 0, 0);
                 poseStack.popPose();

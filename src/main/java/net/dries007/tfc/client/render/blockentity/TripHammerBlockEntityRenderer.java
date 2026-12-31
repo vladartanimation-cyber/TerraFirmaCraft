@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -47,7 +47,7 @@ public class TripHammerBlockEntityRenderer implements BlockEntityRenderer<TripHa
     @Override
     public void extractRenderState(TripHammerBlockEntity hammer, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        super.extractRenderState(hammer, state, partialTick, cameraPosition, breakProgress);
+        BlockEntityRenderState.extractBase(hammer, state, breakProgress);
 
         final var blockState = hammer.getBlockState();
         state.hammerTexture = null;
@@ -90,7 +90,7 @@ public class TripHammerBlockEntityRenderer implements BlockEntityRenderer<TripHa
 
         stack.pushPose();
         stack.translate(0.5F, 0.5F, 0.5F);
-        stack.mulPose(Axis.YP.rotationDegrees(180F - 90F * state.facing));
+        stack.rotate(Axis.YP.rotationDegrees(180F - 90F * state.facing));
         stack.translate(-0.5F, -0.5F, -0.5F);
 
         final float pivotX = 8F * px;
@@ -99,11 +99,11 @@ public class TripHammerBlockEntityRenderer implements BlockEntityRenderer<TripHa
         if (state.applyPivot)
         {
             stack.translate(pivotX, pivotY, pivotZ);
-            stack.mulPose(Axis.XN.rotationDegrees(-state.pivotAngle));
+            stack.rotate(Axis.XN.rotationDegrees(-state.pivotAngle));
             stack.translate(-pivotX, -pivotY, -pivotZ);
         }
 
-        collector.submitCustomGeometry(stack, RenderType.cutout(), (pose, buffer) -> {
+        collector.submitCustomGeometry(stack, RenderTypes.cutoutMovingBlock(), (pose, buffer) -> {
             RenderHelpers.renderTexturedCuboid(pose, buffer, rodSprite, state.lightCoords, 0,
                 6.5F * px, 12.5F * px, -6F * px, 9.5F * px, 15.5F * px, 10F * px, false);
             RenderHelpers.renderTexturedCuboid(pose, buffer, hammerSprite, state.lightCoords, 0,

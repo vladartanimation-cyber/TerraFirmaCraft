@@ -18,6 +18,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.Direction;
@@ -54,9 +55,9 @@ public class TFCBellBlockEntityRenderer implements BlockEntityRenderer<BellBlock
     @Override
     public void extractRenderState(BellBlockEntity bell, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        super.extractRenderState(bell, state, partialTick, cameraPosition, breakProgress);
+        BlockEntityRenderState.extractBase(bell, state, breakProgress);
         final var texture = TEXTURES.get(bell.getBlockState().getBlock());
-        state.sprite = texture == null ? null : Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS).apply(texture);
+        state.sprite = texture == null ? null : RenderHelpers.blockTexture(texture);
 
         final float ticks = bell.ticks + partialTick;
         state.xRot = 0F;
@@ -96,7 +97,7 @@ public class TFCBellBlockEntityRenderer implements BlockEntityRenderer<BellBlock
             model,
             state,
             poseStack,
-            RenderType.entitySolid(RenderHelpers.BLOCKS_ATLAS),
+            RenderTypes.entitySolid(RenderHelpers.BLOCKS_ATLAS),
             state.lightCoords,
             0,
             0xFFFFFFFF,

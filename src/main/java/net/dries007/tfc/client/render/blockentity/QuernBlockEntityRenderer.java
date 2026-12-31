@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -48,7 +48,7 @@ public class QuernBlockEntityRenderer implements BlockEntityRenderer<QuernBlockE
     @Override
     public void extractRenderState(QuernBlockEntity quern, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        super.extractRenderState(quern, state, partialTick, cameraPosition, breakProgress);
+        BlockEntityRenderState.extractBase(quern, state, breakProgress);
 
         final Level level = quern.getLevel();
         state.visible = level != null;
@@ -111,30 +111,30 @@ public class QuernBlockEntityRenderer implements BlockEntityRenderer<QuernBlockE
                     case 0 ->
                     {
                         stack.translate(0.125D, 0.625D, 0.125D + (0.046875D * i));
-                        stack.mulPose(Axis.XP.rotationDegrees(75F));
+                        stack.rotate(Axis.XP.rotationDegrees(75F));
                     }
                     case 1 ->
                     {
                         stack.translate(0.125D + (0.046875D * (i - 16)), 0.625D, 0.875D);
-                        stack.mulPose(Axis.YP.rotationDegrees(90F));
-                        stack.mulPose(Axis.XP.rotationDegrees(75F));
+                        stack.rotate(Axis.YP.rotationDegrees(90F));
+                        stack.rotate(Axis.XP.rotationDegrees(75F));
                     }
                     case 2 ->
                     {
                         stack.translate(0.875D, 0.625D, 0.875D - (0.046875D * (i - 32)));
-                        stack.mulPose(Axis.YP.rotationDegrees(180F));
-                        stack.mulPose(Axis.XP.rotationDegrees(75F));
+                        stack.rotate(Axis.YP.rotationDegrees(180F));
+                        stack.rotate(Axis.XP.rotationDegrees(75F));
                     }
                     case 3 ->
                     {
                         stack.translate(0.875D - (0.046875D * (i - 48)), 0.625D, 0.125D);
-                        stack.mulPose(Axis.YP.rotationDegrees(270F));
-                        stack.mulPose(Axis.XP.rotationDegrees(75F));
+                        stack.rotate(Axis.YP.rotationDegrees(270F));
+                        stack.rotate(Axis.XP.rotationDegrees(75F));
                     }
                     default ->
                     {
                         stack.translate(0.5D, 1.0D, 0.5D);
-                        stack.mulPose(Axis.YP.rotationDegrees(state.fallbackRotation));
+                        stack.rotate(Axis.YP.rotationDegrees(state.fallbackRotation));
                     }
                 }
                 stack.scale(0.125F, 0.125F, 0.125F);
@@ -148,10 +148,10 @@ public class QuernBlockEntityRenderer implements BlockEntityRenderer<QuernBlockE
             final var axleSprite = RenderHelpers.blockTexture(state.axleTexture);
             stack.pushPose();
             stack.translate(0.5F, 0.5F, 0.5F);
-            stack.mulPose(Axis.XN.rotationDegrees(90F));
-            stack.mulPose(Axis.ZN.rotation(state.rotationAngle));
+            stack.rotate(Axis.XN.rotationDegrees(90F));
+            stack.rotate(Axis.ZN.rotation(state.rotationAngle));
             stack.translate(-0.5F, -0.5F, -0.5F);
-            collector.submitCustomGeometry(stack, RenderType.cutout(), (pose, buffer) ->
+            collector.submitCustomGeometry(stack, RenderTypes.cutoutMovingBlock(), (pose, buffer) ->
                 RenderHelpers.renderTexturedCuboid(pose, buffer, axleSprite, state.lightCoords, 0,
                     6F / 16F, 6F / 16F, 0.5F, 10F / 16F, 10F / 16F, 1F, false));
             stack.popPose();
@@ -161,7 +161,7 @@ public class QuernBlockEntityRenderer implements BlockEntityRenderer<QuernBlockE
         {
             stack.pushPose();
             stack.translate(state.handstoneCenter, 0.705D, state.handstoneCenter);
-            stack.mulPose(Axis.YN.rotation(state.rotationAngle));
+            stack.rotate(Axis.YN.rotation(state.rotationAngle));
             stack.translate(0.5F - state.handstoneCenter, 0, 0.5F - state.handstoneCenter);
             stack.scale(1.25F, 1.25F, 1.25F);
             state.handstone.submit(stack, collector, state.lightCoords, 0, 0);
@@ -174,12 +174,12 @@ public class QuernBlockEntityRenderer implements BlockEntityRenderer<QuernBlockE
             stack.translate(0.5F, state.inputHeight, 0.5F);
             if (state.connectedToNetwork)
             {
-                stack.mulPose(Axis.ZP.rotationDegrees(90F));
+                stack.rotate(Axis.ZP.rotationDegrees(90F));
                 stack.scale(0.8F, 0.8F, 0.8F);
             }
             else
             {
-                stack.mulPose(Axis.YP.rotationDegrees(45F));
+                stack.rotate(Axis.YP.rotationDegrees(45F));
                 stack.scale(0.5F, 0.5F, 0.5F);
             }
             state.input.submit(stack, collector, state.lightCoords, 0, 0);

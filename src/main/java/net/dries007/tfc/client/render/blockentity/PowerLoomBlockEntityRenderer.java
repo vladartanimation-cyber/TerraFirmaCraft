@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -43,7 +43,7 @@ public class PowerLoomBlockEntityRenderer implements BlockEntityRenderer<PowerLo
     @Override
     public void extractRenderState(PowerLoomBlockEntity loom, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        super.extractRenderState(loom, state, partialTick, cameraPosition, breakProgress);
+        BlockEntityRenderState.extractBase(loom, state, breakProgress);
         state.visible = loom.getLevel() != null;
         if (!state.visible)
         {
@@ -73,10 +73,10 @@ public class PowerLoomBlockEntityRenderer implements BlockEntityRenderer<PowerLo
             return;
         }
 
-        final TextureAtlasSprite steel = Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS).apply(STEEL);
+        final TextureAtlasSprite steel = RenderHelpers.blockTexture(STEEL);
         stack.pushPose();
         AxleBlockEntityRenderer.applyRotation(stack, state.axleAxis, -state.rotationAngle);
-        collector.submitCustomGeometry(stack, RenderType.cutout(), (pose, buffer) ->
+        collector.submitCustomGeometry(stack, RenderTypes.cutoutMovingBlock(), (pose, buffer) ->
             RenderHelpers.renderTexturedCuboid(pose, buffer, steel, state.lightCoords, 0,
                 7 / 16f, 7f / 16f, 1f / 16f, 9f / 16f, 9f / 16f, 15f / 16f, false));
         stack.popPose();
@@ -84,12 +84,12 @@ public class PowerLoomBlockEntityRenderer implements BlockEntityRenderer<PowerLo
         stack.pushPose();
         final int meta = state.facing.get2DDataValue();
         stack.translate(0.5D, 0.0D, 0.5D);
-        stack.mulPose(Axis.YP.rotationDegrees(180.0F - 90.0F * meta));
+        stack.rotate(Axis.YP.rotationDegrees(180.0F - 90.0F * meta));
         stack.translate(-0.5D, 0.0D, -0.5D);
 
-        final TextureAtlasSprite barSprite = Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS).apply(BAR);
-        final TextureAtlasSprite fabricSprite = state.texture == null ? null : Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS).apply(state.texture);
-        collector.submitCustomGeometry(stack, RenderType.cutout(), (pose, buffer) -> {
+        final TextureAtlasSprite barSprite = RenderHelpers.blockTexture(BAR);
+        final TextureAtlasSprite fabricSprite = state.texture == null ? null : RenderHelpers.blockTexture(state.texture);
+        collector.submitCustomGeometry(stack, RenderTypes.cutoutMovingBlock(), (pose, buffer) -> {
             final float animAngle = state.rotationAngle * ANIM_SPEED_MULTIPLIER;
             final float sinAngle = Mth.sin(animAngle);
             final float baseY = 10.25f / 16f;

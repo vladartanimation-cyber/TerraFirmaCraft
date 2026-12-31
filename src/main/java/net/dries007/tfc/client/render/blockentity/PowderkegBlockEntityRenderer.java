@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -44,7 +44,7 @@ public class PowderkegBlockEntityRenderer implements BlockEntityRenderer<Powderk
     @Override
     public void extractRenderState(PowderkegBlockEntity powderkeg, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        super.extractRenderState(powderkeg, state, partialTick, cameraPosition, breakProgress);
+        BlockEntityRenderState.extractBase(powderkeg, state, breakProgress);
 
         state.visible = !powderkeg.getBlockState().getValue(PowderkegBlock.SEALED);
         state.fillHeight = 0f;
@@ -81,8 +81,8 @@ public class PowderkegBlockEntityRenderer implements BlockEntityRenderer<Powderk
             return;
         }
 
-        final TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS).apply(GUNPOWDER_TEXTURE);
-        collector.submitCustomGeometry(poseStack, RenderType.solid(), (pose, buffer) ->
+        final TextureAtlasSprite sprite = RenderHelpers.blockTexture(GUNPOWDER_TEXTURE);
+        collector.submitCustomGeometry(poseStack, RenderTypes.solidMovingBlock(), (pose, buffer) ->
             renderPowderFace(pose, buffer, sprite, state.lightCoords, state.fillHeight)
         );
     }

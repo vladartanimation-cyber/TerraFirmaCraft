@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -52,7 +52,7 @@ public class SluiceBlockEntityRenderer implements BlockEntityRenderer<SluiceBloc
     @Override
     public void extractRenderState(SluiceBlockEntity sluice, RenderState state, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        super.extractRenderState(sluice, state, partialTick, cameraPosition, breakProgress);
+        BlockEntityRenderState.extractBase(sluice, state, breakProgress);
 
         final var blockState = sluice.getBlockState();
         state.visible = blockState.getValue(SluiceBlock.UPPER);
@@ -97,16 +97,16 @@ public class SluiceBlockEntityRenderer implements BlockEntityRenderer<SluiceBloc
             case WEST ->
             {
                 poseStack.translate(1F, 0F, 0F);
-                poseStack.mulPose(Axis.YP.rotationDegrees(180F));
+                poseStack.rotate(Axis.YP.rotationDegrees(180F));
             }
             case EAST ->
             {
                 poseStack.translate(0F, 0F, 1F);
-                poseStack.mulPose(Axis.YP.rotationDegrees(180F));
+                poseStack.rotate(Axis.YP.rotationDegrees(180F));
             }
             case SOUTH, UP, DOWN -> { }
         }
-        poseStack.mulPose(Axis.YP.rotationDegrees(state.facing.get2DDataValue() * 90F));
+        poseStack.rotate(Axis.YP.rotationDegrees(state.facing.get2DDataValue() * 90F));
 
         for (int slot = 0; slot < state.items.length; slot++)
         {
@@ -122,7 +122,7 @@ public class SluiceBlockEntityRenderer implements BlockEntityRenderer<SluiceBloc
                 poseStack.pushPose();
                 poseStack.translate(x, y, z);
                 poseStack.scale(0.3F, 0.3F, 0.3F);
-                poseStack.mulPose(Axis.YP.rotationDegrees(state.itemRotation));
+                poseStack.rotate(Axis.YP.rotationDegrees(state.itemRotation));
                 item.submit(poseStack, collector, state.lightCoords, 0, 0);
                 poseStack.popPose();
             }
@@ -130,8 +130,8 @@ public class SluiceBlockEntityRenderer implements BlockEntityRenderer<SluiceBloc
 
         if (state.flowTexture != null)
         {
-            final TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS).apply(state.flowTexture);
-            collector.submitCustomGeometry(poseStack, RenderType.entityTranslucentCull(RenderHelpers.BLOCKS_ATLAS),
+            final TextureAtlasSprite sprite = RenderHelpers.blockTexture(state.flowTexture);
+            collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(RenderHelpers.BLOCKS_ATLAS),
                 (pose, buffer) -> renderFluidFlow(pose, buffer, sprite, state.flowColor, state.lightCoords));
         }
 
