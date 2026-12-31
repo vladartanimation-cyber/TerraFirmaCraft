@@ -654,4 +654,3 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
         }
     }
 }
-}
