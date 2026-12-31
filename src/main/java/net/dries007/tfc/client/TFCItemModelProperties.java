@@ -130,7 +130,7 @@ public final class TFCItemModelProperties
         @Override
         public float get(ItemStack stack, @Nullable ClientLevel level, @Nullable ItemOwner owner, int seed)
         {
-            return Mth.clamp(HeatCapability.getTemperature(stack) / Heat.maxVisibleTemperature(), 0f, 1f);
+            return Math.clamp(HeatCapability.getTemperature(stack) / Heat.maxVisibleTemperature(), 0f, 1f);
         }
 
         @Override
