@@ -231,7 +231,7 @@ public class PlacedItemBlock extends DeviceBlock implements IForgeBlockExtension
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player)
     {
         final ItemStack backup = asItem() == Items.AIR ? ItemStack.EMPTY : new ItemStack(asItem());
-        if (result instanceof BlockHitResult blockResult)
+        if (player != null && player.pick(20.0D, 1.0F, false) instanceof BlockHitResult blockResult && blockResult.getBlockPos().equals(pos))
         {
             return level.getBlockEntity(pos, TFCBlockEntities.PLACED_ITEM.get())
                 .map(placedItem -> placedItem.getCloneItemStack(state, blockResult))
