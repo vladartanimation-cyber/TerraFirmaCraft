@@ -106,7 +106,7 @@ public class PlayerInventoryTabButton extends Button
         tickCallback.run();
 
         graphics.blit(GuiPipeline.TEXTURED, ClientHelpers.GUI_ICONS, getX(), getY(), 0, textureU, textureV, width, height, 256, 256);
-        graphics.blit(GuiPipeline.TEXTURED, ClientHelpers.GUI_ICONS, iconX, iconY, 16, 16, (float) tab.iconU, (float) tab.iconV, 16, 16, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, ClientHelpers.GUI_ICONS, iconX, iconY, 16, 16, tab.iconU, tab.iconV, 16, 16, 256, 256);
 
         if (this.isHovered() && !this.active)
         {

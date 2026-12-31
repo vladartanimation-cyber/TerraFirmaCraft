@@ -374,7 +374,7 @@ public final class ClientEventHandler
         @SuppressWarnings({"rawtypes", "unchecked"})
         final net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor workbenchScreen =
             (menu, inventory, title) -> new CraftingScreen((net.minecraft.world.inventory.CraftingMenu) menu, inventory, title);
-        MENU_SCREENS.registerScreen(TFCContainerTypes.WORKBENCH.holder(), workbenchScreen);;
+        MENU_SCREENS.registerScreen(TFCContainerTypes.WORKBENCH.holder(), workbenchScreen);
         MENU_SCREENS.registerScreen(TFCContainerTypes.FIREPIT.holder(), FirepitScreen::new);
         MENU_SCREENS.registerScreen(TFCContainerTypes.GRILL.holder(), GrillScreen::new);
         MENU_SCREENS.registerScreen(TFCContainerTypes.POT.holder(), PotScreen::new);
