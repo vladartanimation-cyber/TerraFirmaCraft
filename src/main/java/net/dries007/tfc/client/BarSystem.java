@@ -50,7 +50,7 @@ public final class BarSystem
                 final Heat heat = Heat.getHeat(cap.getTemperature());
                 if (heat != null)
                 {
-                    return Objects.requireNonNull(heat.getColor().getColor());
+                    return RenderHelpers.getChatFormattingColor(heat.getColor());
                 }
             }
             return 0;
