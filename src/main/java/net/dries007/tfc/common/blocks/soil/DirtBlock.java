@@ -77,11 +77,11 @@ public class DirtBlock extends Block implements IDirtBlock, IMudBlock
     {
         if (context.getItemInHand().canPerformAction(action))
         {
-            if (action == ItemAbilities.SHOVEL_FLATTEN && path != null && TFCConfig.SERVER.enableGrassPathCreation.get())
+            if (action == ItemAbility.get("shovel_flatten") && path != null && TFCConfig.SERVER.enableGrassPathCreation.get())
             {
                 return path.get().defaultBlockState();
             }
-            if (action == ItemAbilities.HOE_TILL && farmland != null && TFCConfig.SERVER.enableFarmlandCreation.get() && DirtBlock.emptyBlockAbove(context))
+            if (action == ItemAbility.get("hoe_till") && farmland != null && TFCConfig.SERVER.enableFarmlandCreation.get() && DirtBlock.emptyBlockAbove(context))
             {
                 return farmland.get().defaultBlockState();
             }
