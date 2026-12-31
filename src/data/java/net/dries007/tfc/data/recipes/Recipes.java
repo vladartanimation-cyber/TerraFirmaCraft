@@ -7,8 +7,9 @@
 package net.dries007.tfc.data.recipes;
 
 import java.util.Objects;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Recipe;
 import net.dries007.tfc.common.recipes.IRecipeResult;
 
@@ -20,6 +21,8 @@ public interface Recipes extends Accessors
     {
         if (recipe instanceof IRecipeResult result)
             return nameOf(result.getResultItem(null).getItem());
+        if (recipe instanceof CraftingRecipe crafting)
+            return nameOf(crafting.assemble(CraftingInput.EMPTY).getItem());
         throw new IllegalArgumentException("Recipe does not expose a static item result: " + recipe.getClass().getName());
     }
 
