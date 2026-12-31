@@ -30,11 +30,11 @@ public abstract class LevelMixin
      */
     @WrapOperation(
         method = "isRainingAt",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/biome/Biome;getPrecipitationAt(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/biome/Biome$Precipitation;")
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;precipitationAt(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/biome/Biome$Precipitation;")
     )
-    private Biome.Precipitation isRainingAtWithClimate(Biome instance, BlockPos pos, Operation<Biome.Precipitation> original)
+    private Biome.Precipitation isRainingAtWithClimate(Level instance, BlockPos pos, Operation<Biome.Precipitation> original)
     {
-        return WeatherHelpers.getPrecipitationAt((Level) (Object) this, pos, original.call(instance, pos));
+        return WeatherHelpers.getPrecipitationAt(instance, pos, original.call(instance, pos));
     }
 
 
