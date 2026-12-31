@@ -138,7 +138,7 @@ public final class SolarCalculator
         //   L := Latitude (angle -90° south, 0° at the equator, and 90° north)
         //   d := Declination of the Sun
         //   h := Hour Angle, in the local Solar Time
-        final double solarZenithAngle = Math.acos(Mth.clamp(sinL * sinD + cosL * cosD * Math.cos(hourAngle), -1,1));
+        final double solarZenithAngle = Math.acos(Math.clamp(sinL * sinD + cosL * cosD * Math.cos(hourAngle), -1,1));
 
         final double sinZ = Math.sin(solarZenithAngle);
         final double cosZ = cosFromSin(solarZenithAngle, sinZ);
@@ -147,7 +147,7 @@ public final class SolarCalculator
         //   cos(a) = (sin(d) - cos(z)sin(L)) / sin(z)cos(L)
         //
         // with the assumption that this indicates an angle between [0, 180°] in morning, and [180°, 360°] in afternoon
-        final double absSolarAzimuthAngle = Math.acos(Mth.clamp((sinD - cosZ * sinL) / (sinZ * cosL), -1, 1));
+        final double absSolarAzimuthAngle = Math.acos(Math.clamp((sinD - cosZ * sinL) / (sinZ * cosL), -1, 1));
         final double solarAzimuthAngle = hourAngle < 0
             ? absSolarAzimuthAngle
             : Mth.TWO_PI - absSolarAzimuthAngle;
@@ -176,7 +176,7 @@ public final class SolarCalculator
     {
         if (level.dimension() != Level.OVERWORLD)
             return level.getSkyDarken();
-        final double brightness = 0.5 + 2.0 * Mth.clamp(Mth.cos(getTimeOfDay(level, pos) * Mth.TWO_PI), -0.25, 0.25);
+        final double brightness = 0.5 + 2.0 * Math.clamp(Mth.cos(getTimeOfDay(level, pos) * Mth.TWO_PI), -0.25, 0.25);
         return (int) ((1.0 - brightness) * 11.0);
     }
 
