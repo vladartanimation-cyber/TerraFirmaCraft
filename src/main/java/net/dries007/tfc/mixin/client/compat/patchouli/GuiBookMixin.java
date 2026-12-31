@@ -58,9 +58,9 @@ public abstract class GuiBookMixin extends Screen
                 playerInventory.player.containerMenu = playerInventory.player.inventoryMenu;
                 Minecraft mc = Minecraft.getInstance();
                 if (mc.gameMode != null && mc.gameMode.isServerControlledInventory() && mc.player != null && TFCConfig.CLIENT.enableTabsInCreative.get()) {
-                    mc.setScreen(new CreativeModeInventoryScreen((LocalPlayer) playerInventory.player, mc.player.connection.enabledFeatures(), mc.options.operatorItemsTab().get()));
+                    mc.setScreenAndShow(new CreativeModeInventoryScreen((LocalPlayer) playerInventory.player, mc.player.connection.enabledFeatures(), mc.options.operatorItemsTab().get()));
                 } else {
-                    mc.setScreen(new InventoryScreen(playerInventory.player));
+                    mc.setScreenAndShow(new InventoryScreen(playerInventory.player));
                 }
                 PacketDistributor.sendToServer(new SwitchInventoryTabPacket(PlayerInventoryTabButton.Tab.INVENTORY));
             }));
