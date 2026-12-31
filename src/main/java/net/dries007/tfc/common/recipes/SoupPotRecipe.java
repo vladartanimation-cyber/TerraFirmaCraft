@@ -10,14 +10,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 import com.mojang.serialization.MapCodec;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.Recipe;
@@ -45,10 +44,8 @@ public class SoupPotRecipe extends PotRecipe
     public static final MapCodec<SoupPotRecipe> CODEC = PotRecipe.CODEC.xmap(SoupPotRecipe::new, Function.identity());
     public static final StreamCodec<RegistryFriendlyByteBuf, SoupPotRecipe> STREAM_CODEC = PotRecipe.STREAM_CODEC.map(SoupPotRecipe::new, Function.identity());
 
-    public static final PotOutput.OutputType OUTPUT_TYPE = (provider, nbt) -> {
-        ItemStack stack = PotOutput.readItemStack(provider, nbt, "item");
-        return new SoupOutput(stack);
-    };
+    public static final PotOutput.OutputType OUTPUT_TYPE = input ->
+        new SoupOutput(PotOutput.readItemStack(input, "item"));
 
     public static final int SOUP_HUNGER_VALUE = 4;
     public static final float SOUP_DECAY_MODIFIER = 3.5F;
@@ -169,9 +166,9 @@ public class SoupPotRecipe extends PotRecipe
         }
 
         @Override
-        public void write(HolderLookup.Provider provider, CompoundTag nbt)
+        public void write(ValueOutput output)
         {
-            nbt.put("item", ItemStack.CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), stack).getOrThrow());
+            PotOutput.writeItemStack(output, "item", stack);
         }
 
         @Override
