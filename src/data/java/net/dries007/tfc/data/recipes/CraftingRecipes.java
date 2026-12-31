@@ -1142,7 +1142,7 @@ public interface CraftingRecipes extends Recipes
             .pattern("AAA", "AGA", "AAA")
             .shaped(TFCItems.GLOW_ARROW, 8);
         replace("slime_block").to3x3(Ingredient.of(TFCItems.GLUE, Items.SLIME_BALL), Items.SLIME_BLOCK);
-        recipe().from3x3(Ingredient.of(Tags.BlockItems.STORAGE_BLOCKS_SLIME.item()), TFCItems.GLUE);
+        recipe().from3x3(ingredientOf(Tags.BlockItems.STORAGE_BLOCKS_SLIME.item()), TFCItems.GLUE);
         recipe()
             .input(TFCItems.ORE_POWDERS.get(Ore.SALTPETER), 2)
             .input(TFCItems.ORE_POWDERS.get(Ore.SULFUR))
