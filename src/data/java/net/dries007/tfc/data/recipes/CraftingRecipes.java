@@ -1433,7 +1433,7 @@ public interface CraftingRecipes extends Recipes
         return new Builder((name, r) -> {
             assert !suffix.startsWith("_") : "recipe(String suffix) shouldn't start with an '_', it is added for you!";
             assert name == null : "Cannot use a named recipe and recipe(String suffix) at the same time!";
-            add(nameOf(r.getResultItem(lookup()).getItem()) + "_" + suffix, r);
+            add(nameOf(r) + "_" + suffix, r);
         });
     }
 
