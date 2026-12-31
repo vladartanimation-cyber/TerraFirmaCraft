@@ -13,11 +13,11 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
-import net.minecraft.core.RegistrySetBuilder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.loot.LootTableProvider;
+import net.minecraft.data.tags.TagAppender;
 import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.DamageTypeTags;
@@ -28,8 +28,9 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.common.data.DatapackBuiltinEntriesProvider;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
+
 import net.dries007.tfc.common.TFCDamageTypes;
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.data.providers.BuiltinBiomeTags;
@@ -62,7 +63,6 @@ import net.dries007.tfc.data.providers.BuiltinRockSettings;
 import net.dries007.tfc.data.providers.BuiltinSupports;
 import net.dries007.tfc.data.providers.BuiltinWorldPreset;
 import net.dries007.tfc.util.PhysicalDamageType;
-import net.dries007.tfc.world.settings.RockSettings;
 
 import static net.dries007.tfc.TerraFirmaCraft.*;
 
@@ -70,41 +70,45 @@ import static net.dries007.tfc.TerraFirmaCraft.*;
 public final class DataEntryPoint
 {
     @SubscribeEvent
-    public static void gatherData(GatherDataEvent event)
+    public static void gatherRegistries(GatherDataRegistryEntriesEvent event)
     {
+        event.add(Registries.DENSITY_FUNCTION, BuiltinDensityFunctions::load)
+            .add(net.dries007.tfc.world.settings.RockSettings.KEY, BuiltinRockSettings::new)
+            .add(Registries.WORLD_PRESET, BuiltinWorldPreset::load)
+            .add(Registries.PAINTING_VARIANT, BuiltinPaintings::new)
+            .add(Registries.DAMAGE_TYPE, BuiltinDamageTypes::new);
+    }
+
+    @SubscribeEvent
+    public static void gatherData(GatherDataEvent.Server event)
+    {
+        final CompletableFuture<HolderLookup.Provider> lookup = event.registries();
         final PackOutput output = event.getGenerator().getPackOutput();
 
-        final var lookup = add(event, new DatapackBuiltinEntriesProvider(
-            event.getGenerator().getPackOutput(), event.getLookupProvider(),
-            new RegistrySetBuilder()
-                .add(Registries.DENSITY_FUNCTION, BuiltinDensityFunctions::load)
-                .add(RockSettings.KEY, BuiltinRockSettings::new)
-                .add(Registries.WORLD_PRESET, BuiltinWorldPreset::load)
-                .add(Registries.PAINTING_VARIANT, BuiltinPaintings::new)
-                .add(Registries.DAMAGE_TYPE, BuiltinDamageTypes::new)
-            , Set.of(MOD_ID, "minecraft"))).getRegistryProvider();
-        final var fluidHeat = add(event, new BuiltinFluidHeat(output, lookup)).output();
-        final var itemHeat = add(event, new BuiltinItemHeat(output, lookup, fluidHeat));
+        final var fluidHeat = event.addProvider((packOutput, registries) -> new BuiltinFluidHeat(packOutput, registries)).output();
+        final var itemHeat = event.addProvider((packOutput, registries) -> new BuiltinItemHeat(packOutput, registries, fluidHeat));
 
-        final var drinkables = add(event, new BuiltinDrinkables(output, lookup)).output();
-        final var knappingTypes = add(event, new BuiltinKnappingTypes(output, lookup)).output();
+        final var drinkables = event.addProvider((packOutput, registries) -> new BuiltinDrinkables(packOutput, registries)).output();
+        final var knappingTypes = event.addProvider((packOutput, registries) -> new BuiltinKnappingTypes(packOutput, registries)).output();
 
-        add(event, new BuiltinRecipes(output, lookup, CompletableFuture.allOf(fluidHeat, knappingTypes), itemHeat));
+        event.addProvider((packOutput, registries) ->
+            new BuiltinRecipes(packOutput, registries, CompletableFuture.allOf(fluidHeat, knappingTypes), itemHeat));
 
-        final var blockTags = add(event, new BuiltinBlockTags(event, lookup)).contentsGetter();
+        final var blockTags = event.addProvider((packOutput, registries) -> new BuiltinBlockTags(packOutput, registries)).contentsGetter();
 
-        add(event, new BuiltinItemTags(event, lookup, blockTags));
-        add(event, new BuiltinFluidTags(event, lookup, drinkables));
-        add(event, new BuiltinEntityTags(event, lookup));
-        add(event, new BuiltinBiomeTags(event, lookup));
-        tags(event, Registries.PAINTING_VARIANT, lookup, (provider, tags) -> tags.tag(PaintingVariantTags.PLACEABLE).add(
+        event.addProvider((packOutput, registries) -> new BuiltinItemTags(packOutput, registries, blockTags));
+        event.addProvider((packOutput, registries) -> new BuiltinFluidTags(packOutput, registries, drinkables));
+        event.addProvider((packOutput, registries) -> new BuiltinEntityTags(packOutput, registries));
+        event.addProvider((packOutput, registries) -> new BuiltinBiomeTags(packOutput, registries));
+
+        tags(event, Registries.PAINTING_VARIANT, (provider, tags) -> tags.tag(PaintingVariantTags.PLACEABLE).add(
             BuiltinPaintings.GOLDEN_FIELD,
             BuiltinPaintings.HOT_SPRING,
             BuiltinPaintings.LAKE,
             BuiltinPaintings.SUPPORTS,
             BuiltinPaintings.VOLCANO
         ));
-        tags(event, Registries.DAMAGE_TYPE, lookup, (provider, tags) -> {
+        tags(event, Registries.DAMAGE_TYPE, (provider, tags) -> {
             tags.tag(DamageTypeTags.NO_KNOCKBACK).add(
                 TFCDamageTypes.DEHYDRATION,
                 TFCDamageTypes.GRILL,
@@ -132,43 +136,38 @@ public final class DataEntryPoint
             );
             tags.tag(PhysicalDamageType.IS_SLASHING);
         });
-        tags(event, Registries.WORLD_PRESET, lookup, (provider, tags) -> tags.tag(WorldPresetTags.NORMAL).add(PRESET));
+        tags(event, Registries.WORLD_PRESET, (provider, tags) -> tags.tag(WorldPresetTags.NORMAL).add(PRESET));
 
-        add(event, new BuiltinDeposits(output, lookup));
-        add(event, new BuiltinEntityDamageResist(output, lookup));
-        add(event, new BuiltinFertilizers(output, lookup));
-        add(event, new BuiltinFoods(output, lookup));
-        add(event, new BuiltinFuels(output, lookup));
-        add(event, new BuiltinItemDamageResist(output, lookup));
-        add(event, new BuiltinItemSizes(output, lookup));
-        add(event, new BuiltinLampFuels(output, lookup));
-        add(event, new BuiltinSupports(output, lookup));
-        add(event, new BuiltinClimateRanges(output, lookup));
-        add(event, new BuiltinFauna(output, lookup));
-        add(event, new BuiltinFieldGuideConfig(output));
+        event.addProvider((packOutput, registries) -> new BuiltinDeposits(packOutput, registries));
+        event.addProvider((packOutput, registries) -> new BuiltinEntityDamageResist(packOutput, registries));
+        event.addProvider((packOutput, registries) -> new BuiltinFertilizers(packOutput, registries));
+        event.addProvider((packOutput, registries) -> new BuiltinFoods(packOutput, registries));
+        event.addProvider((packOutput, registries) -> new BuiltinFuels(packOutput, registries));
+        event.addProvider((packOutput, registries) -> new BuiltinItemDamageResist(packOutput, registries));
+        event.addProvider((packOutput, registries) -> new BuiltinItemSizes(packOutput, registries));
+        event.addProvider((packOutput, registries) -> new BuiltinLampFuels(packOutput, registries));
+        event.addProvider((packOutput, registries) -> new BuiltinSupports(packOutput, registries));
+        event.addProvider((packOutput, registries) -> new BuiltinClimateRanges(packOutput, registries));
+        event.addProvider((packOutput, registries) -> new BuiltinFauna(packOutput, registries));
+        event.addProvider((packOutput, registries) -> new BuiltinFieldGuideConfig(packOutput));
 
-        add(event, new BuiltinDataMaps(output, lookup));
-
-        add(event,
+        event.addProvider((packOutput, registries) -> new BuiltinDataMaps(packOutput, registries));
+        event.addProvider((packOutput, registries) ->
             new LootTableProvider(
-                output,
+                packOutput,
                 Collections.emptySet(),
-                List.of(
-                    new LootTableProvider.SubProviderEntry(BuiltinEntityLoot::new, LootContextParamSets.ENTITY)
-                ),
-                lookup
-            )
-        );
+                List.of(new LootTableProvider.SubProviderEntry(BuiltinEntityLoot::new, LootContextParamSets.ENTITY)),
+                registries
+            ));
     }
 
-    private static <T extends DataProvider> T add(GatherDataEvent event, T provider)
+    private static <T> void tags(
+        GatherDataEvent.Server event,
+        ResourceKey<Registry<T>> registry,
+        BiConsumer<HolderLookup.Provider, TagLookup<T>> callback
+    )
     {
-        return event.getGenerator().addProvider(true, provider);
-    }
-
-    private static <T> void tags(GatherDataEvent event, ResourceKey<Registry<T>> registry, CompletableFuture<HolderLookup.Provider> lookup, BiConsumer<HolderLookup.Provider, TagLookup<T>> callback)
-    {
-        add(event, new TagsProvider<T>(event.getGenerator().getPackOutput(), registry, lookup, MOD_ID, event.getExistingFileHelper())
+        event.addProvider((output, lookup) -> new TagsProvider<T>(output, registry, lookup)
         {
             @Override
             protected void addTags(HolderLookup.Provider provider)
@@ -181,6 +180,6 @@ public final class DataEntryPoint
     @FunctionalInterface
     interface TagLookup<T>
     {
-        TagsProvider.TagAppender<T> tag(TagKey<T> tag);
+        TagAppender<T> tag(TagKey<T> tag);
     }
 }
