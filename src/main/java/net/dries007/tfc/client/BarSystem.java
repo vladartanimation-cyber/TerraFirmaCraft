@@ -71,9 +71,9 @@ public final class BarSystem
                 final HeatingRecipe recipe = HeatingRecipe.getRecipe(stack);
                 if (recipe != null)
                 {
-                    return Mth.clamp(Math.round(13f * cap.getTemperature() / recipe.getTemperature()), 1, 13);
+                    return Math.clamp(Math.round(13f * cap.getTemperature() / recipe.getTemperature()), 1, 13);
                 }
-                return Mth.clamp(Math.round(13f * cap.getTemperature() / Heat.maxVisibleTemperature()), 1, 13);
+                return Math.clamp(Math.round(13f * cap.getTemperature() / Heat.maxVisibleTemperature()), 1, 13);
             }
             return 0;
         }
@@ -107,7 +107,7 @@ public final class BarSystem
             final @Nullable EggComponent egg = stack.get(TFCComponents.EGG);
             if (egg != null)
             {
-                final int incubationDays = maxDays - Mth.clamp((int) (egg.hatchDay() - Calendars.CLIENT.getTotalCalendarDays()), 0, maxDays);
+                final int incubationDays = maxDays - Math.clamp((int) (egg.hatchDay() - Calendars.CLIENT.getTotalCalendarDays()), 0, maxDays);
                 return Math.round(13f * incubationDays / maxDays);
             }
             return 0;
