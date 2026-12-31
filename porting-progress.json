@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-30T23:19:03.866Z",
-  "lastReviewedCommit": "1c695287984b1f35ca7e2e7754d81157e0c43a6a",
+  "updatedAt": "2026-12-31T00:16:55.222Z",
+  "lastReviewedCommit": "901ba27d9b38133ba87961b1c604d80ce3211644",
   "method": {
     "title": "Процент по реестру выполненных работ",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи в соответствующем направлении. Знаменатель расширяется, когда аудит выявляет новые задачи. 100% означает, что весь текущий перечень закрыт; процент не является гарантией от будущих регрессий.",
@@ -301,6 +301,28 @@
           "title": "Проверить спавн, взаимодействия и поведение сущностей в Minecraft",
           "status": "todo",
           "evidence": []
+        },
+        {
+          "id": "fauna-builder-climate-ranges",
+          "title": "Исправлены независимые диапазоны groundwater и rain variance в Fauna.Builder; chance ≤ 0 безопасно отключает естественный спавн",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "60a53164",
+              "label": "60a53164"
+            },
+            {
+              "type": "commit",
+              "sha": "8f23c090",
+              "label": "8f23c090"
+            },
+            {
+              "type": "commit",
+              "sha": "901ba27d",
+              "label": "901ba27d"
+            }
+          ]
         }
       ]
     },
