@@ -179,13 +179,13 @@ public class CharcoalForgeBlock extends DeviceBlock implements IBellowsConsumer
             if (tryInsert(forge, player, stack))
             {
                 Helpers.playPlaceSound(player, level, pos, state);
-                return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
             }
             if (player instanceof ServerPlayer serverPlayer)
             {
-                serverPlayer.openMenu(forge, pos);
+                serverPlayer.openMenu(forge);
             }
-            return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+            return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
