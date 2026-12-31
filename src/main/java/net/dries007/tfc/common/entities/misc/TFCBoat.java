@@ -37,6 +37,12 @@ public class TFCBoat extends Boat
         final ItemStack item = player.getItemInHand(hand);
         if (item.getItem() instanceof ChestBlockItem)
         {
+            // Interactions are evaluated on both sides, but inventory and entity changes are server-authoritative.
+            if (level().isClientSide())
+            {
+                return InteractionResult.SUCCESS;
+            }
+
             final TFCChestBoat boat = boatChest.get().create(player.level(), EntitySpawnReason.SPAWN_ITEM_USE);
             if (boat != null)
             {
@@ -51,7 +57,7 @@ public class TFCBoat extends Boat
                 boat.setChestItem(item.split(1));
                 level().addFreshEntity(boat);
                 discard();
-                return level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
+                return InteractionResult.SUCCESS_SERVER;
             }
         }
         return super.interact(player, hand, location);
