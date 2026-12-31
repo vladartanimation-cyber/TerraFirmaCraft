@@ -77,7 +77,7 @@ import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.jetbrains.annotations.Nullable;
 
@@ -345,7 +345,7 @@ public class ClientForgeEventHandler
     {
         // We can't send this on client world load, it's too early, as the connection is not setup yet
         // This is the closest point after that which will work
-        PacketDistributor.sendToServer(RequestClimateModelPacket.PACKET);
+        ClientPacketDistributor.sendToServer(RequestClimateModelPacket.PACKET);
 
         LocalPlayer player = event.getPlayer();
         List<AmbientSoundHandler> handlers = ((LocalPlayerAccessor) player).accessor$getAmbientSoundHandlers();
@@ -411,9 +411,9 @@ public class ClientForgeEventHandler
                 final ParticleOptions particle = ClimateRenderCache.INSTANCE.getInstantTemperature() < 0f && level.getRainLevel(0) > 0 ? TFCParticles.SNOWFLAKE.get() : TFCParticles.WIND.get();
                 for (int i = 0; i < count; i++)
                 {
-                    final double x = pos.getX() + Mth.nextDouble(level.random, -12 - xBias, 12 - xBias);
-                    final double y = pos.getY() + Mth.nextDouble(level.random, -1, 6);
-                    final double z = pos.getZ() + Mth.nextDouble(level.random, -12 - zBias, 12 - zBias);
+                    final double x = pos.getX() + Mth.nextDouble(level.getRandom(), -12 - xBias, 12 - xBias);
+                    final double y = pos.getY() + Mth.nextDouble(level.getRandom(), -1, 6);
+                    final double z = pos.getZ() + Mth.nextDouble(level.getRandom(), -12 - zBias, 12 - zBias);
                     if (level.canSeeSky(BlockPos.containing(x, y, z)))
                     {
                         level.addParticle(particle, x, y, z, 0D, 0D, 0D);
@@ -427,11 +427,11 @@ public class ClientForgeEventHandler
     {
         if (TFCKeyBindings.PLACE_BLOCK.isDown())
         {
-            PacketDistributor.sendToServer(PlaceBlockSpecialPacket.PACKET);
+            ClientPacketDistributor.sendToServer(PlaceBlockSpecialPacket.PACKET);
         }
         else if (TFCKeyBindings.CYCLE_CHISEL_MODE.isDown())
         {
-            PacketDistributor.sendToServer(CycleChiselModePacket.PACKET);
+            ClientPacketDistributor.sendToServer(CycleChiselModePacket.PACKET);
         }
     }
 
@@ -442,7 +442,7 @@ public class ClientForgeEventHandler
             Slot slot = inv.getSlotUnderMouse();
             if (slot != null)
             {
-                PacketDistributor.sendToServer(new StackFoodPacket(slot.index));
+                ClientPacketDistributor.sendToServer(new StackFoodPacket(slot.index));
             }
         }
     }
