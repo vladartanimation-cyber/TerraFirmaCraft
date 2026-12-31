@@ -152,7 +152,7 @@ public class CharcoalForgeBlock extends DeviceBlock implements IBellowsConsumer
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos)
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction)
     {
         if (level.getBlockEntity(pos) instanceof CharcoalForgeBlockEntity charcoalForge)
         {
@@ -163,7 +163,7 @@ public class CharcoalForgeBlock extends DeviceBlock implements IBellowsConsumer
                 {
                     if (charcoalForge.getInventory().getStackInSlot(i).isEmpty())
                     {
-                        return Mth.clamp(i * 15 / (maxSlot + 1), 1, 15);
+                        return Math.clamp(i * 15 / (maxSlot + 1), 1, 15);
                     }
                 }
                 return 15;
@@ -239,7 +239,7 @@ public class CharcoalForgeBlock extends DeviceBlock implements IBellowsConsumer
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player)
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player)
     {
         return new ItemStack(Items.CHARCOAL);
     }
