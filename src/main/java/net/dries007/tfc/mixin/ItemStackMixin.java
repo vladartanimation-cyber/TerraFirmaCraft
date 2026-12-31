@@ -12,6 +12,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.core.component.PatchedDataComponentMap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -69,11 +70,11 @@ public abstract class ItemStackMixin
      */
     @WrapOperation(
         method = "hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;Ljava/util/function/Consumer;)V",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;processDurabilityChange(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/item/ItemStack;I)I")
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;processDurabilityChange(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;)I")
     )
-    private int applyForgingBonusToPreventItemDamage(ServerLevel level, ItemStack stack, int damage, Operation<Integer> original)
+    private int applyForgingBonusToPreventItemDamage(ItemStack stack, int damage, ServerLevel level, LivingEntity player, Operation<Integer> original)
     {
-        return ForgingBonusComponent.applyLikeUnbreaking(stack, level.getRandom(), original.call(level, stack, damage));
+        return ForgingBonusComponent.applyLikeUnbreaking(stack, level.getRandom(), original.call(stack, damage, level, player));
     }
 
     @Inject(method = "isBarVisible", at = @At("HEAD"), cancellable = true)
