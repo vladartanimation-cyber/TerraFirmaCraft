@@ -14,6 +14,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
@@ -27,6 +28,7 @@ import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -36,7 +38,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
@@ -64,6 +65,30 @@ public final class RenderHelpers
     public static final ItemDisplayContext PLACED_ITEM_CONTEXT = ItemDisplayContext.valueOf("TFC_PLACED_ITEM");
     @SuppressWarnings("deprecation") public static final Identifier BLOCKS_ATLAS = TextureAtlas.LOCATION_BLOCKS;
     public static final Button.CreateNarration NARRATION = Supplier::get;
+
+    public static int getChatFormattingColor(ChatFormatting format)
+    {
+        return switch (format)
+        {
+            case BLACK -> 0x000000;
+            case DARK_BLUE -> 0x0000AA;
+            case DARK_GREEN -> 0x00AA00;
+            case DARK_AQUA -> 0x00AAAA;
+            case DARK_RED -> 0xAA0000;
+            case DARK_PURPLE -> 0xAA00AA;
+            case GOLD -> 0xFFAA00;
+            case GRAY -> 0xAAAAAA;
+            case DARK_GRAY -> 0x555555;
+            case BLUE -> 0x5555FF;
+            case GREEN -> 0x55FF55;
+            case AQUA -> 0x55FFFF;
+            case RED -> 0xFF5555;
+            case LIGHT_PURPLE -> 0xFF55FF;
+            case YELLOW -> 0xFFFF55;
+            case WHITE -> 0xFFFFFF;
+            default -> 0xFFFFFF;
+        };
+    }
 
     public static <K, V, S extends Supplier<? extends K>> Map<K, V> mapOf(Consumer<BiConsumer<S, V>> factory)
     {
@@ -524,9 +549,16 @@ public final class RenderHelpers
         poseStack.scale(2.0F, 2.0F, 2.0F);
 
         final boolean right = avatarState.mainArm == HumanoidArm.RIGHT;
-        mc.getEntityRenderDispatcher().getItemInHandRenderer().renderItem(mc.player, stack,
+        final ItemStackRenderState itemState = new ItemStackRenderState();
+        mc.getItemModelResolver().appendItemLayers(
+            itemState,
+            stack,
             right ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND,
-            poseStack, submitNodeCollector, combinedLight);
+            mc.level,
+            mc.player,
+            mc.player.getId()
+        );
+        itemState.submit(poseStack, submitNodeCollector, combinedLight, 0, 0);
     }
 
     public static ModelPart bakeSimple(EntityRendererProvider.Context context, String layerName)
