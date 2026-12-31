@@ -15,6 +15,8 @@ import net.minecraft.client.particle.SuspendedTownParticle;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.RandomSource;
 
+import net.dries007.tfc.client.RenderHelpers;
+
 public class GlintParticleProvider implements ParticleProvider<SimpleParticleType>
 {
     private final SpriteSet sprite;
@@ -24,8 +26,7 @@ public class GlintParticleProvider implements ParticleProvider<SimpleParticleTyp
 
     public GlintParticleProvider(SpriteSet sprite, ChatFormatting format)
     {
-        assert format.getColor() != null;
-        final int color = format.getColor();
+        final int color = RenderHelpers.getChatFormattingColor(format);
 
         this.sprite = sprite;
         this.red = ((color >> 16) & 0xFF) / 255F;
