@@ -218,7 +218,7 @@ public class MoldBlockEntityRenderer implements BlockEntityRenderer<MoldTableBlo
             final float ny = vertex[5] * normalY;
             final float shade = RenderHelpers.getShade(nx, ny, nz);
             final int shadedColor = ARGB.colorFromFloat(1f, shade, shade, shade);
-            final int finalColor = ARGB32.multiply(color, shadedColor);
+            final int finalColor = ARGB.multiply(color, shadedColor);
             buffer.addVertex(pose, x, vertex[1] + offsetY, z)
                 .setColor(finalColor)
                 .setUv(sprite.getU(vertex[3] * uSize / 16f), sprite.getV(vertex[4] * vSize / 16f))
