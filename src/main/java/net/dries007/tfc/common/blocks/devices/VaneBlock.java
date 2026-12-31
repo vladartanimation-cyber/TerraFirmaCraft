@@ -6,6 +6,7 @@
 
 package net.dries007.tfc.common.blocks.devices;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.core.BlockPos;
@@ -71,9 +72,9 @@ public class VaneBlock extends DeviceBlock
         return state.getValue(ATTACHED_WIND_DEVICES) ? SHAPE_ATTACHED : SHAPE;
     }
 
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving)
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston)
     {
-        super.onRemove(state,level,pos,newState,isMoving);
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
         level.updateNeighborsAt(pos.below(), this); // needs this for strong power to update afaik
     }
 
