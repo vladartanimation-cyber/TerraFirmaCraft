@@ -20,13 +20,13 @@ import net.dries007.tfc.world.density.Spaghetti2D;
 import net.dries007.tfc.world.density.Spaghetti3D;
 import net.dries007.tfc.world.density.TFCDensityFunctions;
 
-import static net.minecraft.world.level.levelgen.DensityFunctions.*;
+import static net.minecraft.world.level.levelgen.densityfunction.DensityFunctions.*;
 
 public final class BuiltinDensityFunctions
 {
     public static void load(BootstrapContext<DensityFunction> context)
     {
-        final HolderGetter<NormalNoise.NoiseParameters> noises = context.lookup(Registries.NOISE);
+        final HolderGetter<NormalNoise> noises = context.lookup(Registries.NOISE);
         final HolderGetter<DensityFunction> functions = context.lookup(Registries.DENSITY_FUNCTION);
 
         final DensityFunction y = new DensityFunctions.HolderHolder(functions.getOrThrow(ResourceKey.create(Registries.DENSITY_FUNCTION, Helpers.identifierMC("y"))));
@@ -58,7 +58,7 @@ public final class BuiltinDensityFunctions
                                 noise(noises.getOrThrow(Noises.SPAGHETTI_2D_MODULATOR), 2.0, 1.0),
                                 mappedNoise(noises.getOrThrow(Noises.SPAGHETTI_2D_THICKNESS), 2.0, 1.0, 0.6, 1.3),
                                 mappedNoise(noises.getOrThrow(Noises.SPAGHETTI_2D_ELEVATION), 1.0, 0.0, -8.0, 8.0),
-                                new DensityFunction.NoiseHolder(noises.getOrThrow(Noises.SPAGHETTI_2D))
+                                noises.getOrThrow(Noises.SPAGHETTI_2D))
                             ),
                             new Spaghetti3D(
                                 noise(noises.getOrThrow(Noises.SPAGHETTI_3D_RARITY), 2.0, 1.0),
