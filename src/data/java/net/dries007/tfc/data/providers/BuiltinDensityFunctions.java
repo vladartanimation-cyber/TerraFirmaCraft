@@ -58,7 +58,7 @@ public final class BuiltinDensityFunctions
                                 noise(noises.getOrThrow(Noises.SPAGHETTI_2D_MODULATOR), 2.0, 1.0),
                                 mappedNoise(noises.getOrThrow(Noises.SPAGHETTI_2D_THICKNESS), 2.0, 1.0, 0.6, 1.3),
                                 mappedNoise(noises.getOrThrow(Noises.SPAGHETTI_2D_ELEVATION), 1.0, 0.0, -8.0, 8.0),
-                                noises.getOrThrow(Noises.SPAGHETTI_2D))
+                                noises.getOrThrow(Noises.SPAGHETTI_2D)
                             ),
                             new Spaghetti3D(
                                 noise(noises.getOrThrow(Noises.SPAGHETTI_3D_RARITY), 2.0, 1.0),
