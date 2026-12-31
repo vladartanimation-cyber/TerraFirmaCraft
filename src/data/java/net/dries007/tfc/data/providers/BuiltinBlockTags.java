@@ -23,6 +23,7 @@ import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.BlockItemTags;
 import net.minecraft.tags.TagBuilder;
 import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagKey;
@@ -90,7 +91,7 @@ public class BuiltinBlockTags extends TagsProvider<Block> implements Accessors
         tag(BlockTags.SAPLINGS).add(TFCBlocks.WOODS, Wood.BlockType.SAPLING);
         // Minecraft logs tags contain all log, stripped log, wood, and stripped wood
         // logs contains logs_that_burn + nether logs
-        tag(BlockTags.LOGS_THAT_BURN).addTags(w -> logsTagOf(Registries.BLOCK, w), Wood.values());
+        tag(BlockItemTags.LOGS_THAT_BURN.block()).addTags(w -> logsTagOf(Registries.BLOCK, w), Wood.values());
         // Only includes logs that spawn naturally, we have both wood and logs that spawn naturally, so include both
         tag(BlockTags.OVERWORLD_NATURAL_LOGS)
             .add(TFCBlocks.WOODS, Wood.BlockType.LOG)
@@ -145,11 +146,7 @@ public class BuiltinBlockTags extends TagsProvider<Block> implements Accessors
         tag(BlockTags.BASE_STONE_OVERWORLD)
             .addTags(STONES_RAW, STONES_HARDENED);
         tag(BlockTags.STONE_ORE_REPLACEABLES).addTag(STONES_RAW); // Used for vanilla-like ore generation
-        tag(BlockTags.OVERWORLD_CARVER_REPLACEABLES)
-            // Already includes base stone overworld, which includes raw and hardened stone
-            .addTags(Tags.Blocks.GRAVELS, Tags.Blocks.COBBLESTONES)
-            .add(TFCBlocks.SANDSTONE, SandstoneBlockType.RAW)
-            .remove(Blocks.WATER);
+        // Minecraft 26.3 removed overworld_carver_replaceables; cave carvers now replace all blocks except features.
         tag(EXTRA_CAVE_CARVER_REPLACEABLE)
             .add(TFCBlocks.ROCK_BLOCKS.get(Rock.LIMESTONE).get(Rock.BlockType.RAW).get())
             .add(TFCBlocks.ROCK_BLOCKS.get(Rock.DOLOMITE).get(Rock.BlockType.RAW).get())
@@ -319,29 +316,29 @@ public class BuiltinBlockTags extends TagsProvider<Block> implements Accessors
         // since again, we typically want to refer to sharp tools instead
         // Needs Stone Tool is ~ Copper, which is every TFC pickaxe, so we don't bother here
         // "Incorrect For Tool" includes the "Needs For Tool", so we don't touch, since we don't add levels
-        tag(BlockTags.SNOW_LAYER_CANNOT_SURVIVE_ON).add(TFCBlocks.SEA_ICE, TFCBlocks.ICE_PILE).add(TFCBlocks.MAGMA_BLOCKS);
-        tag(BlockTags.SNOW_LAYER_CAN_SURVIVE_ON).add(TFCBlocks.SOIL.get(SoilBlockType.MUD));
+        tag(BlockTags.CANNOT_SUPPORT_SNOW_LAYER).add(TFCBlocks.SEA_ICE, TFCBlocks.ICE_PILE).add(TFCBlocks.MAGMA_BLOCKS);
+        tag(BlockTags.SUPPORT_OVERRIDE_SNOW_LAYER).add(TFCBlocks.SOIL.get(SoilBlockType.MUD));
         tag(BlockTags.REPLACEABLE).addEveryTFC(e -> e.defaultBlockState().canBeReplaced());
         tag(BlockTags.PREVENT_MOB_SPAWNING_INSIDE).add(TFCBlocks.THATCH);
 
         // ===== Common Tags ===== //
 
-        tag(Tags.Blocks.CHAINS).add(TFCBlocks.METALS, Metal.BlockType.CHAIN);
-        tag(Tags.Blocks.CHESTS_WOODEN)
+        tag(Tags.BlockItems.CHAINS.block()).add(TFCBlocks.METALS, Metal.BlockType.CHAIN);
+        tag(Tags.BlockItems.CHESTS_WOODEN.block())
             .add(TFCBlocks.WOODS, Wood.BlockType.CHEST)
             .add(TFCBlocks.WOODS, Wood.BlockType.TRAPPED_CHEST);
-        tag(Tags.Blocks.CHESTS_TRAPPED).add(TFCBlocks.WOODS, Wood.BlockType.TRAPPED_CHEST);
-        tag(Tags.Blocks.COBBLESTONES_NORMAL).add(TFCBlocks.ROCK_BLOCKS, Rock.BlockType.COBBLE);
-        tag(Tags.Blocks.COBBLESTONES_MOSSY).add(TFCBlocks.ROCK_BLOCKS, Rock.BlockType.MOSSY_COBBLE);
-        tag(Tags.Blocks.STRIPPED_LOGS).add(TFCBlocks.WOODS, Wood.BlockType.STRIPPED_LOG);
-        tag(Tags.Blocks.STRIPPED_WOODS).add(TFCBlocks.WOODS, Wood.BlockType.STRIPPED_WOOD);
+        tag(Tags.BlockItems.CHESTS_TRAPPED.block()).add(TFCBlocks.WOODS, Wood.BlockType.TRAPPED_CHEST);
+        tag(Tags.BlockItems.COBBLESTONES.block()_NORMAL).add(TFCBlocks.ROCK_BLOCKS, Rock.BlockType.COBBLE);
+        tag(Tags.BlockItems.COBBLESTONES.block()_MOSSY).add(TFCBlocks.ROCK_BLOCKS, Rock.BlockType.MOSSY_COBBLE);
+        tag(Tags.BlockItems.STRIPPED_LOGS.block()).add(TFCBlocks.WOODS, Wood.BlockType.STRIPPED_LOG);
+        tag(Tags.BlockItems.STRIPPED_WOODS.block()).add(TFCBlocks.WOODS, Wood.BlockType.STRIPPED_WOOD);
 
         // Ignore dyed tags, as it seems to imply trivial dye application?
 
         // fences/wooden includes minecraft:wooden_fences - we only add to the minecraft tag
         // fence_gates/wooden and minecraft:fence_gates don't have any relationship - we need to add to both
-        tag(Tags.Blocks.FENCE_GATES_WOODEN).add(TFCBlocks.WOODS, Wood.BlockType.FENCE_GATE);
-        tag(Tags.Blocks.GRAVELS).add(TFCBlocks.ROCK_BLOCKS, Rock.BlockType.GRAVEL);
+        tag(Tags.BlockItems.FENCE_GATES_WOODEN.block()).add(TFCBlocks.WOODS, Wood.BlockType.FENCE_GATE);
+        tag(Tags.BlockItems.GRAVELS.block()).add(TFCBlocks.ROCK_BLOCKS, Rock.BlockType.GRAVEL);
 
         // Ore Tags
         // We don't include "ore_bearing_ground/???" tags, because they are specific to stone (or known vanilla stones) only
@@ -354,7 +351,7 @@ public class BuiltinBlockTags extends TagsProvider<Block> implements Accessors
             {
                 final var ores = pivot(TFCBlocks.GRADED_ORES, ore);
 
-                tag(Tags.Blocks.ORES).addTags(
+                tag(Tags.BlockItems.ORES.block()).addTags(
                     oreBlockTagOf(ore, Ore.Grade.POOR),
                     oreBlockTagOf(ore, Ore.Grade.NORMAL),
                     oreBlockTagOf(ore, Ore.Grade.RICH));
@@ -364,28 +361,28 @@ public class BuiltinBlockTags extends TagsProvider<Block> implements Accessors
             }
             else if (ore.hasBlock())
             {
-                tag(Tags.Blocks.ORES).addTag(oreBlockTagOf(ore, null));
+                tag(Tags.BlockItems.ORES.block()).addTag(oreBlockTagOf(ore, null));
                 tag(oreBlockTagOf(ore, null)).add(TFCBlocks.ORES, ore);
             }
         }
-        tag(Tags.Blocks.ORES).add(
+        tag(Tags.BlockItems.ORES.block()).add(
             TFCBlocks.HALITE,
             TFCBlocks.LIGNITE,
             TFCBlocks.BITUMINOUS_COAL
         );
 
         // Unless there's incentive, I don't know why we would add other workstations here - also why doesn't this just use the vanilla tag?
-        tag(Tags.Blocks.PLAYER_WORKSTATIONS_CRAFTING_TABLES).addTag(WORKBENCHES);
+        tag(Tags.BlockItems.PLAYER_WORKSTATIONS_CRAFTING_TABLES.block()).addTag(WORKBENCHES);
 
         // Don't bother with sands/<color> because it's assuming vanilla red sand only. wtf is "colorless" sand
-        tag(Tags.Blocks.SANDS).add(TFCBlocks.SAND);
-        tag(Tags.Blocks.SANDSTONE_BLOCKS).add2(TFCBlocks.SANDSTONE);
-        tag(Tags.Blocks.SANDSTONE_SLABS).add2(TFCBlocks.SANDSTONE_DECORATIONS, DecorationBlockHolder::slab);
-        tag(Tags.Blocks.SANDSTONE_STAIRS).add2(TFCBlocks.SANDSTONE_DECORATIONS, DecorationBlockHolder::stair);
+        tag(Tags.BlockItems.SANDS.block()).add(TFCBlocks.SAND);
+        tag(Tags.BlockItems.SANDS.block()TONE_BLOCKS).add2(TFCBlocks.SANDSTONE);
+        tag(Tags.BlockItems.SANDS.block()TONE_SLABS).add2(TFCBlocks.SANDSTONE_DECORATIONS, DecorationBlockHolder::slab);
+        tag(Tags.BlockItems.SANDS.block()TONE_STAIRS).add2(TFCBlocks.SANDSTONE_DECORATIONS, DecorationBlockHolder::stair);
 
-        tag(Tags.Blocks.STONES).addTags(STONES_RAW, STONES_HARDENED);
+        tag(Tags.BlockItems.STONES.block()).addTags(STONES_RAW, STONES_HARDENED);
 
-        tag(Tags.Blocks.STORAGE_BLOCKS_WHEAT).remove(Blocks.HAY_BLOCK); // We repurpose this as storing straw
+        tag(Tags.BlockItems.STORAGE_BLOCKS_WHEAT.block()).remove(Blocks.HAY_BLOCK); // We repurpose this as storing straw
         pivot(TFCBlocks.METALS, Metal.BlockType.BLOCK).forEach((metal, block) -> tag(storageBlockTagOf(Registries.BLOCK, metal)).add(block));
 
         // ===== TFC Tags ===== //
@@ -399,9 +396,9 @@ public class BuiltinBlockTags extends TagsProvider<Block> implements Accessors
                 TFCBlocks.WOODS.get(wood).get(Wood.BlockType.STRIPPED_WOOD));
         }
 
-        tag(CAN_TRIGGER_COLLAPSE).addTags(Tags.Blocks.ORES, Tags.Blocks.STONES);
-        tag(CAN_START_COLLAPSE).addTags(Tags.Blocks.ORES, TFCTags.Blocks.STONES_RAW);
-        tag(CAN_COLLAPSE).addTags(Tags.Blocks.ORES, Tags.Blocks.STONES, STONES_SMOOTH, STONES_SPIKE);
+        tag(CAN_TRIGGER_COLLAPSE).addTags(Tags.BlockItems.ORES.block(), Tags.BlockItems.STONES.block());
+        tag(CAN_START_COLLAPSE).addTags(Tags.BlockItems.ORES.block(), TFCTags.BlockItems.STONES.block()_RAW);
+        tag(CAN_COLLAPSE).addTags(Tags.BlockItems.ORES.block(), Tags.BlockItems.STONES.block(), STONES_SMOOTH, STONES_SPIKE);
 
         tag(CAN_LANDSLIDE)
             .add(TFCBlocks.ROCK_BLOCKS, Rock.BlockType.COBBLE)
@@ -421,7 +418,7 @@ public class BuiltinBlockTags extends TagsProvider<Block> implements Accessors
         tag(SUPPORTS_LANDSLIDE).addTags(FARMLANDS, PATHS);
         tag(NOT_SOLID_SUPPORTING).addTags(STONES_SMOOTH);
         tag(TOUGHNESS_1).add(TFCBlocks.CHARCOAL_PILE, TFCBlocks.CHARCOAL_FORGE);
-        tag(TOUGHNESS_2).addTag(Tags.Blocks.STONES).addTag(Tags.Blocks.COBBLESTONES);
+        tag(TOUGHNESS_2).addTag(Tags.BlockItems.STONES.block()).addTag(Tags.BlockItems.COBBLESTONES.block());
         tag(TOUGHNESS_3).add(Blocks.BEDROCK);
         tag(BREAKS_WHEN_ISOLATED).addTag(STONES_RAW);
         tag(FALLEN_LEAVES).add(TFCBlocks.WOODS, Wood.BlockType.FALLEN_LEAVES);
@@ -436,13 +433,13 @@ public class BuiltinBlockTags extends TagsProvider<Block> implements Accessors
         tag(STONES_SPIKE).add(TFCBlocks.ROCK_BLOCKS, Rock.BlockType.SPIKE);
         tag(STONES_PRESSURE_PLATES)
             .add(TFCBlocks.ROCK_BLOCKS, Rock.BlockType.PRESSURE_PLATE)
-            .addOptionalTag(Identifier.withDefaultNamespace("stone_pressure_plates"));
+            .addOptionalTag(BlockTags.create(Identifier.withDefaultNamespace("stone_pressure_plates")) );
         tag(STONES_LOOSE)
             .add(TFCBlocks.ROCK_BLOCKS, Rock.BlockType.LOOSE)
             .add(TFCBlocks.ROCK_BLOCKS, Rock.BlockType.MOSSY_LOOSE);
         tag(SMOKES_IN_RAIN).add(TFCBlocks.MAGMA_BLOCKS).add(Blocks.MAGMA_BLOCK);
         tag(INSULATION)
-            .addTags(Tags.Blocks.STONES, STONES_SMOOTH, BlockTags.STONE_BRICKS, Tags.Blocks.COBBLESTONES, Tags.Blocks.SANDSTONE_BLOCKS)
+            .addTags(Tags.BlockItems.STONES.block(), STONES_SMOOTH, BlockTags.STONE_BRICKS, Tags.BlockItems.COBBLESTONES.block(), Tags.BlockItems.SANDS.block()TONE_BLOCKS)
             .add(Blocks.BRICKS)
             .add(TFCBlocks.FIRE_BRICKS)
             .add(TFCBlocks.FIRE_BRICKS);
@@ -496,7 +493,7 @@ public class BuiltinBlockTags extends TagsProvider<Block> implements Accessors
         tag(BAMBOO).add(TFCBlocks.PLANTS.get(Plant.GOLDEN_BAMBOO)).add(Blocks.BAMBOO);
         tag(BAMBOO_SAPLING).add(TFCBlocks.PLANTS.get(Plant.GOLDEN_BAMBOO_SAPLING)).add(Blocks.BAMBOO_SAPLING);
         tag(BlockTags.BAMBOO_BLOCKS).add(TFCBlocks.GOLDEN_BAMBOO_BLOCK);
-        tag(BlockTags.BAMBOO_PLANTABLE_ON).add(TFCBlocks.PLANTS.get(Plant.GOLDEN_BAMBOO_SAPLING), TFCBlocks.PLANTS.get(Plant.GOLDEN_BAMBOO)).remove(Tags.Blocks.SANDS);
+        tag(BlockTags.SUPPORTS_BAMBOO).add(TFCBlocks.PLANTS.get(Plant.GOLDEN_BAMBOO_SAPLING), TFCBlocks.PLANTS.get(Plant.GOLDEN_BAMBOO)).remove(Tags.BlockItems.SANDS.block());
         tag(LIVING_SPREADING_BUSHES)
             .add(TFCBlocks.SPREADING_BUSHES)
             .add(TFCBlocks.SPREADING_CANES);
@@ -507,7 +504,7 @@ public class BuiltinBlockTags extends TagsProvider<Block> implements Accessors
             TFCBlocks.SPREADING_BUSHES.get(FruitBlocks.SpreadingBush.RASPBERRY),
             TFCBlocks.SPREADING_BUSHES.get(FruitBlocks.SpreadingBush.BLACKBERRY));
         tag(POWDERKEG_CANNOT_BREAK).add(Blocks.BEDROCK); // unfortunately bedrock is breakable via large enough explosions so this is necessary
-        tag(POWDERKEG_CAN_BREAK).addTags(BlockTags.DIRT, Tags.Blocks.STONES, Tags.Blocks.ORES, Tags.Blocks.GRAVELS);
+        tag(POWDERKEG_CAN_BREAK).addTags(BlockTags.DIRT, Tags.BlockItems.STONES.block(), Tags.BlockItems.ORES.block(), Tags.BlockItems.GRAVELS.block());
         tag(CAN_BE_SNOW_PILED)
             .addTags(FALLEN_LEAVES, STONES_LOOSE)
             .add(TFCBlocks.SMALL_ORES)
@@ -553,7 +550,7 @@ public class BuiltinBlockTags extends TagsProvider<Block> implements Accessors
             TFCBlocks.PLANTS.get(Plant.TULIP_WHITE),
             TFCBlocks.PLANTS.get(Plant.YELLOW_SAXIFRAGE)
         );
-        tag(BlockTags.TALL_FLOWERS).add(
+        tag(Tags.BlockItems.FLOWERS_TALL.block()).add(
             TFCBlocks.PLANTS.get(Plant.ROSE),
             TFCBlocks.PLANTS.get(Plant.SUNFLOWER),
             TFCBlocks.PLANTS.get(Plant.FOXGLOVE),
@@ -619,11 +616,11 @@ public class BuiltinBlockTags extends TagsProvider<Block> implements Accessors
         tag(MINEABLE_WITH_SCYTHE).addTag(BlockTags.MINEABLE_WITH_HOE);
         tag(MINEABLE_WITH_HOE).addTag(BlockTags.MINEABLE_WITH_HOE);
         tag(MINEABLE_WITH_GLASS_SAW)
-            .addTags(Tags.Blocks.GLASS_BLOCKS, Tags.Blocks.GLASS_PANES)
+            .addTags(Tags.BlockItems.GLASS_BLOCKS.block(), Tags.BlockItems.GLASS_PANES.block())
             .add(TFCBlocks.COLORED_POURED_GLASS)
             .add(TFCBlocks.POURED_GLASS);
 
-        tag(PROSPECTABLE).addTags(Tags.Blocks.ORES);
+        tag(PROSPECTABLE).addTags(Tags.BlockItems.ORES.block());
 
         tag(BlockTags.VALID_SPAWN).addTags(GRASS, DUFF);
         tag(DUFF)
@@ -678,8 +675,8 @@ public class BuiltinBlockTags extends TagsProvider<Block> implements Accessors
             CLAYS
         ).add(Blocks.CLAY);
         tag(DECREASES_SOIL_HYDRATION).addTags(
-            Tags.Blocks.GRAVELS,
-            Tags.Blocks.SANDS
+            Tags.BlockItems.GRAVELS.block(),
+            Tags.BlockItems.SANDS.block()
         );
         tag(BLOCKS_DRINK).add(TFCBlocks.LOBSTER_TRAP);
 
@@ -687,16 +684,16 @@ public class BuiltinBlockTags extends TagsProvider<Block> implements Accessors
         tag(WILD_CROP_GROWS_ON).addTag(BlockTags.DIRT);
         tag(SPREADING_FRUIT_GROWS_ON).addTag(BUSH_PLANTABLE_ON);
         tag(BUSH_PLANTABLE_ON).addTags(BlockTags.DIRT, FARMLANDS, CLAYS);
-        tag(DRY_PLANT_PLANTABLE_ON).addTags(BlockTags.SAND, Tags.Blocks.SANDS, Tags.Blocks.GRAVELS, COARSE_DIRT, BUSH_PLANTABLE_ON).add(TFCBlocks.SANDSTONE, SandstoneBlockType.RAW);
+        tag(DRY_PLANT_PLANTABLE_ON).addTags(BlockTags.SAND, Tags.BlockItems.SANDS.block(), Tags.BlockItems.GRAVELS.block(), COARSE_DIRT, BUSH_PLANTABLE_ON).add(TFCBlocks.SANDSTONE, SandstoneBlockType.RAW);
         tag(EPIPHYTE_PLANTABLE_ON).addTags(BlockTags.LOGS, STONES_RAW, STONES_HARDENED).add(TFCBlocks.SANDSTONE, SandstoneBlockType.RAW);
         tag(GRASS_PLANTABLE_ON)
             .addTags(BlockTags.DIRT, FARMLANDS, CLAYS)
             .add(TFCBlocks.PEAT, TFCBlocks.PEAT_GRASS);
-        tag(SEA_BUSH_PLANTABLE_ON).addTags(BlockTags.DIRT, Tags.Blocks.GRAVELS, Tags.Blocks.SANDS);
+        tag(SEA_BUSH_PLANTABLE_ON).addTags(BlockTags.DIRT, Tags.BlockItems.GRAVELS.block(), Tags.BlockItems.SANDS.block());
         tag(HALOPHYTE_PLANTABLE_ON).addTag(BlockTags.DIRT);
-        tag(CREEPING_STONE_PLANTABLE_ON).addTags(Tags.Blocks.STONES, STONES_SMOOTH, Tags.Blocks.COBBLESTONES, Tags.Blocks.SANDSTONE_BLOCKS);
+        tag(CREEPING_STONE_PLANTABLE_ON).addTags(Tags.BlockItems.STONES.block(), STONES_SMOOTH, Tags.BlockItems.COBBLESTONES.block(), Tags.BlockItems.SANDS.block()TONE_BLOCKS);
         tag(CREEPING_PLANT_NOT_PLANTABLE_ON).add(Blocks.PACKED_ICE, Blocks.SNOW_BLOCK, Blocks.BLUE_ICE, TFCBlocks.SEA_ICE.get(), Blocks.POWDER_SNOW);
-        tag(ANEMONE_PLANTABLE_ON).addTags(Tags.Blocks.STONES, STONES_SMOOTH, Tags.Blocks.COBBLESTONES, Tags.Blocks.GRAVELS, Tags.Blocks.SANDS, Tags.Blocks.SANDSTONE_BLOCKS);
+        tag(ANEMONE_PLANTABLE_ON).addTags(Tags.BlockItems.STONES.block(), STONES_SMOOTH, Tags.BlockItems.COBBLESTONES.block(), Tags.BlockItems.GRAVELS.block(), Tags.BlockItems.SANDS.block(), Tags.BlockItems.SANDS.block()TONE_BLOCKS);
 
         tag(RABBIT_RAIDABLE)
             .add(Blocks.CARROTS)
@@ -711,7 +708,7 @@ public class BuiltinBlockTags extends TagsProvider<Block> implements Accessors
             .addTags(
                 BlockTags.WOOL_CARPETS,
                 BlockTags.WOOL,
-                Tags.Blocks.CHESTS
+                Tags.BlockItems.CHESTS.block()
             )
             .add(TFCBlocks.LARGE_VESSEL)
             .add(TFCBlocks.GLAZED_LARGE_VESSELS)
@@ -719,16 +716,16 @@ public class BuiltinBlockTags extends TagsProvider<Block> implements Accessors
         tag(CAMEL_FASTER_ON)
             .addTags(
                 COARSE_DIRT,
-                Tags.Blocks.GRAVELS,
-                Tags.Blocks.SANDS
+                Tags.BlockItems.GRAVELS.block(),
+                Tags.BlockItems.SANDS.block()
             )
             .add(TFCBlocks.SANDSTONE, SandstoneBlockType.RAW);
         tag(MONSTER_SPAWNS_ON)
             .addTags(
                 BlockTags.DIRT,
-                Tags.Blocks.STONES,
-                Tags.Blocks.GRAVELS,
-                Tags.Blocks.ORES
+                Tags.BlockItems.STONES.block(),
+                Tags.BlockItems.GRAVELS.block(),
+                Tags.BlockItems.ORES.block()
             )
             .add(Blocks.OBSIDIAN);
         tag(CONSUMES_TOOL_DURABILITY).add(TFCBlocks.PLANTS.values()
@@ -926,9 +923,9 @@ public class BuiltinBlockTags extends TagsProvider<Block> implements Accessors
             TFCBlocks.GROUNDCOVER.get(GroundcoverBlockType.SEA_URCHIN));
         tag(CANCELS_FLOOD_FILL_LAKE)
             .addTag(BAMBOO);
-        tag(KAOLIN_CLAY_REPLACEABLE).addTags(DIRT, Tags.Blocks.STONES, Tags.Blocks.GRAVELS);
+        tag(KAOLIN_CLAY_REPLACEABLE).addTags(DIRT, Tags.BlockItems.STONES.block(), Tags.BlockItems.GRAVELS.block());
         tag(KAOLIN_CLAY_REPLACEABLE)
-            .addTags(DIRT, Tags.Blocks.GRAVELS)
+            .addTags(DIRT, Tags.BlockItems.GRAVELS.block())
             .add(Blocks.SNOW_BLOCK);
         tag(THERMOMETER_READABLE)
             .add(TFCBlocks.STOVE_POT)
