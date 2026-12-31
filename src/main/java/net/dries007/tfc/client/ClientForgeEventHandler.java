@@ -588,7 +588,7 @@ public class ClientForgeEventHandler
                     final float renderDistance = mc.gameRenderer.getRenderDistance();
                     final float density = renderDistance * (1 - Math.min(0.86f, fog));
 
-                    event.setNearPlaneDistance(density - Mth.clamp(renderDistance / 10.0F, 4.0F, 64.0F));
+                    event.setNearPlaneDistance(density - Math.clamp(renderDistance / 10.0F, 4.0F, 64.0F));
                     event.setFarPlaneDistance(density);
                     event.setCanceled(true);
                 }
