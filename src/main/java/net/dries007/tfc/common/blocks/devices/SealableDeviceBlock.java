@@ -7,7 +7,7 @@
 package net.dries007.tfc.common.blocks.devices;
 
 import java.util.function.Consumer;
-import net.minecraft.world.item.TooltipDisplay;
+import net.minecraft.world.item.component.TooltipDisplay;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ProblemReporter;
