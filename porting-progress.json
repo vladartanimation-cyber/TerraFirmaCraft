@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-31T00:23:34.000Z",
-  "lastReviewedCommit": "440a9fe2bf34084bd07d04de261c759ba244a02a",
+  "updatedAt": "2026-12-31T00:35:11.005Z",
+  "lastReviewedCommit": "688b712ba4595ccca9ff29e2e3ebb31536d212b5",
   "method": {
     "title": "Процент по реестру выполненных работ",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи в соответствующем направлении. Знаменатель расширяется, когда аудит выявляет новые задачи. 100% означает, что весь текущий перечень закрыт; процент не является гарантией от будущих регрессий.",
@@ -293,8 +293,39 @@
         {
           "id": "remaining-entity-audit",
           "title": "Провести полный аудит оставшихся entity-классов и их методов",
-          "status": "todo",
-          "evidence": []
+          "status": "done",
+          "evidence": [
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/TFCEntities.java",
+              "label": "Entity type registration and living attribute coverage"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/Faunas.java",
+              "label": "Fauna registry and spawn placement coverage"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/client/ClientEventHandler.java",
+              "label": "Client renderer registration for entity types"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/livestock/TFCAnimalProperties.java",
+              "label": "Common animal data persistence and age/familiarity behavior"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/livestock/MammalProperties.java",
+              "label": "Pregnancy and genetics persistence"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/EntityHelpers.java",
+              "label": "Bucket pickup, entity helpers and offspring utilities"
+            }
+          ]
         },
         {
           "id": "entity-runtime-tests",
