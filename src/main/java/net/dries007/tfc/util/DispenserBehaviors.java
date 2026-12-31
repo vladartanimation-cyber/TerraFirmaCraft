@@ -17,6 +17,7 @@ import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.dispenser.DispenseBehavior;
 import net.minecraft.core.dispenser.DropItemDispenseBehavior;
 import net.minecraft.core.dispenser.IgniteDispenseBehavior;
+import net.minecraft.core.dispenser.PlaceBoatDispenseBehavior;
 import net.minecraft.core.dispenser.PlaceMinecartDispenseBehavior;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -228,6 +229,15 @@ public final class DispenserBehaviors
     public static DispenseBehavior vanillaIgniteFallback()
     {
         return IgniteDispenseBehavior.INSTANCE;
+    }
+
+    /**
+     * The TFC boat item carries its entity through the entity_data component,
+     * so Minecraft's built-in boat behavior can place the wood-specific variant.
+     */
+    public static DispenseBehavior boatBehavior()
+    {
+        return PlaceBoatDispenseBehavior.INSTANCE;
     }
 
     /**

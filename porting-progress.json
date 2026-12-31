@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-31T00:35:11.005Z",
-  "lastReviewedCommit": "688b712ba4595ccca9ff29e2e3ebb31536d212b5",
+  "updatedAt": "2026-12-31T01:05:45.738Z",
+  "lastReviewedCommit": "pending-current-commit",
   "method": {
     "title": "Процент по реестру выполненных работ",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи в соответствующем направлении. Знаменатель расширяется, когда аудит выявляет новые задачи. 100% означает, что весь текущий перечень закрыт; процент не является гарантией от будущих регрессий.",
@@ -198,7 +198,7 @@
       "id": "entities",
       "name": "Сущности и транспорт",
       "coverage": "partial",
-      "scopeNote": "Учтены уже выделенные миграционные пакеты сущностей, транспорта и их взаимодействий; полный перечень всех entity-классов ещё не завершён.",
+      "scopeNote": "Проведена статическая сверка всех зарегистрированных entity types, атрибутов, клиентских renderer-ов, spawn placements и ключевых взаимодействий транспорта. Игровая проверка и запуск GameTests остаются отдельным незакрытым этапом до прохождения общей компиляции.",
       "tasks": [
         {
           "id": "entity-registry-lookups",
@@ -241,6 +241,21 @@
               "type": "commit",
               "sha": "8245a246",
               "label": "8245a246"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/items/TFCBoatItem.java",
+              "label": "Boat entity-data and dispenser behavior"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/items/TFCMinecartItem.java",
+              "label": "Client/server placement prediction and server-authoritative spawn"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/misc/TFCBoat.java",
+              "label": "Server-authoritative chest boat conversion"
             }
           ]
         },
@@ -292,7 +307,7 @@
         },
         {
           "id": "remaining-entity-audit",
-          "title": "Провести полный аудит оставшихся entity-классов и их методов",
+          "title": "Проверены entity registrations, attributes, renderers, spawn placements, persistent entity data и основные lifecycle-взаимодействия",
           "status": "done",
           "evidence": [
             {
@@ -324,18 +339,49 @@
               "type": "file",
               "path": "src/main/java/net/dries007/tfc/common/entities/EntityHelpers.java",
               "label": "Bucket pickup, entity helpers and offspring utilities"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/misc/TFCFishingHook.java",
+              "label": "Fishing hook persistent state"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/misc/GlowArrow.java",
+              "label": "Glow arrow light cleanup and persistence"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/misc/RopeKnot.java",
+              "label": "Leash data persistence and knot lifecycle"
             }
           ]
         },
         {
           "id": "entity-runtime-tests",
-          "title": "Проверить спавн, взаимодействия и поведение сущностей в Minecraft",
+          "title": "Выполнить entity/transport GameTests: chest boat conversion, chest minecart placement and persistence, seat cleanup, fishing hook and entity spawn lifecycle",
           "status": "todo",
-          "evidence": []
+          "evidence": [
+            {
+              "type": "file",
+              "path": "src/gameTest/java/net/dries007/tfc/gametest/EntityTransportGameTests.java",
+              "label": "3 transport GameTest scenarios authored; execution pending successful build"
+            },
+            {
+              "type": "file",
+              "path": "src/test/java/net/dries007/tfc/common/entities/FaunaBuilderTest.java",
+              "label": "Fauna climate builder regression tests authored"
+            },
+            {
+              "type": "file",
+              "path": "src/test/java/net/dries007/tfc/common/entities/misc/TFCFishingHookTest.java",
+              "label": "Fishing hook pull regression tests"
+            }
+          ]
         },
         {
           "id": "fauna-builder-climate-ranges",
-          "title": "Исправлены независимые диапазоны groundwater и rain variance в Fauna.Builder; chance ≤ 0 безопасно отключает естественный спавн",
+          "title": "Исправлены независимые частичные диапазоны температуры, groundwater, rain variance, леса и высоты; chance ≤ 0 безопасно отключает естественный спавн",
           "status": "done",
           "evidence": [
             {
@@ -352,6 +398,16 @@
               "type": "commit",
               "sha": "901ba27d",
               "label": "901ba27d"
+            },
+            {
+              "type": "commit",
+              "sha": "4eb627aa",
+              "label": "4eb627aa"
+            },
+            {
+              "type": "file",
+              "path": "src/test/java/net/dries007/tfc/common/entities/FaunaBuilderTest.java",
+              "label": "Regression tests for independent climate bounds and setter order"
             }
           ]
         },

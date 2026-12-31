@@ -52,32 +52,31 @@ public class TFCMinecartItem extends Item
         {
             return InteractionResult.FAIL;
         }
-        else
+
+        // The client predicts a successful placement; the server creates the entity and consumes the item.
+        if (level.isClientSide())
         {
-            ItemStack held = context.getItemInHand();
-            if (level.isClientSide())
-            {
-                return InteractionResult.SUCCESS;
-            }
-
-            RailShape railshape = state.getBlock() instanceof BaseRailBlock ? ((BaseRailBlock) state.getBlock()).getRailShape(state, level, pos, null) : RailShape.NORTH_SOUTH;
-                double offset = 0.0D;
-                if (railshape == RailShape.ASCENDING_EAST || railshape == RailShape.ASCENDING_WEST || railshape == RailShape.ASCENDING_NORTH || railshape == RailShape.ASCENDING_SOUTH)
-                {
-                    offset = 0.5D;
-                }
-
-            final double x = pos.getX() + 0.5;
-            final double y = pos.getY() + 0.0625 + offset;
-            final double z = pos.getZ() + 0.5;
-
-            if (createMinecartEntity(level, held, x, y, z))
-                {
-                level.gameEvent(context.getPlayer(), GameEvent.ENTITY_PLACE, pos);
-                return InteractionResult.SUCCESS_SERVER;
-            }
-            return InteractionResult.PASS;
+            return InteractionResult.SUCCESS;
         }
+
+        final RailShape railShape = state.getBlock() instanceof BaseRailBlock rail
+            ? rail.getRailShape(state, level, pos, null)
+            : RailShape.NORTH_SOUTH;
+        final double offset = switch (railShape)
+        {
+            case ASCENDING_EAST, ASCENDING_WEST, ASCENDING_NORTH, ASCENDING_SOUTH -> 0.5D;
+            default -> 0.0D;
+        };
+
+        final double x = pos.getX() + 0.5D;
+        final double y = pos.getY() + 0.0625D + offset;
+        final double z = pos.getZ() + 0.5D;
+        if (createMinecartEntity(level, context.getItemInHand(), x, y, z))
+        {
+            level.gameEvent(context.getPlayer(), GameEvent.ENTITY_PLACE, pos);
+            return InteractionResult.SUCCESS_SERVER;
+        }
+        return InteractionResult.PASS;
     }
 
     public boolean createMinecartEntity(Level level, ItemStack stack, double x, double y, double z)

@@ -29,6 +29,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import net.dries007.tfc.common.entities.misc.TFCBoat;
+import net.dries007.tfc.util.DispenserBehaviors;
 
 public class TFCBoatItem extends BoatItem
 {
@@ -38,7 +39,7 @@ public class TFCBoatItem extends BoatItem
 
     public TFCBoatItem(Supplier<? extends EntityType<TFCBoat>> boat, Properties properties)
     {
-        super(properties);
+        super(DispenserBehaviors.withBehaviors(properties.spawns(boat.get()), DispenserBehaviors.boatBehavior()));
         this.boat = boat;
     }
 

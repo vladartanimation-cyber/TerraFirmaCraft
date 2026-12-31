@@ -8,6 +8,7 @@ package net.dries007.tfc.gametest;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -44,6 +45,9 @@ public final class EntityTransportGameTests
     {
         final Player player = helper.makeTickingMockServerPlayerInLevel(GameType.SURVIVAL).moveToCentre();
         final var chestBlock = TFCBlocks.WOODS.get(Wood.OAK).get(Wood.BlockType.CHEST).get();
+        final ItemStack boatItem = new ItemStack(TFCItems.BOATS.get(Wood.OAK).get());
+        helper.assertTrue(boatItem.has(DataComponents.ENTITY_DATA), "A TFC boat item must declare its wood-specific entity type.");
+        helper.assertTrue(boatItem.has(DataComponents.DISPENSE_BEHAVIOR), "A TFC boat item must carry the boat dispenser behavior.");
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(chestBlock.asItem()));
 
         helper.startSequence()
