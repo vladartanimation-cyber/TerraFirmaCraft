@@ -216,7 +216,8 @@ public class PitKilnBlock extends DeviceBlock
     @Override
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player)
     {
-        if (result instanceof BlockHitResult blockResult && level.getBlockEntity(pos) instanceof PitKilnBlockEntity placedItem)
+        if (player != null && player.pick(20.0D, 1.0F, false) instanceof BlockHitResult blockResult
+            && blockResult.getBlockPos().equals(pos) && level.getBlockEntity(pos) instanceof PitKilnBlockEntity placedItem)
         {
             return placedItem.getCloneItemStack(state, blockResult);
         }
