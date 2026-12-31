@@ -220,7 +220,7 @@ public class FruitTreeLeavesBlock extends SeasonalPlantBlock implements IForgeBl
         return IFluidLoggable.super.getFluidState(state);
     }
 
-    private boolean isValid(LevelAccessor level, BlockPos pos, BlockState state)
+    private boolean isValid(LevelReader level, BlockPos pos, BlockState state)
     {
         if (state.getValue(PERSISTENT))
         {
