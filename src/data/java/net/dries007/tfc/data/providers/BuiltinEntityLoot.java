@@ -9,6 +9,7 @@ package net.dries007.tfc.data.providers;
 import java.util.stream.Stream;
 import net.minecraft.advancements.predicates.DamageSourcePredicate;
 import net.minecraft.advancements.predicates.TagPredicate;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.loot.EntityLootSubProvider;
@@ -22,8 +23,7 @@ import net.minecraft.world.level.storage.loot.predicates.DamageSourceCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemKilledByPlayerCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
-import net.minecraft.world.level.storage.loot.providers.number.ints.ConstantValue;
-import net.minecraft.world.level.storage.loot.providers.number.ints.UniformGenerator;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 
 import net.dries007.tfc.TerraFirmaCraft;
 import net.dries007.tfc.common.TFCTags;
@@ -319,14 +319,19 @@ public class BuiltinEntityLoot extends EntityLootSubProvider
 
     private static SetItemCountFunction.Builder<?> setCount(int min, int max)
     {
-        return SetItemCountFunction.setCount(UniformGenerator.between(min, max));
+        return SetItemCountFunction.setCount(ContextIntProviders.between(min, max));
     }
 
     private static SetItemCountFunction.Builder<?> animalYield(int min, int maxLo, int maxHi)
     {
-        return SetItemCountFunction.setCount(new AnimalYieldProvider(
-            ConstantValue.exactly(min),
-            UniformGenerator.between(maxLo, maxHi)
-        ));
+        return SetItemCountFunction.setCount(ContextIntProviders.fromFloat(Holder.<net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProvider>direct(
+            new AnimalYieldProvider(
+                new net.minecraft.world.level.storage.loot.providers.number.floats.ConstantValue(min),
+                new net.minecraft.world.level.storage.loot.providers.number.floats.UniformGenerator(
+                    Holder.direct(new net.minecraft.world.level.storage.loot.providers.number.floats.ConstantValue(maxLo)),
+                    Holder.direct(new net.minecraft.world.level.storage.loot.providers.number.floats.ConstantValue(maxHi))
+                )
+            )
+        )));
     }
 }
