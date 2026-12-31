@@ -16,7 +16,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
@@ -135,7 +134,7 @@ public class BuiltinItemHeat extends DataManagerProvider<HeatDefinition> impleme
             if (metal.allParts())
             {
                 Collection<TFCItems.ItemId> items = Helpers.mapOf(Wood.class, wood -> TFCItems.HANGING_SIGNS.get(wood).get(metal)).values();
-                add(metal, "hanging_sign", Ingredient.of(items.stream().map(ItemStack::new)), 4);
+                add(metal, "hanging_sign", Ingredient.of(items.stream()), 4);
             }
         });
         TFCItems.METAL_ITEMS.forEach((metal, items) -> {
@@ -210,7 +209,7 @@ public class BuiltinItemHeat extends DataManagerProvider<HeatDefinition> impleme
         add(TFCItems.CACTUS_WOOD, 1.0f);
         add(ingredientOf(
             Ingredient.of(Items.TERRACOTTA),
-            Ingredient.of(Items.WHITE_TERRACOTTA),
+            Ingredient.of(Items.DYED_TERRACOTTA.pick(DyeColor.WHITE)),
             ingredientOf(TFCTags.Items.COLORED_TERRACOTTA)
         ), 0.5f);
         add(TFCTags.Items.DOUGH, 1.0f);
@@ -242,12 +241,12 @@ public class BuiltinItemHeat extends DataManagerProvider<HeatDefinition> impleme
 
     private void add(ItemLike item, float heatCapacity)
     {
-        add(ingredientOf(item), heatCapacity);
+        add(Ingredient.of(item), heatCapacity);
     }
 
     private void add(TagKey<Item> item, float heatCapacity)
     {
-        add(Ingredient.of(item), heatCapacity);
+        add(ingredientOf(item), heatCapacity);
     }
 
     private void add(Ingredient item, float heatCapacity)

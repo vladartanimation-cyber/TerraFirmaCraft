@@ -328,8 +328,8 @@ public class BuiltinBlockTags extends TagsProvider<Block> implements Accessors
             .add(TFCBlocks.WOODS, Wood.BlockType.CHEST)
             .add(TFCBlocks.WOODS, Wood.BlockType.TRAPPED_CHEST);
         tag(Tags.BlockItems.CHESTS_TRAPPED.block()).add(TFCBlocks.WOODS, Wood.BlockType.TRAPPED_CHEST);
-        tag(Tags.BlockItems.COBBLESTONES.block()_NORMAL).add(TFCBlocks.ROCK_BLOCKS, Rock.BlockType.COBBLE);
-        tag(Tags.BlockItems.COBBLESTONES.block()_MOSSY).add(TFCBlocks.ROCK_BLOCKS, Rock.BlockType.MOSSY_COBBLE);
+        tag(Tags.BlockItems.COBBLESTONES_NORMAL.block()).add(TFCBlocks.ROCK_BLOCKS, Rock.BlockType.COBBLE);
+        tag(Tags.BlockItems.COBBLESTONES_MOSSY.block()).add(TFCBlocks.ROCK_BLOCKS, Rock.BlockType.MOSSY_COBBLE);
         tag(Tags.BlockItems.STRIPPED_LOGS.block()).add(TFCBlocks.WOODS, Wood.BlockType.STRIPPED_LOG);
         tag(Tags.BlockItems.STRIPPED_WOODS.block()).add(TFCBlocks.WOODS, Wood.BlockType.STRIPPED_WOOD);
 
@@ -376,9 +376,9 @@ public class BuiltinBlockTags extends TagsProvider<Block> implements Accessors
 
         // Don't bother with sands/<color> because it's assuming vanilla red sand only. wtf is "colorless" sand
         tag(Tags.BlockItems.SANDS.block()).add(TFCBlocks.SAND);
-        tag(Tags.BlockItems.SANDS.block()TONE_BLOCKS).add2(TFCBlocks.SANDSTONE);
-        tag(Tags.BlockItems.SANDS.block()TONE_SLABS).add2(TFCBlocks.SANDSTONE_DECORATIONS, DecorationBlockHolder::slab);
-        tag(Tags.BlockItems.SANDS.block()TONE_STAIRS).add2(TFCBlocks.SANDSTONE_DECORATIONS, DecorationBlockHolder::stair);
+        tag(Tags.BlockItems.SANDSTONE_BLOCKS.block()).add2(TFCBlocks.SANDSTONE);
+        tag(Tags.BlockItems.SANDSTONE_SLABS.block()).add2(TFCBlocks.SANDSTONE_DECORATIONS, DecorationBlockHolder::slab);
+        tag(Tags.BlockItems.SANDSTONE_STAIRS.block()).add2(TFCBlocks.SANDSTONE_DECORATIONS, DecorationBlockHolder::stair);
 
         tag(Tags.BlockItems.STONES.block()).addTags(STONES_RAW, STONES_HARDENED);
 
@@ -397,7 +397,7 @@ public class BuiltinBlockTags extends TagsProvider<Block> implements Accessors
         }
 
         tag(CAN_TRIGGER_COLLAPSE).addTags(Tags.BlockItems.ORES.block(), Tags.BlockItems.STONES.block());
-        tag(CAN_START_COLLAPSE).addTags(Tags.BlockItems.ORES.block(), TFCTags.BlockItems.STONES.block()_RAW);
+        tag(CAN_START_COLLAPSE).addTags(Tags.BlockItems.ORES.block(), TFCTags.Blocks.STONES_RAW);
         tag(CAN_COLLAPSE).addTags(Tags.BlockItems.ORES.block(), Tags.BlockItems.STONES.block(), STONES_SMOOTH, STONES_SPIKE);
 
         tag(CAN_LANDSLIDE)
@@ -439,7 +439,7 @@ public class BuiltinBlockTags extends TagsProvider<Block> implements Accessors
             .add(TFCBlocks.ROCK_BLOCKS, Rock.BlockType.MOSSY_LOOSE);
         tag(SMOKES_IN_RAIN).add(TFCBlocks.MAGMA_BLOCKS).add(Blocks.MAGMA_BLOCK);
         tag(INSULATION)
-            .addTags(Tags.BlockItems.STONES.block(), STONES_SMOOTH, BlockTags.STONE_BRICKS, Tags.BlockItems.COBBLESTONES.block(), Tags.BlockItems.SANDS.block()TONE_BLOCKS)
+            .addTags(Tags.BlockItems.STONES.block(), STONES_SMOOTH, BlockTags.STONE_BRICKS, Tags.BlockItems.COBBLESTONES.block(), Tags.BlockItems.SANDSTONE_BLOCKS.block())
             .add(Blocks.BRICKS)
             .add(TFCBlocks.FIRE_BRICKS)
             .add(TFCBlocks.FIRE_BRICKS);
@@ -691,9 +691,9 @@ public class BuiltinBlockTags extends TagsProvider<Block> implements Accessors
             .add(TFCBlocks.PEAT, TFCBlocks.PEAT_GRASS);
         tag(SEA_BUSH_PLANTABLE_ON).addTags(BlockTags.DIRT, Tags.BlockItems.GRAVELS.block(), Tags.BlockItems.SANDS.block());
         tag(HALOPHYTE_PLANTABLE_ON).addTag(BlockTags.DIRT);
-        tag(CREEPING_STONE_PLANTABLE_ON).addTags(Tags.BlockItems.STONES.block(), STONES_SMOOTH, Tags.BlockItems.COBBLESTONES.block(), Tags.BlockItems.SANDS.block()TONE_BLOCKS);
+        tag(CREEPING_STONE_PLANTABLE_ON).addTags(Tags.BlockItems.STONES.block(), STONES_SMOOTH, Tags.BlockItems.COBBLESTONES.block(), Tags.BlockItems.SANDSTONE_BLOCKS.block());
         tag(CREEPING_PLANT_NOT_PLANTABLE_ON).add(Blocks.PACKED_ICE, Blocks.SNOW_BLOCK, Blocks.BLUE_ICE, TFCBlocks.SEA_ICE.get(), Blocks.POWDER_SNOW);
-        tag(ANEMONE_PLANTABLE_ON).addTags(Tags.BlockItems.STONES.block(), STONES_SMOOTH, Tags.BlockItems.COBBLESTONES.block(), Tags.BlockItems.GRAVELS.block(), Tags.BlockItems.SANDS.block(), Tags.BlockItems.SANDS.block()TONE_BLOCKS);
+        tag(ANEMONE_PLANTABLE_ON).addTags(Tags.BlockItems.STONES.block(), STONES_SMOOTH, Tags.BlockItems.COBBLESTONES.block(), Tags.BlockItems.GRAVELS.block(), Tags.BlockItems.SANDS.block(), Tags.BlockItems.SANDSTONE_BLOCKS.block());
 
         tag(RABBIT_RAIDABLE)
             .add(Blocks.CARROTS)

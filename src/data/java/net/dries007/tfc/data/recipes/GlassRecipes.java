@@ -42,31 +42,31 @@ public interface GlassRecipes extends Recipes
 
         // Colored Glass
         add2("", of(TFCItems.SILICA_GLASS_BATCH), List.of(), TFCBlocks.POURED_GLASS, Items.GLASS);
-        add2("", of(TFCItems.SILICA_GLASS_BATCH), List.of(GOLD.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.PINK), Items.PINK_STAINED_GLASS);
-        add2("", of(TFCItems.SILICA_GLASS_BATCH), List.of(LAPIS_LAZULI.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.LIGHT_BLUE), Items.LIGHT_BLUE_STAINED_GLASS);
-        add2("", ingredientOf(TFCTags.Items.GLASS_BATCHES_T2), List.of(SODA_ASH.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.WHITE), Items.WHITE_STAINED_GLASS);
-        add2("", of(TFCItems.SILICA_GLASS_BATCH), List.of(PYRITE.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.ORANGE), Items.ORANGE_STAINED_GLASS);
-        add2("_default", of(TFCItems.HEMATITIC_GLASS_BATCH), List.of(), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.ORANGE), Items.ORANGE_STAINED_GLASS);
-        add2("", ingredientOf(TFCTags.Items.GLASS_BATCHES_T2), List.of(RUBY.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.MAGENTA), Items.MAGENTA_STAINED_GLASS);
-        add2("", ingredientOf(TFCTags.Items.GLASS_BATCHES_T2), List.of(SILVER.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.YELLOW), Items.YELLOW_STAINED_GLASS);
-        add2("", ingredientOf(TFCTags.Items.GLASS_BATCHES_T2), List.of(IRON.value(), SODA_ASH.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.LIME), Items.LIME_STAINED_GLASS);
-        add2("_2", ingredientOf(TFCTags.Items.GLASS_BATCHES_T2), List.of(SODA_ASH.value(), IRON.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.LIME), Items.LIME_STAINED_GLASS);
-        add2("", ingredientOf(TFCTags.Items.GLASS_BATCHES_T2), List.of(TIN.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.RED), Items.RED_STAINED_GLASS);
-        add2("", ingredientOf(TFCTags.Items.GLASS_BATCHES_T2), List.of(IRON.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.GREEN), Items.GREEN_STAINED_GLASS);
-        add2("_default", of(TFCItems.OLIVINE_GLASS_BATCH), List.of(), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.GREEN), Items.GREEN_STAINED_GLASS);
-        add2("", ingredientOf(TFCTags.Items.GLASS_BATCHES_T3), List.of(COPPER.value(), SAPPHIRE.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.CYAN), Items.CYAN_STAINED_GLASS);
-        add2("_2", ingredientOf(TFCTags.Items.GLASS_BATCHES_T3), List.of(SAPPHIRE.value(), COPPER.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.CYAN), Items.CYAN_STAINED_GLASS);
-        add2("", ingredientOf(TFCTags.Items.GLASS_BATCHES), List.of(NICKEL.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.BROWN), Items.BROWN_STAINED_GLASS);
-        add2("", ingredientOf(TFCTags.Items.GLASS_BATCHES), List.of(IRON.value(), COPPER.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.PURPLE), Items.PURPLE_STAINED_GLASS);
-        add2("_2", ingredientOf(TFCTags.Items.GLASS_BATCHES), List.of(COPPER.value(), IRON.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.PURPLE), Items.PURPLE_STAINED_GLASS);
-        add2("", ingredientOf(TFCTags.Items.GLASS_BATCHES), List.of(GRAPHITE.value(), SODA_ASH.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.GRAY), Items.GRAY_STAINED_GLASS);
-        add2("_2", ingredientOf(TFCTags.Items.GLASS_BATCHES), List.of(SODA_ASH.value(), GRAPHITE.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.GRAY), Items.GRAY_STAINED_GLASS);
-        add2("", ingredientOf(TFCTags.Items.GLASS_BATCHES), List.of(SODA_ASH.value(), SODA_ASH.value(), GRAPHITE.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.LIGHT_GRAY), Items.LIGHT_GRAY_STAINED_GLASS);
-        add2("_2", ingredientOf(TFCTags.Items.GLASS_BATCHES), List.of(SODA_ASH.value(), GRAPHITE.value(), SODA_ASH.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.LIGHT_GRAY), Items.LIGHT_GRAY_STAINED_GLASS);
-        add2("_3", ingredientOf(TFCTags.Items.GLASS_BATCHES), List.of(GRAPHITE.value(), SODA_ASH.value(), SODA_ASH.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.LIGHT_GRAY), Items.LIGHT_GRAY_STAINED_GLASS);
-        add2("", ingredientOf(TFCTags.Items.GLASS_BATCHES), List.of(GRAPHITE.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.BLACK), Items.BLACK_STAINED_GLASS);
-        add2("", of(TFCItems.SILICA_GLASS_BATCH), List.of(COPPER.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.BLUE), Items.BLUE_STAINED_GLASS);
-        add2("_default", of(TFCItems.VOLCANIC_GLASS_BATCH), List.of(), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.BLUE), Items.BLUE_STAINED_GLASS);
+        add2("", of(TFCItems.SILICA_GLASS_BATCH), List.of(GOLD.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.PINK), Items.STAINED_GLASS.pick(DyeColor.PINK));
+        add2("", of(TFCItems.SILICA_GLASS_BATCH), List.of(LAPIS_LAZULI.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.LIGHT_BLUE), Items.STAINED_GLASS.pick(DyeColor.LIGHT_BLUE));
+        add2("", ingredientOf(TFCTags.Items.GLASS_BATCHES_T2), List.of(SODA_ASH.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.WHITE), Items.STAINED_GLASS.pick(DyeColor.WHITE));
+        add2("", of(TFCItems.SILICA_GLASS_BATCH), List.of(PYRITE.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.ORANGE), Items.STAINED_GLASS.pick(DyeColor.ORANGE));
+        add2("_default", of(TFCItems.HEMATITIC_GLASS_BATCH), List.of(), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.ORANGE), Items.STAINED_GLASS.pick(DyeColor.ORANGE));
+        add2("", ingredientOf(TFCTags.Items.GLASS_BATCHES_T2), List.of(RUBY.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.MAGENTA), Items.STAINED_GLASS.pick(DyeColor.MAGENTA));
+        add2("", ingredientOf(TFCTags.Items.GLASS_BATCHES_T2), List.of(SILVER.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.YELLOW), Items.STAINED_GLASS.pick(DyeColor.YELLOW));
+        add2("", ingredientOf(TFCTags.Items.GLASS_BATCHES_T2), List.of(IRON.value(), SODA_ASH.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.LIME), Items.STAINED_GLASS.pick(DyeColor.LIME));
+        add2("_2", ingredientOf(TFCTags.Items.GLASS_BATCHES_T2), List.of(SODA_ASH.value(), IRON.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.LIME), Items.STAINED_GLASS.pick(DyeColor.LIME));
+        add2("", ingredientOf(TFCTags.Items.GLASS_BATCHES_T2), List.of(TIN.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.RED), Items.STAINED_GLASS.pick(DyeColor.RED));
+        add2("", ingredientOf(TFCTags.Items.GLASS_BATCHES_T2), List.of(IRON.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.GREEN), Items.STAINED_GLASS.pick(DyeColor.GREEN));
+        add2("_default", of(TFCItems.OLIVINE_GLASS_BATCH), List.of(), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.GREEN), Items.STAINED_GLASS.pick(DyeColor.GREEN));
+        add2("", ingredientOf(TFCTags.Items.GLASS_BATCHES_T3), List.of(COPPER.value(), SAPPHIRE.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.CYAN), Items.STAINED_GLASS.pick(DyeColor.CYAN));
+        add2("_2", ingredientOf(TFCTags.Items.GLASS_BATCHES_T3), List.of(SAPPHIRE.value(), COPPER.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.CYAN), Items.STAINED_GLASS.pick(DyeColor.CYAN));
+        add2("", ingredientOf(TFCTags.Items.GLASS_BATCHES), List.of(NICKEL.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.BROWN), Items.STAINED_GLASS.pick(DyeColor.BROWN));
+        add2("", ingredientOf(TFCTags.Items.GLASS_BATCHES), List.of(IRON.value(), COPPER.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.PURPLE), Items.STAINED_GLASS.pick(DyeColor.PURPLE));
+        add2("_2", ingredientOf(TFCTags.Items.GLASS_BATCHES), List.of(COPPER.value(), IRON.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.PURPLE), Items.STAINED_GLASS.pick(DyeColor.PURPLE));
+        add2("", ingredientOf(TFCTags.Items.GLASS_BATCHES), List.of(GRAPHITE.value(), SODA_ASH.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.GRAY), Items.STAINED_GLASS.pick(DyeColor.GRAY));
+        add2("_2", ingredientOf(TFCTags.Items.GLASS_BATCHES), List.of(SODA_ASH.value(), GRAPHITE.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.GRAY), Items.STAINED_GLASS.pick(DyeColor.GRAY));
+        add2("", ingredientOf(TFCTags.Items.GLASS_BATCHES), List.of(SODA_ASH.value(), SODA_ASH.value(), GRAPHITE.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.LIGHT_GRAY), Items.STAINED_GLASS.pick(DyeColor.LIGHT_GRAY));
+        add2("_2", ingredientOf(TFCTags.Items.GLASS_BATCHES), List.of(SODA_ASH.value(), GRAPHITE.value(), SODA_ASH.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.LIGHT_GRAY), Items.STAINED_GLASS.pick(DyeColor.LIGHT_GRAY));
+        add2("_3", ingredientOf(TFCTags.Items.GLASS_BATCHES), List.of(GRAPHITE.value(), SODA_ASH.value(), SODA_ASH.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.LIGHT_GRAY), Items.STAINED_GLASS.pick(DyeColor.LIGHT_GRAY));
+        add2("", ingredientOf(TFCTags.Items.GLASS_BATCHES), List.of(GRAPHITE.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.BLACK), Items.STAINED_GLASS.pick(DyeColor.BLACK));
+        add2("", of(TFCItems.SILICA_GLASS_BATCH), List.of(COPPER.value()), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.BLUE), Items.STAINED_GLASS.pick(DyeColor.BLUE));
+        add2("_default", of(TFCItems.VOLCANIC_GLASS_BATCH), List.of(), TFCBlocks.COLORED_POURED_GLASS.get(DyeColor.BLUE), Items.STAINED_GLASS.pick(DyeColor.BLUE));
     }
 
     private void add2(String suffix, Ingredient input, List<GlassOperation> steps, ItemLike poured, ItemLike stained)

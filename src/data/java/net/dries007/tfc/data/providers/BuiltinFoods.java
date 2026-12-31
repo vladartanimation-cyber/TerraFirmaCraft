@@ -256,6 +256,6 @@ public class BuiltinFoods extends DataManagerProvider<FoodDefinition> implements
 
     private void add(TagKey<Item> tag, FoodData food, boolean edible)
     {
-        add(tag.location().getPath().replace("foods/", ""), new FoodDefinition(Ingredient.of(tag), food, edible));
+        add(tag.location().getPath().replace("foods/", ""), new FoodDefinition(ingredientOf(tag), food, edible));
     }
 }

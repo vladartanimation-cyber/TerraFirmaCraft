@@ -72,7 +72,7 @@ public class BuiltinFuels extends DataManagerProvider<Fuel> implements Accessors
     private void add(Wood wood, float temperature, int duration, float purity)
     {
         final Map<Wood.BlockType, TFCBlocks.Id<Block>> blocks = TFCBlocks.WOODS.get(wood);
-        add(wood.getSerializedName() + "_logs", Ingredient.of(logsTagOf(Registries.ITEM, wood)), duration, temperature, purity);
+        add(wood.getSerializedName() + "_logs", ingredientOf(logsTagOf(Registries.ITEM, wood)), duration, temperature, purity);
         add(wood.getSerializedName() + "_planks", Ingredient.of(blocks.get(Wood.BlockType.PLANKS)), (int) (duration * 0.4f), temperature + 50f, purity);
     }
 

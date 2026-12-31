@@ -1156,7 +1156,7 @@ public interface CraftingRecipes extends Recipes
             .shapeless(Items.GUNPOWDER, 12);
         recipe()
             .input('S', Tags.Items.RODS_WOODEN)
-            .input('B', Tags.Items.STONES)
+            .input('B', Tags.BlockItems.STONES.item())
             .pattern("S  ", "BBB")
             .shaped(TFCItems.HANDSTONE);
         recipe()
