@@ -51,7 +51,7 @@ public class BuiltinItemSizes extends DataManagerProvider<ItemSizeDefinition> im
 
         // Common Tags
         add("chests", Tags.Items.CHESTS, Size.LARGE, Weight.LIGHT);
-        add("ingots", DifferenceIngredient.of(Ingredient.of(Tags.Items.INGOTS), Ingredient.of(Tags.Items.BRICKS)), Size.LARGE, Weight.MEDIUM);
+        add("ingots", DifferenceIngredient.of(ingredientOf(Tags.Items.INGOTS), ingredientOf(Tags.Items.BRICKS)), Size.LARGE, Weight.MEDIUM);
         add("double_ingots", TFCTags.Items.DOUBLE_INGOTS, Size.LARGE, Weight.MEDIUM);
         add("sheets", TFCTags.Items.SHEETS, Size.LARGE, Weight.MEDIUM);
         add("double_sheets", TFCTags.Items.DOUBLE_SHEETS, Size.LARGE, Weight.MEDIUM);
@@ -65,8 +65,8 @@ public class BuiltinItemSizes extends DataManagerProvider<ItemSizeDefinition> im
         add("quern", TFCBlocks.QUERN, Size.VERY_LARGE, Weight.MEDIUM);
         add("tool_racks", TFCTags.Items.TOOL_RACKS, Size.LARGE, Weight.VERY_HEAVY);
         add("scribing_tables", ingredientOf(
-            Ingredient.of(TFCTags.Items.SCRIBING_TABLES),
-            Ingredient.of(TFCTags.Items.SEWING_TABLES),
+            ingredientOf(TFCTags.Items.SCRIBING_TABLES),
+            ingredientOf(TFCTags.Items.SEWING_TABLES),
             Ingredient.of(Items.LOOM)
         ), Size.LARGE, Weight.LIGHT);
         add("vessels", TFCTags.Items.VESSELS, Size.NORMAL, Weight.HEAVY);
@@ -101,27 +101,27 @@ public class BuiltinItemSizes extends DataManagerProvider<ItemSizeDefinition> im
         add("vane", TFCBlocks.VANE, Size.NORMAL, Weight.MEDIUM);
         add("anemometer", TFCBlocks.VANE, Size.NORMAL, Weight.MEDIUM);
         add("small_tools", ingredientOf(
-            Ingredient.of(TFCTags.Items.TOOLS_CHISEL),
-            Ingredient.of(TFCTags.Items.TOOLS_KNIFE),
-            Ingredient.of(Tags.Items.TOOLS_SHEAR),
+            ingredientOf(TFCTags.Items.TOOLS_CHISEL),
+            ingredientOf(TFCTags.Items.TOOLS_KNIFE),
+            ingredientOf(Tags.Items.TOOLS_SHEAR),
             Ingredient.of(TFCItems.FIRESTARTER.get())
         ), Size.LARGE, Weight.MEDIUM);
         add("tools", ingredientOf(
-            Ingredient.of(ItemTags.PICKAXES),
-            Ingredient.of(ItemTags.SHOVELS),
-            Ingredient.of(ItemTags.HOES),
-            Ingredient.of(TFCTags.Items.TOOLS_HAMMER),
-            Ingredient.of(TFCTags.Items.TOOLS_SAW),
-            Ingredient.of(TFCTags.Items.TOOLS_SCYTHE),
-            Ingredient.of(TFCTags.Items.TOOLS_PROPICK),
+            ingredientOf(ItemTags.PICKAXES),
+            ingredientOf(ItemTags.SHOVELS),
+            ingredientOf(ItemTags.HOES),
+            ingredientOf(TFCTags.Items.TOOLS_HAMMER),
+            ingredientOf(TFCTags.Items.TOOLS_SAW),
+            ingredientOf(TFCTags.Items.TOOLS_SCYTHE),
+            ingredientOf(TFCTags.Items.TOOLS_PROPICK),
 
-            Ingredient.of(Tags.Items.TOOLS_FISHING_ROD),
-            Ingredient.of(Tags.Items.TOOLS_SHIELD),
-            Ingredient.of(Tags.Items.MELEE_WEAPON_TOOLS),
-            Ingredient.of(Tags.Items.RANGED_WEAPON_TOOLS),
-            Ingredient.of(TFCTags.Items.BLOWPIPES),
-            Ingredient.of(TFCTags.Items.TOOLS_GLASSWORKING),
-            Ingredient.of(Tags.Items.TOOLS_MACE)
+            ingredientOf(Tags.Items.TOOLS_FISHING_ROD),
+            ingredientOf(Tags.Items.TOOLS_SHIELD),
+            ingredientOf(Tags.Items.MELEE_WEAPON_TOOLS),
+            ingredientOf(Tags.Items.RANGED_WEAPON_TOOLS),
+            ingredientOf(TFCTags.Items.BLOWPIPES),
+            ingredientOf(TFCTags.Items.TOOLS_GLASSWORKING),
+            ingredientOf(Tags.Items.TOOLS_MACE)
         ), Size.VERY_LARGE, Weight.VERY_HEAVY);
         add("plants", TFCTags.Items.PLANTS, Size.TINY, Weight.VERY_LIGHT);
         add("sluices", TFCTags.Items.SLUICES, Size.VERY_LARGE, Weight.VERY_HEAVY);
