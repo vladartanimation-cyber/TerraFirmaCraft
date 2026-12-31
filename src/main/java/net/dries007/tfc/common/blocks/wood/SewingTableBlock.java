@@ -93,9 +93,4 @@ public class SewingTableBlock extends HorizontalDirectionalBlock implements IFor
         return new SimpleMenuProvider((windowId, inv, player) -> SewingTableContainer.create(inv, windowId, ContainerLevelAccess.create(level, pos)), CONTAINER_TITLE);
     }
 
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec()
-    {
-        return fakeBlockCodec();
-    }
 }
