@@ -52,7 +52,7 @@ public class BurningLogPileBlock extends Block implements IForgeBlockExtension, 
             BlockState state = level.getBlockState(pos);
             pile.clearContent();
             level.setBlockAndUpdate(pos, Helpers.copyProperties(TFCBlocks.BURNING_LOG_PILE.get().defaultBlockState(), state));
-            Helpers.playSound(level, pos, SoundEvents.BLAZE_SHOOT);
+            Helpers.playSound(level, pos, SoundEvents.BLAZE_SHOOT.value());
             if (level.getBlockEntity(pos) instanceof BurningLogPileBlockEntity burningPile)
             {
                 burningPile.light(logs);

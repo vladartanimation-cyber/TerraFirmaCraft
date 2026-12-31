@@ -6,7 +6,7 @@
 
 package net.dries007.tfc.common.blocks.devices;
 
-import net.minecraft.core.Orientation;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

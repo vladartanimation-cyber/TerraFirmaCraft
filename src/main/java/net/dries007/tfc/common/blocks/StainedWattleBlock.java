@@ -14,7 +14,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.DyeItem;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -98,7 +98,7 @@ public class StainedWattleBlock extends ExtendedBlock implements IGhostBlockHand
     private static BlockState getPossibleDyedState(ItemStack item, BlockState current)
     {
         BlockState found = Arrays.stream(Helpers.DYE_COLORS)
-            .filter(color -> Helpers.isItem(item, DyeItem.byColor(color)))
+            .filter(color -> Helpers.isItem(item, color.getTag()))
             .map(color -> TFCBlocks.STAINED_WATTLE.get(color).get().defaultBlockState())
             .findFirst().orElse(null);
         return found != null && found.getBlock() != current.getBlock() ? found : null;
@@ -142,7 +142,7 @@ public class StainedWattleBlock extends ExtendedBlock implements IGhostBlockHand
                     for (int i = 0; i < 5; i++)
                     {
                         Vec3 loc = hitResult.getLocation();
-                        level.addParticle(new ItemParticleOption(ParticleTypes.ITEM, item), loc.x, loc.y, loc.z, Helpers.triangle(level.getRandom()) / 3, Helpers.triangle(level.getRandom()) / 3, Helpers.triangle(level.getRandom()) / 3);
+                        level.addParticle(new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromStack(item)), loc.x, loc.y, loc.z, Helpers.triangle(level.getRandom()) / 3, Helpers.triangle(level.getRandom()) / 3, Helpers.triangle(level.getRandom()) / 3);
                     }
                 }
                 Helpers.playSound(level, pos, TFCSounds.WATTLE_DYED.get());

@@ -146,7 +146,7 @@ public class FarmlandBlock extends Block implements ISoilBlock, HoeOverlayBlock,
         final int waterBoost = isSourceBlockPresent(level, pos) ? 40 : 0;
         final float soilMultiplier = getHydrationMultiplier(level, pos);
 
-        return Mth.clamp((int) ((waterBoost + rainHydration) * soilMultiplier), 0, 100);
+        return Math.clamp((int) ((waterBoost + rainHydration) * soilMultiplier), 0, 100);
     }
 
     /**

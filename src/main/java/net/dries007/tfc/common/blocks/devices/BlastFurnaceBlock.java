@@ -11,7 +11,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -97,7 +96,7 @@ public class BlastFurnaceBlock extends DeviceBlock implements IBellowsConsumer
         {
             if (blastFurnace.getFuelCount() > 0 && blastFurnace.getCapacity() != 0)
             {
-                return Mth.clamp(blastFurnace.getFuelCount() * 15 / blastFurnace.getCapacity(), 1, 15);
+                return Math.clamp(blastFurnace.getFuelCount() * 15 / blastFurnace.getCapacity(), 1, 15);
             }
         }
         return 0;

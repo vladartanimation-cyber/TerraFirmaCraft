@@ -11,7 +11,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.stats.Stat;
 import net.minecraft.stats.Stats;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -43,7 +42,7 @@ public class TFCTrappedChestBlock extends TFCChestBlock
     @SuppressWarnings("deprecation")
     public int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction)
     {
-        return Mth.clamp(ChestBlockEntity.getOpenCount(level, pos), 0, 15);
+        return Math.clamp(ChestBlockEntity.getOpenCount(level, pos), 0, 15);
     }
 
     @Override
