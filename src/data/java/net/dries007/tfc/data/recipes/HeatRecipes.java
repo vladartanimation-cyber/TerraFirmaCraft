@@ -155,7 +155,7 @@ public interface HeatRecipes extends Recipes
         Helpers.mapOf(Metal.class, Metal::allParts, metal ->
             Helpers.mapOf(Wood.class, wood -> TFCItems.HANGING_SIGNS.get(wood).get(metal)).values()
         ).forEach((metal, items) -> add("hanging_sign/" + metal.name(), new HeatingRecipe(
-            Ingredient.of(items.stream().map(ItemStack::new)),
+            Ingredient.of(items.stream()),
             ItemStackProvider.empty(),
             new FluidStack(meltFluidFor(metal), 4),
             temperatureOf(metal), false)));
