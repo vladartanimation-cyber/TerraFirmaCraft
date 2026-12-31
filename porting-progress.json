@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-31T01:09:28.890Z",
-  "lastReviewedCommit": "d90e993f8965a43096e342a6595caf370e1d0206",
+  "updatedAt": "2026-12-31T01:10:44.156Z",
+  "lastReviewedCommit": "7f67e358949dd4076d12f4be2bf237d23e1288ee",
   "method": {
     "title": "Процент по реестру выполненных работ",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи в соответствующем направлении. Знаменатель расширяется, когда аудит выявляет новые задачи. 100% означает, что весь текущий перечень закрыт; процент не является гарантией от будущих регрессий.",

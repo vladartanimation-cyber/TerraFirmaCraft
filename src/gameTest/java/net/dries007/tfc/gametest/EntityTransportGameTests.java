@@ -78,6 +78,39 @@ public final class EntityTransportGameTests
             .thenSucceed();
     }
 
+
+    @GameTest(timeoutTicks = 40, batch = "entities")
+    @EmptyTemplate(value = "10x6x10", floor = true)
+    @TestHolder(description = "Converting a TFC boat to a chest boat in creative mode preserves the player's chest stack")
+    static void creativeChestBoatConversionDoesNotConsumeChest(ExtendedGameTestHelper helper)
+    {
+        final Player player = helper.makeTickingMockServerPlayerInLevel(GameType.CREATIVE).moveToCentre();
+        final var chestBlock = TFCBlocks.WOODS.get(Wood.OAK).get(Wood.BlockType.CHEST).get();
+        final ItemStack chestStack = new ItemStack(chestBlock.asItem(), 2);
+        player.setItemInHand(InteractionHand.MAIN_HAND, chestStack);
+
+        helper.startSequence()
+            .thenExecute(() -> {
+                final TFCBoat boat = TFCEntities.BOATS.get(Wood.OAK).get().create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                if (boat == null)
+                {
+                    throw new IllegalStateException("Could not create TFC boat for creative transport GameTest.");
+                }
+
+                boat.moveTo(helper.absolutePos(new BlockPos(4, 2, 4)), 0.0F, 0.0F);
+                helper.getLevel().addFreshEntity(boat);
+
+                final InteractionResult result = boat.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
+                helper.assertTrue(result == InteractionResult.SUCCESS_SERVER, "Creative chest conversion should succeed on the server.");
+                helper.assertTrue(player.getItemInHand(InteractionHand.MAIN_HAND).getCount() == 2, "Creative players must keep their full chest stack.");
+
+                final var converted = helper.getLevel().getEntitiesOfClass(TFCChestBoat.class, boat.getBoundingBox().inflate(2.0D));
+                helper.assertTrue(converted.size() == 1, "Exactly one chest boat should replace the original boat.");
+                helper.assertTrue(converted.getFirst().getChestItem().getCount() == 1, "The chest boat must receive exactly one chest item.");
+            })
+            .thenSucceed();
+    }
+
     @GameTest(timeoutTicks = 40, batch = "entities")
     @EmptyTemplate(value = "10x6x10", floor = true)
     @TestHolder(description = "A wood-specific TFC chest minecart is placed on rails with both identifying items retained")

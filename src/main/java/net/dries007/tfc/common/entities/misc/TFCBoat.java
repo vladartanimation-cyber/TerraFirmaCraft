@@ -54,7 +54,11 @@ public class TFCBoat extends Boat
                 {
                     boat.setCustomName(getCustomName());
                 }
-                boat.setChestItem(item.split(1));
+                boat.setChestItem(item.copyWithCount(1));
+                if (!player.getAbilities().instabuild)
+                {
+                    item.shrink(1);
+                }
                 level().addFreshEntity(boat);
                 discard();
                 return InteractionResult.SUCCESS_SERVER;
