@@ -139,9 +139,4 @@ public class OrcaModel extends HierarchicalAnimatedModel<TFCDolphin>
         return degrees * Constants.DEG_TO_RAD;
     }
 
-    @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color)
-    {
-        body.render(poseStack, buffer, packedLight, packedOverlay);
-    }
 }
