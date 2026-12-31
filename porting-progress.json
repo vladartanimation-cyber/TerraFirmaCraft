@@ -2027,11 +2027,6 @@
           "status": "done",
           "evidence": [
             {
-              "type": "commit",
-              "sha": "f910943a00000000000000000000000000000000",
-              "label": "client render API follow-up"
-            },
-            {
               "type": "file",
               "path": "src/main/java/net/dries007/tfc/client/ClientHelpers.java",
               "label": "26.4 graphics preset and screen helper APIs"
@@ -2055,6 +2050,11 @@
               "type": "file",
               "path": "src/main/java/net/dries007/tfc/client/DocumentedVertexConsumer.java",
               "label": "Obsolete vertex-consumer shim removed"
+            },
+            {
+              "type": "commit",
+              "sha": "f910943a3cc76d79f3c5f45fa332b31bee7fad9b",
+              "label": "f910943a"
             }
           ]
         },
