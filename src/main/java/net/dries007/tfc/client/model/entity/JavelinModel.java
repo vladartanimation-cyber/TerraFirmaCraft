@@ -39,7 +39,7 @@ public class JavelinModel extends Model<ThrownJavelinRenderer.RenderState>
 
     public JavelinModel(ModelPart root)
     {
-        super(root, RenderType::entitySolid);
+        super(root, RenderTypes::entitySolid);
     }
 
     @Override
