@@ -265,6 +265,8 @@ import net.dries007.tfc.client.screen.SaladScreen;
 import net.dries007.tfc.client.screen.ScribingTableScreen;
 import net.dries007.tfc.client.screen.SewingTableScreen;
 import net.dries007.tfc.client.screen.SmallVesselInventoryScreen;
+import net.dries007.tfc.common.blockentities.PlacedItemBlockEntity;
+import net.dries007.tfc.common.blockentities.ShelfBlockEntity;
 import net.dries007.tfc.common.blockentities.TFCBlockEntities;
 import net.dries007.tfc.common.blocks.TFCBlocks;
 import net.dries007.tfc.common.blocks.TooltipBlock;
@@ -513,25 +515,25 @@ public final class ClientEventHandler
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.FIREPIT.holder(), FirepitBlockEntityRenderer::new);
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.POT.holder(), PotBlockEntityRenderer::new);
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.GRILL.holder(), GrillBlockEntityRenderer::new);
-        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.PLACED_ITEM.holder(), ctx -> new PlacedItemBlockEntityRenderer<>());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.PLACED_ITEM.holder(), ctx -> new PlacedItemBlockEntityRenderer<PlacedItemBlockEntity>(ctx));
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.PIT_KILN.holder(), ctx -> new PitKilnBlockEntityRenderer());
-        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.SHELF.holder(), ctx -> new PlacedItemBlockEntityRenderer<>());
-        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.QUERN.holder(), ctx -> new QuernBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.SHELF.holder(), ctx -> new PlacedItemBlockEntityRenderer<ShelfBlockEntity>(ctx));
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.QUERN.holder(), QuernBlockEntityRenderer::new);
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.CHEST.holder(), TFCChestBlockEntityRenderer::new);
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.TRAPPED_CHEST.holder(), TFCChestBlockEntityRenderer::new);
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.LOOM.holder(), ctx -> new LoomBlockEntityRenderer());
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.POWER_LOOM.holder(), ctx -> new PowerLoomBlockEntityRenderer());
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.SLUICE.holder(), SluiceBlockEntityRenderer::new);
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.BELLOWS.holder(), ctx -> new BellowsBlockEntityRenderer());
-        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.TOOL_RACK.holder(), ctx -> new ToolRackBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.TOOL_RACK.holder(), ToolRackBlockEntityRenderer::new);
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.SIGN.holder(), TFCSignBlockEntityRenderer::new);
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.HANGING_SIGN.holder(), TFCHangingSignBlockEntityRenderer::new);
-        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.BARREL.holder(), ctx -> new BarrelBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.BARREL.holder(), BarrelBlockEntityRenderer::new);
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.CRUCIBLE.holder(), ctx -> new CrucibleBlockEntityRenderer());
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.LECTERN.holder(), LecternRenderer::new);
-        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.ANVIL.holder(), ctx -> new AnvilBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.ANVIL.holder(), AnvilBlockEntityRenderer::new);
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.CHARCOAL_FORGE.holder(), CharcoalForgeBlockEntityRenderer::new);
-        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.NEST_BOX.holder(), ctx -> new NestBoxBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.NEST_BOX.holder(), NestBoxBlockEntityRenderer::new);
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.BELL.holder(), TFCBellBlockEntityRenderer::new);
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.BOWL.holder(), ctx -> new BowlBlockEntityRenderer());
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.HOT_POURED_GLASS.holder(), ctx -> new HotPouredGlassBlockEntityRenderer());
@@ -543,14 +545,14 @@ public final class ClientEventHandler
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.WINDMILL.holder(), WindmillBlockEntityRenderer::new);
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.VANE.holder(), VaneBlockEntityRenderer::new);
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.ANEMOMETER.holder(), AnemometerBlockEntityRenderer::new);
-        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.CRANKSHAFT.holder(), CrankshaftBlockEntityRenderer::new);
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.CRANKSHAFT.holder(), ctx -> new CrankshaftBlockEntityRenderer());
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.BELL.holder(), TFCBellBlockEntityRenderer::new);
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.CHANNEL.holder(), ctx -> new ChannelBlockEntityRenderer());
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.MOLD_TABLE.holder(), ctx -> new MoldBlockEntityRenderer());
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.CALENDAR_CLOCK.holder(), CalendarClockBlockEntityRenderer::new);
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.POWDERKEG.holder(), PowderkegBlockEntityRenderer::new);
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.BUOY.holder(), BuoyBlockEntityRenderer::new);
-        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.LOBSTER_TRAP.holder(), ctx -> new LobsterTrapBlockEntityRenderer());
+        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.LOBSTER_TRAP.holder(), LobsterTrapBlockEntityRenderer::new);
     }
 
     public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event)
