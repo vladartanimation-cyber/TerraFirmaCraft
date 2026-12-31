@@ -6,9 +6,11 @@
 
 package net.dries007.tfc.common.entities.misc;
 
+import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
@@ -55,11 +57,20 @@ public class TFCBoat extends Boat
                     boat.setCustomName(getCustomName());
                 }
                 boat.setChestItem(item.copyWithCount(1));
+                if (!level().addFreshEntity(boat))
+                {
+                    return InteractionResult.FAIL;
+                }
+
+                for (Entity passenger : List.copyOf(getPassengers()))
+                {
+                    passenger.startRiding(boat);
+                }
+
                 if (!player.getAbilities().instabuild)
                 {
                     item.shrink(1);
                 }
-                level().addFreshEntity(boat);
                 discard();
                 return InteractionResult.SUCCESS_SERVER;
             }

@@ -99,6 +99,7 @@ public final class EntityTransportGameTests
 
                 boat.moveTo(helper.absolutePos(new BlockPos(4, 2, 4)), 0.0F, 0.0F);
                 helper.getLevel().addFreshEntity(boat);
+                helper.assertTrue(player.startRiding(boat), "The test player should be able to board the original boat.");
 
                 final InteractionResult result = boat.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
                 helper.assertTrue(result == InteractionResult.SUCCESS_SERVER, "Creative chest conversion should succeed on the server.");
@@ -107,6 +108,7 @@ public final class EntityTransportGameTests
                 final var converted = helper.getLevel().getEntitiesOfClass(TFCChestBoat.class, boat.getBoundingBox().inflate(2.0D));
                 helper.assertTrue(converted.size() == 1, "Exactly one chest boat should replace the original boat.");
                 helper.assertTrue(converted.getFirst().getChestItem().getCount() == 1, "The chest boat must receive exactly one chest item.");
+                helper.assertTrue(player.getVehicle() == converted.getFirst(), "The player must remain aboard after the boat conversion.");
             })
             .thenSucceed();
     }
