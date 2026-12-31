@@ -6,6 +6,7 @@
 
 package net.dries007.tfc.common.blocks.devices;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.LevelReader;
@@ -92,7 +93,7 @@ public class MoldTableBlock extends ExtendedBlock implements EntityBlockExtensio
     }
 
     @Override
-    public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, boolean willHarvest, FluidState fluid)
+    public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, ItemStack toolStack, boolean willHarvest, FluidState fluid)
     {
         // On destroy, notify source channel that all flows going through this
         // channel have been broken
@@ -101,11 +102,11 @@ public class MoldTableBlock extends ExtendedBlock implements EntityBlockExtensio
             level.getBlockEntity(pos, TFCBlockEntities.MOLD_TABLE.get()).ifPresent(MoldTableBlockEntity::finishFlow);
         }
 
-        return super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
+        return super.onDestroyedByPlayer(state, level, pos, player, toolStack, willHarvest, fluid);
     }
 
     @Override
-    public void onBlockExploded(BlockState state, Level level, BlockPos pos, Explosion explosion)
+    public void onBlockExploded(BlockState state, ServerLevel level, BlockPos pos, Explosion explosion)
     {
         // On destroy, notify source channel that all flows going through this
         // channel have been broken
@@ -151,9 +152,9 @@ public class MoldTableBlock extends ExtendedBlock implements EntityBlockExtensio
     }
 
     @Override
-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving)
+    public void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston)
     {
-        if (newState.getBlock() != state.getBlock() && !isMoving)
+        if (newState.getBlock() != state.getBlock() && !movedByPiston)
         {
             level.getBlockEntity(pos, TFCBlockEntities.MOLD_TABLE.get()).ifPresent(
                 mold -> {
@@ -161,6 +162,6 @@ public class MoldTableBlock extends ExtendedBlock implements EntityBlockExtensio
                     Helpers.spawnItem(level, pos, mold.getInventory().getStackInSlot(MoldTableBlockEntity.OUTPUT_SLOT));
                 });
         }
-        super.onRemove(state, level, pos, newState, isMoving);
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
 }
