@@ -6,7 +6,6 @@
 
 package net.dries007.tfc.data.providers;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
@@ -233,7 +232,6 @@ public class BuiltinItemHeat extends DataManagerProvider<HeatDefinition> impleme
 
     private void addAndMeltIron(ItemLike item, int units)
     {
-        meltingRecipes.add(new MeltingRecipe(item, Metal.CAST_IRON, units));
         add(nameOf(item), Ingredient.of(item), Metal.WROUGHT_IRON, units);
     }
 

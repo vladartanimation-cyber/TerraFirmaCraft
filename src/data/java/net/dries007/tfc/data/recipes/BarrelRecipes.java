@@ -115,7 +115,7 @@ public interface BarrelRecipes extends Recipes
             .sealed(hours(6));
 
         final Ingredient foods = ingredientOf(
-            Ingredient.ingredientOf(TFCTags.Items.FRUITS),
+            ingredientOf(TFCTags.Items.FRUITS),
             ingredientOf(TFCTags.Items.VEGETABLES),
             ingredientOf(TFCTags.Items.MEATS),
             ingredientOf(TFCTags.Items.FISH)

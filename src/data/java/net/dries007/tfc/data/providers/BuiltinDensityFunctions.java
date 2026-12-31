@@ -63,8 +63,8 @@ public final class BuiltinDensityFunctions
                             new Spaghetti3D(
                                 noise(noises.getOrThrow(Noises.SPAGHETTI_3D_RARITY), 2.0, 1.0),
                                 mappedNoise(noises.getOrThrow(Noises.SPAGHETTI_3D_THICKNESS), 1.0, 1.0, 0.065, 0.088),
-                                new DensityFunction.NoiseHolder(noises.getOrThrow(Noises.SPAGHETTI_3D_1)),
-                                new DensityFunction.NoiseHolder(noises.getOrThrow(Noises.SPAGHETTI_3D_2))
+                                noises.getOrThrow(Noises.SPAGHETTI_3D_1),
+                                noises.getOrThrow(Noises.SPAGHETTI_3D_2)
                             )
                         )
                     ),

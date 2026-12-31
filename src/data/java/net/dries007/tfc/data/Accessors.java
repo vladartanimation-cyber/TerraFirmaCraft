@@ -40,10 +40,10 @@ import net.dries007.tfc.common.blocks.wood.Wood;
 import net.dries007.tfc.common.fluids.SimpleFluid;
 import net.dries007.tfc.common.fluids.TFCFluids;
 import net.dries007.tfc.common.items.TFCItems;
+import net.dries007.tfc.data.providers.BuiltinFluidHeat;
 import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.util.Metal;
 import net.dries007.tfc.util.calendar.ICalendar;
-import net.dries007.tfc.util.data.FluidHeat;
 
 public interface Accessors
 {
@@ -193,7 +193,7 @@ public interface Accessors
 
     default float temperatureOf(Metal metal)
     {
-        return FluidHeat.MANAGER.getOrThrow(Helpers.identifier(metal.getSerializedName())).meltTemperature();
+        return BuiltinFluidHeat.meltTemperature(metal);
     }
 
     /**

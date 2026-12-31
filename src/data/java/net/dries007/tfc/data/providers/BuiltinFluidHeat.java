@@ -19,6 +19,31 @@ public class BuiltinFluidHeat extends DataManagerProvider<FluidHeat> implements 
 {
     public static final float HEAT_CAPACITY = 0.003f;
 
+    public static float meltTemperature(Metal metal)
+    {
+        return switch (metal)
+        {
+            case BISMUTH -> 270f;
+            case BISMUTH_BRONZE -> 985f;
+            case BLACK_BRONZE -> 1070f;
+            case BRONZE -> 950f;
+            case BRASS -> 930f;
+            case COPPER -> 1080f;
+            case GOLD -> 1060f;
+            case NICKEL -> 1453f;
+            case ROSE_GOLD -> 960f;
+            case SILVER -> 961f;
+            case TIN -> 230f;
+            case ZINC -> 420f;
+            case STERLING_SILVER -> 950f;
+            case WROUGHT_IRON, CAST_IRON, PIG_IRON -> 1535f;
+            case BLACK_STEEL -> 1485f;
+            case STEEL, BLUE_STEEL, RED_STEEL, WEAK_STEEL, WEAK_BLUE_STEEL, WEAK_RED_STEEL,
+                HIGH_CARBON_STEEL, HIGH_CARBON_BLACK_STEEL, HIGH_CARBON_BLUE_STEEL, HIGH_CARBON_RED_STEEL -> 1540f;
+            default -> 400f;
+        };
+    }
+
     public BuiltinFluidHeat(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup)
     {
         super(FluidHeat.MANAGER, output, lookup);
