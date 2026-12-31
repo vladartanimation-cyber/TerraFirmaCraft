@@ -51,6 +51,7 @@ public final class PacketHandler
         register.playToServer(PetCommandPacket.TYPE, PetCommandPacket.CODEC, onServer(PetCommandPacket::handle));
         register.playToServer(PourFasterPacket.TYPE, PourFasterPacket.CODEC, onServer(PourFasterPacket::handle));
         register.playToServer(SelectAnvilPlanPacket.TYPE, SelectAnvilPlanPacket.CODEC, onServer(SelectAnvilPlanPacket::handle));
+        register.playToServer(EmiBarrelTransferPacket.TYPE, EmiBarrelTransferPacket.CODEC, onServer(EmiBarrelTransferPacket::handle));
     }
 
     private static <T extends CustomPacketPayload> IPayloadHandler<T> onClient(Consumer<T> handler)
