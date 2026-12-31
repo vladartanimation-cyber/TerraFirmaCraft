@@ -11,14 +11,16 @@ import java.util.function.Consumer;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeMap;
 import org.jetbrains.annotations.Nullable;
 
-import net.dries007.tfc.TerraFirmaCraft;
 import net.dries007.tfc.common.component.TFCComponents;
+import net.dries007.tfc.common.recipes.IRecipeResult;
 import net.dries007.tfc.common.recipes.RecipeHelpers;
 import net.dries007.tfc.config.TFCConfig;
 import net.dries007.tfc.util.Helpers;
@@ -251,19 +253,30 @@ public final class FoodCapability
         return newStack;
     }
 
-    @SuppressWarnings("ConstantConditions")
     public static void markRecipeOutputsAsNonDecaying(RegistryAccess registryAccess, RecipeMap recipes)
     {
         for (RecipeHolder<?> recipe : recipes.values())
         {
-            final @Nullable ItemStack stack = recipe.value().getResultItem(registryAccess);
-            if (stack != null)
+            final Recipe<?> value = recipe.value();
+            final ItemStack result = value instanceof IRecipeResult recipeResult
+                ? recipeResult.getResultItem(registryAccess)
+                : ItemStack.EMPTY;
+            if (!result.isEmpty())
             {
-                setTransientNonDecaying(stack);
+                setTransientNonDecaying(result);
+                continue;
             }
-            else
+
+            // Vanilla recipes expose their static output through recipe displays in 26.4.
+            for (var display : value.display())
             {
-                TerraFirmaCraft.LOGGER.warn("Other mod issue: recipe with a null getResultItem(), in recipe {} of class {}", recipe.id(), recipe.getClass().getName());
+                for (ItemStack stack : display.result().resolveForStacks(ContextMap.EMPTY))
+                {
+                    if (!stack.isEmpty())
+                    {
+                        setTransientNonDecaying(stack);
+                    }
+                }
             }
         }
     }
