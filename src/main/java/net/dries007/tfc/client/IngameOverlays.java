@@ -12,7 +12,7 @@ import java.util.function.BiConsumer;
 import org.joml.Matrix3x2fStack;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.player.LocalPlayer;
@@ -42,6 +42,8 @@ import net.dries007.tfc.config.DisabledExperienceBarStyle;
 import net.dries007.tfc.config.HealthDisplayStyle;
 import net.dries007.tfc.config.TFCConfig;
 import net.dries007.tfc.util.Helpers;
+import net.dries007.tfc.mixin.client.accessor.GuiAccessor;
+import net.dries007.tfc.mixin.client.accessor.HudAccessor;
 
 public enum IngameOverlays
 {
@@ -74,9 +76,8 @@ public enum IngameOverlays
     private static final Identifier VANILLA_HEALTH = VanillaHudLayers.PLAYER_HEALTH;
     private static final Identifier VANILLA_MOUNT_HEALTH = VanillaHudLayers.VEHICLE_HEALTH;
     private static final Identifier VANILLA_FOOD = VanillaHudLayers.FOOD_LEVEL;
-    private static final Identifier VANILLA_EXP = VanillaHudLayers.EXPERIENCE_BAR;
+    private static final Identifier VANILLA_CONTEXTUAL_INFO = VanillaHudLayers.CONTEXTUAL_INFO_BAR;
     private static final Identifier VANILLA_EXP_LEVEL = VanillaHudLayers.EXPERIENCE_LEVEL;
-    private static final Identifier VANILLA_JUMP = VanillaHudLayers.JUMP_METER;
 
     public static void registerOverlays(RegisterHudLayersEvent event)
     {
@@ -84,8 +85,8 @@ public enum IngameOverlays
         above(event, VanillaHudLayers.VEHICLE_HEALTH, MOUNT_HEALTH);
         above(event, VanillaHudLayers.FOOD_LEVEL, FOOD);
         above(event, VanillaHudLayers.FOOD_LEVEL, THIRST);
-        above(event, VanillaHudLayers.EXPERIENCE_BAR, EXPERIENCE);
-        above(event, VanillaHudLayers.JUMP_METER, JUMP_BAR);
+        above(event, VanillaHudLayers.CONTEXTUAL_INFO_BAR, EXPERIENCE);
+        above(event, VanillaHudLayers.CONTEXTUAL_INFO_BAR, JUMP_BAR);
         above(event, VanillaHudLayers.PLAYER_HEALTH, HUD_MOVER);
         above(event, VanillaHudLayers.CROSSHAIR, FAMILIARITY);
 
@@ -114,9 +115,21 @@ public enum IngameOverlays
         {
             event.setCanceled(true);
         }
-        if (!TFCConfig.CLIENT.enableExperienceBar.get() && (id.equals(VANILLA_EXP) || id.equals(VANILLA_JUMP) || id.equals(VANILLA_EXP_LEVEL)))
+        if (!TFCConfig.CLIENT.enableExperienceBar.get())
         {
-            event.setCanceled(true);
+            if (id.equals(VANILLA_EXP_LEVEL))
+            {
+                event.setCanceled(true);
+            }
+            else if (id.equals(VANILLA_CONTEXTUAL_INFO))
+            {
+                final Object contextualInfo = ((HudAccessor) (Object) getHud(Minecraft.getInstance()))
+                    .tfc$getContextualInfoBar().getFirst();
+                if (contextualInfo != null && (contextualInfo.toString().equals("EXPERIENCE") || contextualInfo.toString().equals("JUMPABLE_VEHICLE")))
+                {
+                    event.setCanceled(true);
+                }
+            }
         }
     }
 
@@ -138,7 +151,7 @@ public enum IngameOverlays
             final Player player = (Player) minecraft.getCameraEntity();
             assert player != null;
 
-            renderHealthBar(player, Minecraft.getInstance().gui, graphics, graphics.guiWidth(), graphics.guiHeight());
+            renderHealthBar(player, getHud(minecraft), graphics, graphics.guiWidth(), graphics.guiHeight());
         }
     }
 
@@ -152,14 +165,14 @@ public enum IngameOverlays
 
             if (player.getVehicle() instanceof final LivingEntity entity)
             {
-                renderHealthBar(entity, Minecraft.getInstance().gui, graphics, graphics.guiWidth(), graphics.guiHeight());
+                renderHealthBar(entity, getHud(minecraft), graphics, graphics.guiWidth(), graphics.guiHeight());
             }
         }
     }
 
     public static void renderFood(GuiGraphicsExtractor graphics, DeltaTracker delta)
     {
-        final Gui gui = Minecraft.getInstance().gui;
+        final Hud hud = getHud(Minecraft.getInstance());
         final Matrix3x2fStack stack = graphics.pose();
         final Minecraft minecraft = Minecraft.getInstance();
         if (setupForSurvival(graphics, minecraft))
@@ -168,7 +181,7 @@ public enum IngameOverlays
             assert player != null;
 
             int x = graphics.guiWidth() / 2;
-            int y = graphics.guiHeight() - gui.rightHeight;
+            int y = graphics.guiHeight() - hud.rightHeight;
             float percentFood = (float) player.getFoodData().getFoodLevel() / PlayerInfo.MAX_HUNGER;
 
             stack.pushMatrix();
@@ -177,13 +190,13 @@ public enum IngameOverlays
             blit(graphics, TEXTURE, 0, 0, 0, 24, (int) (81 * percentFood), 5);
             stack.popMatrix();
 
-            gui.rightHeight += 6;
+            hud.rightHeight += 6;
         }
     }
 
     public static void renderThirst(GuiGraphicsExtractor graphics, DeltaTracker delta)
     {
-        final Gui gui = Minecraft.getInstance().gui;
+        final Hud hud = getHud(Minecraft.getInstance());
         final Matrix3x2fStack stack = graphics.pose();
         final Minecraft minecraft = Minecraft.getInstance();
         if (setupForSurvival(graphics, minecraft))
@@ -194,7 +207,7 @@ public enum IngameOverlays
             final IPlayerInfo info = IPlayerInfo.get(player);
 
             int x = graphics.guiWidth() / 2;
-            int y = graphics.guiHeight() - gui.rightHeight;
+            int y = graphics.guiHeight() - hud.rightHeight;
             float percentThirst = info.getThirst() / PlayerInfo.MAX_THIRST;
             float overheat = info.getThirstContributionFromTemperature();
 
@@ -204,12 +217,12 @@ public enum IngameOverlays
             blit(graphics, TEXTURE, 0, 0, 90, 24, (int) (81 * percentThirst), 5);
             if (overheat > 0)
             {
-                final int alpha = Mth.floor(Mth.clamp(overheat / PlayerInfo.MAX_TEMPERATURE_THIRST_DECAY, 0f, 1f) * 255f);
+                final int alpha = Mth.floor(Math.clamp(overheat / PlayerInfo.MAX_TEMPERATURE_THIRST_DECAY, 0f, 1f) * 255f);
                 blit(graphics, TEXTURE, 0, 0, 90, 29, 81, 5, (alpha << 24) | 0xFFFFFF);
             }
             stack.popMatrix();
 
-            gui.rightHeight += 6;
+            hud.rightHeight += 6;
         }
     }
 
@@ -339,14 +352,14 @@ public enum IngameOverlays
         }
     }
 
-    private static void renderHealthBar(LivingEntity entity, Gui gui, GuiGraphicsExtractor graphics, int width, int height)
+    private static void renderHealthBar(LivingEntity entity, Hud hud, GuiGraphicsExtractor graphics, int width, int height)
     {
         final Matrix3x2fStack stack = graphics.pose();
         HealthDisplayStyle style = TFCConfig.CLIENT.healthDisplayStyle.get();
         float maxHealth = entity.getMaxHealth();
 
         int centerX = graphics.guiWidth() / 2;
-        int y = height - gui.leftHeight;
+        int y = height - hud.leftHeight;
 
         stack.pushMatrix();
         stack.translate(centerX - 91, y);
@@ -356,7 +369,7 @@ public enum IngameOverlays
         absorption = Float.isNaN(absorption) ? 0 : absorption;
         float percentHealth = (entity.getHealth() + absorption) / entity.getMaxHealth();
         float currentHealth = percentHealth * maxHealth;
-        percentHealth = Mth.clamp(percentHealth, 0, 1);
+        percentHealth = Math.clamp(percentHealth, 0, 1);
 
         blit(graphics, TEXTURE, 0, 0, 0, 9, (int) (81 * percentHealth), 9);
 
@@ -367,7 +380,7 @@ public enum IngameOverlays
             blit(graphics, TEXTURE, 0, 0, 0, 29, 81, 9);
         }
 
-        float surplusPercent = Mth.clamp(percentHealth + (absorption / 20f) - 1, 0, 1);
+        float surplusPercent = Math.clamp(percentHealth + (absorption / 20f) - 1, 0, 1);
         if (surplusPercent > 0)
         {
             // fill up the yellow bar until you get a second full bar, then just fill it up
@@ -384,12 +397,12 @@ public enum IngameOverlays
         stack.translate(centerX - 50, y);
         stack.scale(1f, 1f);
 
-        graphics.text(gui.getFont(), text, (-1 * gui.getFont().width(text) / 2) + 1, 1, HEALTH_TEXT_SHADOW_COLOR, false);
-        graphics.text(gui.getFont(), text, -1 * gui.getFont().width(text) / 2, 1, Color.WHITE.getRGB(), false);
+        graphics.text(hud.getFont(), text, (-1 * hud.getFont().width(text) / 2) + 1, 1, HEALTH_TEXT_SHADOW_COLOR, false);
+        graphics.text(hud.getFont(), text, -1 * hud.getFont().width(text) / 2, 1, Color.WHITE.getRGB(), false);
 
         stack.popMatrix();
 
-        gui.leftHeight += 10;
+        hud.leftHeight += 10;
     }
 
     private static void renderFamiliarity(GuiGraphicsExtractor graphics, DeltaTracker delta)
@@ -462,15 +475,20 @@ public enum IngameOverlays
         final int screenWidth = mc.getWindow().getGuiScaledWidth();
         final int screenHeight = mc.getWindow().getGuiScaledHeight();
 
-        final int color = (Mth.floor(Mth.clamp(alpha, 0f, 1f) * 255f) << 24) | 0xFFFFFF;
+        final int color = (Mth.floor(Math.clamp(alpha, 0f, 1f) * 255f) << 24) | 0xFFFFFF;
         graphics.blit(GuiPipeline.TEXTURED, location, 0, 0, 0.0F, 0.0F, screenWidth, screenHeight, screenWidth, screenHeight, color);
     }
 
     private static void moveLeftAndRightHeights(GuiGraphicsExtractor graphics, DeltaTracker delta)
     {
-        final Gui gui = Minecraft.getInstance().gui;
-        gui.rightHeight -= considerExperienceConfigs();
-        gui.leftHeight -= considerExperienceConfigs();
+        final Hud hud = getHud(Minecraft.getInstance());
+        hud.rightHeight -= considerExperienceConfigs();
+        hud.leftHeight -= considerExperienceConfigs();
+    }
+
+    private static Hud getHud(Minecraft minecraft)
+    {
+        return ((GuiAccessor) (Object) minecraft.gui).tfc$getHud();
     }
 
     private static boolean setupForSurvival(GuiGraphicsExtractor gui, Minecraft minecraft)
