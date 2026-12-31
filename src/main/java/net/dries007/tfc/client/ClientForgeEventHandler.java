@@ -463,7 +463,7 @@ public class ClientForgeEventHandler
         final BlockPos pos = event.getBlockPos();
         final BlockState stateAt = event.getBlockState();
         final BlockHitResult hit = event.getHitResult();
-        final Vec3 cameraPosition = event.getCamera().getPosition();
+        final Vec3 cameraPosition = event.getCamera().position();
         final Block blockAt = stateAt.getBlock();
 
         ChiselRecipe.computeResult(player, stateAt, hit, false).ifLeft(chiseled ->
