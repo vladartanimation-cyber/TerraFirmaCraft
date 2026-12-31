@@ -200,7 +200,7 @@ public class BloomeryBlock extends DeviceBlock implements EntityBlockExtension
             state = state.cycle(OPEN);
             level.setBlockAndUpdate(pos, state);
             Helpers.playSound(level, pos, state.getValue(OPEN) ? SoundEvents.FENCE_GATE_OPEN : SoundEvents.FENCE_GATE_CLOSE);
-            return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+            return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
