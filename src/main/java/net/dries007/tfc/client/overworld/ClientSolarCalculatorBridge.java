@@ -44,7 +44,7 @@ public final class ClientSolarCalculatorBridge
                     Calendars.CLIENT.getCalendarFractionOfDay());
             }
         }
-        return maybeLevel.getLevelData().getDayTime(); // Fallback
+        return maybeLevel.getLevelData().getGameTime(); // Fallback
     }
 
     public static SkyPos getSunPosition(Level level, BlockPos pos)
