@@ -61,11 +61,21 @@ import static net.dries007.tfc.common.TFCTags.Items.*;
 
 public class BuiltinItemTags extends TagsProvider<Item> implements Accessors
 {
-    private static final Field BUILDERS = Helpers.uncheck(() -> {
-        final Field field = TagsProvider.class.getDeclaredField("builders");
-        field.setAccessible(true);
-        return field;
-    });
+    private static final Field BUILDERS = findBuilders();
+
+    private static Field findBuilders()
+    {
+        try
+        {
+            final Field field = TagsProvider.class.getDeclaredField("builders");
+            field.setAccessible(true);
+            return field;
+        }
+        catch (ReflectiveOperationException e)
+        {
+            throw new ExceptionInInitializerError(e);
+        }
+    }
 
     private final PackOutput output;
     private final CompletableFuture<HolderLookup.Provider> lookup;
@@ -83,7 +93,15 @@ public class BuiltinItemTags extends TagsProvider<Item> implements Accessors
     @SuppressWarnings("unchecked")
     private void copyProviderTags(TagsProvider<Item> provider)
     {
-        final Map<Identifier, TagBuilder> source = Helpers.uncheck(() -> (Map<Identifier, TagBuilder>) BUILDERS.get(provider));
+        final Map<Identifier, TagBuilder> source;
+        try
+        {
+            source = (Map<Identifier, TagBuilder>) BUILDERS.get(provider);
+        }
+        catch (IllegalAccessException e)
+        {
+            throw new IllegalStateException("Unable to read item tag builders", e);
+        }
         source.forEach((id, builder) -> {
             final TagBuilder target = getOrCreateRawBuilder(TagKey.create(Registries.ITEM, id));
             builder.build().forEach(target::add);
@@ -107,8 +125,8 @@ public class BuiltinItemTags extends TagsProvider<Item> implements Accessors
 
         // ===== Common Tags ===== //
 
-        tag(Tags.Items.PLAYER_WORKSTATIONS_CRAFTING_TABLES).add(TFCBlocks.WOODS, Wood.BlockType.WORKBENCH);
-        tag(Tags.Items.STORAGE_BLOCKS_WHEAT).remove(Items.HAY_BLOCK);
+        tag(Tags.BlockItems.PLAYER_WORKSTATIONS_CRAFTING_TABLES.item()).add(TFCBlocks.WOODS, Wood.BlockType.WORKBENCH);
+        tag(Tags.BlockItems.STORAGE_BLOCKS_WHEAT.item()).remove(Items.HAY_BLOCK);
         tag(Tags.Items.STRINGS).add(TFCItems.WOOL_YARN);
         tag(Tags.Items.SEEDS).add(TFCItems.CROP_SEEDS);
         tag(Tags.Items.RODS_WOODEN).add(TFCBlocks.WOODS, Wood.BlockType.TWIG);
@@ -417,7 +435,7 @@ public class BuiltinItemTags extends TagsProvider<Item> implements Accessors
         // Common `#c:tools/???`
         tag(Tags.Items.TOOLS_SHIELD).add(TFCItems.METAL_ITEMS, Metal.ItemType.SHIELD);
         tag(Tags.Items.TOOLS_FISHING_ROD).add(TFCItems.METAL_ITEMS, Metal.ItemType.FISHING_ROD);
-        tag(Tags.Items.TOOLS_SPEAR)
+        tag(Tags.Items.TOOLS_TRIDENT)
             .add(TFCItems.METAL_ITEMS, Metal.ItemType.JAVELIN)
             .add(TFCItems.ROCK_TOOLS, RockCategory.ItemType.JAVELIN)
             .add(TFCItems.OBSIDIAN_JAVELIN);
@@ -656,7 +674,7 @@ public class BuiltinItemTags extends TagsProvider<Item> implements Accessors
             ItemTags.PICKAXES,
             Tags.Items.TOOLS_BOW,
             Tags.Items.TOOLS_CROSSBOW,
-            Tags.Items.TOOLS_SPEAR,
+            Tags.Items.TOOLS_TRIDENT,
             TOOLS_KNIFE,
             TOOLS_CHISEL);
         tag(DEALS_CRUSHING_DAMAGE).addTags(
@@ -725,7 +743,7 @@ public class BuiltinItemTags extends TagsProvider<Item> implements Accessors
         tag(LEATHER_KNAPPING).add(Items.LEATHER);
         tag(GOAT_HORN_KNAPPING).add(TFCItems.GOAT_HORN);
         tag(QUERN_HANDSTONES).add(TFCItems.HANDSTONE);
-        tag(SCRIBING_INK).add(Items.BLACK_DYE);
+        tag(SCRIBING_INK).add(Items.DYE.pick(DyeColor.BLACK));
         tag(SEWING_LIGHT_CLOTH).add(TFCItems.WOOL_CLOTH, TFCItems.SILK_CLOTH);
         tag(SEWING_DARK_CLOTH).add(TFCItems.BURLAP_CLOTH);
         tag(SEWING_NEEDLES).add(TFCItems.BONE_NEEDLE);
@@ -801,7 +819,7 @@ public class BuiltinItemTags extends TagsProvider<Item> implements Accessors
                 Food.STRAWBERRY,
                 Food.GOOSEBERRY,
                 Food.RABBIT);
-        tag(CARRIED_BY_HORSE).addTags(Tags.Items.CHESTS_WOODEN, BARRELS);
+        tag(CARRIED_BY_HORSE).addTags(Tags.BlockItems.CHESTS_WOODEN.item(), BARRELS);
 
         Stream.of(Metal.COPPER, Metal.BRONZE, Metal.BISMUTH_BRONZE, Metal.BLACK_BRONZE)
             .map(TFCItems.METAL_ITEMS::get)
