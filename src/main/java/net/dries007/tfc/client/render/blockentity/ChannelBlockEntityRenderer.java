@@ -53,7 +53,7 @@ public class ChannelBlockEntityRenderer implements BlockEntityRenderer<ChannelBl
             return;
         }
 
-        final Fluid fluid = BuiltInRegistries.FLUID.get(channel.getFluid());
+        final Fluid fluid = BuiltInRegistries.FLUID.get(channel.getFluid()).orElseThrow().value();
         state.flowTexture = FluidRendererExtension.of(fluid).stillTexture();
         state.flowColor = RenderHelpers.getFluidColor(fluid);
         final var source = channel.getFlowSource();
@@ -156,7 +156,7 @@ public class ChannelBlockEntityRenderer implements BlockEntityRenderer<ChannelBl
     {
         if (channel.hasFlow())
         {
-            final Vec3 worldPosition = channel.getBlockPos().getCenter();
+            final Vec3 worldPosition = Vec3.atCenterOf(channel.getBlockPos());
             if (channel.getFlowSource().getLeft() == Direction.UP)
             {
                 final int height = 1 + channel.getFlowSource().getRight();

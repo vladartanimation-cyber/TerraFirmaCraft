@@ -224,6 +224,7 @@ public class PlacedItemBlockEntityRenderer<T extends PlacedItemBlockEntity> impl
 
     public static class RenderState extends BlockEntityRenderState
     {
+        public boolean shouldRender = true;
         private final ItemStackRenderState[] items = createItemStates();
         private final BlockModelRenderState[] blockModels = createBlockModelStates();
         private final boolean[] customModel = new boolean[4];

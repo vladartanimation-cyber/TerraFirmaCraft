@@ -35,10 +35,10 @@ public class TadpoleMixin
         final Tadpole pole = (Tadpole) (Object) this;
         if (pole.level() instanceof ServerLevel server)
         {
-            final Frog frog = TFCEntities.FROG.get().create(server);
+            final Frog frog = TFCEntities.FROG.get().create(server, null, pole.blockPosition(), EntitySpawnReason.CONVERSION, false, false);
             if (frog != null)
             {
-                frog.moveTo(pole.getX(), pole.getY(), pole.getZ(), pole.getYRot(), pole.getXRot());
+                
                 frog.finalizeSpawn(server, server.getCurrentDifficultyAt(frog.blockPosition()), EntitySpawnReason.CONVERSION, null);
                 frog.setNoAi(pole.isNoAi());
                 if (pole.hasCustomName())

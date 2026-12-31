@@ -268,7 +268,7 @@ public class ClientForgeEventHandler
                         first = false;
                     }
                     tooltip.add(Component.literal(DARK_GRAY
-                            + typeOfComponent(stack.getComponentsPatch().get(component.type()))
+                            + typeOfComponent(stack.getComponentsPatch().getPatch(component.type()))
                             + BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(component.type())
                             + " = "
                             + component.value()
@@ -303,10 +303,9 @@ public class ClientForgeEventHandler
             || component.type() == DataComponents.RARITY;
     }
 
-    @SuppressWarnings("OptionalAssignedToNull")
-    private static String typeOfComponent(@Nullable Optional<?> optional)
+    private static String typeOfComponent(@Nullable Object patch)
     {
-        return optional == null ? " " : optional.isPresent() ? " ++ " : " -- ";
+        return patch == null ? " " : " ++ ";
     }
 
     private static String listOfTags(Holder<?> holder)

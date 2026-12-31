@@ -63,8 +63,8 @@ public class MoldBlockEntityRenderer implements BlockEntityRenderer<MoldTableBlo
         state.flowDirection = Direction.UP;
         if (state.hasFlow)
         {
-            final FluidStack flowingFluid = mold.getFluidToRender();
-            state.flowTexture = FluidRendererExtension.of(flowingFluid.getFluid()).stillTexture();
+            final Fluid flowingFluid = mold.getFluidToRender();
+            state.flowTexture = FluidRendererExtension.of(flowingFluid).stillTexture();
             state.flowColor = RenderHelpers.getFluidColor(flowingFluid);
             final Pair<Direction, Byte> flowSource = mold.getFlowSource();
             state.flowDirection = flowSource.getLeft();
@@ -264,7 +264,7 @@ public class MoldBlockEntityRenderer implements BlockEntityRenderer<MoldTableBlo
     {
         if (mold.hasSource())
         {
-            final Vec3 worldPosition = mold.getBlockPos().getCenter();
+            final Vec3 worldPosition = Vec3.atCenterOf(mold.getBlockPos());
             if (mold.getFlowSource().getLeft() == Direction.UP)
             {
                 return new AABB(worldPosition.add(-1.5, -0.5, -1.5), worldPosition.add(1.5, 1 + mold.getFlowSource().getRight(), 1.5));

@@ -41,7 +41,7 @@ public class AnimalRenderer<T extends TFCAnimal, M extends EntityModel<? super T
         super.extractRenderState(animal, state, partialTick);
         state.texture = getTexture(animal);
         state.isOnGround = animal.onGround();
-        state.isInWaterOrBubble = animal.isInWaterOrBubble();
+        state.isInWaterOrBubble = animal.isInWater();
         state.landSpeed = (float) animal.getDeltaMovement().lengthSqr() * 80F;
         state.geneticScale = Mth.clampedMap(animal.getGeneticSize(), 1F, 32F, 0.9F, 1.1F);
         if (animal instanceof ProducingAnimal producing) state.hasProduct = producing.hasProduct();

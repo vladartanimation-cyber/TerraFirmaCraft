@@ -28,7 +28,7 @@ public class PenguinRenderer extends SimpleMobRenderer<Penguin, PenguinModel>
         if (state.isInWater)
         {
             stack.translate(0.0D, 0.4D, 0.0D);
-            stack.mulPose(Axis.XP.rotationDegrees(270.0F));
+            stack.rotateDegrees(Axis.XP, 270.0F);
             stack.translate(0.0D, -0.4D, 0.0D);
         }
     }

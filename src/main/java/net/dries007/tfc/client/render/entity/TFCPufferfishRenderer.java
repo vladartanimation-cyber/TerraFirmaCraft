@@ -22,8 +22,7 @@ public class TFCPufferfishRenderer extends PufferfishRenderer
     protected void setupRotations(PufferfishRenderState state, PoseStack poseStack, float bodyRot, float entityScale)
     {
         // handle patchouli
-        final Vec3 pos = entity.position();
-        if (Math.abs(pos.x) < 0.01f && Math.abs(pos.y) < 0.01f && Math.abs(pos.z) < 0.01f)
+        if (Math.abs(state.x) < 0.01f && Math.abs(state.y) < 0.01f && Math.abs(state.z) < 0.01f)
             return;
         super.setupRotations(state, poseStack, bodyRot, entityScale);
     }

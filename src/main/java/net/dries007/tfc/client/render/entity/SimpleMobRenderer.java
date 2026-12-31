@@ -17,6 +17,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.util.CommonColors;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -76,7 +77,7 @@ public class SimpleMobRenderer<T extends Mob, M extends EntityModel<? super TFCA
 
         state.texture = textureGetter.apply(entity);
         state.isOnGround = entity.onGround();
-        state.isInWaterOrBubble = entity.isInWaterOrBubble();
+        state.isInWaterOrBubble = entity.isInWater();
         state.isAggressive = entity.isAggressive();
         state.isMovingOnLand = EntityHelpers.isMovingOnLand(entity);
         state.isMale = entity instanceof WildAnimal wildAnimal && wildAnimal.isMale();
@@ -146,7 +147,7 @@ public class SimpleMobRenderer<T extends Mob, M extends EntityModel<? super TFCA
             state.isSleeping = dog.isSleeping();
             state.isSitting = dog.isSitting();
             state.hasDogOwner = dog.getOwnerUUID() != null;
-            state.dogCollarColor = dog.getCollarColor().getTextureDiffuseColor();
+            state.dogCollarColor = CommonColors.TEXTURE_TINT_COLORS.pick(dog.getCollarColor());
         }
     }
 
@@ -161,11 +162,11 @@ public class SimpleMobRenderer<T extends Mob, M extends EntityModel<? super TFCA
             {
                 return;
             }
-            poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.sin(0.6F * state.ageInTicks)));
+            poseStack.rotateDegrees(Axis.ZP, Mth.sin(0.6F * state.ageInTicks));
             if (!state.isInWater)
             {
                 poseStack.translate(0.1f, 0.1f, -0.1f);
-                poseStack.mulPose(Axis.ZP.rotationDegrees(90f));
+                poseStack.rotateDegrees(Axis.ZP, 90f);
             }
         }
     }

@@ -34,7 +34,7 @@ public class DogRenderer extends SimpleMobRenderer<Dog, DogModel>
         if (state.isSleeping)
         {
             stack.translate(0.2F, 0.1F, 0.0D);
-            stack.mulPose(Axis.ZP.rotationDegrees(90f));
+            stack.rotateDegrees(Axis.ZP, 90f);
         }
     }
 }

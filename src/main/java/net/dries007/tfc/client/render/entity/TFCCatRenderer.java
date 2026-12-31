@@ -61,7 +61,7 @@ public class TFCCatRenderer extends MobRenderer<TFCCat, CatRenderState, Abstract
         if (state.lieDownAmount > 0f)
         {
             poseStack.translate(0.4f, 0.15f, 0.15f);
-            poseStack.mulPose(Axis.ZP.rotationDegrees(90f));
+            poseStack.rotateDegrees(Axis.ZP, 90f);
         }
     }
 }

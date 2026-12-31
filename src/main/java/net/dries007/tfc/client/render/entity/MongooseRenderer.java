@@ -27,11 +27,11 @@ public class MongooseRenderer extends SimpleMobRenderer<Pest, MongooseModel>
         super.setupRotations(state, poseStack, bodyRot, entityScale);
         if (state.isClimbing)
         {
-            poseStack.mulPose(Axis.ZP.rotationDegrees(90f));
+            poseStack.rotateDegrees(Axis.ZP, 90f);
         }
         if (state.draggingAnimation.isStarted())
         {
-            poseStack.mulPose(Axis.YP.rotationDegrees(180f));
+            poseStack.rotateDegrees(Axis.YP, 180f);
         }
     }
 }

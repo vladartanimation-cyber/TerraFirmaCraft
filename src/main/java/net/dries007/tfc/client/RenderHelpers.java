@@ -159,6 +159,11 @@ public final class RenderHelpers
         renderTexturedQuads(pose, buffer, sprite, packedLight, packedOverlay, getZVertices(minX, minY, minZ, maxX, maxY, maxZ), xPixels, yPixels, 0, 0, 1, doShade);
     }
 
+    public static void renderTexturedCuboid(PoseStack.Pose pose, VertexConsumer buffer, TextureAtlasSprite sprite, int packedLight, int packedOverlay, float minX, float minY, float minZ, float maxX, float maxY, float maxZ)
+    {
+        renderTexturedCuboid(pose, buffer, sprite, packedLight, packedOverlay, minX, minY, minZ, maxX, maxY, maxZ, true);
+    }
+
     private static void renderTexturedQuads(PoseStack.Pose pose, VertexConsumer buffer, TextureAtlasSprite sprite, int packedLight, int packedOverlay, float[][] vertices, float uSize, float vSize, float normalX, float normalY, float normalZ, boolean doShade)
     {
         for (float[] vertex : vertices)

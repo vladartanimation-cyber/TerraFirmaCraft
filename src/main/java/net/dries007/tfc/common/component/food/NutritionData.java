@@ -147,7 +147,7 @@ public class NutritionData implements INutritionData
     public void readFrom(ValueInput input)
     {
         records.clear();
-        records.addAll(input.listOrEmpty("nutrition", FoodData.CODEC));
+        input.listOrEmpty("nutrition", FoodData.CODEC).forEach(records::add);
         calculateNutrition();
     }
 

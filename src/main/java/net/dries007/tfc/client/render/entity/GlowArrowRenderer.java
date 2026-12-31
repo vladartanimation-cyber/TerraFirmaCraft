@@ -25,6 +25,12 @@ public class GlowArrowRenderer extends ArrowRenderer<GlowArrow, ArrowRenderState
     }
 
     @Override
+    public ArrowRenderState createRenderState()
+    {
+        return new ArrowRenderState();
+    }
+
+    @Override
     protected Identifier getTextureLocation(ArrowRenderState state)
     {
         return LOCATION;

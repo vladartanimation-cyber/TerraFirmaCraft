@@ -56,7 +56,7 @@ public class BuoyBlockEntityRenderer implements BlockEntityRenderer<BuoyBlockEnt
 
     public BuoyBlockEntityRenderer(BlockEntityRendererProvider.Context context)
     {
-        this.blockModelResolver = context.getBlockModelResolver();
+        this.blockModelResolver = context.blockModelResolver();
     }
 
     @Override

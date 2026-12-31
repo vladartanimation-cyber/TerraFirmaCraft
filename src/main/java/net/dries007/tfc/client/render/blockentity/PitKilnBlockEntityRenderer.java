@@ -7,6 +7,7 @@
 package net.dries007.tfc.client.render.blockentity;
 
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
@@ -16,14 +17,19 @@ import net.dries007.tfc.common.blocks.devices.PitKilnBlock;
 
 public class PitKilnBlockEntityRenderer extends PlacedItemBlockEntityRenderer<PitKilnBlockEntity>
 {
-    @Override
-    public RenderState createRenderState()
+    public PitKilnBlockEntityRenderer(BlockEntityRendererProvider.Context context)
     {
-        return new RenderState();
+        super(context);
     }
 
     @Override
-    public void extractRenderState(PitKilnBlockEntity pitKiln, RenderState state, float partialTick,
+    public PlacedItemBlockEntityRenderer.RenderState createRenderState()
+    {
+        return new PlacedItemBlockEntityRenderer.RenderState();
+    }
+
+    @Override
+    public void extractRenderState(PitKilnBlockEntity pitKiln, PlacedItemBlockEntityRenderer.RenderState state, float partialTick,
         net.minecraft.world.phys.Vec3 cameraPosition,
         @org.jetbrains.annotations.Nullable net.minecraft.client.renderer.feature.ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
@@ -32,7 +38,7 @@ public class PitKilnBlockEntityRenderer extends PlacedItemBlockEntityRenderer<Pi
     }
 
     @Override
-    public void submit(RenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera)
+    public void submit(PlacedItemBlockEntityRenderer.RenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera)
     {
         if (state.shouldRender)
         {
@@ -40,8 +46,4 @@ public class PitKilnBlockEntityRenderer extends PlacedItemBlockEntityRenderer<Pi
         }
     }
 
-    public static class RenderState extends PlacedItemBlockEntityRenderer.RenderState
-    {
-        public boolean shouldRender;
-    }
 }

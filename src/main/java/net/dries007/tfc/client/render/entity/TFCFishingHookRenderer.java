@@ -58,8 +58,8 @@ public class TFCFishingHookRenderer extends FishingHookRenderer
             poseStack.pushPose();
             poseStack.translate(0f, -0.05f, 0f);
             poseStack.scale(0.5F, 0.5F, 0.5F);
-            poseStack.mulPose(camera.orientation);
-            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+            poseStack.rotate(camera.orientation);
+            poseStack.rotateDegrees(Axis.YP, 180.0F);
             tfcState.bait.submit(poseStack, collector, state.lightCoords, 0, 0);
             poseStack.popPose();
         }
