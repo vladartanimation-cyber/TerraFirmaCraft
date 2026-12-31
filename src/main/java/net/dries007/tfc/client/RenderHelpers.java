@@ -509,7 +509,7 @@ public final class RenderHelpers
         final float tilt = calculateTilt(pitch);
         poseStack.translate(0.0D, 0.04F + equipProgress * -1.2F + tilt * -0.5F, -0.72F);
         // tfc: clamp the tilt amount, and reverse the tilt direction based on the player looking around
-        poseStack.rotate(Axis.XP.rotationDegrees(Mth.clamp(tilt, 0.3F, 0.51F) * 85.0F));
+        poseStack.rotate(Axis.XP.rotationDegrees(Math.clamp(tilt, 0.3F, 0.51F) * 85.0F));
         if (!avatarState.isInvisible)
         {
             poseStack.pushPose();
@@ -612,7 +612,7 @@ public final class RenderHelpers
 
     private static float calculateTilt(float pitch)
     {
-        final float deg = Mth.clamp(1.0F - pitch / 45.0F + 0.1F, 0.0F, 1.0F) * (float) Math.PI;
+        final float deg = Math.clamp(1.0F - pitch / 45.0F + 0.1F, 0.0F, 1.0F) * (float) Math.PI;
         return -Mth.cos(deg) * 0.5F + 0.5F;
     }
 
