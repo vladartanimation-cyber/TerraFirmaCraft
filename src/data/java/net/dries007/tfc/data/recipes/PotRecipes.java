@@ -111,7 +111,7 @@ public interface PotRecipes extends Recipes
             add("jam_" + name + "_" + n, new JamPotRecipe(new PotRecipe(
                 Helpers.immutableAdd(Collections.nCopies(n,
                         AndIngredient.of(Ingredient.of(TFCItems.FOOD.get(fruit)), NotRottenIngredient.INSTANCE)),
-                    Ingredient.of(TFCTags.Items.SWEETENERS)),
+                    ingredientOf(TFCTags.Items.SWEETENERS)),
                 SizedFluidIngredient.of(Fluids.WATER, 100),
                 500, 300f
             ), new ItemStack(TFCItems.UNSEALED_FRUIT_PRESERVES.get(fruit), n), new ItemStack(TFCItems.FRUIT_PRESERVES.get(fruit), n), Helpers.identifier("block/jar/" + name)));
@@ -132,7 +132,7 @@ public interface PotRecipes extends Recipes
     private void soup(int count)
     {
         add("soup_" + count, new SoupPotRecipe(new PotRecipe(
-            Collections.nCopies(count, AndIngredient.of(Ingredient.of(TFCTags.Items.USABLE_IN_SOUP), NotRottenIngredient.INSTANCE)),
+            Collections.nCopies(count, AndIngredient.of(ingredientOf(TFCTags.Items.USABLE_IN_SOUP), NotRottenIngredient.INSTANCE)),
             SizedFluidIngredient.of(Fluids.WATER, 100),
             hours(1), 300f)));
     }
