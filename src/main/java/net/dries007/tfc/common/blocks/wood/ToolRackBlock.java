@@ -159,7 +159,7 @@ public class ToolRackBlock extends DeviceBlock implements IFluidLoggable
             {
                 return InteractionResult.TRY_WITH_EMPTY_HAND;
             }
-            if (!level.isClientSide)
+            if (!level.isClientSide())
             {
                 final ItemStack extracted = inventory.extractItem(slot, 1, false);
                 if (canInsert)
@@ -176,7 +176,7 @@ public class ToolRackBlock extends DeviceBlock implements IFluidLoggable
                     Helpers.giveItemToPlayer(player, extracted);
                 }
             }
-            return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+            return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
