@@ -42,6 +42,6 @@ public class BuiltinPaintings
 
     private void register(ResourceKey<PaintingVariant> key, int width, int height)
     {
-        context.register(key, new PaintingVariant(width, height, key.location(), Optional.empty(), Optional.empty()));
+        context.register(key, new PaintingVariant(width, height, key.identifier(), Optional.empty(), Optional.empty()));
     }
 }
