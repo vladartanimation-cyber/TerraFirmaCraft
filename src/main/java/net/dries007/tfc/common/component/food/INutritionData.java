@@ -6,8 +6,8 @@
 
 package net.dries007.tfc.common.component.food;
 
-import net.minecraft.nbt.Tag;
-import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public interface INutritionData
 {
@@ -54,12 +54,12 @@ public interface INutritionData
     void addNutrients(FoodData data, int currentHunger);
 
     /**
-     * @return The relevant data for computing nutrition values written to an NBT Tag
+     * Writes the nutrition history into the player's food data value output.
      */
-    Tag writeToNbt();
+    void writeTo(ValueOutput output);
 
     /**
-     * Reads relevant data for computing nutrition values from an NBT Tag
+     * Reads the nutrition history from the player's food data value input.
      */
-    void readFromNbt(@Nullable Tag nbt);
+    void readFrom(ValueInput input);
 }
