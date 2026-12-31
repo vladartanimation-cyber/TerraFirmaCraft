@@ -141,7 +141,7 @@ public class CrucibleScreen extends BlockEntityScreen<CrucibleBlockEntity, Cruci
 
 
             // Draw Title:
-            final Component resultText = alloyResult.getFluidType().getDescription().copy().withStyle(ChatFormatting.UNDERLINE);
+            final Component resultText = alloyResult.getHoverName().copy().withStyle(ChatFormatting.UNDERLINE);
             graphics.text(font, resultText, leftPos + 10, topPos + 11, 0xFF000000, false);
 
             int startElement = Math.max(0, (int) Math.floor(((alloy.getContent().size() - MAX_ELEMENTS) / 49D) * (scrollPos + 1)));
@@ -167,7 +167,7 @@ public class CrucibleScreen extends BlockEntityScreen<CrucibleBlockEntity, Cruci
                 // Metal 2 name:
                 //   ZZZ units (WW.W%)
 
-                final String metalName = font.plainSubstrByWidth(entry.getKey().getFluidType().getDescription().getString(), 141) + ":";
+                final String metalName = font.plainSubstrByWidth(entry.getKey().getDescription().getString(), 141) + ":";
                 // %s units (%s %)
                 final MutableComponent content = Component.translatable("tfc.tooltip.crucible_content_line", Tooltips.fluidUnits(entry.getDoubleValue()), String.format("%2.1f", Math.round(1000 * entry.getDoubleValue() / alloy.getAmount()) / 10f));
 

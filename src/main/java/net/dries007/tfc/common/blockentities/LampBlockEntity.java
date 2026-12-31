@@ -27,7 +27,7 @@ import net.dries007.tfc.util.data.LampFuel;
 public class LampBlockEntity extends TickCounterBlockEntity implements FluidTankCallback
 {
     protected InventoryFluidTank tank;
-    private final SidedHandler<TFCFluidHandler> sidedFluidInventory;
+    private final SidedHandler<InventoryFluidTank> sidedFluidInventory;
     private @Nullable LampFuel cachedFuel;
 
     public LampBlockEntity(BlockPos pos, BlockState state)

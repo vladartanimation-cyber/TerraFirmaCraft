@@ -66,7 +66,7 @@ public class ScribingTableScreen extends ItemCombinerScreen<ScribingTableContain
         setInitialFocus(name);
         name.setEditable(false);
         // Should this be done here?
-        valid = Stream.concat(Helpers.allItems(TFCTags.Items.SCRIBING_INK), Helpers.allFluids(TFCTags.Fluids.USABLE_IN_SCRIBING_TABLE).map(fluid -> BuiltInRegistries.ITEM.get(fluid.getBucket()))).toList();
+        valid = Stream.concat(Helpers.allItems(TFCTags.Items.SCRIBING_INK), Helpers.allFluids(TFCTags.Fluids.USABLE_IN_SCRIBING_TABLE).map(fluid -> BuiltInRegistries.ITEM.getValue(fluid.getBucket()))).toList();
     }
 
     @Override
