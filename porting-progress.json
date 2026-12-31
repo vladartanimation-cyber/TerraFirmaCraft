@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-31T19:54:14.144Z",
-  "lastReviewedCommit": "98c111c850664faa2fa8c258d6388da1228cd9c7",
+  "updatedAt": "2026-12-31T20:04:45.926Z",
+  "lastReviewedCommit": "7c3e8f0d55106ff909fc03ef93f2a2f35500db2a",
   "method": {
     "title": "Процент по реестру миграции и проверяемых задач",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи соответствующего направления. Знаменатель расширяется, когда аудит выявляет новые задачи. Незакрытые компиляционные, GameTest- и внутриигровые задачи остаются в реестре и удерживают раздел ниже 100%; они выполняются на общем финальном этапе после того, как все разделы по очереди доведены до максимально возможного уровня портирования.",
@@ -47,7 +47,7 @@
       "id": "core-api-items",
       "name": "Базовый API и предметы",
       "coverage": "partial",
-      "scopeNote": "Отражены подтверждённые пакеты миграции из текущей истории; полный перечень всех item-классов ещё предстоит проверить.",
+      "scopeNote": "Статический проход по базовому API и предметам доведён до максимально возможного уровня: закрыто 4 из 5 задач (80%). Проверены все 47 Java-файлов common/items, регистрация предметов и Item.Properties, tool/shield/food/fluid-container callbacks, tooltip и crafting remainder; дополнительно сверены item capabilities/resource handlers, TFCComponents и ItemStackHooks. Исправлен Level.random в ItemStackMixin и удалённый в 26.4 Recipe#getResultItem: введён TFC IRecipeResult для собственных рецептов, стандартные Recipe outputs читаются через RecipeDisplay/SlotDisplay. Осталась только проверка реального использования предметов и контейнеров в игре. Полная компиляция текущего HEAD и runtime/GameTests не объявляются и остаются на общем финальном этапе.",
       "tasks": [
         {
           "id": "item-tooltip-hooks",
@@ -102,9 +102,70 @@
         },
         {
           "id": "item-api-audit",
-          "title": "Провести полный проход по оставшимся классам предметов и их callbacks",
-          "status": "todo",
-          "evidence": []
+          "title": "Провести полный статический аудит item-классов, callbacks, регистрации предметов, data components и item capabilities для 26.4",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "6debd4901648c6e76874d4d82da50dfc0fc970ca",
+              "label": "6debd490"
+            },
+            {
+              "type": "commit",
+              "sha": "ac2f51c6c47c04ff3161495b534f0d10975169af",
+              "label": "ac2f51c6"
+            },
+            {
+              "type": "commit",
+              "sha": "1de0b8b08e7a606c5b41285c5737df44860548e0",
+              "label": "1de0b8b0"
+            },
+            {
+              "type": "commit",
+              "sha": "51c9b96321fe88f032156ead238d3d41517c7847",
+              "label": "51c9b963"
+            },
+            {
+              "type": "commit",
+              "sha": "580fa0de0ae6824c2091e5a0fadd679dbdac395c",
+              "label": "580fa0de"
+            },
+            {
+              "type": "commit",
+              "sha": "1242a7905eb890904345ed6188abd6b123b3ef3d",
+              "label": "1242a790"
+            },
+            {
+              "type": "commit",
+              "sha": "2e91c43169f4a5af1f8ba801407723226bfda5a4",
+              "label": "2e91c431"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/items/TFCItems.java",
+              "label": "All 47 common/items Java source files reviewed; item registration and properties audited"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/capabilities/ItemCapabilities.java",
+              "label": "NeoForge item capability registrations and TFC fluid/item transfer providers reviewed"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/capabilities/TFCItemHandler.java",
+              "label": "Item resource handler adapters and insertion/extraction bridges reviewed"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/component/ItemStackHooks.java",
+              "label": "Data-component attachment, copying and food stack comparison hooks reviewed"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/component/TFCComponents.java",
+              "label": "TFC data component registration and default-component reload handling reviewed"
+            }
+          ]
         },
         {
           "id": "item-runtime-tests",
@@ -2271,5 +2332,5 @@
       "note": "Общий финальный этап после миграции всех разделов и устранения оставшихся межраздельных ошибок. Включает блоки/блок-сущности, сущности/транспорт, AI, предметы, рецепты и сохранение; не запускать преждевременно во время текущего раздела."
     }
   ],
-  "registryReviewNote": "Панель пересверена на кодовый HEAD 98c111c850664faa2fa8c258d6388da1228cd9c7 (31 декабря 2026). В блоках закрыто 12/14 задач: при дополнительной сверке старого CI обнаружена и исправлена пропущенная сигнатура SnowLayerBlockMixin.onDestroyedByPlayer — добавлен ItemStack toolStack по NeoForge 26.4. Статический блоковый проход по-прежнему завершён до максимально возможного уровня; две оставшиеся задачи — unit-проверка фабрик и runtime-проверка блоков — отложены на общий финальный этап. Раздел «Рендеринг, GUI и модели» теперь учитывается явно: 10/11 задач (91%) подтверждены изменениями и файлами. Мигрированы HUD layers/accessors, first-person item RenderState, render helpers, particle provider/random/light API, entity models и javelin renderer, fluid renderer на FluidState, hanging sign editor textures, solar/environment attributes, key categories и screen transitions, chat RGB formatting. В нём остаётся только внутриигровая визуальная проверка. «Рецепты и EMI» остаются 12/13; «Сущности и транспорт» 10/11; AI, предметы и сериализация сохраняют свои незакрытые задачи. Старый CI #1274 относится к HEAD 27ab77dc и завершился ошибкой компиляции с 200 Java diagnostic lines в client/mixin/FoodCapability участках. Он не является проверкой текущего HEAD: последующие исправления внесены с [skip ci], текущая сборка не объявляется успешной и остаётся общим финальным quality gate."
+  "registryReviewNote": "Панель пересверена на кодовый HEAD 98c111c850664faa2fa8c258d6388da1228cd9c7 (31 декабря 2026). В блоках закрыто 12/14 задач: при дополнительной сверке старого CI обнаружена и исправлена пропущенная сигнатура SnowLayerBlockMixin.onDestroyedByPlayer — добавлен ItemStack toolStack по NeoForge 26.4. Статический блоковый проход по-прежнему завершён до максимально возможного уровня; две оставшиеся задачи — unit-проверка фабрик и runtime-проверка блоков — отложены на общий финальный этап. Раздел «Рендеринг, GUI и модели» теперь учитывается явно: 10/11 задач (91%) подтверждены изменениями и файлами. Мигрированы HUD layers/accessors, first-person item RenderState, render helpers, particle provider/random/light API, entity models и javelin renderer, fluid renderer на FluidState, hanging sign editor textures, solar/environment attributes, key categories и screen transitions, chat RGB formatting. В нём остаётся только внутриигровая визуальная проверка. «Рецепты и EMI» остаются 12/13; «Сущности и транспорт» 10/11; AI, предметы и сериализация сохраняют свои незакрытые задачи. Старый CI #1274 относится к HEAD 27ab77dc и завершился ошибкой компиляции с 200 Java diagnostic lines в client/mixin/FoodCapability участках. Он не является проверкой текущего HEAD: последующие исправления внесены с [skip ci], текущая сборка не объявляется успешной и остаётся общим финальным quality gate. Статический аудит «Базовый API и предметы» завершён на HEAD 7c3e8f0d55106ff909fc03ef93f2a2f35500db2a: проверены все 47 common/items Java-файлов, item registration/properties, item capability ResourceHandler bridges, TFC data components и ItemStackHooks. Исправлен доступ к Level.getRandom в ItemStackMixin; удалённый Recipe#getResultItem заменён на TFC IRecipeResult контракт для собственных рецептов и RecipeDisplay/SlotDisplay для стандартных рецептов 26.4. Категория теперь 4/5: остаётся игровая проверка предметов, инструментов, контейнеров и tooltip. Сборка этого HEAD не запускалась и успешной не объявляется."
 }
