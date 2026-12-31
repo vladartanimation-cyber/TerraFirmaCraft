@@ -202,7 +202,7 @@ public interface CraftingRecipes extends Recipes
         recipe()
             .input('S', TFCItems.STRAW)
             .input('M', TFCTags.Items.MUD)
-            .input('F', ItemTags.FLOWERS)
+            .input('F', Tags.BlockItems.FLOWERS.item())
             .pattern("FFF", "SMS", " S ")
             .shaped(TFCItems.BASKET);
 
@@ -399,7 +399,7 @@ public interface CraftingRecipes extends Recipes
                 .shapeless(blocks.apply(SoilBlockType.MUDDY_ROOTS));
             recipe()
                 .input(blocks.apply(SoilBlockType.DIRT))
-                .input(Tags.Items.GRAVELS)
+                .input(Tags.BlockItems.GRAVELS.item())
                 .shapeless(blocks.apply(SoilBlockType.COARSE_DIRT), 2);
 
             for (int n = 1; n <= 8; n++)
@@ -429,7 +429,7 @@ public interface CraftingRecipes extends Recipes
         addBoneHandledTool(TFCItems.OBSIDIAN_KNIFE_HEAD, TFCItems.OBSIDIAN_KNIFE);
         addBoneHandledTool(TFCItems.OBSIDIAN_SHOVEL_HEAD, TFCItems.OBSIDIAN_SHOVEL);
 
-        final Ingredient handle = CompoundIngredient.of(Ingredient.of(Tags.Items.RODS_WOODEN), Ingredient.of(Items.BONE));
+        final Ingredient handle = CompoundIngredient.of(ingredientOf(Tags.Items.RODS_WOODEN), Ingredient.of(Items.BONE));
         recipe()
             .input('S', handle)
             .input('X', TFCBlocks.GROUNDCOVER.get(GroundcoverBlockType.OBSIDIAN_SHARD))
@@ -659,8 +659,8 @@ public interface CraftingRecipes extends Recipes
                     .shaped(dyedOf(color, "bed"));
             }
             replace(color.getSerializedName() + "_concrete_powder")
-                .input(Tags.Items.GRAVELS, 4)
-                .input(Tags.Items.SANDS, 4)
+                .input(Tags.BlockItems.GRAVELS.item(), 4)
+                .input(Tags.BlockItems.SANDS.item(), 4)
                 .input(dyeOf(color))
                 .shapeless(dyedOf(color, "concrete_powder"), 8);
         }
@@ -743,24 +743,24 @@ public interface CraftingRecipes extends Recipes
             .pattern("II")
             .shaped(Items.HEAVY_WEIGHTED_PRESSURE_PLATE);
         replace("hopper")
-            .input('C', Tags.Items.CHESTS_WOODEN)
+            .input('C', Tags.BlockItems.CHESTS_WOODEN.item())
             .input('I', ingredientOf(Metal.WROUGHT_IRON, Metal.ItemType.SHEET))
             .pattern("I I", " C ")
             .shaped(Items.HOPPER);
         recipe()
-            .input('C', Tags.Items.CHESTS_WOODEN)
+            .input('C', Tags.BlockItems.CHESTS_WOODEN.item())
             .input('I', ingredientOf(Metal.STEEL, Metal.ItemType.SHEET))
             .pattern("I I", " C ")
             .shaped(Items.HOPPER, 2);
         replace("observer")
-            .input('C', Tags.Items.COBBLESTONES_NORMAL)
+            .input('C', Tags.BlockItems.COBBLESTONES_NORMAL.item())
             .input('R', Tags.Items.DUSTS_REDSTONE)
             .input('M', TFCItems.BRASS_MECHANISMS)
             .pattern("CCC", "RRM", "CCC")
             .shaped(Items.OBSERVER);
         replace("piston")
             .input('L', TFCTags.Items.LUMBER)
-            .input('C', Tags.Items.COBBLESTONES_NORMAL)
+            .input('C', Tags.BlockItems.COBBLESTONES_NORMAL.item())
             .input('R', Tags.Items.DUSTS_REDSTONE)
             .input('M', TFCItems.BRASS_MECHANISMS)
             .pattern("LLL", "CMC", "CRC")
@@ -801,7 +801,7 @@ public interface CraftingRecipes extends Recipes
         replace("smithing_table")
             .input('D', Tags.Items.DYES_BLACK)
             .input('S', ingredientOf(Metal.WROUGHT_IRON, Metal.ItemType.SHEET))
-            .input('W', Tags.Items.PLAYER_WORKSTATIONS_CRAFTING_TABLES)
+            .input('W', Tags.BlockItems.PLAYER_WORKSTATIONS_CRAFTING_TABLES.item())
             .pattern("DD", "WS")
             .shaped(Items.SMITHING_TABLE);
         replace("armor_stand")
@@ -811,10 +811,10 @@ public interface CraftingRecipes extends Recipes
             .shaped(Items.ARMOR_STAND);
         recipe()
             .input(Ingredient.of(TFCItems.POWDERS.get(Powder.COKE), TFCItems.POWDERS.get(Powder.CHARCOAL)))
-            .shapeless(Items.BLACK_DYE);
+            .shapeless(Items.DYE.pick(DyeColor.BLACK));
         recipe()
             .input(Ingredient.of(TFCItems.ORE_POWDERS.get(Ore.GRAPHITE), TFCItems.ORE_POWDERS.get(Ore.LAPIS_LAZULI)))
-            .shapeless(Items.BLUE_DYE);
+            .shapeless(Items.DYE.pick(DyeColor.BLUE));
         replace("bowl")
             .input('L', TFCTags.Items.LUMBER)
             .input('G', TFCItems.GLUE)
@@ -822,7 +822,7 @@ public interface CraftingRecipes extends Recipes
             .shaped(Items.BOWL);
         recipe()
             .input(Ingredient.of(TFCItems.ORE_POWDERS.get(Ore.GARNIERITE)))
-            .shapeless(Items.BROWN_DYE);
+            .shapeless(Items.DYE.pick(DyeColor.BROWN));
         replace("clock")
             .input('G', ingredientOf(Metal.GOLD, Metal.ItemType.SHEET))
             .input('R', Tags.Items.DUSTS_REDSTONE)
@@ -918,10 +918,10 @@ public interface CraftingRecipes extends Recipes
                 TFCItems.ORE_POWDERS.get(Ore.SPHALERITE),
                 TFCItems.ORE_POWDERS.get(Ore.TETRAHEDRITE)
             ))
-            .shapeless(Items.GRAY_DYE);
+            .shapeless(Items.DYE.pick(DyeColor.GRAY));
         recipe()
             .input(Ingredient.of(TFCItems.ORE_POWDERS.get(Ore.MALACHITE), TFCItems.ORE_POWDERS.get(Ore.BISMUTHINITE)))
-            .shapeless(Items.GREEN_DYE);
+            .shapeless(Items.DYE.pick(DyeColor.GREEN));
         replace("hay_block").to3x3(Ingredient.of(TFCItems.STRAW), Items.HAY_BLOCK);
         recipe("from_hay").from3x3(Ingredient.of(Items.HAY_BLOCK), TFCItems.STRAW);
         replace("item_frame")
@@ -935,11 +935,11 @@ public interface CraftingRecipes extends Recipes
             .shaped(Items.LADDER, 16);
         recipe()
             .input(TFCItems.ORE_POWDERS.get(Ore.NATIVE_SILVER))
-            .shapeless(Items.LIGHT_GRAY_DYE);
+            .shapeless(Items.DYE.pick(DyeColor.LIGHT_GRAY));
         replace("lightning_rod")
             .input('X', ingredientOf(Metal.COPPER, Metal.ItemType.ROD))
             .pattern("X", "X", "X")
-            .shaped(Items.LIGHTNING_ROD);
+            .shaped(Items.LIGHTNING_ROD.weathering().unaffected());
         replace("map")
             .input('P', Items.PAPER)
             .input('L', Tags.Items.LEATHERS)
@@ -952,7 +952,7 @@ public interface CraftingRecipes extends Recipes
             .shaped(Items.NAME_TAG);
         recipe()
             .input(Ingredient.of(TFCItems.ORE_POWDERS.get(Ore.NATIVE_COPPER), TFCItems.ORE_POWDERS.get(Ore.SYLVITE)))
-            .shapeless(Items.ORANGE_DYE);
+            .shapeless(Items.DYE.pick(DyeColor.ORANGE));
         replace("painting")
             .input('S', Tags.Items.RODS_WOODEN)
             .input('H', TFCTags.Items.HIGH_QUALITY_CLOTH)
@@ -960,10 +960,10 @@ public interface CraftingRecipes extends Recipes
             .shaped(Items.PAINTING);
         recipe()
             .input(TFCItems.POWDERS.get(Powder.KAOLINITE))
-            .shapeless(Items.PINK_DYE);
+            .shapeless(Items.DYE.pick(DyeColor.PINK));
         recipe()
             .input(TFCItems.ORE_POWDERS.get(Ore.HEMATITE))
-            .shapeless(Items.RED_DYE);
+            .shapeless(Items.DYE.pick(DyeColor.RED));
         replace("shield")
             .input('L', TFCTags.Items.LUMBER)
             .input('G', TFCItems.GLUE)
@@ -982,7 +982,7 @@ public interface CraftingRecipes extends Recipes
             .shaped(Items.WHITE_BANNER);
         recipe()
             .input(TFCItems.ORE_POWDERS.get(Ore.LIMONITE))
-            .shapeless(Items.YELLOW_DYE);
+            .shapeless(Items.DYE.pick(DyeColor.YELLOW));
         recipe()
             .inputIsPrimary(TFCTags.Items.GLASS_BATCHES)
             .input(TFCItems.CERAMIC_BLOWPIPE)
@@ -1039,8 +1039,8 @@ public interface CraftingRecipes extends Recipes
             .addBait()
             .shapeless("add_small_bait");
         recipe()
-            .input(Tags.Items.SANDS, 4)
-            .input(Tags.Items.GRAVELS, 4)
+            .input(Tags.BlockItems.SANDS.item(), 4)
+            .input(Tags.BlockItems.GRAVELS.item(), 4)
             .shapeless(TFCBlocks.AGGREGATE, 8);
         recipe()
             .input('S', Items.STICK)
@@ -1085,7 +1085,7 @@ public interface CraftingRecipes extends Recipes
             .input('M', FluidContentIngredient.of(Fluids.WATER, 100))
             .input('S', TFCTags.Items.SWEETENERS)
             .input('E', notRotten(Ingredient.of(Items.EGG)))
-            .input('F', notRotten(Ingredient.of(TFCTags.Items.FLOUR)))
+            .input('F', notRotten(ingredientOf(TFCTags.Items.FLOUR)))
             .pattern(" M ", "SES", "FFF")
             .shaped(TFCBlocks.CAKE);
         recipe()
@@ -1142,7 +1142,7 @@ public interface CraftingRecipes extends Recipes
             .pattern("AAA", "AGA", "AAA")
             .shaped(TFCItems.GLOW_ARROW, 8);
         replace("slime_block").to3x3(Ingredient.of(TFCItems.GLUE, Items.SLIME_BALL), Items.SLIME_BLOCK);
-        recipe().from3x3(Ingredient.of(Tags.Items.STORAGE_BLOCKS_SLIME), TFCItems.GLUE);
+        recipe().from3x3(Ingredient.of(Tags.BlockItems.STORAGE_BLOCKS_SLIME.item()), TFCItems.GLUE);
         recipe()
             .input(TFCItems.ORE_POWDERS.get(Ore.SALTPETER), 2)
             .input(TFCItems.ORE_POWDERS.get(Ore.SULFUR))
@@ -1198,7 +1198,7 @@ public interface CraftingRecipes extends Recipes
         recipe()
             .input(TFCItems.TREATED_HIDE)
             .input(notRotten(Ingredient.of(Items.EGG)))
-            .input(notRotten(Ingredient.of(TFCTags.Items.FLOUR)))
+            .input(notRotten(ingredientOf(TFCTags.Items.FLOUR)))
             .input(TFCItems.POWDERS.get(Powder.LIME))
             .shapeless(Items.PAPER, 2);
         recipe()
@@ -1225,7 +1225,7 @@ public interface CraftingRecipes extends Recipes
             .input(notRotten(Food.PUMPKIN_CHUNKS))
             .input(TFCTags.Items.SWEETENERS)
             .input(notRotten(Ingredient.of(Items.EGG)))
-            .input(notRotten(Ingredient.of(TFCTags.Items.DOUGH)))
+            .input(notRotten(ingredientOf(TFCTags.Items.DOUGH)))
             .damageInputs()
             .shapeless(Items.PUMPKIN_PIE);
         recipe()
@@ -1239,7 +1239,7 @@ public interface CraftingRecipes extends Recipes
             .shapeless(TFCItems.ROTTEN_COMPOST);
         recipe()
             .inputIsPrimary(AndIngredient.of(
-                Ingredient.of(TFCTags.Items.CAN_BE_SALTED),
+                ingredientOf(TFCTags.Items.CAN_BE_SALTED),
                 NotRottenIngredient.INSTANCE,
                 LacksTraitIngredient.of(FoodTraits.SALTED)
             ))
@@ -1252,7 +1252,7 @@ public interface CraftingRecipes extends Recipes
             .input(Items.PAPER)
             .input(TFCItems.POWDERS.get(Powder.FLUX))
             .input(TFCItems.GLUE)
-            .input(Tags.Items.SANDS)
+            .input(Tags.BlockItems.SANDS.item())
             .input(TFCTags.Items.GEM_POWDERS)
             .shapeless(TFCItems.SANDPAPER);
         recipe()
@@ -1360,7 +1360,7 @@ public interface CraftingRecipes extends Recipes
             .shapeless(TFCItems.CACTUS_WOOD);
         recipe().useTool(
             TFCTags.Items.TOOLS_HAMMER,
-            Ingredient.of(TFCTags.Items.FLUXSTONE),
+            ingredientOf(TFCTags.Items.FLUXSTONE),
             TFCItems.POWDERS.get(Powder.FLUX), 2
         );
         recipe("from_alfalfa")
@@ -1488,7 +1488,7 @@ public interface CraftingRecipes extends Recipes
             recipe(pattern.replace(" ", "x").toLowerCase())
                 .input('K', TFCTags.Items.TOOLS_KNIFE)
                 .input('B', notRotten(bread))
-                .input('S', notRotten(Ingredient.of(TFCTags.Items.USABLE_IN_SANDWICH)))
+                .input('S', notRotten(ingredientOf(TFCTags.Items.USABLE_IN_SANDWICH)))
                 .pattern("KB ", pattern, " B ")
                 .damageInputs()
                 .addOutputModifier(meal)
@@ -1504,7 +1504,7 @@ public interface CraftingRecipes extends Recipes
                 recipe("" + pattern.replace(" ", "x").toLowerCase() + variant)
                     .input('K', TFCTags.Items.TOOLS_KNIFE)
                     .input('B', notRotten(bread))
-                    .input('S', notRotten(Ingredient.of(TFCTags.Items.USABLE_IN_JAM_SANDWICH)))
+                    .input('S', notRotten(ingredientOf(TFCTags.Items.USABLE_IN_JAM_SANDWICH)))
                     .input('J', notRotten(Ingredient.of(tag)))
                     .pattern("KB ", pattern, " B ")
                     .damageInputs()
@@ -1557,7 +1557,7 @@ public interface CraftingRecipes extends Recipes
     {
         for (RockCategory type : RockCategory.values())
             recipe()
-                .input('S', CompoundIngredient.of(Ingredient.of(Tags.Items.RODS_WOODEN), Ingredient.of(Items.BONE)))
+                .input('S', CompoundIngredient.of(ingredientOf(Tags.Items.RODS_WOODEN), Ingredient.of(Items.BONE)))
                 .input('X', TFCItems.ROCK_TOOLS.get(type).get(input))
                 .pattern("X", "S")
                 .shaped(TFCItems.ROCK_TOOLS.get(type).get(output));
@@ -1566,7 +1566,7 @@ public interface CraftingRecipes extends Recipes
     private void addBoneHandledTool(ItemLike input, ItemLike output)
     {
         recipe()
-            .input('S', CompoundIngredient.of(Ingredient.of(Tags.Items.RODS_WOODEN), Ingredient.of(Items.BONE)))
+            .input('S', CompoundIngredient.of(ingredientOf(Tags.Items.RODS_WOODEN), Ingredient.of(Items.BONE)))
             .input('X', input)
             .pattern("X", "S")
             .shaped(output);
