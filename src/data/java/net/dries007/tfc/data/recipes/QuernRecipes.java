@@ -32,7 +32,7 @@ public interface QuernRecipes extends Recipes
     {
         add(notRotten(TFCItems.FOOD.get(Food.OLIVE)), TFCItems.OLIVE_PASTE, 2);
         add(TFCItems.CROP_SEEDS.get(Crop.CANOLA), TFCItems.CANOLA_PASTE, 2);
-        add(Ingredient.of(TFCTags.Items.FLUXSTONE), TFCItems.POWDERS.get(Powder.FLUX), 2);
+        add(ingredientOf(TFCTags.Items.FLUXSTONE), TFCItems.POWDERS.get(Powder.FLUX), 2);
         add("from_borax", TFCItems.ORES.get(Ore.BORAX), TFCItems.POWDERS.get(Powder.FLUX), 6);
         add(Ingredient.of(
             TFCItems.ORES.get(Ore.CINNABAR),
