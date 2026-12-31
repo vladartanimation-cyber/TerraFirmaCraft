@@ -9,6 +9,9 @@ package net.dries007.tfc.common.component.mold;
 import java.util.Objects;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import net.dries007.tfc.common.component.TFCComponents;
 import net.dries007.tfc.common.component.fluid.FluidComponent;
@@ -19,7 +22,7 @@ import net.dries007.tfc.common.component.heat.HeatContainer;
 import net.dries007.tfc.common.component.heat.IHeat;
 import net.dries007.tfc.util.data.FluidHeat;
 
-public class Mold implements IMold, FluidContainer, HeatContainer
+public class Mold extends SnapshotJournal<FluidComponent> implements IMold, FluidContainer, HeatContainer
 {
     private final ItemStack stack;
     private final FluidContainerInfo containerInfo;
@@ -43,6 +46,45 @@ public class Mold implements IMold, FluidContainer, HeatContainer
     public FluidStack getFluidInTank(int tank)
     {
         return fluid.content();
+    }
+
+    @Override
+    public int extract(int index, FluidResource resource, int amount, TransactionContext transaction)
+    {
+        Objects.checkIndex(index, 1);
+        if (resource.isEmpty())
+        {
+            throw new IllegalArgumentException("Cannot extract an empty fluid resource");
+        }
+        if (amount < 0)
+        {
+            throw new IllegalArgumentException("Amount must be non-negative");
+        }
+        if (amount == 0 || !isMolten() || !resource.equals(FluidResource.of(fluid.content())))
+        {
+            return 0;
+        }
+
+        final FluidComponent.DrainInfo result = FluidComponent.drain(fluid.content(), amount);
+        final int extracted = result.drained().getAmount();
+        if (extracted > 0)
+        {
+            updateSnapshots(transaction);
+            updateFluid(result.content());
+        }
+        return extracted;
+    }
+
+    @Override
+    protected FluidComponent createSnapshot()
+    {
+        return fluid;
+    }
+
+    @Override
+    protected void revertToSnapshot(FluidComponent snapshot)
+    {
+        updateFluid(snapshot.content());
     }
 
     @Override

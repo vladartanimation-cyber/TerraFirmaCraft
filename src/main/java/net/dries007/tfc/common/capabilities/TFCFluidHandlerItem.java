@@ -78,9 +78,9 @@ public interface TFCFluidHandlerItem extends TFCFluidHandler
             }
 
             @Override
-            public ResourceHandler<FluidResource> getResourceHandler()
+            public ResourceHandler<FluidResource> getFluidResourceHandler()
             {
-                return delegate.getResourceHandler();
+                return delegate.getFluidResourceHandler();
             }
         };
     }

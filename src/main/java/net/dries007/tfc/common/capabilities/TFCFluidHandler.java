@@ -16,7 +16,7 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
  * TFC's fluid-handler convenience API backed by NeoForge's transactional ResourceHandler.
  *
  * The old tank-oriented operations remain available to TFC's machines while external integrations
- * can use the ResourceHandler returned by {@link #getResourceHandler()}.
+ * can use the resource handler returned by {@link #getFluidResourceHandler()}.
  */
 public interface TFCFluidHandler extends ResourceHandler<FluidResource>
 {
@@ -98,7 +98,7 @@ public interface TFCFluidHandler extends ResourceHandler<FluidResource>
         }
     }
 
-    default ResourceHandler<FluidResource> getResourceHandler()
+    default ResourceHandler<FluidResource> getFluidResourceHandler()
     {
         return this;
     }

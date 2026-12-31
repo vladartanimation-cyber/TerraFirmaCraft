@@ -6,13 +6,13 @@
 
 package net.dries007.tfc.common.component;
 
-import java.lang.reflect.Field;
 import java.util.List;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.PatchedDataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.dries007.tfc.util.DispenserBehaviors;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -24,7 +24,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
-import net.neoforged.neoforge.internal.RegistrationEvents;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.jetbrains.annotations.Nullable;
@@ -46,7 +45,6 @@ import net.dries007.tfc.common.component.item.ItemComponent;
 import net.dries007.tfc.common.component.item.ItemListComponent;
 import net.dries007.tfc.common.component.mold.VesselComponent;
 import net.dries007.tfc.common.component.size.ItemSizeManager;
-import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.util.registry.RegistryHolder;
 
 public final class TFCComponents
@@ -123,7 +121,6 @@ public final class TFCComponents
         // A default instance, which is used in vanilla to signal an item is edible.
         final FoodProperties food = new FoodProperties.Builder().build();
 
-        setAllowComponentModifications(true);
         for (Item item : BuiltInRegistries.ITEM)
         {
             final ItemStack stack = new ItemStack(item);
@@ -153,25 +150,12 @@ public final class TFCComponents
                 }
             }
         }
-        setAllowComponentModifications(false);
         LOG.info("Modified default components of {} items after resource reload", count);
     }
 
-    @SuppressWarnings({"UnstableApiUsage", "deprecation"})
     private static void modifyDefaultComponentsFrom(Item item, DataComponentPatch patch)
     {
-        item.modifyDefaultComponentsFrom(patch);
-    }
-
-    private static final Field CAN_MODIFY_COMPONENTS = Helpers.uncheck(() -> {
-        @SuppressWarnings("UnstableApiUsage") final Field field = RegistrationEvents.class.getDeclaredField("canModifyComponents");
-        field.setAccessible(true);
-        return field;
-    });
-
-    private static void setAllowComponentModifications(boolean value)
-    {
-        Helpers.uncheck(() -> CAN_MODIFY_COMPONENTS.set(null, value));
+        item.builtInRegistryHolder().bindComponents(PatchedDataComponentMap.fromPatch(item.components(), patch));
     }
 
     private static <T> Id<T> register(String name, Codec<T> codec, StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec)
