@@ -75,7 +75,7 @@ public enum ClimateRenderCache
                 );
 
                 lastRainLevel = currRainLevel;
-                currRainLevel = Mth.clamp(currRainLevel + (isRaining ? 0.01f : -0.01f), 0, 1);
+                currRainLevel = Math.clamp(currRainLevel + (isRaining ? 0.01f : -0.01f), 0, 1);
             }
             else
             {
