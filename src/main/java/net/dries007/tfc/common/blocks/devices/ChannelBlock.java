@@ -209,7 +209,7 @@ public class ChannelBlock extends ExtendedBlock implements EntityBlockExtension
         {
             activate(level, pos);
         }
-        return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
+        return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
     }
 
     public boolean activate(LevelAccessor level, BlockPos pos)
