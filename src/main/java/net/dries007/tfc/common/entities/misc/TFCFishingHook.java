@@ -193,12 +193,17 @@ public class TFCFishingHook extends FishingHook implements IEntityWithComplexSpa
             double dx = owner.getX() - this.getX();
             double dy = owner.getY() - this.getY();
             double dz = owner.getZ() - this.getZ();
-            if (dy > 0 && dx < 5 && dz < 5)
+            if (shouldBoostVerticalPull(dx, dy, dz))
             {
                 dy = 4; // helps you pull the thing onto shore.
             }
             entity.setDeltaMovement(new Vec3(dx, dy, dz).normalize().scale(strength));
         }
+    }
+
+    static boolean shouldBoostVerticalPull(double dx, double dy, double dz)
+    {
+        return dy > 0 && Math.abs(dx) < 5 && Math.abs(dz) < 5;
     }
 
     @Override

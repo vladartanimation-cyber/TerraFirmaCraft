@@ -27,6 +27,7 @@ import net.minecraft.world.entity.AnimationState;
 import net.dries007.tfc.common.entities.EntityHelpers;
 import net.dries007.tfc.common.entities.ai.EnterLobsterTrapGoal;
 import net.dries007.tfc.common.entities.ai.TFCAvoidEntityGoal;
+import net.dries007.tfc.common.fluids.TFCFluids;
 import net.dries007.tfc.util.Helpers;
 
 
@@ -49,7 +50,7 @@ public class AquaticCritter extends WaterAnimal implements AquaticMob
     public AquaticCritter(EntityType<? extends WaterAnimal> type, Level level, boolean salty)
     {
         super(type, level);
-        this.fluidTest = salty ? f -> Helpers.isFluid(f, TFCTags.Fluids.SALT_WATER) : f -> Helpers.isFluid(f, TFCTags.Fluids.ANY_FRESH_WATER);
+        this.fluidTest = salty ? f -> f == TFCFluids.SALT_WATER.getSource() : AquaticMob::isFreshWaterSource;
     }
 
     @Override

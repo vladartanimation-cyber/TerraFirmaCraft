@@ -126,7 +126,7 @@ public class Manatee extends WaterAnimal implements AquaticMob
     @Override
     public boolean canSpawnIn(Fluid fluid)
     {
-        return Helpers.isFluid(fluid, TFCTags.Fluids.ANY_FRESH_WATER);
+        return AquaticMob.isFreshWaterSource(fluid);
     }
 
     @Override

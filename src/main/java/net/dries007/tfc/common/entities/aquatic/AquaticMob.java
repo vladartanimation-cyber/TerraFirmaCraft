@@ -7,6 +7,9 @@
 package net.dries007.tfc.common.entities.aquatic;
 
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
+
+import net.dries007.tfc.common.fluids.TFCFluids;
 
 /**
  * Marks aquatic TFC entities with their fluid-specific spawning rule.
@@ -17,4 +20,12 @@ import net.minecraft.world.level.material.Fluid;
 public interface AquaticMob
 {
     boolean canSpawnIn(Fluid fluid);
+
+    /**
+     * Allows still vanilla water and TFC river water, while keeping the original source-only rule.
+     */
+    static boolean isFreshWaterSource(Fluid fluid)
+    {
+        return fluid == Fluids.WATER || fluid == TFCFluids.RIVER_WATER.get();
+    }
 }
