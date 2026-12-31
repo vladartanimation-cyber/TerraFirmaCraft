@@ -104,7 +104,7 @@ public class BactrianCamelModel extends HierarchicalAnimatedModel<BactrianCamel>
     }
 
     private void applyHeadRotation(float netHeadYaw, float headPitch) {
-        netHeadYaw = Mth.clamp(netHeadYaw, -30.0F, 30.0F);
+        netHeadYaw = Math.clamp(netHeadYaw, -30.0F, 30.0F);
         headPitch = Mth.clamp(headPitch, -25.0F, 45.0F);
 
         this.head.yRot = netHeadYaw * (float) (Math.PI / 180.0);
