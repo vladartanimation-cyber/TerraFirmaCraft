@@ -6,10 +6,11 @@
 
 package net.dries007.tfc.common.blockentities;
 
+import net.minecraft.server.level.ServerLevel;
 import java.util.Optional;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -191,7 +192,7 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
     {
         super(TFCBlockEntities.MOLD_TABLE.get(), pos, state, MoldBlockInventory::new);
 
-        sidedFluidInventory = new SidedHandler<>(inventory);
+        sidedFluidInventory = new SidedHandler<>(new MoldBlockFluidHandler(this));
 
         sidedFluidInventory.on(
             PartialFluidHandler::insertOnly, // Allow input fluid from all sides and top
@@ -385,7 +386,7 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
                 Pair.of(
                     Helpers.DIRECTIONS[input.read("flowSource", Codec.BYTE).orElse((byte) 0)],
                     input.read("flowSourceDistance", Codec.BYTE).orElse((byte) 1)));
-            fluid = input.read("fluid", Identifier.CODEC).map(BuiltInRegistries.FLUID::get);
+            fluid = input.read("fluid", Identifier.CODEC).flatMap(BuiltInRegistries.FLUID::get).map(Holder::value);
         }
         else
         {
@@ -437,7 +438,7 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
      * If it does not have them, it implements some default behaviour for every method.
      * Moreover, it adds some custom behaviour for fill
      */
-    public static class MoldBlockInventory implements TFCFluidHandler, IHeatConsumer, DelegateItemHandler
+    public static class MoldBlockInventory implements IHeatConsumer, DelegateItemHandler
     {
         private final MoldTableBlockEntity moldTable;
         private final InventoryItemHandler inventory;
@@ -464,6 +465,34 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
         public void deserialize(ValueInput input)
         {
             inventory.deserialize(input.childOrEmpty("inventory"));
+        }
+
+ptional<IHeat> getMoldHeatHandler()
+        {
+            return Optional.ofNullable(moldTable.getMoldStack().getCapability(ItemCapabilities.HEAT));
+        }
+
+        @Override
+        public float getTemperature()
+        {
+            return getMoldHeatHandler().map(IHeatView::getTemperature).orElse(0f);
+        }
+
+        @Override
+        public void setTemperature(float temp)
+        {
+            getMoldHeatHandler().ifPresent(h -> h.setTemperature(temp));
+        }
+
+        @Override    }
+
+    public static class MoldBlockFluidHandler implements TFCFluidHandler
+    {
+        private final MoldTableBlockEntity moldTable;
+
+        MoldBlockFluidHandler(MoldTableBlockEntity moldTable)
+        {
+            this.moldTable = moldTable;
         }
 
         private Optional<TFCFluidHandlerItem> getMoldFluidHandler()
@@ -513,22 +542,6 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
             return getMoldFluidHandler().map(handler -> handler.extract(index, resource, amount, transaction)).orElse(0);
         }
 
-        private Optional<IHeat> getMoldHeatHandler()
-        {
-            return Optional.ofNullable(moldTable.getMoldStack().getCapability(ItemCapabilities.HEAT));
-        }
-
-        @Override
-        public float getTemperature()
-        {
-            return getMoldHeatHandler().map(IHeatView::getTemperature).orElse(0f);
-        }
-
-        @Override
-        public void setTemperature(float temp)
-        {
-            getMoldHeatHandler().ifPresent(h -> h.setTemperature(temp));
-        }
 
         @Override
         public int getTanks()
@@ -574,17 +587,15 @@ public class MoldTableBlockEntity extends TickableInventoryBlockEntity<MoldTable
                 usedMoldStack = true;
             }
 
-            Level level = moldTable.getLevel();
-
-            if (!stack.isEmpty() && level != null)
+            if (!stack.isEmpty() && moldTable.getLevel() instanceof ServerLevel serverLevel)
             {
-                final RecipeManager recipeManager = level.getRecipeManager();
+                final RecipeManager recipeManager = serverLevel.recipeAccess();
 
                 // If there is an instant barrel recipe with the mold stack
                 // and the filled liquid, then this returns a Pair with the
                 // result ItemStack and the amount of fluid that would be consumed
                 Optional<Pair<ItemStack, Integer>> recipeResult = recipeManager
-                    .getAllRecipesFor(
+                    .recipeMap().byType(
                         TFCRecipeTypes.BARREL_INSTANT.get())
                     .stream()
                     .filter(
