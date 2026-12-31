@@ -105,7 +105,7 @@ public class PlayerInventoryTabButton extends Button
                 if (newRecipeBookVisible != recipeBookVisible)
                 {
                     recipeBookVisible = newRecipeBookVisible;
-                    PlayerInventoryTabButton.this.updateGuiSize(screen.getGuiLeft(), screen.getGuiTop());
+                    PlayerInventoryTabButton.this.updateGuiSize(screen.getLeftPos(), screen.getTopPos());
                 }
             }
         };
