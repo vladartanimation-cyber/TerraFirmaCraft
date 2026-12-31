@@ -10,16 +10,17 @@ import java.util.Objects;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.crafting.Recipe;
+import net.dries007.tfc.common.recipes.IRecipeResult;
 
 import net.dries007.tfc.data.Accessors;
 
 public interface Recipes extends Accessors
 {
-    HolderLookup.Provider lookup();
-
     default String nameOf(Recipe<?> recipe)
     {
-        return nameOf(recipe.getResultItem(lookup()).getItem());
+        if (recipe instanceof IRecipeResult result)
+            return nameOf(result.getResultItem(null).getItem());
+        throw new IllegalArgumentException("Recipe does not expose a static item result: " + recipe.getClass().getName());
     }
 
     default void add(Recipe<?> recipe)
