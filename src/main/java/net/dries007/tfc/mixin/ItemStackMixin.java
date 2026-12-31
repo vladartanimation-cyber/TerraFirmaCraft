@@ -30,7 +30,7 @@ public abstract class ItemStackMixin
      * Modify the components attached to a stack on constructing, for time-dependent components.
      * @see ItemStackHooks#onModifyItemStackComponents
      */
-    @Inject(method = "<init>(Lnet/minecraft/world/level/ItemLike;ILnet/minecraft/core/component/PatchedDataComponentMap;)V", at = @At("TAIL"))
+    @Inject(method = "<init>(Lnet/minecraft/core/Holder;ILnet/minecraft/core/component/PatchedDataComponentMap;)V", at = @At("TAIL"))
     private void modifyItemStackOnConstructing(CallbackInfo ci)
     {
         ItemStackHooks.onModifyItemStackComponents((ItemStack) (Object) this);
