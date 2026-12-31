@@ -27,10 +27,12 @@ import net.neoforged.testframework.gametest.ExtendedGameTestHelper;
 import net.dries007.tfc.common.blocks.TFCBlocks;
 import net.dries007.tfc.common.blocks.wood.Wood;
 import net.dries007.tfc.common.entities.TFCEntities;
+import net.dries007.tfc.common.entities.misc.RopeKnot;
 import net.dries007.tfc.common.entities.misc.Seat;
 import net.dries007.tfc.common.entities.misc.TFCBoat;
 import net.dries007.tfc.common.entities.misc.TFCChestBoat;
 import net.dries007.tfc.common.entities.misc.TFCMinecartChest;
+import net.dries007.tfc.common.items.RopeItem;
 import net.dries007.tfc.common.items.TFCItems;
 import net.dries007.tfc.common.items.TFCMinecartItem;
 
@@ -194,6 +196,29 @@ public final class EntityTransportGameTests
                 helper.assertTrue(player.startRiding(occupiedSeat), "The player should be able to mount the second seat.");
                 helper.assertTrue(Seat.getSittingEntity(helper.getLevel(), seatPos) == player,
                     "Seat lookup should skip unoccupied seats and find the passenger.");
+            })
+            .thenSucceed();
+    }
+
+    @GameTest(timeoutTicks = 40, batch = "entities")
+    @EmptyTemplate(value = "10x6x10", floor = true)
+    @TestHolder(description = "A steel rope anchor creates only one live rope knot for its position")
+    static void ropeAnchorCreatesOnlyOneKnot(ExtendedGameTestHelper helper)
+    {
+        final Player player = helper.makeTickingMockServerPlayerInLevel(GameType.SURVIVAL).moveToCentre();
+        final BlockPos anchorPos = helper.absolutePos(new BlockPos(3, 1, 3));
+        helper.getLevel().setBlockAndUpdate(anchorPos, TFCBlocks.STEEL_ROPE_ANCHOR.get().defaultBlockState());
+
+        helper.startSequence()
+            .thenExecute(() -> {
+                RopeItem.bindToAnchor(player, helper.getLevel(), anchorPos);
+                RopeItem.bindToAnchor(player, helper.getLevel(), anchorPos);
+
+                final var knots = helper.getLevel().getEntitiesOfClass(RopeKnot.class, new AABB(anchorPos).inflate(1.0D));
+                helper.assertTrue(knots.size() == 1, "Repeated binding must not create duplicate rope knots.");
+                helper.assertTrue(knots.getFirst().getLeashHolder() == player, "The created rope knot must be leashed to the player.");
+                helper.assertTrue(RopeItem.getKnotAt(helper.getLevel(), player.blockPosition(), player) == knots.getFirst(),
+                    "The player must be able to retrieve the live rope knot.");
             })
             .thenSucceed();
     }

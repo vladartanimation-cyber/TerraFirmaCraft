@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-31T01:24:11.044Z",
-  "lastReviewedCommit": "4f154c682262abb511eb4db3c4e1e3ec314ed807",
+  "updatedAt": "2026-12-31T01:28:57.012Z",
+  "lastReviewedCommit": "4260800ba655282e0aa52de198730730f27e7e37",
   "method": {
     "title": "Процент по реестру выполненных работ",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи в соответствующем направлении. Знаменатель расширяется, когда аудит выявляет новые задачи. 100% означает, что весь текущий перечень закрыт; процент не является гарантией от будущих регрессий.",
@@ -271,6 +271,11 @@
               "type": "file",
               "path": "src/main/java/net/dries007/tfc/common/entities/misc/Seat.java",
               "label": "Seat lookup scans occupied seats instead of assuming first nearby seat is occupied"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/misc/RopeKnot.java",
+              "label": "Rope knot factory now returns null if the world rejects entity insertion"
             }
           ]
         },
@@ -380,7 +385,7 @@
             {
               "type": "file",
               "path": "src/gameTest/java/net/dries007/tfc/gametest/EntityTransportGameTests.java",
-              "label": "5 transport GameTest scenarios authored, including survival/creative inventory and passenger preservation; execution pending successful build"
+              "label": "6 transport GameTest scenarios authored; execution pending successful build"
             },
             {
               "type": "file",

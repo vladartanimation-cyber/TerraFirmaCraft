@@ -46,8 +46,7 @@ public class RopeKnot extends LeashFenceKnotEntity implements Leashable
         }
 
         final RopeKnot newEntity = new RopeKnot(level, pos);
-        level.addFreshEntity(newEntity);
-        return newEntity;
+        return level.addFreshEntity(newEntity) ? newEntity : null;
     }
 
     @Nullable
