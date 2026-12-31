@@ -8,7 +8,8 @@ package net.dries007.tfc.common.blockentities;
 
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -133,35 +134,35 @@ public interface IFarmland
         addAdditionalWater(deltaTicks * WATER_DISSIPATION_RATE);
     }
 
-    default void saveNutrients(CompoundTag nbt)
+    default void saveNutrients(ValueOutput output)
     {
-        nbt.putFloat("n", getNutrient(NITROGEN));
-        nbt.putFloat("p", getNutrient(PHOSPHOROUS));
-        nbt.putFloat("k", getNutrient(POTASSIUM));
+        output.putFloat("n", getNutrient(NITROGEN));
+        output.putFloat("p", getNutrient(PHOSPHOROUS));
+        output.putFloat("k", getNutrient(POTASSIUM));
     }
 
-    default void loadNutrients(CompoundTag nbt)
+    default void loadNutrients(ValueInput input)
     {
-        setNutrient(NITROGEN, nbt.getFloatOr("n", 0f));
-        setNutrient(PHOSPHOROUS, nbt.getFloatOr("p", 0f));
-        setNutrient(POTASSIUM, nbt.getFloatOr("k", 0f));
+        setNutrient(NITROGEN, input.getFloatOr("n", 0f));
+        setNutrient(PHOSPHOROUS, input.getFloatOr("p", 0f));
+        setNutrient(POTASSIUM, input.getFloatOr("k", 0f));
     }
 
-    default void loadNutrientsWithoutSync(CompoundTag nbt)
+    default void loadNutrientsWithoutSync(ValueInput input)
     {
-        setNutrientWithoutSync(NITROGEN, nbt.getFloatOr("n", 0f));
-        setNutrientWithoutSync(PHOSPHOROUS, nbt.getFloatOr("p", 0f));
-        setNutrientWithoutSync(POTASSIUM, nbt.getFloatOr("k", 0f));
+        setNutrientWithoutSync(NITROGEN, input.getFloatOr("n", 0f));
+        setNutrientWithoutSync(PHOSPHOROUS, input.getFloatOr("p", 0f));
+        setNutrientWithoutSync(POTASSIUM, input.getFloatOr("k", 0f));
     }
 
-    default void loadAdditionalWaterWithoutSync(CompoundTag nbt)
+    default void loadAdditionalWaterWithoutSync(ValueInput input)
     {
-        setAdditionalWaterWithoutSync(nbt.getFloatOr("water", 0f));
+        setAdditionalWaterWithoutSync(input.getFloatOr("water", 0f));
     }
 
-    default void saveAdditionalWater(CompoundTag nbt)
+    default void saveAdditionalWater(ValueOutput output)
     {
-        nbt.putFloat("water", getAdditionalWater());
+        output.putFloat("water", getAdditionalWater());
     }
 
     /**
