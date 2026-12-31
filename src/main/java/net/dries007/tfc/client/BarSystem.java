@@ -90,7 +90,7 @@ public final class BarSystem
         @Override
         public int getBarColor(ItemStack stack)
         {
-            return Objects.requireNonNull(ChatFormatting.GOLD.getColor());
+            return RenderHelpers.getChatFormattingColor(ChatFormatting.GOLD);
         }
 
         @Override
