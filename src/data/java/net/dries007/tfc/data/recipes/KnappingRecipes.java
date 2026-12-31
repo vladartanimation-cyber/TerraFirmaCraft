@@ -12,6 +12,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Instrument;
+import net.minecraft.world.item.component.InstrumentComponent;
 import net.minecraft.world.item.Instruments;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -199,7 +200,7 @@ public interface KnappingRecipes extends Recipes
     private void goatKnapping(HolderGetter<Instrument> instruments, ResourceKey<Instrument> instrument, String... pattern)
     {
         final ItemStack output = Items.GOAT_HORN.getDefaultInstance();
-        output.set(DataComponents.INSTRUMENT, instruments.getOrThrow(instrument));
+        output.set(DataComponents.INSTRUMENT, new InstrumentComponent(instruments.getOrThrow(instrument)));
         knapping(BuiltinKnappingTypes.GOAT_HORN, pattern, output, true, instrument.identifier().getPath() + "_goat_horn");
     }
 
