@@ -170,6 +170,7 @@ public final class EntityTransportGameTests
             })
             .thenSucceed();
     }
+
     @GameTest(timeoutTicks = 40, batch = "entities")
     @EmptyTemplate(value = "10x6x10", floor = true)
     @TestHolder(description = "Seat lookup finds an occupied seat even when an empty seat exists at the same position")
@@ -182,7 +183,10 @@ public final class EntityTransportGameTests
             .thenExecute(() -> {
                 final Seat emptySeat = TFCEntities.SEAT.get().create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
                 final Seat occupiedSeat = TFCEntities.SEAT.get().create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
-                helper.assertTrue(emptySeat != null && occupiedSeat != null, "Both seat entities should be created.");
+                if (emptySeat == null || occupiedSeat == null)
+                {
+                    throw new IllegalStateException("Could not create both seat entities for the lookup GameTest.");
+                }
                 emptySeat.snapTo(seatPos, 0.0F, 0.0F);
                 occupiedSeat.snapTo(seatPos, 0.0F, 0.0F);
                 helper.getLevel().addFreshEntity(emptySeat);
