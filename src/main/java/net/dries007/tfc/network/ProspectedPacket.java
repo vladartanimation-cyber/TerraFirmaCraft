@@ -11,6 +11,7 @@ import net.dries007.tfc.common.items.ProspectResult;
 import net.dries007.tfc.config.TFCConfig;
 import net.dries007.tfc.util.events.ProspectedEvent;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
