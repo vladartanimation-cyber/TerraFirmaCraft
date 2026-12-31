@@ -14,7 +14,7 @@ import net.minecraft.world.level.material.FluidState;
 
 /**
  * An extension for {@link net.minecraft.world.level.material.FlowingFluid}s that have custom source block creation.
- * This is used by {@link FluidHelpers#getNewFluidWithMixing(FlowingFluid, LevelReader, BlockPos, BlockState, boolean, int)} and thus also applies to all of {@link MixingFluid}.
+ * This is used by {@link FluidHelpers#getNewFluidWithMixing(FlowingFluid, net.minecraft.server.level.ServerLevel, BlockPos, BlockState, int)} and thus also applies to all of {@link MixingFluid}.
  */
 public interface FlowingFluidExtension
 {

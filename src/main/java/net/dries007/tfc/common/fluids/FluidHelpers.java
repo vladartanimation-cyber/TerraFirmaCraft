@@ -630,7 +630,7 @@ public final class FluidHelpers
 
     /**
      * If the two fluids are allowed to be considered for mixing
-     * This is more lenient than {@link FlowingFluid#isSame(Fluid)} but must assume a few things:
+     * This extends simple fluid identity matching with the TFC infinite-water tag, but must assume a few things:
      * - only works with fluids which are an instance of {@link FlowingFluid} (should be all fluids)
      * - assumes that fluid source / flowing handling works like vanilla
      * - fluids must be added to the {@link net.dries007.tfc.common.TFCTags.Fluids#MIXABLE} tag
@@ -835,7 +835,7 @@ public final class FluidHelpers
                 // Always ensure that we've only created one new container stack.
                 if (!player.addItem(newContainerStack.copyWithCount(1)))
                 {
-                    player.drop(newContainerStack.copyWithCount(1), false, player.level().isClientSide ? Prediction.PREDICTED : Prediction.SERVER_ONLY);
+                    player.drop(newContainerStack.copyWithCount(1), false, player.level().isClientSide() ? Prediction.PREDICTED : Prediction.SERVER_ONLY);
                 }
             }
         };
