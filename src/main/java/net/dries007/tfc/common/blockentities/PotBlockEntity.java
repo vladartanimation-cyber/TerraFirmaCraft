@@ -31,6 +31,7 @@ import org.jetbrains.annotations.Nullable;
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.blocks.devices.FirepitBlock;
 import net.dries007.tfc.common.capabilities.FluidTankCallback;
+import net.dries007.tfc.common.capabilities.ConditionalFluidHandler;
 import net.dries007.tfc.common.capabilities.InventoryFluidTank;
 import net.dries007.tfc.common.capabilities.InventoryItemHandler;
 import net.dries007.tfc.common.capabilities.PartialFluidHandler;
@@ -305,12 +306,14 @@ public class PotBlockEntity extends AbstractFirepitBlockEntity<PotBlockEntity.Po
         private final PotBlockEntity pot;
         private final TFCItemHandler inventory;
         private final InventoryFluidTank tank;
+        private final TFCFluidHandler fluidHandler;
 
         public PotInventory(InventoryBlockEntity<PotInventory> entity)
         {
             this.pot = (PotBlockEntity) entity;
             this.inventory = new InventoryItemHandler(entity, 9);
             this.tank = new InventoryFluidTank(FluidHelpers.BUCKET_VOLUME, this::canInsertFluid, this);
+            this.fluidHandler = new ConditionalFluidHandler(tank, () -> !pot.hasRecipeStarted(), () -> !pot.hasRecipeStarted());
         }
 
         @Override
@@ -326,7 +329,7 @@ public class PotBlockEntity extends AbstractFirepitBlockEntity<PotBlockEntity.Po
         @Override
         public int fill(FluidStack resource, TFCFluidHandler.FluidAction action)
         {
-            return pot.hasRecipeStarted() ? 0 : getFluidHandler().fill(resource, action);
+            return fluidHandler.fill(resource, action);
         }
 
         @Override
@@ -350,13 +353,13 @@ public class PotBlockEntity extends AbstractFirepitBlockEntity<PotBlockEntity.Po
         @Override
         public @NotNull FluidStack drain(int maxDrain, TFCFluidHandler.FluidAction action)
         {
-            return pot.hasRecipeStarted() ? FluidStack.EMPTY : getFluidHandler().drain(maxDrain, action);
+            return fluidHandler.drain(maxDrain, action);
         }
 
         @Override
         public TFCFluidHandler getFluidHandler()
         {
-            return tank;
+            return fluidHandler;
         }
 
         @Override

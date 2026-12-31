@@ -52,6 +52,7 @@ import net.dries007.tfc.client.particle.TFCParticles;
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.blocks.devices.BarrelBlock;
 import net.dries007.tfc.common.capabilities.DelegateItemHandler;
+import net.dries007.tfc.common.capabilities.ConditionalFluidHandler;
 import net.dries007.tfc.common.capabilities.FluidTankCallback;
 import net.dries007.tfc.common.capabilities.InventoryFluidTank;
 import net.dries007.tfc.common.capabilities.InventoryItemHandler;
@@ -629,6 +630,7 @@ public class BarrelBlockEntity extends TickableInventoryBlockEntity<BarrelBlockE
         private final InventoryItemHandler inventory;
         private final List<ItemStack> excess;
         private final InventoryFluidTank tank;
+        private final TFCFluidHandler fluidHandler;
         private boolean mutable; // If the inventory is pretending to be mutable, despite the barrel being sealed and preventing extractions / insertions
 
         BarrelInventory(InventoryBlockEntity<?> entity)
@@ -642,6 +644,7 @@ public class BarrelBlockEntity extends TickableInventoryBlockEntity<BarrelBlockE
             inventory = new InventoryItemHandler(callback, SLOTS);
             excess = new ArrayList<>();
             tank = new InventoryFluidTank(TFCConfig.SERVER.barrelCapacity.get(), stack -> Helpers.isFluid(stack.getFluid(), TFCTags.Fluids.USABLE_IN_BARREL), this);
+            fluidHandler = new ConditionalFluidHandler(tank, this::canModify, this::canModify);
         }
 
         @Override
@@ -683,27 +686,27 @@ public class BarrelBlockEntity extends TickableInventoryBlockEntity<BarrelBlockE
         @Override
         public TFCFluidHandler getFluidHandler()
         {
-            return tank;
+            return fluidHandler;
         }
 
         @Override
         public int fill(FluidStack resource, FluidAction action)
         {
-            return canModify() ? tank.fill(resource, action) : 0;
+            return fluidHandler.fill(resource, action);
         }
 
         @NotNull
         @Override
         public FluidStack drain(FluidStack resource, FluidAction action)
         {
-            return canModify() ? tank.drain(resource, action) : FluidStack.EMPTY;
+            return fluidHandler.drain(resource, action);
         }
 
         @NotNull
         @Override
         public FluidStack drain(int maxDrain, FluidAction action)
         {
-            return canModify() ? tank.drain(maxDrain, action) : FluidStack.EMPTY;
+            return fluidHandler.drain(maxDrain, action);
         }
 
         @NotNull
