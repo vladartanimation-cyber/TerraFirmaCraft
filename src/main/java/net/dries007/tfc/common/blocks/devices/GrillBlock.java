@@ -127,7 +127,7 @@ public class GrillBlock extends FirepitBlock implements IHighlightHandler
                 {
                     Helpers.giveItemToPlayer(player, new ItemStack(TFCItems.POWDERS.get(Powder.WOOD_ASH).get(), grill.getAsh()));
                     grill.setAsh(0);
-                    Helpers.playSound(level, pos, SoundEvents.SAND_BREAK);
+                    Helpers.playSound(level, pos, SoundEvents.SAND.breakSound().orElseThrow().value());
                     return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
                 }
                 else
