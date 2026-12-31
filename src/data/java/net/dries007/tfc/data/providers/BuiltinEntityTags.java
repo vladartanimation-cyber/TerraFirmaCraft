@@ -376,6 +376,14 @@ public class BuiltinEntityTags extends EntityTypeTagsProvider
             super.addTag(tag);
             return this;
         }
+
+        @Override
+        @SafeVarargs
+        public final EntityTagAppender addTags(net.minecraft.tags.TagKey<EntityType<?>>... tags)
+        {
+            for (net.minecraft.tags.TagKey<EntityType<?>> tag : tags) addTag(tag);
+            return this;
+        }
     }
 }
 
