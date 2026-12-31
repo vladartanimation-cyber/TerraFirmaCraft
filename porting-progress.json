@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-31T01:30:16.891Z",
-  "lastReviewedCommit": "4260800ba655282e0aa52de198730730f27e7e37",
+  "updatedAt": "2026-12-31T01:58:33.383Z",
+  "lastReviewedCommit": "5df86c03352a33cdeec789c1d70af8f05d1f7d27",
   "method": {
     "title": "Процент по реестру выполненных работ",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи в соответствующем направлении. Знаменатель расширяется, когда аудит выявляет новые задачи. 100% означает, что весь текущий перечень закрыт; процент не является гарантией от будущих регрессий.",
@@ -118,7 +118,7 @@
       "id": "blocks-block-entities",
       "name": "Блоки и блок-сущности",
       "coverage": "partial",
-      "scopeNote": "Проценты рассчитаны по уже выделенным группам миграции; это ещё не полный аудит всех блоков и устройств TFC.",
+      "scopeNote": "В реестр добавлены подтверждённые пакеты миграции block callbacks, tool/environment/render API и multiblock access. Полный аудит и игровая проверка ещё не завершены; успешная сборка текущего HEAD проверяется отдельно.",
       "tasks": [
         {
           "id": "calendar-tick-plant-entities",
@@ -183,14 +183,116 @@
         {
           "id": "remaining-block-api-audit",
           "title": "Провести полный аудит оставшихся блоков, устройств и их callbacks",
-          "status": "todo",
-          "evidence": []
+          "status": "in_progress",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "b06dd7a9c1b0e667470795d8643836df4c10e2cc",
+              "label": "b06dd7a9"
+            },
+            {
+              "type": "commit",
+              "sha": "8f931c2487b25e8f7855f78701ce41b3d0359557",
+              "label": "8f931c24"
+            },
+            {
+              "type": "commit",
+              "sha": "e8c6d07ffc7bdd3c16de287d25a27e8a967ce77e",
+              "label": "e8c6d07f"
+            },
+            {
+              "type": "commit",
+              "sha": "6d5b2d69d3a96bb060a76371e290ac6d6a91a3ef",
+              "label": "6d5b2d69"
+            },
+            {
+              "type": "commit",
+              "sha": "ab7c9368a4bf654242745ee4b6be7af716ee2127",
+              "label": "ab7c9368"
+            },
+            {
+              "type": "commit",
+              "sha": "3fcc2991b1773983ff397b75181b90f710c8a5db",
+              "label": "3fcc2991"
+            },
+            {
+              "type": "commit",
+              "sha": "5df86c03352a33cdeec789c1d70af8f05d1f7d27",
+              "label": "5df86c03"
+            }
+          ]
         },
         {
           "id": "block-runtime-tests",
           "title": "Проверить взаимодействия с блоками и блок-сущностями в запущенной игре",
           "status": "todo",
           "evidence": []
+        },
+        {
+          "id": "block-callback-api-migration",
+          "title": "Внесены изменения для миграции shape, removal, neighbor и support callbacks у блоков и конструкций",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "b06dd7a9c1b0e667470795d8643836df4c10e2cc",
+              "label": "b06dd7a9"
+            },
+            {
+              "type": "commit",
+              "sha": "8f931c2487b25e8f7855f78701ce41b3d0359557",
+              "label": "8f931c24"
+            },
+            {
+              "type": "commit",
+              "sha": "ab7c9368a4bf654242745ee4b6be7af716ee2127",
+              "label": "ab7c9368"
+            },
+            {
+              "type": "commit",
+              "sha": "3fcc2991b1773983ff397b75181b90f710c8a5db",
+              "label": "3fcc2991"
+            }
+          ]
+        },
+        {
+          "id": "block-tool-environment-render-api",
+          "title": "Внесены изменения для миграции tool capabilities, sounds, lighting, render shapes и environment checks блоков",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "8e1cde70ef7cd1c44f5d535897f187458b3e1ada",
+              "label": "8e1cde70"
+            },
+            {
+              "type": "commit",
+              "sha": "6d5b2d69d3a96bb060a76371e290ac6d6a91a3ef",
+              "label": "6d5b2d69"
+            },
+            {
+              "type": "commit",
+              "sha": "ab7c9368a4bf654242745ee4b6be7af716ee2127",
+              "label": "ab7c9368"
+            }
+          ]
+        },
+        {
+          "id": "block-level-multiblock-api",
+          "title": "Внесены изменения для level access, clone callbacks и read-only проверки multiblock конструкций",
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "e8c6d07ffc7bdd3c16de287d25a27e8a967ce77e",
+              "label": "e8c6d07f"
+            },
+            {
+              "type": "commit",
+              "sha": "5df86c03352a33cdeec789c1d70af8f05d1f7d27",
+              "label": "5df86c03"
+            }
+          ]
         }
       ]
     },
@@ -315,6 +417,11 @@
               "type": "file",
               "path": "src/main/java/net/dries007/tfc/common/items/RopeItem.java",
               "label": "Rope item anchor placement and leash attachment flow"
+            },
+            {
+              "type": "commit",
+              "sha": "a400091a5d54e2b1f1a2f5213e3b248a18fb1fdf",
+              "label": "a400091a"
             }
           ]
         },
@@ -1307,5 +1414,6 @@
       "source": "manual",
       "note": "Нужны практические проверки сущностей, блоков, предметов, рецептов и сохранения."
     }
-  ]
+  ],
+  "registryReviewNote": "Реестр пересмотрен по изменениям от 4260800ba655282e0aa52de198730730f27e7e37 до 5df86c03352a33cdeec789c1d70af8f05d1f7d27 включительно; добавлены отдельные задачи по блоковым API пакетам и учтён rope-knot lifecycle fix. Текущая сборка HEAD остаётся отдельной контрольной точкой."
 }
