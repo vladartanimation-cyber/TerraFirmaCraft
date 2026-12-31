@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-31T01:14:27.011Z",
-  "lastReviewedCommit": "a2739c90ab9312660bd84ce11316429c57533dcd",
+  "updatedAt": "2026-12-31T01:24:11.044Z",
+  "lastReviewedCommit": "4f154c682262abb511eb4db3c4e1e3ec314ed807",
   "method": {
     "title": "Процент по реестру выполненных работ",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи в соответствующем направлении. Знаменатель расширяется, когда аудит выявляет новые задачи. 100% означает, что весь текущий перечень закрыт; процент не является гарантией от будущих регрессий.",
@@ -380,7 +380,7 @@
             {
               "type": "file",
               "path": "src/gameTest/java/net/dries007/tfc/gametest/EntityTransportGameTests.java",
-              "label": "5 transport GameTest scenarios authored; execution pending successful build"
+              "label": "5 transport GameTest scenarios authored, including survival/creative inventory and passenger preservation; execution pending successful build"
             },
             {
               "type": "file",
@@ -435,6 +435,11 @@
               "type": "commit",
               "sha": "440a9fe2",
               "label": "440a9fe2"
+            },
+            {
+              "type": "file",
+              "path": "src/test/java/net/dries007/tfc/common/entities/AquaticMobSpawnTest.java",
+              "label": "Unit test distinguishes source fresh water from flowing water and salt water"
             }
           ]
         },

@@ -48,7 +48,7 @@ public final class EntityTransportGameTests
         final ItemStack boatItem = new ItemStack(TFCItems.BOATS.get(Wood.OAK).get());
         helper.assertTrue(boatItem.has(DataComponents.ENTITY_DATA), "A TFC boat item must declare its wood-specific entity type.");
         helper.assertTrue(boatItem.has(DataComponents.DISPENSE_BEHAVIOR), "A TFC boat item must carry the boat dispenser behavior.");
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(chestBlock.asItem()));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(chestBlock.asItem(), 2));
 
         helper.startSequence()
             .thenExecute(() -> {
@@ -66,7 +66,7 @@ public final class EntityTransportGameTests
                 final InteractionResult result = boat.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
                 helper.assertTrue(result == InteractionResult.SUCCESS_SERVER, "Server-side chest conversion should consume the interaction.");
                 helper.assertTrue(boat.isRemoved(), "The original boat must be removed after conversion.");
-                helper.assertTrue(player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty(), "Exactly one chest item should be consumed.");
+                helper.assertTrue(player.getItemInHand(InteractionHand.MAIN_HAND).getCount() == 1, "Exactly one chest item should be consumed from the stack.");
 
                 final var converted = helper.getLevel().getEntitiesOfClass(TFCChestBoat.class, boat.getBoundingBox().inflate(2.0D));
                 helper.assertTrue(converted.size() == 1, "Exactly one chest boat should replace the original boat.");
