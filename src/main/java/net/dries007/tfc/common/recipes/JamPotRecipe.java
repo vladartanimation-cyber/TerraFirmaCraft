@@ -8,9 +8,6 @@ package net.dries007.tfc.common.recipes;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
@@ -19,6 +16,8 @@ import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.Recipe;
 
@@ -49,10 +48,10 @@ public class JamPotRecipe extends PotRecipe
         JamPotRecipe::new
     );
 
-    public static final PotOutput.OutputType OUTPUT_TYPE = (provider, nbt) -> {
-        ItemStack stack = PotOutput.readItemStack(provider, nbt, "unsealed_result");
-        ItemStack stack2 = PotOutput.readItemStack(provider, nbt, "sealed_result");
-        Identifier texture = Helpers.identifier(nbt.getStringOr("texture", ""));
+    public static final PotOutput.OutputType OUTPUT_TYPE = input -> {
+        ItemStack stack = PotOutput.readItemStack(input, "unsealed_result");
+        ItemStack stack2 = PotOutput.readItemStack(input, "sealed_result");
+        Identifier texture = Helpers.identifier(input.getStringOr("texture", ""));
         return new JamPotRecipe.JamOutput(stack, stack2, texture);
     };
 
@@ -137,11 +136,11 @@ public class JamPotRecipe extends PotRecipe
         }
 
         @Override
-        public void write(HolderLookup.Provider provider, CompoundTag nbt)
+        public void write(ValueOutput output)
         {
-            nbt.put("unsealed_result", ItemStack.CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), unsealedStack).getOrThrow());
-            nbt.put("sealed_result", ItemStack.CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), sealedStack).getOrThrow());
-            nbt.putString("texture", texture.toString());
+            PotOutput.writeItemStack(output, "unsealed_result", unsealedStack);
+            PotOutput.writeItemStack(output, "sealed_result", sealedStack);
+            output.putString("texture", texture.toString());
         }
 
         @Override
