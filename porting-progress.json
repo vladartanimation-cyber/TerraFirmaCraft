@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-31T20:15:40.816Z",
-  "lastReviewedCommit": "8197ba2e9ff8eecc7afcb8e7f683b1746c9b65d5",
+  "updatedAt": "2026-12-31T20:27:46.130Z",
+  "lastReviewedCommit": "db3f08888a9639b42c8f3f0979ee77aee535ff64",
   "method": {
     "title": "Процент по реестру миграции и проверяемых задач",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи соответствующего направления. Знаменатель расширяется, когда аудит выявляет новые задачи. Незакрытые компиляционные, GameTest- и внутриигровые задачи остаются в реестре и удерживают раздел ниже 100%; они выполняются на общем финальном этапе после того, как все разделы по очереди доведены до максимально возможного уровня портирования.",
@@ -1625,7 +1625,7 @@
       "id": "serialization",
       "name": "Сохранение данных и сериализация",
       "coverage": "partial",
-      "scopeNote": "Показаны конкретные уже мигрированные группы block-entity persistence; полный проход по NBT, Optional и ValueInput / ValueOutput ещё не закрыт.",
+      "scopeNote": "Статический аудит закрыт: проверены все 82 класса common/blockentities, 87 классов common/entities вне AI, 72 common/component, а также player data, world/chunk attachments и SavedData. Активные block-entity/entity/player/attachment save-load hooks используют ValueInput/ValueOutput или codec-based SavedDataType. Переведены IFarmland/FarmlandBlockEntity helper methods, вложенный PotOutput с реализациями Soup/Jam и player nutrition history на typed FoodData list при сохранении прежних ключей tfc:food.nutrition. Удалены дублирующие legacy CompoundTag overloads TFCAnimalProperties/MammalProperties. Оставшиеся CompoundTag — проверенные структуры данных/codec payloads (genes, Bucketable, EggComponent entity snapshot, Buoy entity-copy bridge, chunk/weather records); у ChunkData и WorldTracker также оставлены дополнительные serializeNBT/deserializeNBT helpers рядом с используемыми attachment ValueInput/ValueOutput methods. Runtime save/reload round-trip ещё не запускался и остаётся единственной незакрытой задачей раздела.",
       "tasks": [
         {
           "id": "placed-item-glass-persistence",
@@ -1678,8 +1678,94 @@
         {
           "id": "remaining-nbt-audit",
           "title": "Проверить оставшиеся CompoundTag / Optional обращения и ValueInput / ValueOutput conversions",
-          "status": "todo",
-          "evidence": []
+          "status": "done",
+          "evidence": [
+            {
+              "type": "commit",
+              "sha": "7d767f94733bd493b165d1fc91f5319b1f40b27a",
+              "label": "7d767f94 — IFarmland ValueInput/ValueOutput"
+            },
+            {
+              "type": "commit",
+              "sha": "176a61cb88320cf8d9943971c4fec52741813191",
+              "label": "176a61cb — FarmlandBlockEntity helpers"
+            },
+            {
+              "type": "commit",
+              "sha": "591bd6b493639b67a3b85217597969cef6181e22",
+              "label": "591bd6b4 — PotOutput value API"
+            },
+            {
+              "type": "commit",
+              "sha": "70194e58a0e4b5ba97458fe47ece80b2dbc58476",
+              "label": "70194e58 — PotBlockEntity nested output"
+            },
+            {
+              "type": "commit",
+              "sha": "94646a96874948a0643b59333b8c738f2ab58641",
+              "label": "94646a96 — Soup output"
+            },
+            {
+              "type": "commit",
+              "sha": "dd615224dd982245c7b0856072954a1edb39b83d",
+              "label": "dd615224 — Jam output"
+            },
+            {
+              "type": "commit",
+              "sha": "017e3b26a94168ebd0af06a3581d5b0bc7dc26a4",
+              "label": "017e3b26 — INutritionData value contract"
+            },
+            {
+              "type": "commit",
+              "sha": "8c10f8e59ce666bb02113e2c8ebb975fec61348b",
+              "label": "8c10f8e5 — NutritionData typed list"
+            },
+            {
+              "type": "commit",
+              "sha": "2dc498d4098157f9658db9c824d80bd05970b70f",
+              "label": "2dc498d4 — PlayerInfo persistence"
+            },
+            {
+              "type": "commit",
+              "sha": "2bb58a18aecb8916f27a50297b71e870b000a872",
+              "label": "2bb58a18 — remove animal CompoundTag overloads"
+            },
+            {
+              "type": "commit",
+              "sha": "cf209945948b5d7b71c9b3c6435020de7fc6cbd6",
+              "label": "cf209945 — remove mammal CompoundTag overloads"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/blockentities/IFarmland.java",
+              "label": "Farmland helper API uses ValueInput/ValueOutput"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/blockentities/PotBlockEntity.java",
+              "label": "Pot output persisted as a nested value child"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/recipes/outputs/PotOutput.java",
+              "label": "Registry output and ItemStack codecs use ValueInput/ValueOutput"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/component/food/NutritionData.java",
+              "label": "Player nutrition history uses typed FoodData list"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/player/PlayerInfo.java",
+              "label": "Player save hooks route nutrition through Value API"
+            },
+            {
+              "type": "file",
+              "path": "src/main/java/net/dries007/tfc/common/entities/livestock/TFCAnimalProperties.java",
+              "label": "Common animal save helpers use Value API only"
+            }
+          ]
         },
         {
           "id": "save-load-roundtrip-tests",
@@ -2538,7 +2624,7 @@
       "id": "compile-head",
       "name": "Полная сборка текущего HEAD",
       "source": "github-actions",
-      "note": "Полную компиляцию намеренно не запускать во время текущего последовательного прохода по разделам. CI #1269 (HEAD f5d2d225) остановился до компиляции на единственном license-header нарушении RestrictedChestScreen; исправлено в 50a42ddf. Автоматический workflow #1270 для HEAD 78865729 был запущен новым push и диагностически отслеживается, но не являлся ручным запуском полной финальной проверки. Финальная сборка будет отдельным quality gate после миграции всех разделов и межраздельных исправлений. Автоматический CI #1274 для HEAD 27ab77dc завершился ошибкой на этапе компиляции TerraFirmaCraft: журнал содержит 200 Java diagnostics в основном в client/mixin и FoodCapability участках; сообщений об ошибках из common/recipes и compat/emi в этом запуске нет. Это диагностический запуск, а не финальный контрольный gate; полная сборка и игровые проверки остаются отложены до завершения всех разделов. CI #1274 для старого HEAD 27ab77dc завершился ошибкой компиляции (200 Java diagnostics в основном в client/mixin и FoodCapability; ошибок recipes/EMI в журнале нет). Новые изменения раздела вносятся с [skip ci] согласно порядку проекта; компиляция новых изменений не заявляется и остаётся финальным quality gate после миграции всех разделов. Rendering/GUI/model migration changes on the current active branch have been made with [skip ci]; no current-HEAD compilation has been performed. The prior CI #1274 predates these fixes, so its rendering/client diagnostics were used only as a static bug inventory and are not evidence of a current build."
+      "note": "Статическая миграция сериализации завершена на HEAD db3f08888a9639b42c8f3f0979ee77aee535ff64; полная сборка текущего HEAD и runtime save/reload ещё не запускались. Следующий этап — отдельная финальная стабилизация: запуск полной Gradle-сборки, исправление обнаруженных межраздельных ошибок и повторный запуск CI. Предыдущий CI #1274 относится к старому HEAD 27ab77dc и не подтверждает состояние текущей ветки. Остальные ранее описанные диагностики и история отложенного CI сохранены ниже."
     },
     {
       "id": "launch-game",
@@ -2553,5 +2639,5 @@
       "note": "Общий финальный этап после миграции всех разделов и устранения оставшихся межраздельных ошибок. Включает блоки/блок-сущности, сущности/транспорт, AI, предметы, рецепты и сохранение; не запускать преждевременно во время текущего раздела."
     }
   ],
-  "registryReviewNote": "Панель актуализирована на кодовый HEAD 8197ba2e9ff8eecc7afcb8e7f683b1746c9b65d5 (31 декабря 2026). В разделе «Рендеринг, GUI и модели» статически проверены 253 client Java sources и 21 client mixin; в их составе — 88 model classes, 70 renderer classes, particle providers, 41 screen classes, HUD/overlays, client events, renderer registrations and custom model pipelines. Устаревших public/protected render(...) или renderToBuffer(...) overrides в 70 renderer classes не обнаружено. Исправлены старые CI diagnostics: HUD moved to Hud contextual layers; first-person item rendering uses ItemModelResolver and ItemStackRenderState; particle providers match RandomSource signature; old camera/lighting/random/clamp, RGB/atlas, RenderType, PoseStack and screen/packet APIs migrated. Verified model loader registry hookups and representative mold/fluid-container JSON references. 14,563 model JSON files are present in the resource tree; this pass checked custom loader references/registration and representative assets, not every generated JSON individually. Осталась одна задача — runtime/in-game visual verification. Текущая сборка не запускалась, CI #1274 относится к старому HEAD и используется только как перечень исходных ошибок."
+  "registryReviewNote": "The serialization section's remaining static NBT / Optional audit is complete on reviewed HEAD db3f08888a9639b42c8f3f0979ee77aee535ff64 (5/6 tasks, 83%). Save/reload round-trip remains deferred to final validation. All remaining CompoundTag uses in the reviewed persistence paths were classified as structured payloads, codec representations, or compatibility helpers rather than obsolete save/load hooks."
 }
