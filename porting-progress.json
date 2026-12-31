@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-31T17:35:59.427Z",
-  "lastReviewedCommit": "27ab77dcb431098b60706ca60f5ac0c24a051d16",
+  "updatedAt": "2026-12-31T17:51:41.937Z",
+  "lastReviewedCommit": "1377f91884c101bfad503d83c10042f26d71d606",
   "method": {
     "title": "Процент по реестру миграции и проверяемых задач",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи соответствующего направления. Знаменатель расширяется, когда аудит выявляет новые задачи. Незакрытые компиляционные, GameTest- и внутриигровые задачи остаются в реестре и удерживают раздел ниже 100%; они выполняются на общем финальном этапе после того, как все разделы по очереди доведены до максимально возможного уровня портирования.",
@@ -1615,7 +1615,7 @@
       "id": "recipes-emi",
       "name": "Рецепты и EMI",
       "coverage": "partial",
-      "scopeNote": "Статический аудит основной системы рецептов и EMI проведён на HEAD 27ab77dc: сверены 20 recipe types, 26 serializers, codec/stream-codec регистрации и подключение реестров; поддерживаемые TFC processing recipes имеют EMI mapping. Реализован input-dependent предпросмотр Advanced Shaped (повторено EMI-центрирование узких/низких шаблонов и сохранено соответствие primary input slot) и ранее существовавший input-dependent Shapeless preview. Остались barrel fluid transfer, optional sewing inputs, dynamic custom crafting display и финальная проверка в игре.",
+      "scopeNote": "Статический аудит основной системы рецептов и EMI охватывает 20 recipe types, 26 serializers, codec/stream-codec регистрации и все поддерживаемые processing-recipe mappings. Реализованы input-dependent previews для Advanced Shaped и Shapeless, а также recipe-aware sewing transfer: в crafting slots передаются только действительно используемые категории ткани и нить в том же порядке, что и EMI inputs. Открыты barrel fluid transfer, динамическое отображение FoodCombining/Casting и финальная проверка в игре; компиляция этого раздела пока не подтверждена.",
       "tasks": [
         {
           "id": "glassworking-widget-render-state",
@@ -1783,12 +1783,17 @@
         {
           "id": "emi-sewing-optional-input-transfer",
           "title": "Доработать EMI transfer для sewing recipes с необязательными входными слотами",
-          "status": "todo",
+          "status": "done",
           "evidence": [
+            {
+              "type": "commit",
+              "sha": "1377f91884c101bfad503d83c10042f26d71d606",
+              "label": "1377f918"
+            },
             {
               "type": "file",
               "path": "src/main/java/net/dries007/tfc/compat/emi/handlers/EmiSewingHandler.java",
-              "label": "TODO: handle recipes that do not require one or more of the three slots"
+              "label": "Recipe-aware optional sewing input slot mapping"
             }
           ]
         },
@@ -1867,7 +1872,7 @@
       "id": "compile-head",
       "name": "Полная сборка текущего HEAD",
       "source": "github-actions",
-      "note": "Полную компиляцию намеренно не запускать во время текущего последовательного прохода по разделам. CI #1269 (HEAD f5d2d225) остановился до компиляции на единственном license-header нарушении RestrictedChestScreen; исправлено в 50a42ddf. Автоматический workflow #1270 для HEAD 78865729 был запущен новым push и диагностически отслеживается, но не являлся ручным запуском полной финальной проверки. Финальная сборка будет отдельным quality gate после миграции всех разделов и межраздельных исправлений."
+      "note": "Полную компиляцию намеренно не запускать во время текущего последовательного прохода по разделам. CI #1269 (HEAD f5d2d225) остановился до компиляции на единственном license-header нарушении RestrictedChestScreen; исправлено в 50a42ddf. Автоматический workflow #1270 для HEAD 78865729 был запущен новым push и диагностически отслеживается, но не являлся ручным запуском полной финальной проверки. Финальная сборка будет отдельным quality gate после миграции всех разделов и межраздельных исправлений. Автоматический CI #1274 для HEAD 27ab77dc завершился ошибкой на этапе компиляции TerraFirmaCraft: журнал содержит 200 Java diagnostics в основном в client/mixin и FoodCapability участках; сообщений об ошибках из common/recipes и compat/emi в этом запуске нет. Это диагностический запуск, а не финальный контрольный gate; полная сборка и игровые проверки остаются отложены до завершения всех разделов."
     },
     {
       "id": "launch-game",
@@ -1882,5 +1887,5 @@
       "note": "Общий финальный этап после миграции всех разделов и устранения оставшихся межраздельных ошибок. Включает блоки/блок-сущности, сущности/транспорт, AI, предметы, рецепты и сохранение; не запускать преждевременно во время текущего раздела."
     }
   ],
-  "registryReviewNote": "Панель актуализирована на кодовый HEAD 27ab77dcb431098b60706ca60f5ac0c24a051d16 (31 декабря 2026). В «Рецептах и EMI» статически сверены 20 recipe types, 26 serializers, codec/stream-codec пары, NeoForge registrations, EMI categories и recipe mappings. Реализован input-dependent preview для Advanced Shaped: наружу выведены output provider и координаты primary input; EMI-адаптер использует ItemStackProviderWidget, исключает пустые слоты, повторяет стандартное центрирование EMI для узких/низких shaped layouts и отключает recipe tree для input-dependent outputs. Shapeless preview использовал такой же виджет ранее. Работа ещё не проверена компиляцией и в клиенте; эти проверки отложены на согласованный финальный этап. Открытыми остаются barrel fluid transfer, optional sewing inputs, dynamic FoodCombining/Casting crafting display и EMI runtime verification."
+  "registryReviewNote": "Панель актуализирована на кодовый HEAD 1377f91884c101bfad503d83c10042f26d71d606 (31 декабря 2026). В «Рецептах и EMI» статически сверены 20 recipe types, 26 serializers, codec/stream-codec пары, NeoForge registrations, EMI categories и recipe mappings. Реализованы input-dependent previews для Advanced Shaped и Shapeless. Sewing transfer теперь использует recipe-specific getCraftingSlots overload: сопоставляет только необходимые cloth/yarn slots с inputs рецепта и сохраняет порядок wool, burlap, string; обычный overload оставлен как fallback. Компиляция и runtime для новых изменений ещё не подтверждены. Предыдущий автоматический CI #1274 на HEAD 27ab77dc упал во время компиляции: 200 Java errors в client/mixin/FoodCapability областях, без диагностик в recipes или EMI. Открыты barrel fluid transfer, dynamic FoodCombining/Casting display и EMI in-game verification."
 }
