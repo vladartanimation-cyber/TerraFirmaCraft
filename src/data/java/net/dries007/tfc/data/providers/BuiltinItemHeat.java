@@ -42,13 +42,40 @@ import net.dries007.tfc.util.data.FluidHeat;
 
 public class BuiltinItemHeat extends DataManagerProvider<HeatDefinition> implements Accessors
 {
-    public final List<MeltingRecipe> meltingRecipes = new ArrayList<>();
+    public final List<MeltingRecipe> meltingRecipes = createMeltingRecipes();
     private final CompletableFuture<?> before;
 
     public BuiltinItemHeat(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup, CompletableFuture<?> before)
     {
         super(HeatCapability.MANAGER, output, lookup);
         this.before = before;
+    }
+
+    public static List<MeltingRecipe> createMeltingRecipes()
+    {
+        return List.of(
+            new MeltingRecipe(TFCItems.RAW_IRON_BLOOM, Metal.CAST_IRON, 100),
+            new MeltingRecipe(TFCItems.REFINED_IRON_BLOOM, Metal.CAST_IRON, 100),
+            new MeltingRecipe(TFCItems.WROUGHT_IRON_GRILL, Metal.CAST_IRON, 400),
+            new MeltingRecipe(Items.IRON_DOOR, Metal.CAST_IRON, 200),
+            new MeltingRecipe(TFCBlocks.FIREPROOF_DOOR, Metal.CAST_IRON, 600),
+            new MeltingRecipe(TFCBlocks.STOVE, Metal.CAST_IRON, 800),
+            new MeltingRecipe(Items.BELL, Metal.GOLD, 100),
+            new MeltingRecipe(TFCBlocks.BRONZE_BELL, Metal.BRONZE, 100),
+            new MeltingRecipe(TFCBlocks.BRASS_BELL, Metal.BRASS, 100),
+            new MeltingRecipe(TFCItems.JACKS, Metal.BRASS, 100),
+            new MeltingRecipe(TFCItems.GEM_SAW, Metal.BRASS, 50),
+            new MeltingRecipe(TFCItems.JAR_LID, Metal.TIN, 6),
+            new MeltingRecipe(TFCItems.BRASS_MECHANISMS, Metal.BRASS, 50),
+            new MeltingRecipe(TFCBlocks.STEEL_PIPE, Metal.STEEL, 25),
+            new MeltingRecipe(TFCBlocks.ANEMOMETER, Metal.BRASS, 200),
+            new MeltingRecipe(TFCBlocks.CRANKSHAFT, Metal.BRASS, 250),
+            new MeltingRecipe(TFCBlocks.CALENDAR_CLOCK, Metal.BRASS, 500),
+            new MeltingRecipe(TFCBlocks.THERMOMETER, Metal.BRASS, 200),
+            new MeltingRecipe(TFCItems.BLOWPIPE, Metal.BRASS, 50),
+            new MeltingRecipe(Items.COPPER_DOOR.weathering().unaffected(), Metal.COPPER, 200),
+            new MeltingRecipe(TFCBlocks.STEEL_ROPE_ANCHOR, Metal.STEEL, 100)
+        );
     }
 
     @Override
@@ -212,13 +239,12 @@ public class BuiltinItemHeat extends DataManagerProvider<HeatDefinition> impleme
 
     private void addAndMelt(ItemLike item, Metal metal, int units)
     {
-        meltingRecipes.add(new MeltingRecipe(item, metal, units));
         add(nameOf(item), Ingredient.of(item), metal, units);
     }
 
     private void add(ItemLike item, float heatCapacity)
     {
-        add(Ingredient.of(item), heatCapacity);
+        add(ingredientOf(item), heatCapacity);
     }
 
     private void add(TagKey<Item> item, float heatCapacity)
