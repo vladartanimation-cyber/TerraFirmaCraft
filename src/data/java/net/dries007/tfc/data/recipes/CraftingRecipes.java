@@ -979,7 +979,7 @@ public interface CraftingRecipes extends Recipes
             .input('H', TFCTags.Items.HIGH_QUALITY_CLOTH)
             .input('S', Tags.Items.RODS_WOODEN)
             .pattern("H", "H", "S")
-            .shaped(Items.WHITE_BANNER);
+            .shaped(Items.BANNER.pick(DyeColor.WHITE));
         recipe()
             .input(TFCItems.ORE_POWDERS.get(Ore.LIMONITE))
             .shapeless(Items.DYE.pick(DyeColor.YELLOW));
