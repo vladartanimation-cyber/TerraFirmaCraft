@@ -16,6 +16,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeInput;
@@ -104,6 +105,12 @@ public class WeldingRecipe implements INoopInputRecipe, IRecipePredicate<Welding
             ForgingBonusComponent.copy(leftIsHigher == copyHigher ? input.getMain() : input.getSecondary(), stack);
         }
         return stack;
+    }
+
+    @Override
+    public Item getResultItemForName()
+    {
+        return output.item();
     }
 
     public ItemStack getResultItem(@Nullable HolderLookup.Provider registries)

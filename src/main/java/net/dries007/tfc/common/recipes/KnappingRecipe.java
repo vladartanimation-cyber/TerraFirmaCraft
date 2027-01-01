@@ -13,6 +13,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -96,6 +97,12 @@ public class KnappingRecipe implements INoopInputRecipe, IRecipePredicate<Knappi
     public Ingredient getIngredient()
     {
         return ingredient.orElse(null);
+    }
+
+    @Override
+    public Item getResultItemForName()
+    {
+        return result.getItem();
     }
 
     public ItemStack getResultItem(@Nullable HolderLookup.Provider registries)

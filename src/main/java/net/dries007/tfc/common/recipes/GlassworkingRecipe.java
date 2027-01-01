@@ -13,6 +13,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -60,6 +61,12 @@ public record GlassworkingRecipe(
     {
         final GlassOperations data = GlassWorking.get(input);
         return operations.equals(data.steps()) && batchItem.test(data.batch());
+    }
+
+    @Override
+    public Item getResultItemForName()
+    {
+        return resultItem.getItem();
     }
 
     public ItemStack getResultItem(@Nullable HolderLookup.Provider registries)

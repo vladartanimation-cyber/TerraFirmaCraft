@@ -15,6 +15,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -64,6 +65,12 @@ public class JamPotRecipe extends PotRecipe
         this.jarredStack = jarredStack;
         this.jarredStackWithLid = jarredStackWithLid;
         this.texture = texture;
+    }
+
+    @Override
+    public Item getResultItemForName()
+    {
+        return jarredStackWithLid.getItem();
     }
 
     @Override

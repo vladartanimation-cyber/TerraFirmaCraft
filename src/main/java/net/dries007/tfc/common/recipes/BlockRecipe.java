@@ -14,7 +14,9 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -62,6 +64,15 @@ public abstract class BlockRecipe implements INoopInputRecipe, IRecipePredicate<
     public boolean matches(BlockState state)
     {
         return ingredient.test(state);
+    }
+
+    @Override
+    public Item getResultItemForName()
+    {
+        return output.map(BlockState::getBlock)
+            .or(() -> ingredient.blocks().stream().findFirst())
+            .map(block -> block.asItem())
+            .orElse(Items.AIR);
     }
 
     public ItemStack getResultItem(HolderLookup.Provider registries)

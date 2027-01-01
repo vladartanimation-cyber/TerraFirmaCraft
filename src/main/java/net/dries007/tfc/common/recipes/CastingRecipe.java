@@ -106,6 +106,12 @@ public class CastingRecipe implements INoopInputRecipe, IRecipePredicate<IMold>
         return fluidIngredient;
     }
 
+    @Override
+    public Item getResultItemForName()
+    {
+        return result.item();
+    }
+
     public ItemStack getResultItem()
     {
         return result.getEmptyStack();

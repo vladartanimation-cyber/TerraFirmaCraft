@@ -176,6 +176,12 @@ public class BarrelRecipe implements INoopInputRecipe, IRecipePredicate<BarrelIn
         });
     }
 
+    @Override
+    public Item getResultItemForName()
+    {
+        return outputItem.item();
+    }
+
     public ItemStack getResultItem()
     {
         return outputItem.getEmptyStack();

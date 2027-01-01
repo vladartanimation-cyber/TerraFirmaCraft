@@ -162,6 +162,12 @@ public class HeatingRecipe implements INoopInputRecipe, IRecipePredicate<ItemSta
         return ingredient;
     }
 
+    @Override
+    public Item getResultItemForName()
+    {
+        return outputItem.item();
+    }
+
     public ItemStack getResultItem(@Nullable HolderLookup.Provider registries)
     {
         return outputItem.getEmptyStack();

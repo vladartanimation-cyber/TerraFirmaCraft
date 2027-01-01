@@ -19,6 +19,7 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStackTemplate;
@@ -136,6 +137,12 @@ public class AdvancedShapelessRecipe extends ShapelessRecipe implements IRecipeR
     public RecipeSerializer<ShapelessRecipe> getSerializer()
     {
         return (RecipeSerializer) TFCRecipeSerializers.ADVANCED_SHAPELESS_CRAFTING.get();
+    }
+
+    @Override
+    public Item getResultItemForName()
+    {
+        return result.item();
     }
 
     public ItemStack getResultItem()

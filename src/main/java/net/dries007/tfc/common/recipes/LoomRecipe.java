@@ -101,6 +101,12 @@ public class LoomRecipe implements INoopInputRecipe, IRecipePredicate<ItemStack>
         return steps;
     }
 
+    @Override
+    public Item getResultItemForName()
+    {
+        return result.item();
+    }
+
     public ItemStack getResultItem(@Nullable HolderLookup.Provider registries)
     {
         return result.getEmptyStack();

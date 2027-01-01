@@ -16,6 +16,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -123,6 +124,12 @@ public class ChiselRecipe implements INoopInputRecipe
         this.output = output;
         this.mode = mode;
         this.itemOutput = itemOutput;
+    }
+
+    @Override
+    public Item getResultItemForName()
+    {
+        return output.getBlock().asItem();
     }
 
     public ItemStack getResultItem(@Nullable HolderLookup.Provider registries)

@@ -19,6 +19,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.Recipe;
@@ -137,6 +138,12 @@ public class SewingRecipe implements ISimpleRecipe<SewingTableContainer.Input>
     public ItemStack assemble(SewingTableContainer.Input input)
     {
         return result.copy();
+    }
+
+    @Override
+    public Item getResultItemForName()
+    {
+        return result.getItem();
     }
 
     public ItemStack getResultItem(HolderLookup.Provider registries)
