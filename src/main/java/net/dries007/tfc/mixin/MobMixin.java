@@ -13,12 +13,16 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.attribute.EnvironmentAttribute;
+import net.minecraft.world.attribute.EnvironmentAttributeReader;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -62,15 +66,25 @@ public abstract class MobMixin
         }
     }
 
-    @WrapOperation(method = "isSunBurnTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getSkyDarken()I"))
-    private int isSunBurnTickWithSolarDay(Level level, Operation<Integer> original)
+    @WrapOperation(
+        method = "isSunBurnTick",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/world/attribute/EnvironmentAttributeReader;getValue(Lnet/minecraft/world/attribute/EnvironmentAttribute;Lnet/minecraft/world/phys/Vec3;)Ljava/lang/Object;"
+        )
+    )
+    private Object tfc$isSunBurnTickWithSolarDay(EnvironmentAttributeReader reader, EnvironmentAttribute<?> attribute, Vec3 position, Operation<Object> original)
     {
-        final Mob mob = (Mob) (Object) this;
-        final BlockPos pos = BlockPos.containing(mob.getX(), mob.getEyeY(), mob.getZ());
-        // Vanilla only blocks burning in rain. It uses the global rain darkening the sky to also prevent it during snow but we can just check it directly i guess
-        return WeatherHelpers.getPrecipitationAt(level, pos, Biome.Precipitation.NONE) == Biome.Precipitation.NONE
-            ? SolarCalculator.getSkyDarken(level, pos)
-            : 4;
+        if (attribute == EnvironmentAttributes.MONSTERS_BURN)
+        {
+            final Mob mob = (Mob) (Object) this;
+            final Level level = mob.level();
+            final BlockPos pos = BlockPos.containing(mob.getX(), mob.getEyeY(), mob.getZ());
+            // Use TFC's position-aware solar day in place of the vanilla MONSTERS_BURN day flag.
+            return SolarCalculator.getSkyDarken(level, pos) < 4
+                && WeatherHelpers.getPrecipitationAt(level, pos, Biome.Precipitation.NONE) == Biome.Precipitation.NONE;
+        }
+        return original.call(reader, attribute, position);
     }
 
     @WrapOperation(method = "isSunBurnTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Mob;getLightLevelDependentMagicValue()F"))
