@@ -68,7 +68,9 @@ public abstract class MobMixin
         final Mob mob = (Mob) (Object) this;
         final BlockPos pos = BlockPos.containing(mob.getX(), mob.getEyeY(), mob.getZ());
         // Vanilla only blocks burning in rain. It uses the global rain darkening the sky to also prevent it during snow but we can just check it directly i guess
-        return SolarCalculator.getSkyDarken(level, pos);
+        return WeatherHelpers.getPrecipitationAt(level, pos, Biome.Precipitation.NONE) == Biome.Precipitation.NONE
+            ? SolarCalculator.getSkyDarken(level, pos)
+            : 4;
     }
 
     @WrapOperation(method = "isSunBurnTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Mob;getLightLevelDependentMagicValue()F"))
