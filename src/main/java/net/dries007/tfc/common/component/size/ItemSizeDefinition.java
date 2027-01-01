@@ -6,10 +6,10 @@
 
 package net.dries007.tfc.common.component.size;
 
-import java.util.stream.Stream;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.world.item.Items;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -33,9 +33,13 @@ public record ItemSizeDefinition(
         ItemSizeDefinition::new
     );
 
+    // Minecraft 26.4 disallows empty ingredients. This placeholder is used only by
+    // the built-in fallback definitions below ItemSizeManager's data-driven cache.
+    private static final Ingredient DEFAULT_INGREDIENT = Ingredient.of(Items.BARRIER);
+
     public ItemSizeDefinition(Size size, Weight weight)
     {
-        this(Ingredient.of(Stream.empty()), size, weight);
+        this(DEFAULT_INGREDIENT, size, weight);
     }
 
     @Override
