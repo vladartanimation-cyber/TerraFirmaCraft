@@ -9,10 +9,9 @@ package net.dries007.tfc.common.recipes.ingredients;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.level.ItemLike;
 
-import java.util.stream.Stream;
 import net.neoforged.neoforge.common.crafting.ICustomIngredient;
 import net.neoforged.neoforge.common.crafting.IngredientType;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
@@ -25,7 +24,9 @@ import net.dries007.tfc.util.registry.RegistryHolder;
 
 public final class TFCIngredients
 {
-    public static final SizedIngredient EMPTY_ITEM = new SizedIngredient(Ingredient.of(Stream.<ItemLike>empty()), 1);
+    // Minecraft 26.4 rejects empty ingredients. BARRIER is a valid, survival-inaccessible
+    // sentinel that preserves the practical never-matches behavior of the old empty ingredient.
+    public static final SizedIngredient EMPTY_ITEM = new SizedIngredient(Ingredient.of(Items.BARRIER), 1);
 
     public static final DeferredRegister<IngredientType<?>> TYPES = DeferredRegister.create(NeoForgeRegistries.INGREDIENT_TYPES, TerraFirmaCraft.MOD_ID);
 
