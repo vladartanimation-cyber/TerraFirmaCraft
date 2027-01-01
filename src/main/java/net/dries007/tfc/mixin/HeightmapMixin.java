@@ -28,9 +28,9 @@ public abstract class HeightmapMixin
     private Predicate<BlockState> isOpaque;
 
     @Inject(method = "<init>", at = @At("TAIL"))
-    private void inject$init(String key, int usage, String opaque, Heightmap.Usage usageType, Predicate<BlockState> predicate, CallbackInfo ci)
+    private void inject$init(String name, int ordinal, int id, String key, Heightmap.Usage usage, Predicate<BlockState> predicate, CallbackInfo ci)
     {
-        if (key.equals("MOTION_BLOCKING"))
+        if (name.equals("MOTION_BLOCKING"))
         {
             final Predicate<BlockState> finalPredicate = predicate;
             isOpaque = state -> finalPredicate.test(state) || state.getBlock() instanceof IBlockRain;
