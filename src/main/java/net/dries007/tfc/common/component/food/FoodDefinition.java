@@ -36,9 +36,9 @@ public record FoodDefinition(
         FoodDefinition::new
     );
 
-    // Minecraft 26.4 no longer permits empty Ingredient instances. AIR is used only as a
-    // non-match placeholder; the DEFAULT definition itself is explicitly excluded by matches().
-    private static final Ingredient DEFAULT_INGREDIENT = Ingredient.of(Items.AIR);
+    // Minecraft 26.4 disallows empty and AIR ingredients. BARRIER is only a valid placeholder;
+    // DEFAULT is explicitly excluded from matching below, preserving the old always-false behavior.
+    private static final Ingredient DEFAULT_INGREDIENT = Ingredient.of(Items.BARRIER);
     public static final FoodDefinition DEFAULT = new FoodDefinition(DEFAULT_INGREDIENT, FoodData.EMPTY, true);
 
     @Override
