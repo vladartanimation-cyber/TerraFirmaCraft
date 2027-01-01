@@ -145,7 +145,7 @@ public interface DataGenerationHelpers
 
         public Builder extraProduct(ItemLike item, int count)
         {
-            remainder.add(new ExtraProductModifier(new ItemStack(item, count)));
+            remainder.add(ExtraProductModifier.of(item, count));
             return this;
         }
 
@@ -218,17 +218,33 @@ public interface DataGenerationHelpers
 
         public void shapeless(ItemLike output) {shapeless(output, 1);}
 
-        public void shapeless(ItemLike output, int count) {shapeless(new ItemStack(output, count));}
+        public void shapeless(ItemLike output, int count)
+        {
+            shapeless(
+                new ItemStackTemplate(output.asItem(), count),
+                ItemStackProvider.of(output, count, outputs),
+                false
+            );
+        }
 
         public void shapeless(ItemStack output)
         {
+            shapeless(
+                output.isEmpty() ? new ItemStackTemplate(net.minecraft.world.item.Items.AIR) : ItemStackTemplate.fromStack(output),
+                ItemStackProvider.of(output, outputs),
+                output.isEmpty()
+            );
+        }
+
+        private void shapeless(ItemStackTemplate output, ItemStackProvider outputProvider, boolean outputEmpty)
+        {
             assert pattern.isEmpty() && keys.build().isEmpty() : "Mixing shaped and shapeless recipes";
             assert hasAdvInputShapeless || !needsAdvInput : "Missing a .inputIsPrimary(Ingredient) for a recipe which depends on input";
-            assert !outputs.isEmpty() || !output.isEmpty() : "Either non-empty output, or output modifiers must be present";
+            assert !outputs.isEmpty() || !outputEmpty : "Either non-empty output, or output modifiers must be present";
 
             onFinish.accept(name, isAdvanced()
-                ? new AdvancedShapelessRecipe(ingredients, ItemStackProvider.of(output, outputs), remainder(), Optional.ofNullable(primaryInput))
-                : new ShapelessRecipe(new Recipe.CommonInfo(false), new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, ""), ItemStackTemplate.fromStack(output), ingredients));
+                ? new AdvancedShapelessRecipe(ingredients, outputProvider, remainder(), Optional.ofNullable(primaryInput))
+                : new ShapelessRecipe(new Recipe.CommonInfo(false), new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, ""), output, ingredients));
         }
 
         public void shaped(String name)
@@ -239,18 +255,34 @@ public interface DataGenerationHelpers
 
         public void shaped(ItemLike output) {shaped(output, 1);}
 
-        public void shaped(ItemLike output, int count) {shaped(new ItemStack(output, count));}
+        public void shaped(ItemLike output, int count)
+        {
+            shaped(
+                new ItemStackTemplate(output.asItem(), count),
+                ItemStackProvider.of(output, count, outputs),
+                false
+            );
+        }
 
         public void shaped(ItemStack output)
         {
+            shaped(
+                output.isEmpty() ? new ItemStackTemplate(net.minecraft.world.item.Items.AIR) : ItemStackTemplate.fromStack(output),
+                ItemStackProvider.of(output, outputs),
+                output.isEmpty()
+            );
+        }
+
+        private void shaped(ItemStackTemplate output, ItemStackProvider outputProvider, boolean outputEmpty)
+        {
             assert ingredients.isEmpty() : "Mixing shaped and shapeless recipes";
             assert hasAdvInputShaped || !needsAdvInput : "Missing a .source(int, int) for a recipe which depends on input";
-            assert !outputs.isEmpty() || !output.isEmpty() : "Either non-empty output, or output modifiers must be present";
+            assert !outputs.isEmpty() || !outputEmpty : "Either non-empty output, or output modifiers must be present";
 
             final ShapedRecipePattern pattern = ShapedRecipePattern.of(keys.build(), this.pattern);
             onFinish.accept(name, isAdvanced()
-                ? new AdvancedShapedRecipe(pattern, true, ItemStackProvider.of(output, outputs), remainder(), inputRow, inputCol)
-                : new ShapedRecipe(new Recipe.CommonInfo(false), new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, ""), pattern, ItemStackTemplate.fromStack(output)));
+                ? new AdvancedShapedRecipe(pattern, true, outputProvider, remainder(), inputRow, inputCol)
+                : new ShapedRecipe(new Recipe.CommonInfo(false), new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, ""), pattern, output));
         }
 
         private Optional<ItemStackProvider> remainder()

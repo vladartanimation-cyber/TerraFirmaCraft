@@ -93,10 +93,15 @@ public record ItemStackProvider(
 
     public static ItemStackProvider of(ItemLike item, int count)
     {
+        return of(item, count, List.of());
+    }
+
+    public static ItemStackProvider of(ItemLike item, int count, List<ItemStackModifier> modifiers)
+    {
         return new ItemStackProvider(
             () -> FoodCapability.setTransientNonDecaying(new ItemStack(item, count)),
             item::asItem,
-            List.of()
+            modifiers
         );
     }
 

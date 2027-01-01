@@ -11,6 +11,8 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.level.ItemLike;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.component.food.FoodCapability;
@@ -22,14 +24,19 @@ import net.dries007.tfc.common.recipes.RecipeHelpers;
  * This is still very brittle.
  * @param stack the extra product.
  */
-public record ExtraProductModifier(ItemStack stack) implements ItemStackModifier
+public record ExtraProductModifier(ItemStackTemplate stack) implements ItemStackModifier
 {
-    public static final MapCodec<ExtraProductModifier> CODEC = ItemStack.CODEC.fieldOf("stack").xmap(ExtraProductModifier::of, ExtraProductModifier::stack);
-    public static final StreamCodec<RegistryFriendlyByteBuf, ExtraProductModifier> STREAM_CODEC = ItemStack.STREAM_CODEC.map(ExtraProductModifier::of, ExtraProductModifier::stack);
+    public static final MapCodec<ExtraProductModifier> CODEC = ItemStackTemplate.CODEC.fieldOf("stack").xmap(ExtraProductModifier::new, ExtraProductModifier::stack);
+    public static final StreamCodec<RegistryFriendlyByteBuf, ExtraProductModifier> STREAM_CODEC = ItemStackTemplate.STREAM_CODEC.map(ExtraProductModifier::new, ExtraProductModifier::stack);
 
     public static ExtraProductModifier of(ItemStack stack)
     {
-        return new ExtraProductModifier(FoodCapability.setTransientNonDecaying(stack));
+        return new ExtraProductModifier(ItemStackTemplate.fromStack(FoodCapability.setTransientNonDecaying(stack)));
+    }
+
+    public static ExtraProductModifier of(ItemLike item, int count)
+    {
+        return new ExtraProductModifier(new ItemStackTemplate(item.asItem(), count));
     }
 
     @Override
@@ -38,7 +45,7 @@ public record ExtraProductModifier(ItemStack stack) implements ItemStackModifier
         final @Nullable Player player = RecipeHelpers.getCraftingPlayer();
         if (player != null && context == Context.DEFAULT)
         {
-            final ItemStack extra = stack().copy();
+            final ItemStack extra = FoodCapability.setTransientNonDecaying(stack().create());
             if (!player.getInventory().add(extra) && !extra.isEmpty())
             {
                 player.drop(extra, false, Prediction.PREDICTED);
