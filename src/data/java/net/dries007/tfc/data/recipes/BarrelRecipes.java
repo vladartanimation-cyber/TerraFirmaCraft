@@ -76,7 +76,7 @@ public interface BarrelRecipes extends Recipes
         }
 
         barrel()
-            .input(TFCTags.Items.TANNIN_LOGS)
+            .input(ingredientOf(TFCTags.Items.TANNIN_LOGS))
             .input(Fluids.WATER, 1000)
             .output(fluidOf(SimpleFluid.TANNIN), 1000)
             .sealed(hours(6));
@@ -334,7 +334,7 @@ public interface BarrelRecipes extends Recipes
     private void removeDye(TagKey<Item> input, ItemLike output)
     {
         barrel("bleach_" + nameOf(output).replace("white_", "").replace("/white", ""))
-            .input(input)
+            .input(ingredientOf(input))
             .input(fluidOf(SimpleFluid.LYE), 25)
             .output(output)
             .sealed(hours(1));
