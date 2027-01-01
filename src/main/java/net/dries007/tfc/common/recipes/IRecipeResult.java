@@ -7,6 +7,7 @@
 package net.dries007.tfc.common.recipes;
 
 import net.minecraft.core.HolderLookup;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -16,4 +17,13 @@ import net.minecraft.world.item.ItemStack;
 public interface IRecipeResult
 {
     ItemStack getResultItem(HolderLookup.Provider registries);
+
+    /**
+     * Returns the static output item without constructing an ItemStack. This is safe during
+     * registry bootstrap, before item data components have been bound.
+     */
+    default Item getResultItemForName()
+    {
+        return getResultItem(null).getItem();
+    }
 }

@@ -18,6 +18,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -149,6 +150,12 @@ public class AnvilRecipe implements ISimpleRecipe<AnvilRecipe.Inventory>
         return output.getStack(input.getItem());
     }
 
+    @Override
+    public Item getResultItemForName()
+    {
+        return output.item();
+    }
+
     public ItemStack getResultItem(@Nullable HolderLookup.Provider registries)
     {
         return output.getEmptyStack();
@@ -175,7 +182,7 @@ public class AnvilRecipe implements ISimpleRecipe<AnvilRecipe.Inventory>
     {
         return 40 + new XoroshiroRandomSource(inventory.getSeed())
             .forkPositional()
-            .fromHashOf(BuiltInRegistries.ITEM.getKey(output.stack().getItem()))
+            .fromHashOf(BuiltInRegistries.ITEM.getKey(output.item()))
             .nextInt(154 - 2 * 40);
     }
 

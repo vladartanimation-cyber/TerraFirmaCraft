@@ -20,7 +20,7 @@ public interface Recipes extends Accessors
     default String nameOf(Recipe<?> recipe)
     {
         if (recipe instanceof IRecipeResult result)
-            return nameOf(result.getResultItem(null).getItem());
+            return nameOf(result.getResultItemForName());
         if (recipe instanceof CraftingRecipe crafting)
             return nameOf(crafting.assemble(CraftingInput.EMPTY).getItem());
         throw new IllegalArgumentException("Recipe does not expose a static item result: " + recipe.getClass().getName());

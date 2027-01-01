@@ -15,6 +15,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
@@ -22,11 +23,17 @@ import net.dries007.tfc.common.component.food.FoodCapability;
 
 public record ItemStackProvider(
     Supplier<ItemStack> stackSupplier,
+    Supplier<Item> itemSupplier,
     List<ItemStackModifier> modifiers
 ) {
     public ItemStackProvider(ItemStack stack, List<ItemStackModifier> modifiers)
     {
-        this(() -> stack, modifiers);
+        this(() -> stack, stack::getItem, modifiers);
+    }
+
+    public ItemStackProvider(Supplier<ItemStack> stackSupplier, List<ItemStackModifier> modifiers)
+    {
+        this(stackSupplier, () -> stackSupplier.get().getItem(), modifiers);
     }
 
     /**
@@ -36,6 +43,14 @@ public record ItemStackProvider(
     public ItemStack stack()
     {
         return stackSupplier.get();
+    }
+
+    /**
+     * Gets the output item without constructing an ItemStack or requiring its default components.
+     */
+    public Item item()
+    {
+        return itemSupplier.get();
     }
     public static final Codec<ItemStackProvider> CODEC = Codec.either(
         RecordCodecBuilder.<ItemStackProvider>create(i -> i.group(
@@ -71,6 +86,7 @@ public record ItemStackProvider(
     {
         return new ItemStackProvider(
             () -> FoodCapability.setTransientNonDecaying(new ItemStack(item)),
+            item::asItem,
             List.of()
         );
     }
@@ -79,6 +95,7 @@ public record ItemStackProvider(
     {
         return new ItemStackProvider(
             () -> FoodCapability.setTransientNonDecaying(new ItemStack(item, count)),
+            item::asItem,
             List.of()
         );
     }
