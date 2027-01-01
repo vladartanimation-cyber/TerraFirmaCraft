@@ -164,6 +164,7 @@ dependencies {
     "dataImplementation"("vazkii.patchouli:patchouli-xplat:$patchouliVersion")
     // The isolated data run loads TFC as a mod and must therefore see its required Patchouli mod at runtime.
     "dataRuntimeOnly"("vazkii.patchouli:patchouli-neoforge:$patchouliVersion")
+    "dataRuntimeOnly"("com.machinezoo.noexception:noexception:1.9.1")
 
     // Jade / The One Probe
     implementation(group = "curse.maven", name = "jade-324717", version = "10398159")
