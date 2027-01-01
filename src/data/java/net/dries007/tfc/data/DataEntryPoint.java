@@ -55,7 +55,6 @@ import net.dries007.tfc.data.providers.BuiltinPaintings;
 import net.dries007.tfc.data.providers.BuiltinRecipes;
 import net.dries007.tfc.data.providers.BuiltinRockSettings;
 import net.dries007.tfc.data.providers.BuiltinSupports;
-import net.dries007.tfc.data.providers.BuiltinWorldPreset;
 import net.dries007.tfc.util.PhysicalDamageType;
 
 import static net.dries007.tfc.TerraFirmaCraft.*;
@@ -69,7 +68,6 @@ public final class DataEntryPoint
         event.recipe(BuiltinRecipes::new);
         event.add(Registries.DENSITY_FUNCTION, BuiltinDensityFunctions::load)
             .add(net.dries007.tfc.world.settings.RockSettings.KEY, BuiltinRockSettings::new)
-            .add(Registries.WORLD_PRESET, BuiltinWorldPreset::load)
             .add(Registries.PAINTING_VARIANT, BuiltinPaintings::new)
             .add(Registries.DAMAGE_TYPE, BuiltinDamageTypes::new);
         event.lootTable(new LootTableProvider.SubProviderEntry(BuiltinEntityLoot::new, LootContextParamSets.ENTITY));
