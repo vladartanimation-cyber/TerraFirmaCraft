@@ -31,6 +31,17 @@ jobs:
           ref: port/minecraft-26.4.1-neoforge
           path: deps/Patchouli
 
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install resource generation dependencies
+        run: python -m pip install -r resources/requirements.txt
+
+      - name: Regenerate tree structure NBT for Minecraft 26.4.1
+        run: python resources trees
+
       - name: Set up Java 25
         uses: actions/setup-java@v4
         with:
