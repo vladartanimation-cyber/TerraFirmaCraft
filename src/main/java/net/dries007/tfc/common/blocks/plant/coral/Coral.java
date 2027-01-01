@@ -78,7 +78,7 @@ public enum Coral
         @Nullable
         public Function<Block, BlockItem> createBlockItem(Item.Properties properties)
         {
-            return needsItem() ? block -> blockItemFactory.apply(block, properties) : null;
+            return needsItem() ? block -> blockItemFactory.apply(block, TFCItems.withCurrentItemId(properties)) : null;
         }
     }
 }

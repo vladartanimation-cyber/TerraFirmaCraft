@@ -303,7 +303,7 @@ public enum Plant implements RegistryPlant
     @Nullable
     public Function<Block, BlockItem> createBlockItem(Item.Properties properties)
     {
-        return needsItem() ? block -> type.blockItemFactory.apply(block, properties) : null;
+        return needsItem() ? block -> type.blockItemFactory.apply(block, TFCItems.withCurrentItemId(properties)) : null;
     }
 
     public boolean isWetSeasonBlooming()

@@ -281,7 +281,7 @@ public enum Wood implements RegistryWood
         {
             if (!needsItem()) return null;
             final Item.Properties itemProperties = this == CHEST ? DispenserBehaviors.withBehaviors(properties, DispenserBehaviors.CHEST) : properties;
-            return block -> blockItemFactory.apply(block, itemProperties, wood);
+            return block -> blockItemFactory.apply(block, TFCItems.withCurrentItemId(itemProperties), wood);
         }
 
         public String nameFor(RegistryWood wood)
