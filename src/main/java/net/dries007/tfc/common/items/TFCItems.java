@@ -82,6 +82,21 @@ public final class TFCItems
         return id == null ? properties : properties.setId(id);
     }
 
+    public static <T> T withItemId(ResourceKey<Item> id, Supplier<T> factory)
+    {
+        final ResourceKey<Item> previousId = CURRENT_ITEM_ID.get();
+        CURRENT_ITEM_ID.set(id);
+        try
+        {
+            return factory.get();
+        }
+        finally
+        {
+            if (previousId == null) CURRENT_ITEM_ID.remove();
+            else CURRENT_ITEM_ID.set(previousId);
+        }
+    }
+
     // Ores
 
     public static final Map<Ore, ItemId> ORES = Helpers.mapOf(Ore.class, ore -> !ore.isGraded(), type ->
@@ -459,19 +474,7 @@ public final class TFCItems
     {
         final String normalizedName = name.toLowerCase(Locale.ROOT);
         final ResourceKey<Item> id = ResourceKey.create(Registries.ITEM, Helpers.identifier(normalizedName));
-        final Supplier<Item> identifiedSupplier = () -> {
-            final ResourceKey<Item> previousId = CURRENT_ITEM_ID.get();
-            CURRENT_ITEM_ID.set(id);
-            try
-            {
-                return item.get();
-            }
-            finally
-            {
-                if (previousId == null) CURRENT_ITEM_ID.remove();
-                else CURRENT_ITEM_ID.set(previousId);
-            }
-        };
+        final Supplier<Item> identifiedSupplier = () -> withItemId(id, item);
         return new ItemId(ITEMS.register(normalizedName, identifiedSupplier));
     }
 
