@@ -50,7 +50,7 @@ public final class TFCFluids
 
     public static final Map<Metal, FluidHolder<MoltenFluid>> METALS = Helpers.mapOf(Metal.class, metal -> register(
         "metal/" + metal.getSerializedName(),
-        TFCBlocks.METAL_FLUIDS.get(metal),
+        () -> TFCBlocks.METAL_FLUIDS.get(metal).get(),
         () -> TFCItems.FLUID_BUCKETS.get(FluidId.asType(metal)).holder().unwrapKey().orElseThrow(),
         properties -> lavaLike(properties, "fluid.tfc.metal." + metal.getSerializedName(), metal.rarity()),
         (properties, block) -> new MoltenFluid(properties, block)
@@ -58,7 +58,7 @@ public final class TFCFluids
 
     public static final FluidHolder<MixingFluid> SALT_WATER = register(
         "salt_water",
-        TFCBlocks.SALT_WATER,
+        () -> TFCBlocks.SALT_WATER.get(),
         () -> TFCItems.FLUID_BUCKETS.get(FluidId.SALT_WATER).holder().unwrapKey().orElseThrow(),
         properties -> waterLike(properties, "fluid.tfc.salt_water"),
         (properties, block) -> new MixingFluid(properties, block, true)
@@ -66,7 +66,7 @@ public final class TFCFluids
 
     public static final FluidHolder<MixingFluid> SPRING_WATER = register(
         "spring_water",
-        TFCBlocks.SPRING_WATER,
+        () -> TFCBlocks.SPRING_WATER.get(),
         () -> TFCItems.FLUID_BUCKETS.get(FluidId.SPRING_WATER).holder().unwrapKey().orElseThrow(),
         properties -> waterLike(properties, "fluid.tfc.spring_water"),
         (properties, block) -> new MixingFluid(properties, block, true)
@@ -85,7 +85,7 @@ public final class TFCFluids
 
     public static final Map<SimpleFluid, FluidHolder<MixingFluid>> SIMPLE_FLUIDS = Helpers.mapOf(SimpleFluid.class, fluid -> register(
         fluid.getId(),
-        TFCBlocks.SIMPLE_FLUIDS.get(fluid),
+        () -> TFCBlocks.SIMPLE_FLUIDS.get(fluid).get(),
         () -> TFCItems.FLUID_BUCKETS.get(FluidId.asType(fluid)).holder().unwrapKey().orElseThrow(),
         properties -> waterLike(properties, "fluid.tfc." + fluid.getId()),
         (properties, block) -> new MixingFluid(properties, block, false)
@@ -93,7 +93,7 @@ public final class TFCFluids
 
     public static final Map<DyeColor, FluidHolder<MixingFluid>> COLORED_FLUIDS = Helpers.mapOf(DyeColor.class, color -> register(
         color.getName() + "_dye",
-        TFCBlocks.COLORED_FLUIDS.get(color),
+        () -> TFCBlocks.COLORED_FLUIDS.get(color).get(),
         () -> TFCItems.FLUID_BUCKETS.get(FluidId.asType(color)).holder().unwrapKey().orElseThrow(),
         properties -> waterLike(properties, "fluid.tfc." + color.getName() + "_dye"),
         (properties, block) -> new MixingFluid(properties, block, false)
