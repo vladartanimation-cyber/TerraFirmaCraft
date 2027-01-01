@@ -6,7 +6,7 @@
 
 package net.dries007.tfc.common.component.food;
 
-import java.util.stream.Stream;
+import net.minecraft.core.HolderSet;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -36,7 +36,7 @@ public record FoodDefinition(
         FoodDefinition::new
     );
 
-    public static final FoodDefinition DEFAULT = new FoodDefinition(Ingredient.of(Stream.empty()), FoodData.EMPTY, true);
+    public static final FoodDefinition DEFAULT = new FoodDefinition(Ingredient.of(HolderSet.empty()), FoodData.EMPTY, true);
 
     @Override
     public boolean matches(ItemStack input)
