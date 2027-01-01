@@ -157,7 +157,7 @@ public interface BarrelRecipes extends Recipes
                 ItemStackProvider.of(CopyInputModifier.INSTANCE, RemoveTraitModifier.of(FoodTraits.PRESERVED_IN_VINEGAR))
             );
         barrel()
-            .input(Tags.BlockItems.SANDS.item())
+            .input(ingredientOf(Tags.BlockItems.SANDS.item()))
             .input(fluidOf(SimpleFluid.LIMEWATER), 100)
             .output(ItemStackProvider.of(TFCItems.MORTAR, 16))
             .sealed(hours(6));
@@ -175,7 +175,7 @@ public interface BarrelRecipes extends Recipes
             .output(TFCBlocks.PLAIN_ALABASTER)
             .sealed(hours(1));
         barrel()
-            .input(Tags.Items.STRINGS)
+            .input(ingredientOf(Tags.Items.STRINGS))
             .input(fluidOf(SimpleFluid.TALLOW), 40)
             .output(TFCBlocks.CANDLE)
             .sealed(hours(3));
@@ -343,7 +343,7 @@ public interface BarrelRecipes extends Recipes
     private void removeDye(String prefix, TagKey<Item> input, ItemLike output)
     {
         barrel("bleach_" + prefix + "_" + nameOf(output).replace("white_", "").replace("/white", ""))
-            .input(input)
+            .input(ingredientOf(input))
             .input(fluidOf(SimpleFluid.LYE), 25)
             .output(output)
             .sealed(hours(1));
