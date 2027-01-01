@@ -23,7 +23,9 @@ import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.data.recipes.packs.VanillaRecipeProvider;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -87,6 +89,7 @@ public final class BuiltinRecipes extends VanillaRecipeProvider implements
     final Set<Identifier> removedRecipes = new HashSet<>();
     final Set<Identifier> replacedRecipes = new HashSet<>();
     final List<BuiltinItemHeat.MeltingRecipe> meltingRecipes;
+    private final HolderGetter<Item> itemLookup;
 
     public BuiltinRecipes(BootstrapContext<Recipe<?>> recipeOutput, BootstrapContext<Advancement> advancementOutput)
     {
@@ -117,6 +120,7 @@ public final class BuiltinRecipes extends VanillaRecipeProvider implements
             }
         });
         this.recording = recording;
+        this.itemLookup = recording.lookup(Registries.ITEM);
         this.vanillaRecipes = recording.vanillaRecipes;
         this.meltingRecipes = BuiltinItemHeat.createMeltingRecipes();
     }
@@ -263,6 +267,12 @@ public final class BuiltinRecipes extends VanillaRecipeProvider implements
                 recording.register(ResourceKey.create(Registries.RECIPE, id), recipe);
             }
         });
+    }
+
+    @Override
+    public Ingredient ingredientOf(TagKey<Item> tag)
+    {
+        return Ingredient.of(itemLookup.getOrThrow(tag));
     }
 
     @Override
