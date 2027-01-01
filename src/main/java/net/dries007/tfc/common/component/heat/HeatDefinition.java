@@ -6,10 +6,10 @@
 
 package net.dries007.tfc.common.component.heat;
 
-import java.util.stream.Stream;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.world.item.Items;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
@@ -42,11 +42,14 @@ public record HeatDefinition(
         HeatDefinition::new
     );
 
-    public static final HeatDefinition DEFAULT = new HeatDefinition(Ingredient.of(Stream.empty()), 0f, 0f, 0f);
+    // Minecraft 26.4 disallows empty ingredients. Keep a valid placeholder and
+    // exclude DEFAULT from matching to preserve the previous always-false behavior.
+    private static final Ingredient DEFAULT_INGREDIENT = Ingredient.of(Items.BARRIER);
+    public static final HeatDefinition DEFAULT = new HeatDefinition(DEFAULT_INGREDIENT, 0f, 0f, 0f);
 
     @Override
     public boolean matches(ItemStack input)
     {
-        return ingredient.test(input);
+        return this != DEFAULT && ingredient.test(input);
     }
 }
