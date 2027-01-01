@@ -11,6 +11,7 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.PlaceOnFluidBlockItem;
@@ -429,9 +430,9 @@ public enum Plant implements RegistryPlant
     /**
      * Compiler hack to allow forward references to paired plants.
      */
-    private Supplier<? extends Block> transform()
+    private Plant transformedPlant()
     {
-        return TFCBlocks.PLANTS.get(switch (this)
+        return switch (this)
         {
             case HANGING_VINES -> HANGING_VINES_PLANT;
             case HANGING_VINES_PLANT -> HANGING_VINES;
@@ -459,7 +460,17 @@ public enum Plant implements RegistryPlant
             case GOLDEN_BAMBOO -> GOLDEN_BAMBOO_SAPLING;
             case GOLDEN_BAMBOO_SAPLING -> GOLDEN_BAMBOO;
             default -> throw new IllegalStateException("Uhh why did you try to transform something that's not a tall plant?");
-        });
+        };
+    }
+
+    private Supplier<? extends Block> transform()
+    {
+        return TFCBlocks.PLANTS.get(transformedPlant());
+    }
+
+    private Identifier transformId()
+    {
+        return TFCBlocks.PLANTS.get(transformedPlant()).getId();
     }
 
     private Supplier<? extends Block> secondTransform()
@@ -505,7 +516,7 @@ public enum Plant implements RegistryPlant
         OCEAN_ROCK_CREEPING((plant, type) -> CreepingWaterPlantBlock.createRock(plant, TFCBlockStateProperties.SALT_WATER, ExtendedProperties.of(nonSolid(plant).sound(BlockSoundSets.BASALT)))),
         OCEAN_CREEPING((plant, type) -> CreepingWaterPlantBlock.create(plant, TFCBlockStateProperties.SALT_WATER, ExtendedProperties.of(nonSolid(plant).sound(BlockSoundSets.BASALT)))),
         OCEAN_ROTATABLE((plant, type) -> RotatableWaterPlantBlock.create(plant, TFCBlockStateProperties.SALT_WATER, ExtendedProperties.of(nonSolid(plant).sound(BlockSoundSets.SLIME_BLOCK)))),
-        KELP((plant, type) -> TFCKelpBlock.create(ExtendedProperties.of(nonSolidTallPlant(plant)).dropsLike(plant.transform()), plant.transform(), Direction.UP, BodyPlantBlock.THIN_BODY_SHAPE, TFCBlockStateProperties.SALT_WATER, plant)),
+        KELP((plant, type) -> TFCKelpBlock.create(ExtendedProperties.of(nonSolidTallPlant(plant)).dropsLike(plant.transformId()), plant.transform(), Direction.UP, BodyPlantBlock.THIN_BODY_SHAPE, TFCBlockStateProperties.SALT_WATER, plant)),
         KELP_TOP(((plant, type) -> TFCKelpTopBlock.create(nonSolidTallPlant(plant), plant.transform(), Direction.UP, BodyPlantBlock.TWISTING_THIN_SHAPE, TFCBlockStateProperties.SALT_WATER, plant))),
         KELP_TREE((plant, type) -> KelpTreeBlock.create(plant, ExtendedProperties.of(kelp(plant)), TFCBlockStateProperties.SALT_WATER)),
         KELP_TREE_FLOWER((plant, type) -> KelpTreeFlowerBlock.create(kelp(plant), plant.transform())),

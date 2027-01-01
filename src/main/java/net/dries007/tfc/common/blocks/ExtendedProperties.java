@@ -25,6 +25,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.block.FireBlock;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -213,7 +214,8 @@ public class ExtendedProperties
     public ExtendedProperties randomTicks() { properties.randomTicks(); return this; }
     public ExtendedProperties dynamicShape() { properties.dynamicShape(); return this; }
     public ExtendedProperties noLootTable() { properties.noLootTable(); return this; }
-    public ExtendedProperties dropsLike(Block block) { properties.overrideLootTable(Optional.of(ResourceKey.create(Registries.LOOT_TABLE, BuiltInRegistries.BLOCK.getKey(block).withPrefix("blocks/")))); return this; }
+    public ExtendedProperties dropsLike(Block block) { return dropsLike(BuiltInRegistries.BLOCK.getKey(block)); }
+    public ExtendedProperties dropsLike(Identifier blockId) { properties.overrideLootTable(Optional.of(ResourceKey.create(Registries.LOOT_TABLE, blockId.withPrefix("blocks/")))); return this; }
     public ExtendedProperties dropsLike(Supplier<? extends Block> block) { return dropsLike(block.get()); }
     public ExtendedProperties air() { properties.air(); return this; }
     public ExtendedProperties isValidSpawn(BlockBehaviour.StateArgumentPredicate<EntityType<?>> isValidSpawn) { properties.isValidSpawn(isValidSpawn); return this; }
