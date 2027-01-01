@@ -9,6 +9,7 @@ package net.dries007.tfc.common.recipes;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.Collections;
 import java.util.function.BiPredicate;
 import java.util.function.Supplier;
@@ -39,7 +40,6 @@ import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.recipes.outputs.ItemStackProvider;
 import net.dries007.tfc.util.Helpers;
-import net.minecraft.world.level.ItemLike;
 import net.dries007.tfc.util.collections.IndirectHashCollection;
 
 /**
@@ -47,8 +47,6 @@ import net.dries007.tfc.util.collections.IndirectHashCollection;
  */
 public final class RecipeHelpers
 {
-    private static final Ingredient EMPTY_INGREDIENT = Ingredient.of(Stream.<ItemLike>empty());
-
     private static final ThreadLocal<Iterable<ItemStack>> CRAFTING_INPUT = ThreadLocal.withInitial(() -> Collections::emptyIterator);
 
     /**
@@ -236,10 +234,10 @@ public final class RecipeHelpers
 
     public static int translateMatch(ShapedRecipe recipe, int targetIndex, CraftingInput inventory)
     {
-        return translateMatch(recipe.getIngredients().stream().map(ingredient -> ingredient.orElse(EMPTY_INGREDIENT)).toList(), inventory, recipe.getWidth(), recipe.getHeight(), targetIndex);
+        return translateMatch(recipe.getIngredients(), inventory, recipe.getWidth(), recipe.getHeight(), targetIndex);
     }
 
-    public static int translateMatch(List<Ingredient> recipeItems, CraftingInput input, int width, int height, int targetIndex)
+    public static int translateMatch(List<Optional<Ingredient>> recipeItems, CraftingInput input, int width, int height, int targetIndex)
     {
         for (int startCol = 0; startCol <= input.width() - width; ++startCol)
         {
@@ -276,14 +274,14 @@ public final class RecipeHelpers
         return -1;
     }
 
-    private static boolean matches(List<Ingredient> recipeItems, CraftingInput input, int startCol, int startRow, boolean mirrored, int width, int height)
+    private static boolean matches(List<Optional<Ingredient>> recipeItems, CraftingInput input, int startCol, int startRow, boolean mirrored, int width, int height)
     {
         for (int invCol = 0; invCol < input.width(); ++invCol)
         {
             for (int invRow = 0; invRow < input.height(); ++invRow)
             {
                 final int col = invCol - startCol, row = invRow - startRow;
-                Ingredient ingredient = EMPTY_INGREDIENT;
+                Optional<Ingredient> ingredient = Optional.empty();
                 if (col >= 0 && row >= 0 && col < width && row < height)
                 {
                     if (mirrored)
@@ -295,7 +293,7 @@ public final class RecipeHelpers
                         ingredient = recipeItems.get(col + row * width);
                     }
                 }
-                if (!ingredient.test(input.getItem(invCol + invRow * input.width())))
+                if (!Ingredient.testOptionalIngredient(ingredient, input.getItem(invCol + invRow * input.width())))
                 {
                     return false;
                 }
