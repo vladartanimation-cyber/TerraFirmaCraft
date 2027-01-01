@@ -25,7 +25,7 @@ public class EmiBlastFurnaceRecipe extends BasicRecipe<BlastFurnaceRecipe>
         super(EmiIntegration.BLAST_FURNACE, id, 98, 26);
         inputs.add(EmiHelpers.toIngredient(recipe.inputFluid()));
         catalyst = EmiIngredient.of(recipe.catalyst());
-        outputs.add(EmiStack.of(recipe.outputFluid().getFluid(), recipe.outputFluid().getAmount()));
+        outputs.add(EmiStack.of(recipe.outputFluid().create().getFluid(), recipe.outputFluid().amount()));
     }
 
     @Override

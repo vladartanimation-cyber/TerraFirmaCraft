@@ -40,7 +40,7 @@ public class BlastFurnaceRecipeCategory extends BaseRecipeCategory<BlastFurnaceR
             .setBackground(slot, -1, -1);
 
         builder.addSlot(RecipeIngredientRole.OUTPUT, 76, 5)
-            .addIngredient(JEIIntegration.FLUID_STACK, recipe.outputFluid())
+            .addIngredient(JEIIntegration.FLUID_STACK, recipe.outputFluid().create())
             .setFluidRenderer(1, false, 16, 16)
             .setBackground(slot, -1, -1);
     }
