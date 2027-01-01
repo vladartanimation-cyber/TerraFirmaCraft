@@ -12,12 +12,6 @@ import net.minecraft.world.level.levelgen.feature.SimpleRandomSelectorFeature;
 
 import net.minecraft.world.level.levelgen.feature.SimpleBlockFeature;
 
-import net.minecraft.world.level.levelgen.feature.OverlayFeature;
-
-import net.minecraft.world.level.levelgen.feature.CoralTreeFeature;
-
-import net.minecraft.world.level.levelgen.feature.CoralClawFeature;
-
 import java.util.function.Function;
 import java.util.concurrent.atomic.AtomicReference;
 import com.mojang.serialization.Codec;
@@ -37,9 +31,6 @@ import net.dries007.tfc.world.feature.cave.IceCaveFeature;
 import net.dries007.tfc.world.feature.cave.LargeCaveSpikesFeature;
 import net.dries007.tfc.world.feature.cave.ThinSpikeConfig;
 import net.dries007.tfc.world.feature.cave.ThinSpikeFeature;
-import net.dries007.tfc.world.feature.coral.TFCCoralClawFeature;
-import net.dries007.tfc.world.feature.coral.TFCCoralMushroomFeature;
-import net.dries007.tfc.world.feature.coral.TFCCoralTreeFeature;
 import net.dries007.tfc.world.feature.plant.BananaFeature;
 import net.dries007.tfc.world.feature.plant.BlockWithFluidFeature;
 import net.dries007.tfc.world.feature.plant.BranchingCactusFeature;
@@ -123,9 +114,8 @@ public class TFCFeatures
     public static final Id<CreepingOceanPlantFeature> CREEPING_OCEAN_PLANT = register("creeping_ocean_plant", CreepingOceanPlantFeature::new, CreepingPlantConfig.CODEC);
     public static final Id<RotatableWaterPlantFeature> ROTATABLE_WATER_PLANT = register("rotatable_water_plant", RotatableWaterPlantFeature::new, RotatableWaterPlantFeature.CODEC);
 
-    public static final Id<CoralClawFeature> CORAL_CLAW = register("coral_claw", CoralClawFeature.CODEC);
-    public static final Id<OverlayFeature> CORAL_MUSHROOM = register("coral_mushroom", OverlayFeature.CODEC);
-    public static final Id<CoralTreeFeature> CORAL_TREE = register("coral_tree", CoralTreeFeature.CODEC);
+    // Vanilla coral codecs are already registered under minecraft:*; registering the same codec
+    // values again in the TFC registry is rejected by Minecraft 26.4.
 
     public static final Id<CaveVegetationFeature> CAVE_VEGETATION = register("cave_vegetation", CaveVegetationFeature::new, CaveVegetationConfig.CODEC);
     public static final Id<TFCVinesFeature> VINES = register("vines", TFCVinesFeature::new, TFCBlockStateConfig.CODEC);
