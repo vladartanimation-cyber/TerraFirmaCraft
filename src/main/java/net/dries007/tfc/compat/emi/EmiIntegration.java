@@ -159,7 +159,7 @@ public final class EmiIntegration implements EmiPlugin
         for (var entry : KnappingType.MANAGER.getElements().entrySet())
         {
             KnappingType knappingType = entry.getValue();
-            EmiRecipeCategory category = createCategory(entry.getKey().getPath() + "_knapping", knappingType.icon());
+            EmiRecipeCategory category = createCategory(entry.getKey().getPath() + "_knapping", knappingType.icon().create());
             KNAPPING.put(knappingType, category);
         }
 
