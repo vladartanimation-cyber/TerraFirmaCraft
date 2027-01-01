@@ -6,7 +6,7 @@
 
 package net.dries007.tfc.common.component.food;
 
-import net.minecraft.core.HolderSet;
+import net.minecraft.world.item.Items;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -36,11 +36,14 @@ public record FoodDefinition(
         FoodDefinition::new
     );
 
-    public static final FoodDefinition DEFAULT = new FoodDefinition(Ingredient.of(HolderSet.empty()), FoodData.EMPTY, true);
+    // Minecraft 26.4 no longer permits empty Ingredient instances. AIR is used only as a
+    // non-match placeholder; the DEFAULT definition itself is explicitly excluded by matches().
+    private static final Ingredient DEFAULT_INGREDIENT = Ingredient.of(Items.AIR);
+    public static final FoodDefinition DEFAULT = new FoodDefinition(DEFAULT_INGREDIENT, FoodData.EMPTY, true);
 
     @Override
     public boolean matches(ItemStack input)
     {
-        return ingredient.test(input);
+        return this != DEFAULT && ingredient.test(input);
     }
 }
