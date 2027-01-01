@@ -299,7 +299,7 @@ public enum Metal implements StringRepresentable, RegistryMetal
 
         public Function<Block, BlockItem> createBlockItem(Item.Properties properties)
         {
-            return block -> blockItemFactory.apply(block, TFCItems.withCurrentItemId(properties));
+            return block -> blockItemFactory.apply(block, properties);
         }
 
         public boolean has(Metal metal)

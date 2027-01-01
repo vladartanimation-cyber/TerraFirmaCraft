@@ -172,11 +172,6 @@ public final class TFCBlocks
         return id == null ? properties : properties.setId(id);
     }
 
-    private static Item.Properties withCurrentBlockItemId(Item.Properties properties)
-    {
-        return TFCItems.withCurrentItemId(properties);
-    }
-
     // Earth
 
     public static final Map<SoilBlockType, Map<SoilBlockType.Variant, Id<Block>>> SOIL = Helpers.mapOf(SoilBlockType.class, type ->
@@ -374,8 +369,8 @@ public final class TFCBlocks
 
     public static final Id<Block> ROTTEN_PUMPKIN = registerNoItem("rotten_pumpkin", () -> new Block(withCurrentBlockId(Properties.of()).mapColor(MapColor.COLOR_ORANGE).strength(1.0F).sound(BlockSoundSets.WOOD).pushReaction(PushReaction.POPPED)));
     public static final Id<Block> ROTTEN_MELON = registerNoItem("rotten_melon", () -> new Block(withCurrentBlockId(Properties.of()).mapColor(MapColor.COLOR_GREEN).strength(1.0F).sound(BlockSoundSets.WOOD).pushReaction(PushReaction.POPPED)));
-    public static final Id<Block> PUMPKIN = register("pumpkin", () -> new TFCPumpkinBlock(ExtendedProperties.of(MapColor.COLOR_ORANGE).strength(1.0F).sound(BlockSoundSets.WOOD).blockEntity(TFCBlockEntities.DECAYING).serverTicks(DecayingBlockEntity::serverTick).instrument(NoteBlockInstrument.DIDGERIDOO).pushReaction(PushReaction.POPPED), ROTTEN_PUMPKIN), b -> new BlockItem(b, withCurrentBlockItemId(new Item.Properties())));
-    public static final Id<Block> MELON = register("melon", () -> new DecayingBlock(ExtendedProperties.of(MapColor.COLOR_GREEN).strength(1.0F).sound(BlockSoundSets.WOOD).blockEntity(TFCBlockEntities.DECAYING).serverTicks(DecayingBlockEntity::serverTick).instrument(NoteBlockInstrument.DIDGERIDOO).pushReaction(PushReaction.POPPED), ROTTEN_MELON), b -> new BlockItem(b, withCurrentBlockItemId(new Item.Properties())));
+    public static final Id<Block> PUMPKIN = register("pumpkin", () -> new TFCPumpkinBlock(ExtendedProperties.of(MapColor.COLOR_ORANGE).strength(1.0F).sound(BlockSoundSets.WOOD).blockEntity(TFCBlockEntities.DECAYING).serverTicks(DecayingBlockEntity::serverTick).instrument(NoteBlockInstrument.DIDGERIDOO).pushReaction(PushReaction.POPPED), ROTTEN_PUMPKIN), b -> new BlockItem(b, new Item.Properties()));
+    public static final Id<Block> MELON = register("melon", () -> new DecayingBlock(ExtendedProperties.of(MapColor.COLOR_GREEN).strength(1.0F).sound(BlockSoundSets.WOOD).blockEntity(TFCBlockEntities.DECAYING).serverTicks(DecayingBlockEntity::serverTick).instrument(NoteBlockInstrument.DIDGERIDOO).pushReaction(PushReaction.POPPED), ROTTEN_MELON), b -> new BlockItem(b, new Item.Properties()));
 
     public static final Id<Block> SEA_PICKLE = register("sea_pickle", () -> new TFCSeaPickleBlock(withCurrentBlockId(Properties.of()).pushReaction(PushReaction.POPPED).mapColor(MapColor.COLOR_GREEN).pushReaction(PushReaction.POPPED).lightLevel((state) -> TFCSeaPickleBlock.isDead(state) ? 0 : 3 + 3 * state.getValue(SeaPickleBlock.PICKLES)).sound(BlockSoundSets.SLIME_BLOCK).noOcclusion()));
 
@@ -451,7 +446,7 @@ public final class TFCBlocks
     // Misc
 
     public static final Id<Block> THATCH = register("thatch", () -> new ThatchBlock(ExtendedProperties.of(MapColor.SAND).strength(0.6F, 0.4F).noOcclusion().isViewBlocking(TFCBlocks::neverViewBlocking).sound(TFCSounds.THATCH).flammable(50, 100)));
-    public static final Id<Block> THATCH_BED = register("thatch_bed", () -> new ThatchBedBlock(ExtendedProperties.of(MapColor.SAND).sound(TFCSounds.THATCH).strength(0.6F, 0.4F).flammable(50, 100).pushReaction(PushReaction.POPPED).blockEntity(TFCBlockEntities.THATCH_BED)), b -> new BlockItem(b, withCurrentBlockItemId(new Item.Properties())));
+    public static final Id<Block> THATCH_BED = register("thatch_bed", () -> new ThatchBedBlock(ExtendedProperties.of(MapColor.SAND).sound(TFCSounds.THATCH).strength(0.6F, 0.4F).flammable(50, 100).pushReaction(PushReaction.POPPED).blockEntity(TFCBlockEntities.THATCH_BED)), b -> new BlockItem(b, new Item.Properties()));
     public static final Id<Block> LOG_PILE = registerNoItem("log_pile", () -> new LogPileBlock(ExtendedProperties.of(MapColor.WOOD).strength(0.6F).sound(BlockSoundSets.WOOD).flammable(60, 30).blockEntity(TFCBlockEntities.LOG_PILE)));
     public static final Id<Block> BURNING_LOG_PILE = registerNoItem("burning_log_pile", () -> new BurningLogPileBlock(ExtendedProperties.of(MapColor.WOOD).randomTicks().strength(0.6F).sound(BlockSoundSets.WOOD).flammableLikeLogs().blockEntity(TFCBlockEntities.BURNING_LOG_PILE).serverTicks(BurningLogPileBlockEntity::serverTick).cloneItem(Items.CHARCOAL).noOcclusion()));
     public static final Id<Block> FIREPIT = register("firepit", () -> new FirepitBlock(ExtendedProperties.of(MapColor.DIRT).strength(0.4F, 0.4F).sound(BlockSoundSets.NETHER_WART).randomTicks().noOcclusion().lightLevel(litBlockEmission(15)).blockEntity(TFCBlockEntities.FIREPIT).pathType(PathType.FIRE).<AbstractFirepitBlockEntity<?>>ticks(AbstractFirepitBlockEntity::serverTick, AbstractFirepitBlockEntity::clientTick)));
@@ -461,7 +456,7 @@ public final class TFCBlocks
     public static final Id<Block> GRILL = register("grill", () -> new GrillBlock(ExtendedProperties.of(MapColor.DIRT).strength(0.4F, 0.4F).sound(BlockSoundSets.NETHER_WART).randomTicks().noOcclusion().lightLevel(litBlockEmission(15)).blockEntity(TFCBlockEntities.GRILL).pathType(PathType.FIRE).<AbstractFirepitBlockEntity<?>>ticks(AbstractFirepitBlockEntity::serverTick, AbstractFirepitBlockEntity::clientTick)));
     public static final Id<Block> POT = register("pot", () -> new PotBlock(ExtendedProperties.of(MapColor.DIRT).strength(0.4F, 0.4F).sound(BlockSoundSets.NETHER_WART).randomTicks().noOcclusion().lightLevel(litBlockEmission(15)).blockEntity(TFCBlockEntities.POT).pathType(PathType.FIRE).<AbstractFirepitBlockEntity<?>>ticks(AbstractFirepitBlockEntity::serverTick, AbstractFirepitBlockEntity::clientTick)));
     public static final Id<Block> BELLOWS = register("bellows", () -> new BellowsBlock(ExtendedProperties.of(MapColor.WOOD).noOcclusion().dynamicShape().pushReaction(PushReaction.POPPED).sound(BlockSoundSets.WOOD).strength(3.0f).blockEntity(TFCBlockEntities.BELLOWS).ticks(BellowsBlockEntity::tickBoth)));
-    public static final Id<Block> POWDERKEG = register("powderkeg", () -> new PowderkegBlock(ExtendedProperties.of(MapColor.WOOD).noOcclusion().dynamicShape().sound(BlockSoundSets.WOOD).strength(2.5f).blockEntity(TFCBlockEntities.POWDERKEG).serverTicks(PowderkegBlockEntity::serverTick)), block -> new TooltipBlockItem(block, withCurrentBlockItemId(new Item.Properties())));
+    public static final Id<Block> POWDERKEG = register("powderkeg", () -> new PowderkegBlock(ExtendedProperties.of(MapColor.WOOD).noOcclusion().dynamicShape().sound(BlockSoundSets.WOOD).strength(2.5f).blockEntity(TFCBlockEntities.POWDERKEG).serverTicks(PowderkegBlockEntity::serverTick)), block -> new TooltipBlockItem(block, new Item.Properties()));
     public static final Id<Block> BARREL_RACK = register("barrel_rack", () -> new BarrelRackBlock(ExtendedProperties.of(MapColor.WOOD).sound(BlockSoundSets.WOOD).flammableLikePlanks().strength(4f)));
 
     public static final Id<Block> PLACED_ITEM = registerNoItem("placed_item", () -> new PlacedItemBlock(ExtendedProperties.of().instabreak().sound(BlockSoundSets.STEM).noOcclusion().blockEntity(TFCBlockEntities.PLACED_ITEM)));
@@ -479,7 +474,7 @@ public final class TFCBlocks
     public static final Id<Block> BRONZE_BELL = register("bronze_bell", () -> new TFCBellBlock(ExtendedProperties.of(MapColor.GOLD).requiresCorrectToolForDrops().strength(5.0F).sound(BlockSoundSets.ANVIL).blockEntity(TFCBlockEntities.BELL).ticks(BellBlockEntity::serverTick, BellBlockEntity::clientTick), 0.8f, "bronze"));
     public static final Id<Block> BRASS_BELL = register("brass_bell", () -> new TFCBellBlock(ExtendedProperties.of(MapColor.GOLD).requiresCorrectToolForDrops().strength(5.0F).sound(BlockSoundSets.ANVIL).blockEntity(TFCBlockEntities.BELL).ticks(BellBlockEntity::serverTick, BellBlockEntity::clientTick), 0.6f, "brass"));
 
-    public static final Id<Block> CRUCIBLE = register("crucible", () -> new CrucibleBlock(ExtendedProperties.of(MapColor.METAL).strength(3).sound(BlockSoundSets.METAL).blockEntity(TFCBlockEntities.CRUCIBLE).serverTicks(CrucibleBlockEntity::serverTick)), block -> new TooltipBlockItem(block, withCurrentBlockItemId(new Item.Properties())));
+    public static final Id<Block> CRUCIBLE = register("crucible", () -> new CrucibleBlock(ExtendedProperties.of(MapColor.METAL).strength(3).sound(BlockSoundSets.METAL).blockEntity(TFCBlockEntities.CRUCIBLE).serverTicks(CrucibleBlockEntity::serverTick)), block -> new TooltipBlockItem(block, new Item.Properties()));
     public static final Id<Block> COMPOSTER = register("composter", () -> new TFCComposterBlock(ExtendedProperties.of(MapColor.WOOD).strength(0.6F).noOcclusion().sound(BlockSoundSets.WOOD).randomTicks().flammable(60, 90).blockEntity(TFCBlockEntities.COMPOSTER)));
     public static final Id<Block> BLOOMERY = register("bloomery", () -> new BloomeryBlock(ExtendedProperties.of(MapColor.METAL).strength(3).sound(BlockSoundSets.METAL).lightLevel(litBlockEmission(15)).blockEntity(TFCBlockEntities.BLOOMERY).serverTicks(BloomeryBlockEntity::serverTick)));
     public static final Id<Block> BLAST_FURNACE = register("blast_furnace", () -> new BlastFurnaceBlock(ExtendedProperties.of(MapColor.METAL).strength(5f).sound(BlockSoundSets.METAL).lightLevel(litBlockEmission(15)).blockEntity(TFCBlockEntities.BLAST_FURNACE).serverTicks(BlastFurnaceBlockEntity::serverTick)));
@@ -503,7 +498,7 @@ public final class TFCBlocks
 
     public static final Id<Block> CAKE = register("cake", () -> new TFCCakeBlock(withCurrentBlockId(Properties.ofFullCopy(Blocks.CAKE)).strength(0.5f).sound(BlockSoundSets.WOOL)));
     public static final Id<Block> CANDLE_CAKE = registerNoItem("candle_cake", () -> new TFCCandleCakeBlock(ExtendedProperties.of(Blocks.CANDLE_CAKE).strength(0.5f).sound(BlockSoundSets.WOOL).randomTicks().lightLevel(litBlockEmission(3)).blockEntity(TFCBlockEntities.TICK_COUNTER).cloneItem(Blocks.CAKE)));
-    public static final Id<Block> CANDLE = register("candle", () -> new TFCCandleBlock(ExtendedProperties.of(Blocks.CANDLE).mapColor(MapColor.SAND).randomTicks().noOcclusion().strength(0.1F).sound(BlockSoundSets.CANDLE).lightLevel(TFCCandleBlock.LIGHTING_SCALE).blockEntity(TFCBlockEntities.TICK_COUNTER)), b -> new CandleBlockItem(withCurrentBlockItemId(new Item.Properties()), b, TFCBlocks.CANDLE_CAKE));
+    public static final Id<Block> CANDLE = register("candle", () -> new TFCCandleBlock(ExtendedProperties.of(Blocks.CANDLE).mapColor(MapColor.SAND).randomTicks().noOcclusion().strength(0.1F).sound(BlockSoundSets.CANDLE).lightLevel(TFCCandleBlock.LIGHTING_SCALE).blockEntity(TFCBlockEntities.TICK_COUNTER)), b -> new CandleBlockItem(new Item.Properties(), b, TFCBlocks.CANDLE_CAKE));
 
     public static final Id<Block> ROPE = registerNoItem("rope", () -> new GroundedRopeBlock(ExtendedProperties.of().mapColor(DyeColor.BROWN).noOcclusion().strength(1f).sound(BlockSoundSets.WOOL)));
     public static final Id<Block> HANGING_ROPE = registerNoItem("hanging_rope", () -> new HangingRopeBlock(ExtendedProperties.of().mapColor(DyeColor.BROWN).noOcclusion().strength(1f).sound(BlockSoundSets.WOOL)));
@@ -524,7 +519,7 @@ public final class TFCBlocks
     public static final Id<Block> THERMOMETER = register("thermometer", () -> new ThermometerBlock(ExtendedProperties.of(MapColor.METAL).strength(3).sound(BlockSoundSets.METAL).blockEntity(TFCBlockEntities.THERMOMETER).requiresCorrectToolForDrops().<ThermometerBlockEntity>serverTicks(ThermometerBlockEntity::serverTick)));
 
     public static final Map<DyeColor, Id<Block>> BUOYS = Helpers.mapOf(DyeColor.class, color ->
-        register("buoy/" + color.getName(), () -> new BuoyBlock(ExtendedProperties.of(MapColor.DYE_TO_DEFAULT_COLOR.pick(color)).strength(1f).sound(BlockSoundSets.WOOD).noOcclusion().blockEntity(TFCBlockEntities.BUOY).clientTicks(BuoyBlockEntity::clientTick)), b -> new PlaceOnFluidBlockItem(b, withCurrentBlockItemId(new Item.Properties())))
+        register("buoy/" + color.getName(), () -> new BuoyBlock(ExtendedProperties.of(MapColor.DYE_TO_DEFAULT_COLOR.pick(color)).strength(1f).sound(BlockSoundSets.WOOD).noOcclusion().blockEntity(TFCBlockEntities.BUOY).clientTicks(BuoyBlockEntity::clientTick)), b -> new PlaceOnFluidBlockItem(b, new Item.Properties()))
     );
     public static final Id<Block> LOBSTER_TRAP = register("lobster_trap", () -> new LobsterTrapBlock(ExtendedProperties.of(MapColor.METAL).strength(3f).sound(BlockSoundSets.METAL).noOcclusion().blockEntity(TFCBlockEntities.LOBSTER_TRAP)));
 
@@ -532,12 +527,12 @@ public final class TFCBlocks
         registerNoItem("candle_cake/" + color.getName(), () -> new TFCCandleCakeBlock(ExtendedProperties.of(MapColor.SAND).randomTicks().noOcclusion().strength(0.5F).sound(BlockSoundSets.WOOL).lightLevel(litBlockEmission(3)).blockEntity(TFCBlockEntities.TICK_COUNTER).cloneItem(Blocks.CAKE)))
     );
     public static final Map<DyeColor, Id<Block>> DYED_CANDLE = Helpers.mapOf(DyeColor.class, color ->
-        register("candle/" + color.getName(), () -> new TFCCandleBlock(ExtendedProperties.of(Blocks.CANDLE).mapColor(MapColor.SAND).randomTicks().noOcclusion().strength(0.1F).sound(BlockSoundSets.CANDLE).lightLevel(TFCCandleBlock.LIGHTING_SCALE).blockEntity(TFCBlockEntities.TICK_COUNTER)), b -> new CandleBlockItem(withCurrentBlockItemId(new Item.Properties()), b, TFCBlocks.DYED_CANDLE_CAKES.get(color)))
+        register("candle/" + color.getName(), () -> new TFCCandleBlock(ExtendedProperties.of(Blocks.CANDLE).mapColor(MapColor.SAND).randomTicks().noOcclusion().strength(0.1F).sound(BlockSoundSets.CANDLE).lightLevel(TFCCandleBlock.LIGHTING_SCALE).blockEntity(TFCBlockEntities.TICK_COUNTER)), b -> new CandleBlockItem(new Item.Properties(), b, TFCBlocks.DYED_CANDLE_CAKES.get(color)))
     );
 
-    public static final Id<Block> LARGE_VESSEL = register("ceramic/large_vessel", () -> new LargeVesselBlock(ExtendedProperties.of(MapColor.CLAY).strength(2.5F).noOcclusion().blockEntity(TFCBlockEntities.LARGE_VESSEL)), block -> new TooltipBlockItem(block, withCurrentBlockItemId(new Item.Properties())));
+    public static final Id<Block> LARGE_VESSEL = register("ceramic/large_vessel", () -> new LargeVesselBlock(ExtendedProperties.of(MapColor.CLAY).strength(2.5F).noOcclusion().blockEntity(TFCBlockEntities.LARGE_VESSEL)), block -> new TooltipBlockItem(block, new Item.Properties()));
     public static final Map<DyeColor, Id<Block>> GLAZED_LARGE_VESSELS = Helpers.mapOf(DyeColor.class, color ->
-        register("ceramic/large_vessel/" + color.getName(), () -> new LargeVesselBlock(ExtendedProperties.of(MapColor.CLAY).strength(2.5F).noOcclusion().blockEntity(TFCBlockEntities.LARGE_VESSEL)), block -> new TooltipBlockItem(block, withCurrentBlockItemId(new Item.Properties())))
+        register("ceramic/large_vessel/" + color.getName(), () -> new LargeVesselBlock(ExtendedProperties.of(MapColor.CLAY).strength(2.5F).noOcclusion().blockEntity(TFCBlockEntities.LARGE_VESSEL)), block -> new TooltipBlockItem(block, new Item.Properties()))
     );
 
     public static final Id<Block> CREATIVE_MOTOR = register("creative_motor", () -> new CreativeRotationBlock(ExtendedProperties.of(Blocks.IRON_BLOCK).noLootTable().blockEntity(TFCBlockEntities.CREATIVE_MOTOR).ticks(CreativeRotationBlockEntity::serverTick, CreativeRotationBlockEntity::clientTick)));
@@ -638,12 +633,12 @@ public final class TFCBlocks
 
     private static <T extends Block> Id<T> register(String name, Supplier<T> blockSupplier)
     {
-        return register(name, blockSupplier, block -> new BlockItem(block, withCurrentBlockItemId(new Item.Properties())));
+        return register(name, blockSupplier, block -> new BlockItem(block, new Item.Properties()));
     }
 
     private static <T extends Block> Id<T> register(String name, Supplier<T> blockSupplier, Item.Properties blockItemProperties)
     {
-        return register(name, blockSupplier, block -> new BlockItem(block, withCurrentBlockItemId(blockItemProperties)));
+        return register(name, blockSupplier, block -> new BlockItem(block, blockItemProperties));
     }
 
     private static <T extends Block> Id<T> register(String name, Supplier<T> blockSupplier, @Nullable Function<T, ? extends BlockItem> blockItemFactory)
@@ -661,20 +656,15 @@ public final class TFCBlocks
                 else CURRENT_BLOCK_ID.set(previousId);
             }
         };
-        final Function<T, ? extends BlockItem> identifiedBlockItemFactory = blockItemFactory == null ? null : block ->
-            TFCItems.withItemId(
-                ResourceKey.create(Registries.ITEM, Helpers.identifier(name.toLowerCase(Locale.ROOT))),
-                () -> blockItemFactory.apply(block)
-            );
-        return new Id<>(RegistrationHelpers.registerBlock(TFCBlocks.BLOCKS, TFCItems.ITEMS, name, identifiedSupplier, identifiedBlockItemFactory));
+        return new Id<>(RegistrationHelpers.registerBlock(TFCBlocks.BLOCKS, TFCItems.ITEMS, name, identifiedSupplier, blockItemFactory));
     }
 
     private static <T1 extends SlabBlock, T2 extends StairBlock, T3 extends WallBlock> DecorationBlockHolder registerDecorations(String baseName, Supplier<T1> slab, Supplier<T2> stair, Supplier<T3> wall, Item.Properties properties)
     {
         return new DecorationBlockHolder(
-            register(baseName + "_slab", slab, b -> new BlockItem(b, withCurrentBlockItemId(properties))),
-            register(baseName + "_stairs", stair, b -> new BlockItem(b, withCurrentBlockItemId(properties))),
-            register(baseName + "_wall", wall, b -> new BlockItem(b, withCurrentBlockItemId(properties)))
+            register(baseName + "_slab", slab, b -> new BlockItem(b, properties)),
+            register(baseName + "_stairs", stair, b -> new BlockItem(b, properties)),
+            register(baseName + "_wall", wall, b -> new BlockItem(b, properties))
         );
     }
 
