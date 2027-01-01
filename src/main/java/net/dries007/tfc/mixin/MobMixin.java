@@ -14,7 +14,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.attribute.EnvironmentAttribute;
-import net.minecraft.world.attribute.EnvironmentAttributeReader;
+import net.minecraft.world.attribute.EnvironmentAttributeSystem;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
@@ -70,10 +70,10 @@ public abstract class MobMixin
         method = "isSunBurnTick",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/world/attribute/EnvironmentAttributeReader;getValue(Lnet/minecraft/world/attribute/EnvironmentAttribute;Lnet/minecraft/world/phys/Vec3;)Ljava/lang/Object;"
+            target = "Lnet/minecraft/world/attribute/EnvironmentAttributeSystem;getValue(Lnet/minecraft/world/attribute/EnvironmentAttribute;Lnet/minecraft/world/phys/Vec3;)Ljava/lang/Object;"
         )
     )
-    private Object tfc$isSunBurnTickWithSolarDay(EnvironmentAttributeReader reader, EnvironmentAttribute<?> attribute, Vec3 position, Operation<Object> original)
+    private Object tfc$isSunBurnTickWithSolarDay(EnvironmentAttributeSystem reader, EnvironmentAttribute<?> attribute, Vec3 position, Operation<Object> original)
     {
         if (attribute == EnvironmentAttributes.MONSTERS_BURN)
         {
