@@ -7,7 +7,6 @@
 package net.dries007.tfc.data.recipes;
 
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
@@ -42,7 +41,7 @@ public interface HeatRecipes extends Recipes
     {
         add("from_stick", ingredientOf(Tags.Items.RODS_WOODEN), ItemStackProvider.of(TFCItems.TORCH, 2), 60);
         add("from_bundle", Ingredient.of(TFCItems.STICK_BUNCH), ItemStackProvider.of(TFCItems.TORCH, 18), 60);
-        add(Ingredient.of(TFCItems.KAOLIN_CLAY), ItemStackProvider.of(new ItemStack(TFCItems.POWDERS.get(Powder.KAOLINITE)), new ChanceModifier(0.2f)), 500);
+        add(Ingredient.of(TFCItems.KAOLIN_CLAY), ItemStackProvider.of(TFCItems.POWDERS.get(Powder.KAOLINITE), new ChanceModifier(0.2f)), 500);
 
         add(Items.CLAY, Items.TERRACOTTA, POTTERY);
         add(TFCItems.UNFIRED_BRICK, Items.BRICK, POTTERY);
@@ -128,7 +127,7 @@ public interface HeatRecipes extends Recipes
         add("from_seaweed", notRotten(TFCItems.FOOD.get(Food.DRIED_SEAWEED)), ItemStackProvider.of(TFCItems.POWDERS.get(Powder.SODA_ASH), 3), 500);
         add("from_kelp", notRotten(TFCItems.FOOD.get(Food.DRIED_KELP)), ItemStackProvider.of(TFCItems.POWDERS.get(Powder.SODA_ASH), 3), 500);
         add("from_groundcover_seaweed", Ingredient.of(TFCBlocks.GROUNDCOVER.get(GroundcoverBlockType.SEAWEED)), ItemStackProvider.of(TFCItems.POWDERS.get(Powder.SODA_ASH), 3), 500);
-        add(notRotten(Items.EGG), ItemStackProvider.of(new ItemStack(TFCItems.FOOD.get(Food.COOKED_EGG)), CopyFoodModifier.INSTANCE), 200);
+        add(notRotten(Items.EGG), ItemStackProvider.of(TFCItems.FOOD.get(Food.COOKED_EGG), CopyFoodModifier.INSTANCE), 200);
         add("melt", Ingredient.of(TFCItems.BLOWPIPE_WITH_GLASS), ItemStackProvider.of(TFCItems.BLOWPIPE), 1500);
         add("melt", Ingredient.of(TFCItems.CERAMIC_BLOWPIPE_WITH_GLASS), ItemStackProvider.of(TFCItems.CERAMIC_BLOWPIPE), 1500);
         add(TFCItems.POWDERS.get(Powder.FLUX), TFCItems.POWDERS.get(Powder.LIME), 840);
@@ -146,12 +145,12 @@ public interface HeatRecipes extends Recipes
             ingredientOf(metal, type),
             ItemStackProvider.empty(),
             new FluidStackTemplate(meltFluidFor(metal), units(type)),
-            temperatureOf(metal), new ItemStack(item).isDamageableItem()))));
+            temperatureOf(metal), type.isDamageable()))));
         TFCBlocks.METALS.forEach((metal, items) -> items.forEach((type, item) -> add(nameOf(item), new HeatingRecipe(
             ingredientOf(metal, type),
             ItemStackProvider.empty(),
             new FluidStackTemplate(meltFluidFor(metal), units(type)),
-            temperatureOf(metal), new ItemStack(item).isDamageableItem()))));
+            temperatureOf(metal), false))));
 
         Helpers.mapOf(Metal.class, Metal::allParts, metal ->
             Helpers.mapOf(Wood.class, wood -> TFCItems.HANGING_SIGNS.get(wood).get(metal)).values()
@@ -193,7 +192,7 @@ public interface HeatRecipes extends Recipes
 
     private void addFood(Food input, Food output)
     {
-        add(notRotten(TFCItems.FOOD.get(input)), ItemStackProvider.of(new ItemStack(TFCItems.FOOD.get(output)), CopyFoodModifier.INSTANCE), 200);
+        add(notRotten(TFCItems.FOOD.get(input)), ItemStackProvider.of(TFCItems.FOOD.get(output), CopyFoodModifier.INSTANCE), 200);
     }
 
     private void burnFood(String name, Ingredient input, float temperature)
@@ -213,7 +212,7 @@ public interface HeatRecipes extends Recipes
 
     private void add(String suffix, Ingredient input, ItemStackProvider output, float temperature)
     {
-        add(nameOf(output.getEmptyStack().getItem()) + "_" + suffix, new HeatingRecipe(input, output, FluidStack.EMPTY, temperature, false));
+        add(nameOf(output.item()) + "_" + suffix, new HeatingRecipe(input, output, FluidStack.EMPTY, temperature, false));
     }
 
     private void add(Ingredient input, ItemStackProvider output, float temperature)

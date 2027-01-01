@@ -34,7 +34,7 @@ public class KnappingRecipeCategory<T extends KnappingRecipe> extends BaseRecipe
 
     public KnappingRecipeCategory(IRecipeType<RecipeHolder<T>> type, IGuiHelper helper, KnappingType knappingType)
     {
-        super(type, helper, 155, 82, knappingType.icon());
+        super(type, helper, 155, 82, knappingType.icon().create());
 
         this.knappingType = knappingType;
         this.helper = helper;

@@ -91,6 +91,11 @@ public record ItemStackProvider(
         );
     }
 
+    public static ItemStackProvider of(ItemLike item, ItemStackModifier... modifiers)
+    {
+        return of(item, 1, List.of(modifiers));
+    }
+
     public static ItemStackProvider of(ItemLike item, int count)
     {
         return of(item, count, List.of());

@@ -7,7 +7,6 @@
 package net.dries007.tfc.data.recipes;
 
 import java.util.List;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 
@@ -333,6 +332,6 @@ public interface SewingRecipes extends Recipes
 
     private void sewingRecipe(List<String> stitches, List<String> squares, ItemLike output)
     {
-        add(SewingRecipe.from(String.join("", stitches), String.join("", squares), new ItemStack(output)));
+        add(SewingRecipe.from(String.join("", stitches), String.join("", squares), output));
     }
 }

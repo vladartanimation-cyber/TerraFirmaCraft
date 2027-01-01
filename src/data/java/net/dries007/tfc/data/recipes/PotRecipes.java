@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
@@ -115,7 +115,7 @@ public interface PotRecipes extends Recipes
                     ingredientOf(TFCTags.Items.SWEETENERS)),
                 SizedFluidIngredient.of(Fluids.WATER, 100),
                 500, 300f
-            ), new ItemStack(TFCItems.UNSEALED_FRUIT_PRESERVES.get(fruit), n), new ItemStack(TFCItems.FRUIT_PRESERVES.get(fruit), n), Helpers.identifier("block/jar/" + name)));
+            ), new ItemStackTemplate(TFCItems.UNSEALED_FRUIT_PRESERVES.get(fruit).asItem(), n), new ItemStackTemplate(TFCItems.FRUIT_PRESERVES.get(fruit).asItem(), n), Helpers.identifier("block/jar/" + name)));
         for (int n = 1; n <= 5; n++)
         {
             final Ingredient ingredient = AndIngredient.of(Ingredient.of(TFCItems.FRUIT_PRESERVES.get(fruit)), LacksTraitIngredient.of(FoodTraits.CANNED), NotRottenIngredient.INSTANCE);

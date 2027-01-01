@@ -9,12 +9,13 @@ package net.dries007.tfc.data.recipes;
 import java.util.Optional;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Instrument;
 import net.minecraft.world.item.component.InstrumentComponent;
 import net.minecraft.world.item.Instruments;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
@@ -125,7 +126,7 @@ public interface KnappingRecipes extends Recipes
                 KnappingType.MANAGER.getCheckedReference(BuiltinKnappingTypes.ROCK),
                 KnappingPattern.from(false, pattern),
                 Optional.of(ingredientOf(TFCTags.Items.STONES_LOOSE_CATEGORY.get(type))),
-                new ItemStack(TFCItems.ROCK_TOOLS.get(type).get(output), count)
+                new ItemStackTemplate(TFCItems.ROCK_TOOLS.get(type).get(output).asItem(), count)
             ));
     }
 
@@ -140,7 +141,7 @@ public interface KnappingRecipes extends Recipes
             KnappingType.MANAGER.getCheckedReference(BuiltinKnappingTypes.ROCK),
             KnappingPattern.from(false, pattern),
             Optional.of(Ingredient.of(TFCBlocks.GROUNDCOVER.get(GroundcoverBlockType.OBSIDIAN_SHARD))),
-            new ItemStack(output, count)
+            new ItemStackTemplate(output.asItem(), count)
         ));
     }
 
@@ -165,7 +166,7 @@ public interface KnappingRecipes extends Recipes
             KnappingType.MANAGER.getCheckedReference(BuiltinKnappingTypes.CLAY),
             KnappingPattern.from(defaultOn, pattern),
             Optional.empty(),
-            new ItemStack(output, count)
+            new ItemStackTemplate(output.asItem(), count)
         ));
         // Un-crafting, only for non-suffixed recipes
         if (suffix.isEmpty()) new Builder((name, r) -> add(nameOf(output) + "_to_clay", r))
@@ -184,7 +185,7 @@ public interface KnappingRecipes extends Recipes
             KnappingType.MANAGER.getCheckedReference(BuiltinKnappingTypes.FIRE_CLAY),
             KnappingPattern.from(true, pattern),
             Optional.empty(),
-            new ItemStack(output, count)
+            new ItemStackTemplate(output.asItem(), count)
         ));
         // Un-crafting, only for non-suffixed recipes
         if (suffix.isEmpty()) new Builder((name, r) -> add(nameOf(output) + "_to_fire_clay", r))
@@ -199,17 +200,18 @@ public interface KnappingRecipes extends Recipes
 
     private void goatKnapping(HolderGetter<Instrument> instruments, ResourceKey<Instrument> instrument, String... pattern)
     {
-        final ItemStack output = Items.GOAT_HORN.getDefaultInstance();
-        output.set(DataComponents.INSTRUMENT, new InstrumentComponent(instruments.getOrThrow(instrument)));
+        final ItemStackTemplate output = new ItemStackTemplate(Items.GOAT_HORN, DataComponentPatch.builder()
+            .set(DataComponents.INSTRUMENT, new InstrumentComponent(instruments.getOrThrow(instrument)))
+            .build());
         knapping(BuiltinKnappingTypes.GOAT_HORN, pattern, output, true, instrument.identifier().getPath() + "_goat_horn");
     }
 
     private void knapping(Identifier knappingType, String[] pattern, ItemLike output, boolean defaultOn, int count)
     {
-        knapping(knappingType, pattern, new ItemStack(output, count), defaultOn, null);
+        knapping(knappingType, pattern, new ItemStackTemplate(output.asItem(), count), defaultOn, null);
     }
 
-    private void knapping(Identifier knappingType, String[] pattern, ItemStack output, boolean defaultOn, @Nullable String name)
+    private void knapping(Identifier knappingType, String[] pattern, ItemStackTemplate output, boolean defaultOn, @Nullable String name)
     {
         final KnappingRecipe recipe = new KnappingRecipe(KnappingType.MANAGER.getCheckedReference(knappingType), KnappingPattern.from(defaultOn, pattern), Optional.empty(), output);
         if (name == null)

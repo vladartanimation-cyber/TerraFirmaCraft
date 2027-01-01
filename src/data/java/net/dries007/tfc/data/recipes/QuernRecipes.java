@@ -8,7 +8,6 @@ package net.dries007.tfc.data.recipes;
 
 import java.util.Arrays;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
@@ -82,7 +81,7 @@ public interface QuernRecipes extends Recipes
 
     private void addGrain(Food grain, Food flour)
     {
-        add(notRotten(TFCItems.FOOD.get(grain)), ItemStackProvider.of(new ItemStack(TFCItems.FOOD.get(flour)), CopyFoodModifier.INSTANCE));
+        add(notRotten(TFCItems.FOOD.get(grain)), ItemStackProvider.of(TFCItems.FOOD.get(flour), CopyFoodModifier.INSTANCE));
     }
 
     private void addDye(ItemLike item, Plant... plants)

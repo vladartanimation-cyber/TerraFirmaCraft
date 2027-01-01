@@ -15,7 +15,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
@@ -75,6 +75,6 @@ public class BuiltinKnappingTypes extends DataManagerProvider<KnappingType>
 
     private void add(Identifier name, TagKey<Item> item, int amount, int consumeAmount, HolderHolder<SoundEvent> sound, boolean consumeAfterComplete, boolean useDisabledTexture, boolean spawnsParticles, ItemLike jeiIcon)
     {
-        add(name, new KnappingType(new SizedIngredient(Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(item)), amount), amount == consumeAmount ? Optional.empty() : Optional.of(consumeAmount), sound.holder(), consumeAfterComplete, useDisabledTexture, spawnsParticles, new ItemStack(jeiIcon)));
+        add(name, new KnappingType(new SizedIngredient(Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(item)), amount), amount == consumeAmount ? Optional.empty() : Optional.of(consumeAmount), sound.holder(), consumeAfterComplete, useDisabledTexture, spawnsParticles, new ItemStackTemplate(jeiIcon.asItem())));
     }
 }

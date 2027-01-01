@@ -21,6 +21,8 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -68,19 +70,24 @@ public class SewingRecipe implements ISimpleRecipe<SewingTableContainer.Input>
             }
             return DataResult.success(squares);
         }).fieldOf("squares").forGetter(c -> c.squares),
-        ItemStack.CODEC.fieldOf("result").forGetter(c -> c.result)
+        ItemStackTemplate.CODEC.fieldOf("result").forGetter(c -> c.result)
     ).apply(i, SewingRecipe::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SewingRecipe> STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.VAR_LONG, c -> c.stitches,
         ByteBufCodecs.STRING_UTF8, c -> c.squares,
-        ItemStack.STREAM_CODEC, c -> c.result,
+        ItemStackTemplate.STREAM_CODEC, c -> c.result,
         SewingRecipe::new
     );
 
+    public static SewingRecipe from(String stitches, String squares, ItemLike result)
+    {
+        return new SewingRecipe(stitchesToBitset(stitches).getOrThrow(), squares, new ItemStackTemplate(result.asItem()));
+    }
+
     public static SewingRecipe from(String stitches, String squares, ItemStack result)
     {
-        return new SewingRecipe(stitchesToBitset(stitches).getOrThrow(), squares, result);
+        return new SewingRecipe(stitchesToBitset(stitches).getOrThrow(), squares, ItemStackTemplate.fromStack(result));
     }
 
     private static DataResult<Long> stitchesToBitset(String text)
@@ -103,9 +110,9 @@ public class SewingRecipe implements ISimpleRecipe<SewingTableContainer.Input>
     private final long stitches; // A bitset of 45 total stitches, where 0 = false, 1 = true
     private final String squares; // A string of 32 total squares (characters), where ' ' = none, 'B' = burlap, 'W' = wool
 
-    private final ItemStack result;
+    private final ItemStackTemplate result;
 
-    public SewingRecipe(long stitches, String squares, ItemStack result)
+    public SewingRecipe(long stitches, String squares, ItemStackTemplate result)
     {
         this.stitches = stitches;
         this.squares = squares;
@@ -137,18 +144,18 @@ public class SewingRecipe implements ISimpleRecipe<SewingTableContainer.Input>
     @Override
     public ItemStack assemble(SewingTableContainer.Input input)
     {
-        return result.copy();
+        return result.create();
     }
 
     @Override
     public Item getResultItemForName()
     {
-        return result.getItem();
+        return result.item().value();
     }
 
     public ItemStack getResultItem(HolderLookup.Provider registries)
     {
-        return result.copy();
+        return result.create();
     }
 
     @Override

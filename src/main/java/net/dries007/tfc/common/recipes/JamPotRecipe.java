@@ -17,6 +17,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.Recipe;
@@ -35,15 +36,15 @@ public class JamPotRecipe extends PotRecipe
 {
     public static final MapCodec<JamPotRecipe> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
         PotRecipe.CODEC.forGetter(c -> c),
-        ItemStack.CODEC.fieldOf("unsealed_result").forGetter(c -> c.jarredStack),
-        ItemStack.CODEC.fieldOf("sealed_result").forGetter(c -> c.jarredStackWithLid),
+        ItemStackTemplate.CODEC.fieldOf("unsealed_result").forGetter(c -> c.jarredStack),
+        ItemStackTemplate.CODEC.fieldOf("sealed_result").forGetter(c -> c.jarredStackWithLid),
         Identifier.CODEC.fieldOf("texture").forGetter(c -> c.texture)
     ).apply(i, JamPotRecipe::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, JamPotRecipe> STREAM_CODEC = StreamCodec.composite(
         PotRecipe.STREAM_CODEC, c -> c,
-        ItemStack.STREAM_CODEC, c -> c.jarredStack,
-        ItemStack.STREAM_CODEC, c -> c.jarredStackWithLid,
+        ItemStackTemplate.STREAM_CODEC, c -> c.jarredStack,
+        ItemStackTemplate.STREAM_CODEC, c -> c.jarredStackWithLid,
         Identifier.STREAM_CODEC, c -> c.texture,
         JamPotRecipe::new
     );
@@ -55,11 +56,11 @@ public class JamPotRecipe extends PotRecipe
         return new JamPotRecipe.JamOutput(stack, stack2, texture);
     };
 
-    private final ItemStack jarredStack;
-    private final ItemStack jarredStackWithLid;
+    private final ItemStackTemplate jarredStack;
+    private final ItemStackTemplate jarredStackWithLid;
     private final Identifier texture;
 
-    public JamPotRecipe(PotRecipe base, ItemStack jarredStack, ItemStack jarredStackWithLid, Identifier texture)
+    public JamPotRecipe(PotRecipe base, ItemStackTemplate jarredStack, ItemStackTemplate jarredStackWithLid, Identifier texture)
     {
         super(base);
         this.jarredStack = jarredStack;
@@ -70,13 +71,13 @@ public class JamPotRecipe extends PotRecipe
     @Override
     public Item getResultItemForName()
     {
-        return jarredStackWithLid.getItem();
+        return jarredStackWithLid.item().value();
     }
 
     @Override
     public ItemStack getResultItem()
     {
-        return jarredStackWithLid;
+        return jarredStackWithLid.create();
     }
 
     public Identifier getTexture()
@@ -88,7 +89,7 @@ public class JamPotRecipe extends PotRecipe
     public PotOutput getOutput(IPotInventory inventory)
     {
         inventory.clearFluid();
-        return new JamOutput(jarredStack.copy(), jarredStackWithLid.copy(), texture);
+        return new JamOutput(jarredStack.create(), jarredStackWithLid.create(), texture);
     }
 
     @Override

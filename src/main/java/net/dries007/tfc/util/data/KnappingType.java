@@ -16,6 +16,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import org.jetbrains.annotations.Nullable;
 
@@ -43,7 +44,7 @@ public record KnappingType(
     boolean consumeAfterComplete,
     boolean hasOffTexture,
     boolean spawnsParticles,
-    ItemStack icon
+    ItemStackTemplate icon
 ) implements IRecipePredicate<ItemStack>
 {
     public static final Codec<KnappingType> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -53,7 +54,7 @@ public record KnappingType(
         Codec.BOOL.fieldOf("consume_after_complete").forGetter(c -> c.consumeAfterComplete),
         Codec.BOOL.fieldOf("has_off_texture").forGetter(c -> c.hasOffTexture),
         Codec.BOOL.fieldOf("spawns_particles").forGetter(c -> c.spawnsParticles),
-        ItemStack.CODEC.fieldOf("icon").forGetter(c -> c.icon)
+        ItemStackTemplate.CODEC.fieldOf("icon").forGetter(c -> c.icon)
     ).apply(i, KnappingType::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, KnappingType> STREAM_CODEC = StreamCodecs.composite(
@@ -63,7 +64,7 @@ public record KnappingType(
         ByteBufCodecs.BOOL, c -> c.consumeAfterComplete,
         ByteBufCodecs.BOOL, c -> c.hasOffTexture,
         ByteBufCodecs.BOOL, c -> c.spawnsParticles,
-        ItemStack.STREAM_CODEC, c -> c.icon,
+        ItemStackTemplate.STREAM_CODEC, c -> c.icon,
         KnappingType::new
     );
 
@@ -75,7 +76,7 @@ public record KnappingType(
         return RecipeHelpers.getRecipe(MANAGER.getValues(), stack);
     }
 
-    public KnappingType(SizedIngredient inputItem, Optional<Integer> amountToConsume, Holder<SoundEvent> clickSound, boolean consumeAfterComplete, boolean useDisabledTexture, boolean spawnsParticles, ItemStack jeiIconItem)
+    public KnappingType(SizedIngredient inputItem, Optional<Integer> amountToConsume, Holder<SoundEvent> clickSound, boolean consumeAfterComplete, boolean useDisabledTexture, boolean spawnsParticles, ItemStackTemplate jeiIconItem)
     {
         this(inputItem, amountToConsume.orElse(inputItem.count()), clickSound, consumeAfterComplete, useDisabledTexture, spawnsParticles, jeiIconItem);
     }

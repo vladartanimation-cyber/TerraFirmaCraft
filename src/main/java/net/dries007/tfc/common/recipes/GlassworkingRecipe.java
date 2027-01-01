@@ -15,6 +15,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -31,19 +32,19 @@ import net.dries007.tfc.common.component.glass.GlassWorking;
 public record GlassworkingRecipe(
     List<GlassOperation> operations,
     Ingredient batchItem,
-    ItemStack resultItem
+    ItemStackTemplate resultItem
 ) implements INoopInputRecipe, IRecipePredicate<ItemStack>
 {
     public static final MapCodec<GlassworkingRecipe> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
         GlassOperation.REGISTRY.byNameCodec().listOf().fieldOf("operations").forGetter(c -> c.operations),
         Ingredient.CODEC.fieldOf("batch").forGetter(c -> c.batchItem),
-        ItemStack.CODEC.fieldOf("result").forGetter(c -> c.resultItem)
+        ItemStackTemplate.CODEC.fieldOf("result").forGetter(c -> c.resultItem)
     ).apply(i, GlassworkingRecipe::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, GlassworkingRecipe> STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.registry(GlassOperation.KEY).apply(ByteBufCodecs.list()), c -> c.operations,
         Ingredient.CONTENTS_STREAM_CODEC, c -> c.batchItem,
-        ItemStack.STREAM_CODEC, c -> c.resultItem,
+        ItemStackTemplate.STREAM_CODEC, c -> c.resultItem,
         GlassworkingRecipe::new
     );
 
@@ -66,12 +67,12 @@ public record GlassworkingRecipe(
     @Override
     public Item getResultItemForName()
     {
-        return resultItem.getItem();
+        return resultItem.item().value();
     }
 
     public ItemStack getResultItem(@Nullable HolderLookup.Provider registries)
     {
-        return resultItem.copy();
+        return resultItem.create();
     }
 
     @Override

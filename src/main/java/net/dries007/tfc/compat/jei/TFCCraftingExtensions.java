@@ -16,6 +16,7 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.category.extensions.vanilla.crafting.ICraftingCategoryExtension;
 import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
@@ -129,9 +130,9 @@ public final class TFCCraftingExtensions
                 }
 
                 recipe.getRemainder().ifPresent(r -> r.modifiers().forEach(mod -> {
-                    if (mod instanceof ExtraProductModifier(ItemStack remainder))
+                    if (mod instanceof ExtraProductModifier(ItemStackTemplate remainder))
                     {
-                        builder.addOutputSlot(60, 0).addItemStack(remainder);
+                        builder.addOutputSlot(60, 0).addItemStack(remainder.create());
                     }
                 }));
             }

@@ -424,6 +424,18 @@ public enum Metal implements StringRepresentable, RegistryMetal
             return mold;
         }
 
+        public boolean isDamageable()
+        {
+            return switch (this)
+            {
+                case TUYERE, FISHING_ROD,
+                     PICKAXE, PROPICK, AXE, SHOVEL, HOE, CHISEL, HAMMER, SAW,
+                     JAVELIN, SWORD, MACE, KNIFE, SCYTHE, SHEARS,
+                     HELMET, CHESTPLATE, GREAVES, BOOTS, SHIELD -> true;
+                default -> false;
+            };
+        }
+
         public boolean isCommonTagPart()
         {
             return type == PartType.INGOT || type == PartType.DEFAULT;

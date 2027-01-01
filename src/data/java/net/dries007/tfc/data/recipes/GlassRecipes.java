@@ -8,7 +8,7 @@ package net.dries007.tfc.data.recipes;
 
 import java.util.List;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
@@ -77,6 +77,6 @@ public interface GlassRecipes extends Recipes
 
     private void add(String suffix, Ingredient input, List<GlassOperation> steps, ItemLike output)
     {
-        add(nameOf(output) + suffix, new GlassworkingRecipe(steps, input, new ItemStack(output)));
+        add(nameOf(output) + suffix, new GlassworkingRecipe(steps, input, new ItemStackTemplate(output.asItem())));
     }
 }
