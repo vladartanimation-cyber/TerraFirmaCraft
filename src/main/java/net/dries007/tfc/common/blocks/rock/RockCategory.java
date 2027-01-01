@@ -19,6 +19,7 @@ import net.dries007.tfc.common.TFCTiers;
 import net.dries007.tfc.common.items.HammerItem;
 import net.dries007.tfc.common.items.JavelinItem;
 import net.dries007.tfc.common.items.TFCHoeItem;
+import net.dries007.tfc.common.items.TFCItems;
 import net.dries007.tfc.common.items.ToolItem;
 
 public enum RockCategory implements StringRepresentable
@@ -59,27 +60,27 @@ public enum RockCategory implements StringRepresentable
     {
         AXE(rock -> new Item(tool(rock, BlockTags.MINEABLE_WITH_AXE, 1.5f, -3.2f))),
         AXE_HEAD,
-        HAMMER(rock -> new HammerItem(rock.tier(), new Item.Properties())),
+        HAMMER(rock -> new HammerItem(rock.tier(), TFCItems.withCurrentItemId(new Item.Properties()))),
         HAMMER_HEAD,
-        HOE(rock -> new TFCHoeItem(rock.tier(), 0.5f, -3.0f, new Item.Properties())),
+        HOE(rock -> new TFCHoeItem(rock.tier(), 0.5f, -3.0f, TFCItems.withCurrentItemId(new Item.Properties()))),
         HOE_HEAD,
-        JAVELIN(rock -> new JavelinItem(rock.tier(), 0.7f, -2.2f, new Item.Properties())),
+        JAVELIN(rock -> new JavelinItem(rock.tier(), 0.7f, -2.2f, TFCItems.withCurrentItemId(new Item.Properties()))),
         JAVELIN_HEAD,
-        KNIFE(rock -> new ToolItem(rock.tier(), TFCTags.Blocks.MINEABLE_WITH_KNIFE, 0.6f, -2.0f, new Item.Properties())),
+        KNIFE(rock -> new ToolItem(rock.tier(), TFCTags.Blocks.MINEABLE_WITH_KNIFE, 0.6f, -2.0f, TFCItems.withCurrentItemId(new Item.Properties()))),
         KNIFE_HEAD,
         SHOVEL(rock -> new Item(tool(rock, BlockTags.MINEABLE_WITH_SHOVEL, 0.875f, -3.0f))),
         SHOVEL_HEAD;
 
         public static Item.Properties tool(RockCategory rock, net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> mineable, float attackDamage, float attackSpeed)
         {
-            return rock.tier().material().applyToolProperties(new Item.Properties(), mineable, rock.tier().productAttackDamageBaseline(attackDamage), attackSpeed, 0f);
+            return rock.tier().material().applyToolProperties(TFCItems.withCurrentItemId(new Item.Properties()), mineable, rock.tier().productAttackDamageBaseline(attackDamage), attackSpeed, 0f);
         }
 
         private final Function<RockCategory, Item> itemFactory;
 
         ItemType()
         {
-            this(rock -> new Item(new Item.Properties().component(Lore.TYPE, Lore.ROCK_CATEGORIES.get(rock))));
+            this(rock -> new Item(TFCItems.withCurrentItemId(new Item.Properties()).component(Lore.TYPE, Lore.ROCK_CATEGORIES.get(rock))));
         }
 
         ItemType(Function<RockCategory, Item> itemFactory)

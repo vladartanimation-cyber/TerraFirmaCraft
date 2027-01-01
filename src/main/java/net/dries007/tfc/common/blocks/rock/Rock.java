@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
 import org.jetbrains.annotations.Nullable;
 
+import net.dries007.tfc.common.items.TFCItems;
 import net.dries007.tfc.common.Lore;
 import net.dries007.tfc.common.blocks.ExtendedProperties;
 import net.dries007.tfc.common.blocks.RockRopeAnchorBlock;
@@ -74,7 +75,7 @@ public enum Rock implements RegistryRock
 
     public Item.Properties createItemProperties()
     {
-        return new Item.Properties().component(Lore.TYPE, Lore.ROCK_DISPLAY_CATEGORIES.get(category));
+        return TFCItems.withCurrentItemId(new Item.Properties().component(Lore.TYPE, Lore.ROCK_DISPLAY_CATEGORIES.get(category)));
     }
 
     @Override

@@ -58,6 +58,7 @@ import net.dries007.tfc.common.items.TFCMaceItem;
 import net.dries007.tfc.common.items.PropickItem;
 import net.dries007.tfc.common.items.ScytheItem;
 import net.dries007.tfc.common.items.TFCFishingRodItem;
+import net.dries007.tfc.common.items.TFCItems;
 import net.dries007.tfc.common.items.TFCHoeItem;
 import net.dries007.tfc.common.items.TFCShieldItem;
 import net.dries007.tfc.common.items.ToolItem;
@@ -379,7 +380,7 @@ public enum Metal implements StringRepresentable, RegistryMetal
 
         private static Item.Properties base(RegistryMetal metal)
         {
-            return new Item.Properties().rarity(metal.rarity());
+            return TFCItems.withCurrentItemId(new Item.Properties().rarity(metal.rarity()));
         }
 
         private static Function<RegistryMetal, Item> armor(ArmorType type)
