@@ -62,13 +62,13 @@ public abstract class MobMixin
         }
     }
 
-    @WrapOperation(method = "isSunBurnTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;isDay()Z"))
-    private boolean isSunBurnTickWithSolarDay(Level level, Operation<Boolean> original)
+    @WrapOperation(method = "isSunBurnTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getSkyDarken()I"))
+    private int isSunBurnTickWithSolarDay(Level level, Operation<Integer> original)
     {
         final Mob mob = (Mob) (Object) this;
         final BlockPos pos = BlockPos.containing(mob.getX(), mob.getEyeY(), mob.getZ());
         // Vanilla only blocks burning in rain. It uses the global rain darkening the sky to also prevent it during snow but we can just check it directly i guess
-        return SolarCalculator.getSkyDarken(level, pos) < 4 && WeatherHelpers.getPrecipitationAt(level, pos, Biome.Precipitation.NONE) == Biome.Precipitation.NONE;
+        return SolarCalculator.getSkyDarken(level, pos);
     }
 
     @WrapOperation(method = "isSunBurnTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Mob;getLightLevelDependentMagicValue()F"))
