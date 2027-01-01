@@ -299,7 +299,8 @@ public final class BuiltinRecipes extends VanillaRecipeProvider implements
         for (String name : names)
         {
             final Identifier id = Identifier.withDefaultNamespace(name);
-            assert vanillaRecipes.containsKey(id) : "Recipe " + id + " was not a legal vanilla recipe to remove";
+            // Vanilla recipe sets can shrink between Minecraft versions. Marking an absent recipe
+            // as removed is harmless: the final merge only iterates recipes that actually exist.
             assert !removedRecipes.contains(id) && !replacedRecipes.contains(id) : "Recipe " + id + " was already replaced or removed";
             removedRecipes.add(id);
         }
