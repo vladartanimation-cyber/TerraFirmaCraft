@@ -29,11 +29,13 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.FluidStackTemplate;
+import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 import net.dries007.tfc.common.blocks.TFCBlocks;
@@ -91,6 +93,7 @@ public final class BuiltinRecipes extends VanillaRecipeProvider implements
     final Set<Identifier> replacedRecipes = new HashSet<>();
     final List<BuiltinItemHeat.MeltingRecipe> meltingRecipes;
     private final HolderGetter<Item> itemLookup;
+    private final HolderGetter<Fluid> fluidLookup;
 
     public BuiltinRecipes(BootstrapContext<Recipe<?>> recipeOutput, BootstrapContext<Advancement> advancementOutput)
     {
@@ -122,6 +125,7 @@ public final class BuiltinRecipes extends VanillaRecipeProvider implements
         });
         this.recording = recording;
         this.itemLookup = recording.lookup(Registries.ITEM);
+        this.fluidLookup = recording.lookup(Registries.FLUID);
         this.vanillaRecipes = recording.vanillaRecipes;
         this.meltingRecipes = BuiltinItemHeat.createMeltingRecipes();
     }
@@ -274,6 +278,12 @@ public final class BuiltinRecipes extends VanillaRecipeProvider implements
     public Ingredient ingredientOf(TagKey<Item> tag)
     {
         return Ingredient.of(itemLookup.getOrThrow(tag));
+    }
+
+    @Override
+    public FluidIngredient fluidIngredientOf(TagKey<Fluid> tag)
+    {
+        return FluidIngredient.of(fluidLookup.getOrThrow(tag));
     }
 
     @Override

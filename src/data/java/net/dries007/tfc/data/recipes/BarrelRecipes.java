@@ -110,7 +110,7 @@ public interface BarrelRecipes extends Recipes
         alcohol(of(TFCItems.FOOD.get(Food.RYE_FLOUR)), SimpleFluid.RYE_WHISKEY);
         barrel()
             .input(notRotten(ingredientOf(TFCTags.Items.FRUITS)))
-            .input(TFCTags.Fluids.ALCOHOLS, 250)
+            .input(new SizedFluidIngredient(fluidIngredientOf(TFCTags.Fluids.ALCOHOLS), 250))
             .output(fluidOf(SimpleFluid.VINEGAR), 250)
             .sealed(hours(6));
 

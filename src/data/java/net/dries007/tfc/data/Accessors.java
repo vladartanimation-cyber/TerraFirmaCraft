@@ -32,6 +32,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.common.crafting.CompoundIngredient;
+import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.blocks.TFCBlocks;
@@ -64,6 +65,11 @@ public interface Accessors
     default Ingredient ingredientOf(TagKey<Item> tag)
     {
         return Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(tag));
+    }
+
+    default FluidIngredient fluidIngredientOf(TagKey<Fluid> tag)
+    {
+        return FluidIngredient.of(BuiltInRegistries.FLUID.getOrThrow(tag));
     }
 
     default Ingredient ingredientOf(Ingredient... values)
