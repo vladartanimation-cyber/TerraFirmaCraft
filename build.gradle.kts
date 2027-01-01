@@ -127,7 +127,7 @@ neoForge {
             serverData()
             sourceSet = sourceSets["data"]
             loadedMods = listOf(mods[modId])
-            programArguments.addAll("--all", "--mod", modId, "--output", file(modDataOutput).absolutePath, "--existing", file("src/main/resources").absolutePath)
+            programArguments.addAll("--all", "--mod", modId, "--output", file(modDataOutput).absolutePath, "--existing", file("src/main/resources").absolutePath, "--existing", file(modDataOutput).absolutePath)
         }
 
         register("gameTestServer") {
