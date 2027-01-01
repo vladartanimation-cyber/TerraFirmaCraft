@@ -116,7 +116,7 @@ public final class TerraFirmaCraft
             SelfTests.THROW_ON_FAIL);
 
         SelfTests.runWorldVersionTest();
-        DispenserBehaviors.bootstrap();
+        DispenserBehaviors.register(bus);
 
         mod.registerConfig(ModConfig.Type.CLIENT, TFCConfig.CLIENT.spec());
         mod.registerConfig(ModConfig.Type.SYNCED, TFCConfig.SERVER.spec());

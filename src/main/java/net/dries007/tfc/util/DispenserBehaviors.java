@@ -11,7 +11,6 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.dispenser.DispenseBehavior;
@@ -19,14 +18,15 @@ import net.minecraft.core.dispenser.DropItemDispenseBehavior;
 import net.minecraft.core.dispenser.IgniteDispenseBehavior;
 import net.minecraft.core.dispenser.PlaceBoatDispenseBehavior;
 import net.minecraft.core.dispenser.PlaceMinecartDispenseBehavior;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.animal.equine.AbstractChestedHorse;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.phys.AABB;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
 import net.dries007.tfc.TerraFirmaCraft;
 import net.dries007.tfc.common.TFCTags;
@@ -51,20 +51,27 @@ public final class DispenserBehaviors
     public static final HandstoneBehavior HANDSTONE = HandstoneBehavior.INSTANCE;
     public static final FlintAndSteelBehavior FLINT_AND_STEEL = FlintAndSteelBehavior.INSTANCE;
 
+    private static final DeferredRegister<MapCodec<? extends DispenseBehavior>> BEHAVIORS =
+        DeferredRegister.create(Registries.DISPENSE_BEHAVIOR_TYPE, TerraFirmaCraft.MOD_ID);
+
     static
     {
-        register("fluid_container", FluidContainerBehavior.CODEC);
-        register("chest", ChestBehavior.CODEC);
-        register("handstone", HandstoneBehavior.CODEC);
-        register("flint_and_steel", FlintAndSteelBehavior.CODEC);
+        BEHAVIORS.register("fluid_container", () -> FluidContainerBehavior.CODEC);
+        BEHAVIORS.register("chest", () -> ChestBehavior.CODEC);
+        BEHAVIORS.register("handstone", () -> HandstoneBehavior.CODEC);
+        BEHAVIORS.register("flint_and_steel", () -> FlintAndSteelBehavior.CODEC);
     }
 
     private DispenserBehaviors() {}
 
     /**
-     * Forces static behavior-type registration during mod construction, before datapacks are decoded.
+     * Registers custom dispenser behavior codecs through NeoForge's mod event bus,
+     * before the built-in behavior-type registry is frozen.
      */
-    public static void bootstrap() {}
+    public static void register(IEventBus modEventBus)
+    {
+        BEHAVIORS.register(modEventBus);
+    }
 
     /**
      * Adds an inline sequence of dispenser behaviors to an item's default components.
@@ -72,15 +79,6 @@ public final class DispenserBehaviors
     public static Item.Properties withBehaviors(Item.Properties properties, DispenseBehavior... behaviors)
     {
         return properties.component(DataComponents.DISPENSE_BEHAVIOR, Holder.direct(List.of(behaviors)));
-    }
-
-    private static <T extends DispenseBehavior> void register(String path, MapCodec<T> codec)
-    {
-        Registry.register(
-            BuiltInRegistries.DISPENSE_BEHAVIOR_TYPE,
-            Identifier.fromNamespaceAndPath(TerraFirmaCraft.MOD_ID, path),
-            codec
-        );
     }
 
     public static final class FluidContainerBehavior implements DispenseBehavior
