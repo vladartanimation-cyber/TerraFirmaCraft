@@ -235,7 +235,7 @@ public final class FruitBlocks
 
         private FruitTreeSaplingItem(Block block, Supplier<ClimateRange> climateRange, Lifecycle[] lifecycle)
         {
-            super(block, new Item.Properties());
+            super(block, TFCItems.withCurrentItemId(new Item.Properties()));
             this.climateRange = climateRange;
             this.stages = List.of(lifecycle);
             // Ideally, this ctor would just take FruitTreeSaplingBlock instead of Block, but too much stuff downcasts to Block before this gets called
@@ -276,7 +276,7 @@ public final class FruitBlocks
 
         private BushBlockItem(Block block, Supplier<ClimateRange> range, Lifecycle[] stages)
         {
-            super(block, new Item.Properties());
+            super(block, TFCItems.withCurrentItemId(new Item.Properties()));
             this.climateRange = range;
             this.stages = List.of(stages);
         }
