@@ -25,6 +25,8 @@ import net.dries007.tfc.common.blocks.devices.DryingBricksBlock;
 import net.dries007.tfc.common.items.TFCItems;
 import net.dries007.tfc.util.registry.RegistrySoilVariant;
 
+import static net.dries007.tfc.common.blocks.TFCBlocks.withCurrentBlockId;
+
 /**
  * @see RegistrySoilVariant
  */
