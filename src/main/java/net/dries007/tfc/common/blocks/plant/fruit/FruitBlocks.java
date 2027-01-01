@@ -73,7 +73,7 @@ public final class FruitBlocks
 
     public static Block createPottedBananaSapling()
     {
-        return new FlowerPotBlock(() -> (FlowerPotBlock) Blocks.FLOWER_POT, TFCBlocks.BANANA_SAPLING, BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_ACACIA_SAPLING));
+        return new FlowerPotBlock(() -> (FlowerPotBlock) Blocks.FLOWER_POT, TFCBlocks.BANANA_SAPLING, TFCBlocks.withCurrentBlockId(BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_ACACIA_SAPLING)));
     }
 
     public static Block createBananaPlant()
@@ -188,7 +188,7 @@ public final class FruitBlocks
 
         public Block createPottedSapling()
         {
-            return new FlowerPotBlock(() -> (FlowerPotBlock) Blocks.FLOWER_POT, TFCBlocks.FRUIT_TREE_SAPLINGS.get(this), BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_ACACIA_SAPLING));
+            return new FlowerPotBlock(() -> (FlowerPotBlock) Blocks.FLOWER_POT, TFCBlocks.FRUIT_TREE_SAPLINGS.get(this), TFCBlocks.withCurrentBlockId(BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_ACACIA_SAPLING)));
         }
 
         public Block createLeaves()

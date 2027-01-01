@@ -13,6 +13,8 @@ import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
+import net.dries007.tfc.common.blocks.TFCBlocks;
+
 public enum SandBlockType
 {
     BROWN(new Color(112, 113, 89).getRGB(), MapColor.DIRT),
@@ -51,6 +53,6 @@ public enum SandBlockType
 
     public Block create()
     {
-        return new ColoredBlock(getDustColor(), BlockBehaviour.Properties.ofFullCopy(Blocks.SAND).mapColor(getMaterialColor()).strength(0.5F).sound(BlockSoundSets.SAND));
+        return new ColoredBlock(getDustColor(), TFCBlocks.withCurrentBlockId(BlockBehaviour.Properties.ofFullCopy(Blocks.SAND)).mapColor(getMaterialColor()).strength(0.5F).sound(BlockSoundSets.SAND));
     }
 }

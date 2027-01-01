@@ -517,8 +517,8 @@ public enum Plant implements RegistryPlant
         WATER_FRESH((plant, type) -> WaterPlantBlock.create(plant, TFCBlockStateProperties.FRESH_WATER, nonSolid(plant).offsetType(BlockBehaviour.OffsetType.XZ))),
         GRASS_WATER((plant, type) -> TFCSeagrassBlock.create(plant, TFCBlockStateProperties.SALT_WATER, nonSolid(plant).offsetType(BlockBehaviour.OffsetType.XZ))),
         GRASS_WATER_FRESH((plant, type) -> TFCSeagrassBlock.create(plant, TFCBlockStateProperties.FRESH_WATER, nonSolid(plant).offsetType(BlockBehaviour.OffsetType.XZ))),
-        BAMBOO_SAPLING((plant, type) -> new TFCBambooSaplingBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.BAMBOO_SAPLING), plant.transform())),
-        BAMBOO((plant, type) -> new TFCBambooStalkBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.BAMBOO), plant.transform()));
+        BAMBOO_SAPLING((plant, type) -> new TFCBambooSaplingBlock(TFCBlocks.withCurrentBlockId(BlockBehaviour.Properties.ofFullCopy(Blocks.BAMBOO_SAPLING)), plant.transform())),
+        BAMBOO((plant, type) -> new TFCBambooStalkBlock(TFCBlocks.withCurrentBlockId(BlockBehaviour.Properties.ofFullCopy(Blocks.BAMBOO)), plant.transform()));
 
         private static final EnumSet<BlockType> NO_ITEM_TYPES = EnumSet.of(WEEPING, TWISTING_SOLID, KELP, KELP_TREE, TWISTING, BRANCHING_CACTUS, BAMBOO_SAPLING);
         private static final EnumSet<BlockType> FOLIAGE_TYPES = EnumSet.of(WEEPING, WEEPING_TOP, FLOATING_FRESH, FLOATING, WATER_FRESH, GRASS_WATER_FRESH, GRASS_WATER, TWISTING, TWISTING_TOP, TWISTING_SOLID, TWISTING_SOLID_TOP);
@@ -528,7 +528,7 @@ public enum Plant implements RegistryPlant
          */
         private static BlockBehaviour.Properties solid()
         {
-            return Block.Properties.of().instabreak().noOcclusion().sound(BlockSoundSets.GRASS).randomTicks().pushReaction(PushReaction.POPPED);
+            return TFCBlocks.withCurrentBlockId(Block.Properties.of()).instabreak().noOcclusion().sound(BlockSoundSets.GRASS).randomTicks().pushReaction(PushReaction.POPPED);
         }
 
         private static BlockBehaviour.Properties nonSolid(Plant plant)
@@ -538,7 +538,7 @@ public enum Plant implements RegistryPlant
 
         private static BlockBehaviour.Properties solidTallPlant()
         {
-            return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).instabreak().noOcclusion().randomTicks().sound(BlockSoundSets.WEEPING_VINES).pushReaction(PushReaction.POPPED);
+            return TFCBlocks.withCurrentBlockId(BlockBehaviour.Properties.of()).mapColor(MapColor.PLANT).instabreak().noOcclusion().randomTicks().sound(BlockSoundSets.WEEPING_VINES).pushReaction(PushReaction.POPPED);
         }
 
         private static BlockBehaviour.Properties nonSolidTallPlant(Plant plant)
@@ -548,7 +548,7 @@ public enum Plant implements RegistryPlant
 
         private static BlockBehaviour.Properties kelp(Plant plant)
         {
-            return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().randomTicks().strength(1.0f).sound(BlockSoundSets.WET_GRASS).pushReaction(PushReaction.POPPED);
+            return TFCBlocks.withCurrentBlockId(BlockBehaviour.Properties.of()).mapColor(MapColor.PLANT).noCollision().randomTicks().strength(1.0f).sound(BlockSoundSets.WET_GRASS).pushReaction(PushReaction.POPPED);
         }
 
         private static ExtendedProperties fire(BlockBehaviour.Properties properties)
