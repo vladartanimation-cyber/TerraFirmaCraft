@@ -26,7 +26,7 @@ public abstract class WorldPresetsMixin
     private static void useTFCWorldAsDefault(HolderLookup.Provider registryAccess, CallbackInfoReturnable<WorldDimensions> cir)
     {
         cir.setReturnValue(registryAccess.lookupOrThrow(Registries.WORLD_PRESET)
-            .getValueOrThrow(ResourceKey.create(Registries.WORLD_PRESET, Helpers.resourceLocation(TFCConfig.COMMON.defaultWorldPreset.get())))
+            .getOrThrow(ResourceKey.create(Registries.WORLD_PRESET, Helpers.resourceLocation(TFCConfig.COMMON.defaultWorldPreset.get()))).value()
             .createWorldDimensions());
     }
 }
