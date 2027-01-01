@@ -19,6 +19,7 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.dries007.tfc.common.recipes.input.NoopInput;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import org.jetbrains.annotations.Nullable;
 
@@ -26,19 +27,19 @@ import org.jetbrains.annotations.Nullable;
 public record BlastFurnaceRecipe(
     SizedFluidIngredient inputFluid,
     Ingredient catalyst,
-    FluidStack outputFluid
+    FluidStackTemplate outputFluid
 ) implements INoopInputRecipe, IRecipePredicate<FluidStack>
 {
     public static final MapCodec<BlastFurnaceRecipe> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
         SizedFluidIngredient.CODEC.fieldOf("fluid").forGetter(c -> c.inputFluid),
         Ingredient.CODEC.fieldOf("catalyst").forGetter(c -> c.catalyst),
-        FluidStack.CODEC.fieldOf("result").forGetter(c -> c.outputFluid)
+        FluidStackTemplate.CODEC.fieldOf("result").forGetter(c -> c.outputFluid)
     ).apply(i, BlastFurnaceRecipe::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, BlastFurnaceRecipe> STREAM_CODEC = StreamCodec.composite(
         SizedFluidIngredient.STREAM_CODEC, c -> c.inputFluid,
         Ingredient.CONTENTS_STREAM_CODEC, c -> c.catalyst,
-        FluidStack.STREAM_CODEC, c -> c.outputFluid,
+        FluidStackTemplate.STREAM_CODEC, c -> c.outputFluid,
         BlastFurnaceRecipe::new
     );
 
@@ -102,10 +103,10 @@ public record BlastFurnaceRecipe(
     public FluidStack assembleFluidOutput(FluidStack inputFluid)
     {
         final int maximumRatio = inputFluid.getAmount() / this.inputFluid.amount();
-        final FluidStack outputFluid = this.outputFluid.copy();
+        final FluidStack outputFluid = this.outputFluid.create();
 
         inputFluid.shrink(maximumRatio * this.inputFluid.amount());
-        outputFluid.setAmount(this.outputFluid.getAmount() * maximumRatio);
+        outputFluid.setAmount(this.outputFluid.amount() * maximumRatio);
 
         return outputFluid;
     }

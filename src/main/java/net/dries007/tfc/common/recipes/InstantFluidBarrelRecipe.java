@@ -23,6 +23,7 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.dries007.tfc.common.recipes.input.NoopInput;
 
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
 
 import net.dries007.tfc.common.capabilities.TFCFluidHandler;
 import net.dries007.tfc.common.capabilities.TFCFluidHandlerItem;
@@ -40,21 +41,21 @@ public class InstantFluidBarrelRecipe extends BarrelRecipe
     public static final MapCodec<InstantFluidBarrelRecipe> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
         SizedFluidIngredient.CODEC.fieldOf("primary_fluid").forGetter(c -> c.inputFluid),
         SizedFluidIngredient.CODEC.fieldOf("added_fluid").forGetter(c -> c.addedFluid),
-        FluidStack.CODEC.optionalFieldOf("output_fluid", FluidStack.EMPTY).forGetter(c -> c.outputFluid),
+        FluidStackTemplate.CODEC.optionalFieldOf("output_fluid").forGetter(c -> c.outputFluid),
         SoundEvent.CODEC.optionalFieldOf("sound", Holder.direct(SoundEvents.BREWING_STAND_BREW)).forGetter(c -> c.sound)
     ).apply(i, InstantFluidBarrelRecipe::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, InstantFluidBarrelRecipe> STREAM_CODEC = StreamCodec.composite(
         SizedFluidIngredient.STREAM_CODEC, c -> c.inputFluid,
         SizedFluidIngredient.STREAM_CODEC, c -> c.addedFluid,
-        FluidStack.OPTIONAL_STREAM_CODEC, c -> c.outputFluid,
+        ByteBufCodecs.optional(FluidStackTemplate.STREAM_CODEC), c -> c.outputFluid,
         ByteBufCodecs.holderRegistry(Registries.SOUND_EVENT), c -> c.sound,
         InstantFluidBarrelRecipe::new
     );
 
     private final SizedFluidIngredient addedFluid;
 
-    public InstantFluidBarrelRecipe(SizedFluidIngredient primaryFluid, SizedFluidIngredient addedFluid, FluidStack outputFluid, Holder<SoundEvent> sound)
+    public InstantFluidBarrelRecipe(SizedFluidIngredient primaryFluid, SizedFluidIngredient addedFluid, Optional<FluidStackTemplate> outputFluid, Holder<SoundEvent> sound)
     {
         super(Optional.empty(), primaryFluid, ItemStackProvider.empty(), outputFluid, sound);
         this.addedFluid = addedFluid;
@@ -126,7 +127,7 @@ public class InstantFluidBarrelRecipe extends BarrelRecipe
             }
 
             // Set the output fluid
-            final FluidStack outputFluid = this.outputFluid.copy();
+            final FluidStack outputFluid = this.outputFluid.map(FluidStackTemplate::create).orElse(FluidStack.EMPTY);
 
             outputFluid.setAmount(Math.min(TFCConfig.SERVER.barrelCapacity.get(), outputFluid.getAmount() * multiplier));
             inventory.fill(outputFluid, TFCFluidHandler.FluidAction.EXECUTE);

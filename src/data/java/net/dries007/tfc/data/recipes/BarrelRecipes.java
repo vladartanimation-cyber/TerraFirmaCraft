@@ -388,7 +388,7 @@ public interface BarrelRecipes extends Recipes
     {
         return new BarrelRecipe.Builder(r -> {
             if (r.getOutputItem().item() != Items.AIR) add("barrel", nameOf(r.getOutputItem().item()), r);
-            else if (!r.getOutputFluid().isEmpty()) add("barrel", nameOf(r.getOutputFluid().getFluid()), r);
+            else if (r.hasOutputFluid()) add("barrel", nameOf(r.getOutputFluidType()), r);
             else throw new IllegalStateException("Barrel recipe requires a custom name!");
         });
     }

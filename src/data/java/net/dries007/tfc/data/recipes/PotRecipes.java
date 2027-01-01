@@ -9,6 +9,7 @@ package net.dries007.tfc.data.recipes;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -16,7 +17,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 import net.dries007.tfc.common.TFCTags;
@@ -86,7 +87,7 @@ public interface PotRecipes extends Recipes
             Collections.nCopies(count, Ingredient.of(item)),
             SizedFluidIngredient.of(Fluids.WATER, 1000),
             duration, temperature),
-            new FluidStack(outputFluid, 1000), List.of(),
+            new FluidStackTemplate(outputFluid, 1000), List.of(),
             usesAllFluid
         ));
     }
@@ -98,7 +99,7 @@ public interface PotRecipes extends Recipes
                 Collections.nCopies(n, item),
                 SizedFluidIngredient.of(Fluids.WATER, 100),
                 duration, 300f),
-                FluidStack.EMPTY,
+                Optional.empty(),
                 Collections.nCopies(n, ItemStackProvider.of(output)),
                 usesAllFluid
             ));
@@ -122,7 +123,7 @@ public interface PotRecipes extends Recipes
                 Collections.nCopies(n, ingredient),
                 SizedFluidIngredient.of(Fluids.WATER, 100 * n),
                 300, 300f),
-                FluidStack.EMPTY,
+                Optional.empty(),
                 Collections.nCopies(n, ItemStackProvider.of(CopyInputModifier.INSTANCE, AddTraitModifier.of(FoodTraits.CANNED))),
                 false
             ));

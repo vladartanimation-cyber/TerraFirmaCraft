@@ -12,6 +12,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
 import net.minecraft.advancements.Advancement;
@@ -32,7 +33,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
-import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 import net.dries007.tfc.common.blocks.TFCBlocks;
@@ -160,7 +161,7 @@ public final class BuiltinRecipes extends VanillaRecipeProvider implements
             add(nameOf(melt.item()), new HeatingRecipe(
                 Ingredient.of(melt.item()),
                 ItemStackProvider.empty(),
-                new FluidStack(fluidOf(melt.metal()), melt.units()),
+                new FluidStackTemplate(fluidOf(melt.metal()), melt.units()),
                 temperatureOf(melt.metal()),
                 false
             ));
@@ -178,7 +179,7 @@ public final class BuiltinRecipes extends VanillaRecipeProvider implements
         add("pig_iron", new BlastFurnaceRecipe(
             SizedFluidIngredient.of(fluidOf(Metal.CAST_IRON), 1),
             Ingredient.of(TFCItems.POWDERS.get(Powder.FLUX)),
-            new FluidStack(fluidOf(Metal.PIG_IRON), 1)
+            new FluidStackTemplate(fluidOf(Metal.PIG_IRON), 1)
         ));
 
         // Loom Recipes

@@ -14,6 +14,7 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
 
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.blocks.GroundcoverBlockType;
@@ -144,12 +145,12 @@ public interface HeatRecipes extends Recipes
         TFCItems.METAL_ITEMS.forEach((metal, items) -> items.forEach((type, item) -> add(nameOf(item), new HeatingRecipe(
             ingredientOf(metal, type),
             ItemStackProvider.empty(),
-            new FluidStack(meltFluidFor(metal), units(type)),
+            new FluidStackTemplate(meltFluidFor(metal), units(type)),
             temperatureOf(metal), new ItemStack(item).isDamageableItem()))));
         TFCBlocks.METALS.forEach((metal, items) -> items.forEach((type, item) -> add(nameOf(item), new HeatingRecipe(
             ingredientOf(metal, type),
             ItemStackProvider.empty(),
-            new FluidStack(meltFluidFor(metal), units(type)),
+            new FluidStackTemplate(meltFluidFor(metal), units(type)),
             temperatureOf(metal), new ItemStack(item).isDamageableItem()))));
 
         Helpers.mapOf(Metal.class, Metal::allParts, metal ->
@@ -157,7 +158,7 @@ public interface HeatRecipes extends Recipes
         ).forEach((metal, items) -> add("hanging_sign/" + metal.name(), new HeatingRecipe(
             Ingredient.of(items.stream()),
             ItemStackProvider.empty(),
-            new FluidStack(meltFluidFor(metal), 4),
+            new FluidStackTemplate(meltFluidFor(metal), 4),
             temperatureOf(metal), false)));
 
     }
@@ -184,10 +185,10 @@ public interface HeatRecipes extends Recipes
     {
         final float temperature = temperatureOf(metal);
 
-        add(Ingredient.of(TFCBlocks.SMALL_ORES.get(ore)), new FluidStack(fluidOf(metal), 10), temperature);
-        add(Ingredient.of(TFCItems.GRADED_ORES.get(ore).get(Ore.Grade.POOR)), new FluidStack(fluidOf(metal), 15), temperature);
-        add(Ingredient.of(TFCItems.GRADED_ORES.get(ore).get(Ore.Grade.NORMAL)), new FluidStack(fluidOf(metal), 25), temperature);
-        add(Ingredient.of(TFCItems.GRADED_ORES.get(ore).get(Ore.Grade.RICH)), new FluidStack(fluidOf(metal), 35), temperature);
+        add(Ingredient.of(TFCBlocks.SMALL_ORES.get(ore)), new FluidStackTemplate(fluidOf(metal), 10), temperature);
+        add(Ingredient.of(TFCItems.GRADED_ORES.get(ore).get(Ore.Grade.POOR)), new FluidStackTemplate(fluidOf(metal), 15), temperature);
+        add(Ingredient.of(TFCItems.GRADED_ORES.get(ore).get(Ore.Grade.NORMAL)), new FluidStackTemplate(fluidOf(metal), 25), temperature);
+        add(Ingredient.of(TFCItems.GRADED_ORES.get(ore).get(Ore.Grade.RICH)), new FluidStackTemplate(fluidOf(metal), 35), temperature);
     }
 
     private void addFood(Food input, Food output)
@@ -205,7 +206,7 @@ public interface HeatRecipes extends Recipes
         add(Ingredient.of(input), ItemStackProvider.of(output), temperature);
     }
 
-    private void add(Ingredient input, FluidStack output, float temperature)
+    private void add(Ingredient input, FluidStackTemplate output, float temperature)
     {
         add(nameOf(input), new HeatingRecipe(input, ItemStackProvider.empty(), output, temperature, false));
     }

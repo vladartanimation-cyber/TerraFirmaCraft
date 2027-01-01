@@ -8,6 +8,7 @@ package net.dries007.tfc.common.recipes;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
@@ -19,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
 import net.dries007.tfc.common.capabilities.TFCFluidHandler;
 
 import net.dries007.tfc.common.blockentities.IPotInventory;
@@ -29,7 +31,7 @@ public class SimplePotRecipe extends PotRecipe
 {
     public static final MapCodec<SimplePotRecipe> CODEC = RecordCodecBuilder.<SimplePotRecipe>mapCodec(i -> i.group(
         PotRecipe.CODEC.forGetter(c -> c),
-        FluidStack.CODEC.optionalFieldOf("fluid_output", FluidStack.EMPTY).forGetter(c -> c.outputFluid),
+        FluidStackTemplate.CODEC.optionalFieldOf("fluid_output").forGetter(c -> c.outputFluid),
         ItemStackProvider.CODEC.listOf(0, 5).optionalFieldOf("item_output", List.of()).forGetter(c -> c.outputItems),
         Codec.BOOL.optionalFieldOf("uses_all_fluid", true).forGetter(c -> c.usesAllFluid)
     ).apply(i, SimplePotRecipe::new))
@@ -44,17 +46,17 @@ public class SimplePotRecipe extends PotRecipe
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SimplePotRecipe> STREAM_CODEC = StreamCodec.composite(
         PotRecipe.STREAM_CODEC, c -> c,
-        FluidStack.OPTIONAL_STREAM_CODEC, c -> c.outputFluid,
+        ByteBufCodecs.optional(FluidStackTemplate.STREAM_CODEC), c -> c.outputFluid,
         ItemStackProvider.STREAM_CODEC.apply(ByteBufCodecs.list(5)), c -> c.outputItems,
         ByteBufCodecs.BOOL, c -> c.usesAllFluid,
         SimplePotRecipe::new
     );
 
-    protected final FluidStack outputFluid;
+    protected final Optional<FluidStackTemplate> outputFluid;
     protected final List<ItemStackProvider> outputItems;
     protected final boolean usesAllFluid;
 
-    public SimplePotRecipe(PotRecipe base, FluidStack outputFluid, List<ItemStackProvider> outputProviders, boolean usesAllFluid)
+    public SimplePotRecipe(PotRecipe base, Optional<FluidStackTemplate> outputFluid, List<ItemStackProvider> outputProviders, boolean usesAllFluid)
     {
         super(base);
         this.outputFluid = outputFluid;
@@ -62,9 +64,19 @@ public class SimplePotRecipe extends PotRecipe
         this.usesAllFluid = usesAllFluid;
     }
 
+    public SimplePotRecipe(PotRecipe base, FluidStackTemplate outputFluid, List<ItemStackProvider> outputProviders, boolean usesAllFluid)
+    {
+        this(base, Optional.of(outputFluid), outputProviders, usesAllFluid);
+    }
+
+    public SimplePotRecipe(PotRecipe base, FluidStack outputFluid, List<ItemStackProvider> outputProviders, boolean usesAllFluid)
+    {
+        this(base, outputFluid.isEmpty() ? Optional.empty() : Optional.of(FluidStackTemplate.fromNonEmptyStack(outputFluid)), outputProviders, usesAllFluid);
+    }
+
     public FluidStack getDisplayFluid()
     {
-        return outputFluid;
+        return outputFluid.map(FluidStackTemplate::create).orElse(FluidStack.EMPTY);
     }
 
     public List<ItemStackProvider> getOutputItems()
@@ -91,6 +103,7 @@ public class SimplePotRecipe extends PotRecipe
                 outputs.add(providers.removeFirst().getSingleStack(input));
             }
         }
+        final FluidStack outputFluid = this.outputFluid.map(FluidStackTemplate::create).orElse(FluidStack.EMPTY);
         return new SimpleOutput(usesAllFluid ? outputFluid.copy() : favorNewFluidStack(inventory.getFluidHandler().getFluidInTank(0), outputFluid), outputs);
     }
 

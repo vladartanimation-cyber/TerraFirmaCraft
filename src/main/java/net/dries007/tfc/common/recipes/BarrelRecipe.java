@@ -33,8 +33,10 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
 import net.dries007.tfc.common.capabilities.TFCFluidHandler;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
@@ -55,7 +57,7 @@ public class BarrelRecipe implements INoopInputRecipe, IRecipePredicate<BarrelIn
         SizedIngredient.NESTED_CODEC.optionalFieldOf("input_item").forGetter(c -> c.inputItem),
         SizedFluidIngredient.CODEC.fieldOf("input_fluid").forGetter(c -> c.inputFluid),
         ItemStackProvider.CODEC.optionalFieldOf("output_item", ItemStackProvider.empty()).forGetter(c -> c.outputItem),
-        FluidStack.CODEC.optionalFieldOf("output_fluid", FluidStack.EMPTY).forGetter(c -> c.outputFluid),
+        FluidStackTemplate.CODEC.optionalFieldOf("output_fluid").forGetter(c -> c.outputFluid),
         SoundEvent.CODEC.optionalFieldOf("sound", Holder.direct(SoundEvents.BREWING_STAND_BREW)).forGetter(c -> c.sound)
     ).apply(i, BarrelRecipe::new));
 
@@ -63,7 +65,7 @@ public class BarrelRecipe implements INoopInputRecipe, IRecipePredicate<BarrelIn
         ByteBufCodecs.optional(SizedIngredient.STREAM_CODEC), c -> c.inputItem,
         SizedFluidIngredient.STREAM_CODEC, c -> c.inputFluid,
         ItemStackProvider.STREAM_CODEC, c -> c.outputItem,
-        FluidStack.OPTIONAL_STREAM_CODEC, c -> c.outputFluid,
+        ByteBufCodecs.optional(FluidStackTemplate.STREAM_CODEC), c -> c.outputFluid,
         ByteBufCodecs.holderRegistry(Registries.SOUND_EVENT), c -> c.sound,
         BarrelRecipe::new
     );
@@ -77,7 +79,7 @@ public class BarrelRecipe implements INoopInputRecipe, IRecipePredicate<BarrelIn
     protected final Optional<SizedIngredient> inputItem;
     protected final SizedFluidIngredient inputFluid;
     protected final ItemStackProvider outputItem;
-    protected final FluidStack outputFluid;
+    protected final Optional<FluidStackTemplate> outputFluid;
     protected final Holder<SoundEvent> sound;
 
     protected BarrelRecipe(BarrelRecipe parent)
@@ -85,7 +87,7 @@ public class BarrelRecipe implements INoopInputRecipe, IRecipePredicate<BarrelIn
         this(parent.inputItem, parent.inputFluid, parent.outputItem, parent.outputFluid, parent.sound);
     }
 
-    protected BarrelRecipe(Optional<SizedIngredient> inputItem, SizedFluidIngredient inputFluid, ItemStackProvider outputItem, FluidStack outputFluid, Holder<SoundEvent> sound)
+    protected BarrelRecipe(Optional<SizedIngredient> inputItem, SizedFluidIngredient inputFluid, ItemStackProvider outputItem, Optional<FluidStackTemplate> outputFluid, Holder<SoundEvent> sound)
     {
         this.inputItem = inputItem;
         this.inputFluid = inputFluid;
@@ -107,6 +109,7 @@ public class BarrelRecipe implements INoopInputRecipe, IRecipePredicate<BarrelIn
             // Remove all inputs
             final ItemStack stack = Helpers.removeStack(inventory, BarrelBlockEntity.SLOT_ITEM);
             final FluidStack fluid = inventory.drain(Integer.MAX_VALUE, TFCFluidHandler.FluidAction.EXECUTE);
+            final FluidStack outputFluid = this.outputFluid.map(FluidStackTemplate::create).orElse(FluidStack.EMPTY);
 
             // Calculate the multiplier in use for this recipe
             int multiplier;
@@ -149,7 +152,6 @@ public class BarrelRecipe implements INoopInputRecipe, IRecipePredicate<BarrelIn
             // Output fluid
             // If there's no output fluid, keep as much of the input as possible
             // If there is an output fluid, excess input is voided
-            final FluidStack outputFluid = this.outputFluid.copy();
             if (outputFluid.isEmpty())
             {
                 // Try and keep as much of the original input as possible
@@ -213,7 +215,17 @@ public class BarrelRecipe implements INoopInputRecipe, IRecipePredicate<BarrelIn
 
     public FluidStack getOutputFluid()
     {
-        return outputFluid;
+        return outputFluid.map(FluidStackTemplate::create).orElse(FluidStack.EMPTY);
+    }
+
+    public boolean hasOutputFluid()
+    {
+        return outputFluid.isPresent();
+    }
+
+    public Fluid getOutputFluidType()
+    {
+        return outputFluid.orElseThrow().fluid().value();
     }
 
     public SoundEvent getCompleteSound()
@@ -230,7 +242,7 @@ public class BarrelRecipe implements INoopInputRecipe, IRecipePredicate<BarrelIn
         private Optional<SizedIngredient> inputItem = Optional.empty();
         private @Nullable SizedFluidIngredient inputFluid = null;
         private ItemStackProvider outputItem = ItemStackProvider.empty();
-        private FluidStack outputFluid = FluidStack.EMPTY;
+        private Optional<FluidStackTemplate> outputFluid = Optional.empty();
         private Holder<SoundEvent> sound = Holder.direct(SoundEvents.BREWING_STAND_BREW);
 
         public Builder(Consumer<BarrelRecipe> onFinish)
@@ -268,11 +280,15 @@ public class BarrelRecipe implements INoopInputRecipe, IRecipePredicate<BarrelIn
             return this;
         }
 
-        public Builder output(Fluid fluid, int amount) {return output(new FluidStack(fluid, amount));}
+        public Builder output(Fluid fluid, int amount)
+        {
+            this.outputFluid = fluid == Fluids.EMPTY || amount <= 0 ? Optional.empty() : Optional.of(new FluidStackTemplate(fluid, amount));
+            return this;
+        }
 
         public Builder output(FluidStack fluid)
         {
-            this.outputFluid = fluid;
+            this.outputFluid = fluid.isEmpty() ? Optional.empty() : Optional.of(FluidStackTemplate.fromNonEmptyStack(fluid));
             return this;
         }
 

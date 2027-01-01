@@ -9,6 +9,7 @@ package net.dries007.tfc.common.recipes;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -22,6 +23,7 @@ import net.dries007.tfc.common.recipes.input.NoopInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.component.heat.HeatCapability;
@@ -36,7 +38,7 @@ public class HeatingRecipe implements INoopInputRecipe, IRecipePredicate<ItemSta
     public static final MapCodec<HeatingRecipe> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
         Ingredient.CODEC.fieldOf("ingredient").forGetter(c -> c.ingredient),
         ItemStackProvider.CODEC.optionalFieldOf("result_item", ItemStackProvider.empty()).forGetter(c -> c.outputItem),
-        FluidStack.CODEC.optionalFieldOf("result_fluid", FluidStack.EMPTY).forGetter(c -> c.outputFluid),
+        FluidStackTemplate.CODEC.optionalFieldOf("result_fluid").forGetter(c -> c.outputFluid),
         Codec.FLOAT.fieldOf("temperature").forGetter(c -> c.temperature),
         Codec.BOOL.optionalFieldOf("use_durability", false).forGetter(c -> c.useDurability)
     ).apply(i, HeatingRecipe::new));
@@ -44,7 +46,7 @@ public class HeatingRecipe implements INoopInputRecipe, IRecipePredicate<ItemSta
     public static final StreamCodec<RegistryFriendlyByteBuf, HeatingRecipe> STREAM_CODEC = StreamCodec.composite(
         Ingredient.CONTENTS_STREAM_CODEC, c -> c.ingredient,
         ItemStackProvider.STREAM_CODEC, c -> c.outputItem,
-        FluidStack.OPTIONAL_STREAM_CODEC, c -> c.outputFluid,
+        ByteBufCodecs.optional(FluidStackTemplate.STREAM_CODEC), c -> c.outputFluid,
         ByteBufCodecs.FLOAT, c -> c.temperature,
         ByteBufCodecs.BOOL, c -> c.useDurability,
         HeatingRecipe::new
@@ -58,17 +60,27 @@ public class HeatingRecipe implements INoopInputRecipe, IRecipePredicate<ItemSta
 
     private final Ingredient ingredient;
     private final ItemStackProvider outputItem;
-    private final FluidStack outputFluid;
+    private final Optional<FluidStackTemplate> outputFluid;
     private final float temperature;
     private final boolean useDurability;
 
-    public HeatingRecipe(Ingredient ingredient, ItemStackProvider outputItem, FluidStack outputFluid, float temperature, boolean useDurability)
+    public HeatingRecipe(Ingredient ingredient, ItemStackProvider outputItem, Optional<FluidStackTemplate> outputFluid, float temperature, boolean useDurability)
     {
         this.ingredient = ingredient;
         this.outputItem = outputItem;
         this.outputFluid = outputFluid;
         this.temperature = temperature;
         this.useDurability = useDurability;
+    }
+
+    public HeatingRecipe(Ingredient ingredient, ItemStackProvider outputItem, FluidStackTemplate outputFluid, float temperature, boolean useDurability)
+    {
+        this(ingredient, outputItem, Optional.of(outputFluid), temperature, useDurability);
+    }
+
+    public HeatingRecipe(Ingredient ingredient, ItemStackProvider outputItem, FluidStack outputFluid, float temperature, boolean useDurability)
+    {
+        this(ingredient, outputItem, outputFluid.isEmpty() ? Optional.empty() : Optional.of(FluidStackTemplate.fromNonEmptyStack(outputFluid)), temperature, useDurability);
     }
 
     /**
@@ -103,7 +115,7 @@ public class HeatingRecipe implements INoopInputRecipe, IRecipePredicate<ItemSta
      */
     public FluidStack assembleFluid(ItemStack inputStack)
     {
-        final FluidStack outputFluid = this.outputFluid.copy();
+        final FluidStack outputFluid = this.outputFluid.map(FluidStackTemplate::create).orElse(FluidStack.EMPTY);
         if (useDurability && !outputFluid.isEmpty() && inputStack.getMaxDamage() > 0 && inputStack.isDamageableItem())
         {
             outputFluid.setAmount(Mth.floor(outputFluid.getAmount() * (1 - (float) inputStack.getDamageValue() / inputStack.getMaxDamage())));
@@ -157,7 +169,7 @@ public class HeatingRecipe implements INoopInputRecipe, IRecipePredicate<ItemSta
 
     public FluidStack getDisplayOutputFluid()
     {
-        return outputFluid;
+        return outputFluid.map(FluidStackTemplate::create).orElse(FluidStack.EMPTY);
     }
 
     @Override
