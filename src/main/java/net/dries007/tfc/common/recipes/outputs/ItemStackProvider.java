@@ -8,6 +8,7 @@ package net.dries007.tfc.common.recipes.outputs;
 
 import java.util.List;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -20,22 +21,35 @@ import net.minecraft.world.level.ItemLike;
 import net.dries007.tfc.common.component.food.FoodCapability;
 
 public record ItemStackProvider(
-    ItemStack stack,
+    Supplier<ItemStack> stackSupplier,
     List<ItemStackModifier> modifiers
 ) {
+    public ItemStackProvider(ItemStack stack, List<ItemStackModifier> modifiers)
+    {
+        this(() -> stack, modifiers);
+    }
+
+    /**
+     * Resolves the stack lazily. During registry bootstrap, custom item holders may not have their
+     * data components bound yet, so constructing an ItemStack at recipe declaration time is unsafe.
+     */
+    public ItemStack stack()
+    {
+        return stackSupplier.get();
+    }
     public static final Codec<ItemStackProvider> CODEC = Codec.either(
         RecordCodecBuilder.<ItemStackProvider>create(i -> i.group(
-            ItemStack.CODEC.optionalFieldOf("stack", ItemStack.EMPTY).forGetter(c -> c.stack),
+            ItemStack.CODEC.optionalFieldOf("stack", ItemStack.EMPTY).forGetter(c -> c.stack()),
             ItemStackModifier.CODEC.listOf().fieldOf("modifiers").forGetter(c -> c.modifiers)
         ).apply(i, ItemStackProvider::of)),
         ItemStack.CODEC
     ).xmap(
         e -> e.map(Function.identity(), ItemStackProvider::of),
-        provider -> provider.modifiers.isEmpty() ? Either.right(provider.stack) : Either.left(provider)
+        provider -> provider.modifiers.isEmpty() ? Either.right(provider.stack()) : Either.left(provider)
     );
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ItemStackProvider> STREAM_CODEC = StreamCodec.composite(
-        ItemStack.OPTIONAL_STREAM_CODEC, c -> c.stack,
+        ItemStack.OPTIONAL_STREAM_CODEC, c -> c.stack(),
         ItemStackModifier.STREAM_CODEC.apply(ByteBufCodecs.list()), c -> c.modifiers,
         ItemStackProvider::of
     );
@@ -55,12 +69,18 @@ public record ItemStackProvider(
 
     public static ItemStackProvider of(ItemLike item)
     {
-        return of(new ItemStack(item));
+        return new ItemStackProvider(
+            () -> FoodCapability.setTransientNonDecaying(new ItemStack(item)),
+            List.of()
+        );
     }
 
     public static ItemStackProvider of(ItemLike item, int count)
     {
-        return of(new ItemStack(item, count));
+        return new ItemStackProvider(
+            () -> FoodCapability.setTransientNonDecaying(new ItemStack(item, count)),
+            List.of()
+        );
     }
 
     public static ItemStackProvider of(ItemStack stack)
@@ -155,7 +175,7 @@ public record ItemStackProvider(
      */
     public ItemStack getStack(ItemStack input, ItemStackModifier.Context context)
     {
-        ItemStack output = stack.copy();
+        ItemStack output = stack().copy();
 
         // Since we might need to be able to apply modifiers to the entire output at once, set the count here.
         if (!input.isEmpty())
