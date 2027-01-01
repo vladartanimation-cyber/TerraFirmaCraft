@@ -84,7 +84,7 @@ public class ExtendedProperties
 
     private ExtendedProperties(BlockBehaviour.Properties properties)
     {
-        this.properties = properties;
+        this.properties = TFCBlocks.withCurrentBlockId(properties);
 
         blockEntityFactory = null;
         blockEntityType = null;
