@@ -113,7 +113,7 @@ public final class InteractionManager
     {
         return KeyedIngredient.of(
             stack -> stack.is(tag),
-            () -> BuiltInRegistries.ITEM.getTagOrEmpty(tag).stream().map(Holder::value).toList()
+            () -> StreamSupport.stream(BuiltInRegistries.ITEM.getTagOrEmpty(tag).spliterator(), false).map(Holder::value).toList()
         );
     }
 
