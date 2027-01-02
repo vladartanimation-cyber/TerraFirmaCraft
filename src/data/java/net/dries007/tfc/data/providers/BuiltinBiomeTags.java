@@ -38,9 +38,9 @@ public class BuiltinBiomeTags extends BiomeTagsProvider implements Accessors
         tag(Tags.Biomes.IS_AQUATIC)
             .addTag(commonTagOf(Registries.BIOME, "is_lake"));
 
-        tag(Tags.Biomes.IS_AQUATIC_ICY).add(
-            TFCBiomes.MELTWATER_LAKE.key(), TFCBiomes.SUBGLACIAL_LAKE.key()
-        );
+        tag(Tags.Biomes.IS_AQUATIC_ICY)
+            .addOptional(TFCBiomes.MELTWATER_LAKE.key())
+            .addOptional(TFCBiomes.SUBGLACIAL_LAKE.key());
 
         tag(Tags.Biomes.IS_BEACH).add(
             TFCBiomes.COASTAL_DUNES.key(), TFCBiomes.EMBAYMENTS.key(),
@@ -70,10 +70,11 @@ public class BuiltinBiomeTags extends BiomeTagsProvider implements Accessors
             TFCBiomes.ICE_SHEET_SHORE.key(), TFCBiomes.ICE_SHEET_TUYAS.key(),
             TFCBiomes.ICE_SHEET_TUYAS_EDGE.key(), TFCBiomes.ICE_SHEET_VOLCANIC_MOUNTAINS.key(),
             TFCBiomes.ICE_SHEET_VOLCANIC_OCEANIC_MOUNTAINS.key(), TFCBiomes.INVERTED_PATTERNED_GROUND.key(),
-            TFCBiomes.KNOB_AND_KETTLE.key(), TFCBiomes.MELTWATER_LAKE.key(),
+            TFCBiomes.KNOB_AND_KETTLE.key(),
             TFCBiomes.PATTERNED_GROUND.key(), TFCBiomes.STONE_CIRCLES.key(),
-            TFCBiomes.SUBGLACIAL_LAKE.key(), TFCBiomes.TUYAS.key()
-        );
+            TFCBiomes.TUYAS.key()
+        ).addOptional(TFCBiomes.MELTWATER_LAKE.key())
+         .addOptional(TFCBiomes.SUBGLACIAL_LAKE.key());
 
         tag(Tags.Biomes.IS_DEEP_OCEAN).add(
             TFCBiomes.DEEP_OCEAN.key(), TFCBiomes.DEEP_OCEAN_ATOLLS.key(),
@@ -116,13 +117,14 @@ public class BuiltinBiomeTags extends BiomeTagsProvider implements Accessors
         );
 
         tag(commonTagOf(Registries.BIOME, "is_lake")).add(
-            TFCBiomes.LAKE.key(), TFCBiomes.MELTWATER_LAKE.key(),
+            TFCBiomes.LAKE.key(),
             TFCBiomes.MOUNTAIN_LAKE.key(), TFCBiomes.OCEANIC_MOUNTAIN_LAKE.key(),
             TFCBiomes.OLD_MOUNTAIN_LAKE.key(), TFCBiomes.PLATEAU_LAKE.key(),
-            TFCBiomes.RIFT_LAKE.key(), TFCBiomes.SUBGLACIAL_LAKE.key(),
+            TFCBiomes.RIFT_LAKE.key(),
             TFCBiomes.TOWER_KARST_LAKE.key(), TFCBiomes.VOLCANIC_MOUNTAIN_LAKE.key(),
             TFCBiomes.VOLCANIC_OCEANIC_MOUNTAIN_LAKE.key()
-        );
+        ).addOptional(TFCBiomes.MELTWATER_LAKE.key())
+         .addOptional(TFCBiomes.SUBGLACIAL_LAKE.key());
 
         tag(Tags.Biomes.IS_MOUNTAIN).add(
             TFCBiomes.COLLISIONAL_MOUNTAINS.key(), TFCBiomes.EXTREME_DOLINE_MOUNTAINS.key(),
@@ -189,10 +191,11 @@ public class BuiltinBiomeTags extends BiomeTagsProvider implements Accessors
             TFCBiomes.ICE_SHEET_SHORE.key(), TFCBiomes.ICE_SHEET_TUYAS.key(),
             TFCBiomes.ICE_SHEET_TUYAS_EDGE.key(), TFCBiomes.ICE_SHEET_VOLCANIC_MOUNTAINS.key(),
             TFCBiomes.ICE_SHEET_VOLCANIC_OCEANIC_MOUNTAINS.key(), TFCBiomes.INVERTED_PATTERNED_GROUND.key(),
-            TFCBiomes.KNOB_AND_KETTLE.key(), TFCBiomes.MELTWATER_LAKE.key(),
+            TFCBiomes.KNOB_AND_KETTLE.key(),
             TFCBiomes.PATTERNED_GROUND.key(), TFCBiomes.STONE_CIRCLES.key(),
-            TFCBiomes.SUBGLACIAL_LAKE.key(), TFCBiomes.TUYAS.key()
-        );
+            TFCBiomes.TUYAS.key()
+        ).addOptional(TFCBiomes.MELTWATER_LAKE.key())
+         .addOptional(TFCBiomes.SUBGLACIAL_LAKE.key());
 
         tag(Tags.Biomes.IS_SNOWY_PLAINS).add(
             TFCBiomes.ICE_SHEET.key(), TFCBiomes.ICE_SHEET_EDGE.key(),
@@ -307,16 +310,16 @@ public class BuiltinBiomeTags extends BiomeTagsProvider implements Accessors
         );
 
         tag(commonTagOf(Registries.BIOME, "is_surface_lake")).add(
-            TFCBiomes.LAKE.key(), TFCBiomes.MELTWATER_LAKE.key(),
+            TFCBiomes.LAKE.key(),
             TFCBiomes.RIFT_LAKE.key(), TFCBiomes.TOWER_KARST_LAKE.key()
-        );
+        ).addOptional(TFCBiomes.MELTWATER_LAKE.key());
 
         tag(commonTagOf(Registries.BIOME, "is_cave_lake")).add(
             TFCBiomes.MOUNTAIN_LAKE.key(), TFCBiomes.OCEANIC_MOUNTAIN_LAKE.key(),
             TFCBiomes.OLD_MOUNTAIN_LAKE.key(), TFCBiomes.PLATEAU_LAKE.key(),
-            TFCBiomes.SUBGLACIAL_LAKE.key(), TFCBiomes.VOLCANIC_MOUNTAIN_LAKE.key(),
+            TFCBiomes.VOLCANIC_MOUNTAIN_LAKE.key(),
             TFCBiomes.VOLCANIC_OCEANIC_MOUNTAIN_LAKE.key()
-        );
+        ).addOptional(TFCBiomes.SUBGLACIAL_LAKE.key());
 
         tag(HAS_ATOLLS).add(
             TFCBiomes.DEEP_OCEAN_ATOLLS.key(), TFCBiomes.OCEAN_ATOLLS.key()
@@ -387,8 +390,8 @@ public class BuiltinBiomeTags extends BiomeTagsProvider implements Accessors
             TFCBiomes.ICE_SHEET_OCEANIC_MOUNTAINS_EDGE.key(), TFCBiomes.ICE_SHEET_SHIELD_VOLCANO.key(),
             TFCBiomes.ICE_SHEET_SHORE.key(), TFCBiomes.ICE_SHEET_TUYAS.key(),
             TFCBiomes.ICE_SHEET_TUYAS_EDGE.key(), TFCBiomes.ICE_SHEET_VOLCANIC_MOUNTAINS.key(),
-            TFCBiomes.ICE_SHEET_VOLCANIC_OCEANIC_MOUNTAINS.key(), TFCBiomes.SUBGLACIAL_LAKE.key()
-        );
+            TFCBiomes.ICE_SHEET_VOLCANIC_OCEANIC_MOUNTAINS.key()
+        ).addOptional(TFCBiomes.SUBGLACIAL_LAKE.key());
 
         tag(IS_KARST)
             .addTag(IS_BURREN)
