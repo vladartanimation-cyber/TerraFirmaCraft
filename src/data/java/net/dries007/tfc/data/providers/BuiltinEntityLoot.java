@@ -242,6 +242,8 @@ public class BuiltinEntityLoot extends EntityLootSubProvider
         add(TFCEntities.CHEST_MINECART.get(), lootTable());
         add(TFCEntities.HOLDING_MINECART.get(), lootTable());
         add(TFCEntities.ROPE_KNOT.get(), lootTable());
+        TFCEntities.BOATS.values().forEach(boat -> add(boat.get(), lootTable()));
+        TFCEntities.CHEST_BOATS.values().forEach(boat -> add(boat.get(), lootTable()));
 
         add(TFCEntities.JELLYFISH.get(), lootTable());
         add(TFCEntities.PANDA.get(), lootTable());
