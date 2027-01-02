@@ -149,8 +149,9 @@ neoForge {
 dependencies {
 
     // Used by Helpers.uncheck for unchecked functional exception handling.
-    // Bundle exactly noexception 1.9.1 so runtime listeners can load ThrowingSupplier.
-    jarJar(implementation("com.machinezoo.noexception:noexception:[1.9.1]"))
+    // Compile against noexception and bundle the exact supported version for production runtime.
+    implementation("com.machinezoo.noexception:noexception:1.9.1")
+    jarJar("com.machinezoo.noexception:noexception:[1.9.1]")
 
     // EMI
     compileOnly(group = "curse.maven", name = "pf-emi-1654612", version = emiFileId)
