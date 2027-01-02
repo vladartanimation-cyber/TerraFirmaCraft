@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.NonNullList;
 import net.minecraft.tags.TagKey;
@@ -31,6 +32,7 @@ import org.jetbrains.annotations.Nullable;
 import net.dries007.tfc.common.component.food.FoodTrait;
 import net.dries007.tfc.common.items.TFCItems;
 import net.dries007.tfc.common.recipes.AdvancedShapedRecipe;
+import net.dries007.tfc.common.recipes.IRecipeResult;
 import net.dries007.tfc.common.recipes.AdvancedShapelessRecipe;
 import net.dries007.tfc.common.recipes.outputs.AddBaitToRodModifier;
 import net.dries007.tfc.common.recipes.outputs.AddGlassModifier;
@@ -48,6 +50,32 @@ import net.dries007.tfc.common.recipes.outputs.RoundCreationDateModifier;
 
 public interface DataGenerationHelpers
 {
+    /**
+     * A shaped recipe whose static result can be queried without constructing an ItemStack.
+     */
+    class ShapedRecipeWithStaticResult extends ShapedRecipe implements IRecipeResult
+    {
+        private final ItemStackTemplate result;
+
+        public ShapedRecipeWithStaticResult(ShapedRecipePattern pattern, ItemStackTemplate result)
+        {
+            super(new Recipe.CommonInfo(false), new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, ""), pattern, result);
+            this.result = result;
+        }
+
+        @Override
+        public ItemStack getResultItem(HolderLookup.Provider registries)
+        {
+            return result.create();
+        }
+
+        @Override
+        public Item getResultItemForName()
+        {
+            return result.item().value();
+        }
+    }
+
     /**
      * A recipe builder capable of building shaped, shapeless recipes, optionally with both output and remainder features
      * of advanced shaped / shapeless recipes. It has some preliminary validations to ensure legal recipes are built
@@ -282,7 +310,7 @@ public interface DataGenerationHelpers
             final ShapedRecipePattern pattern = ShapedRecipePattern.of(keys.build(), this.pattern);
             onFinish.accept(name, isAdvanced()
                 ? new AdvancedShapedRecipe(pattern, true, outputProvider, remainder(), inputRow, inputCol)
-                : new ShapedRecipe(new Recipe.CommonInfo(false), new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, ""), pattern, output));
+                : new ShapedRecipeWithStaticResult(pattern, output));
         }
 
         private Optional<ItemStackProvider> remainder()
