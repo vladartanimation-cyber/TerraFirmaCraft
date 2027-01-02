@@ -3,8 +3,8 @@
   "project": "TerraFirmaCraft — портирование на Minecraft 26.4.1 + NeoForge",
   "repository": "vladartanimation-cyber/TerraFirmaCraft",
   "branch": "port/minecraft-26.4.1-neoforge",
-  "updatedAt": "2026-12-31T21:33:09.924Z",
-  "lastReviewedCommit": "4359ccbb982bbef7e264b47235a2ef6ae29d9a2d",
+  "updatedAt": "2027-01-02T08:59:34.964Z",
+  "lastReviewedCommit": "429ccecd7aee20bea000a0203f1fdefb6f611cc7",
   "method": {
     "title": "Процент по реестру миграции и проверяемых задач",
     "description": "Процент = закрытые зарегистрированные задачи / все зарегистрированные задачи соответствующего направления. Знаменатель расширяется, когда аудит выявляет новые задачи. Незакрытые компиляционные, GameTest- и внутриигровые задачи остаются в реестре и удерживают раздел ниже 100%; они выполняются на общем финальном этапе после того, как все разделы по очереди доведены до максимально возможного уровня портирования.",
@@ -2624,7 +2624,7 @@
       "id": "compile-head",
       "name": "Полная сборка текущего HEAD",
       "source": "github-actions",
-      "note": "Компиляционный gate открыт до полного успешного CI. Предыдущий run #1299 на ca800c4 подтвердил успешный compileJava основного source set, но завершился в compileDataJava и compileGameTestJava из-за несовместимых API 26.4. Последующие коммиты перенесли datagen: ResourceLocation → Identifier; перемещённые density/painting/loot типы; лут-количества на ContextIntProviders + Holder; TagAppender на интерфейс 26.4 с DataTagAppender; tag providers на PackOutput/registry lookup; точка входа на GatherDataRegistryEntriesEvent и GatherDataEvent.Server.addProvider factory. GameTest source set получил main compile/runtime classpath, тестовые классы переведены на NeoForge Test Framework GameTest. Run #1304 упал до компиляции только на checkLicenseData из-за отсутствовавшего EUPL header у нового DataTagAppender; header добавлен. Дополнительно исправлены fluent-типы EntityTagAppender: отдельное добавление EntityTypeIds ResourceKey, ковариантные add(ResourceKey), addTag и addTags. Актуальный code head 4359ccbb. Run #1311 (id 53041476114) проверяет этот code head: Patchouli уже собран успешно, Build and test TerraFirmaCraft выполняется; data/GameTest compile, AI GameTests и JAR upload ещё не подтверждены. Run #1310 отменён более новым коммитом."
+      "note": "Компиляционный gate пока остаётся открытым до совместной проверки новой зависимости и последующего запуска Minecraft. TFC client Mixin исправлен в commit 73793647d2e1f1b819e59fafcb7461efd78f1ede: GameLoadCookie вынесен в net.minecraft.client.GameLoadCookie; TFC run #1443 (id 53273135687) прошёл полностью, но использовал предыдущую ревизию Patchouli. Запуск клиента затем выявил несовместимость в Patchouli: MixinInventoryScreen внедрялся в InventoryScreen.init(), которого InventoryScreen в 26.4 уже не объявляет. Patchouli commit 85e1b2782ef54ec7a14ba97b38bf2b835527cd6d перенёс инжект на AbstractRecipeBookScreen.init() и ограничил его только InventoryScreen. Patchouli CI #74 (id 53275232034) успешно выполнил build и загрузил артефакт. TFC workflow теперь закрепляет Patchouli на точном commit 85e1b2782ef54ec7a14ba97b38bf2b835527cd6d (workflow config commit 429ccecd7aee20bea000a0203f1fdefb6f611cc7). Нужен свежий полный TFC CI после обновления progress-файла, чтобы подтвердить сборку уже с исправленным Patchouli. Даже успешный CI не заменяет повторный клиентский запуск Minecraft; GameTests и внутриигровая проверка остаются отдельными этапами."
     },
     {
       "id": "launch-game",
@@ -2639,5 +2639,5 @@
       "note": "Общий финальный этап после миграции всех разделов и устранения оставшихся межраздельных ошибок. Включает блоки/блок-сущности, сущности/транспорт, AI, предметы, рецепты и сохранение; не запускать преждевременно во время текущего раздела."
     }
   ],
-  "registryReviewNote": "Статический аудит сериализации завершён на reviewed code commit db3f08888a9639b42c8f3f0979ee77aee535ff64 (5/6, 83%); save/load round-trip остаётся ручной проверкой. Межраздельная компиляционная стабилизация продолжена на ca800c4517bb27696c5860ffc6d2a23ac59920c3: переведены GUI event/button/tooltips APIs, renderer registrations и player/network APIs, включая typed interaction result, overlay/system messages, SwingAnimation и ChunkPos accessors. Compilation gate остаётся открытым до завершения CI и последующего анализа диагностики."
+  "registryReviewNote": "Статический аудит сериализации завершён на reviewed code commit db3f08888a9639b42c8f3f0979ee77aee535ff64 (5/6, 83%); save/load round-trip остаётся ручной проверкой. Межраздельная компиляционная стабилизация продолжена на ca800c4517bb27696c5860ffc6d2a23ac59920c3: переведены GUI event/button/tooltips APIs, renderer registrations и player/network APIs, включая typed interaction result, overlay/system messages, SwingAnimation и ChunkPos accessors. Compilation gate остаётся открытым до завершения CI и последующего анализа диагностики. Runtime-проверка после первых JAR обнаружила две клиентские Mixin-несовместимости: TFC MinecraftMixin (исправлено в 73793647) и Patchouli MixinInventoryScreen (исправлено в Patchouli commit 85e1b278; Patchouli CI #74 успешно). Совместный TFC CI с закреплённой ревизией Patchouli ещё ожидает подтверждения; проценты статического переноса не изменялись."
 }
