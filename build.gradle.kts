@@ -42,6 +42,12 @@ neoForge {
     version = neoForgeVersion // this is here because declaring a neoForge version enables 'additionalRuntimeClasspath'
 }
 
+mixin {
+    // Generate the production reference map required by tfc.mixins.json.
+    add(sourceSets.main.get(), "tfc.refmap.json")
+    config("tfc.mixins.json")
+}
+
 base {
     archivesName.set("TerraFirmaCraft-NeoForge-$minecraftVersion")
     group = "net.dries007.tfc"
@@ -55,6 +61,7 @@ java {
 repositories {
     mavenCentral()
     maven("https://maven.neoforged.net/releases")
+    maven("https://repo.spongepowered.org/repository/maven-public/")
     mavenLocal()
     exclusiveContent {
         forRepository { maven("https://maven.terraformersmc.com/") }
@@ -146,6 +153,9 @@ neoForge {
 }
 
 dependencies {
+    // Generate the refmap used by TFC's runtime Mixin configuration.
+    annotationProcessor("org.spongepowered:mixin:0.8.7:processor")
+
     // Used by Helpers.uncheck for unchecked functional exception handling.
     implementation("com.machinezoo.noexception:noexception:1.9.1")
 
@@ -236,7 +246,7 @@ abstract class MinifyJsonTask : DefaultTask() {
 
 if (modIsInCI) {
     tasks.register<MinifyJsonTask>("minifyJson") {
-        // `processResources` writes into build/resources/<sourceSet>
+        // `processResources` writes into build/resources/main
         dir.set(layout.buildDirectory.dir("resources/main"))
     }
 
@@ -272,4 +282,3 @@ tasks {
         dependsOn(generateModMetadata)
     }
 }
-
