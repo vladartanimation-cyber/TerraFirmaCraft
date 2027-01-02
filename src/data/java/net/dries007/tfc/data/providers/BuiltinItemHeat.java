@@ -12,7 +12,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.DyeColor;
@@ -43,6 +45,7 @@ public class BuiltinItemHeat extends DataManagerProvider<HeatDefinition> impleme
 {
     public final List<MeltingRecipe> meltingRecipes = createMeltingRecipes();
     private final CompletableFuture<?> before;
+    private HolderGetter<Item> itemLookup;
 
     public BuiltinItemHeat(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup, CompletableFuture<?> before)
     {
@@ -86,6 +89,7 @@ public class BuiltinItemHeat extends DataManagerProvider<HeatDefinition> impleme
     @Override
     protected void addData(HolderLookup.Provider provider)
     {
+        itemLookup = provider.lookupOrThrow(Registries.ITEM);
         TFCBlocks.METALS.forEach((metal, blocks) -> {
             if (metal.weatheredParts())
             {
@@ -228,6 +232,12 @@ public class BuiltinItemHeat extends DataManagerProvider<HeatDefinition> impleme
         add(TFCItems.FOOD.get(Food.CASSAVA), 1.0f);
         add(Items.EGG, 1.0f);
         add(TFCItems.POWDERS.get(Powder.FLUX), 0.7f);
+    }
+
+    @Override
+    public Ingredient ingredientOf(TagKey<Item> tag)
+    {
+        return Ingredient.of(itemLookup.getOrThrow(tag));
     }
 
     private void addAndMeltIron(ItemLike item, int units)
