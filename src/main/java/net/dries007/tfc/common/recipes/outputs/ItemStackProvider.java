@@ -8,7 +8,6 @@ package net.dries007.tfc.common.recipes.outputs;
 
 import java.util.List;
 import java.util.function.Function;
-import java.util.function.Supplier;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -17,32 +16,34 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 
 import net.dries007.tfc.common.component.food.FoodCapability;
 
+/**
+ * An item stack output represented by a serializable template. The template is important during
+ * data generation: encoding an ItemStack would resolve the item's default components before the
+ * registries have finished binding them.
+ */
 public record ItemStackProvider(
-    Supplier<ItemStack> stackSupplier,
-    Supplier<Item> itemSupplier,
+    ItemStackTemplate template,
     List<ItemStackModifier> modifiers
 ) {
+    private static final ItemStackTemplate EMPTY_TEMPLATE = new ItemStackTemplate(Items.AIR);
+
     public ItemStackProvider(ItemStack stack, List<ItemStackModifier> modifiers)
     {
-        this(() -> stack, stack::getItem, modifiers);
-    }
-
-    public ItemStackProvider(Supplier<ItemStack> stackSupplier, List<ItemStackModifier> modifiers)
-    {
-        this(stackSupplier, () -> stackSupplier.get().getItem(), modifiers);
+        this(stack.isEmpty() ? EMPTY_TEMPLATE : ItemStackTemplate.fromStack(stack), modifiers);
     }
 
     /**
-     * Resolves the stack lazily. During registry bootstrap, custom item holders may not have their
-     * data components bound yet, so constructing an ItemStack at recipe declaration time is unsafe.
+     * Creates the runtime stack only when it is actually needed, after item components are bound.
      */
     public ItemStack stack()
     {
-        return stackSupplier.get();
+        return FoodCapability.setTransientNonDecaying(template.create());
     }
 
     /**
@@ -50,23 +51,24 @@ public record ItemStackProvider(
      */
     public Item item()
     {
-        return itemSupplier.get();
+        return template.item().value();
     }
+
     public static final Codec<ItemStackProvider> CODEC = Codec.either(
         RecordCodecBuilder.<ItemStackProvider>create(i -> i.group(
-            ItemStack.CODEC.optionalFieldOf("stack", ItemStack.EMPTY).forGetter(c -> c.stack()),
+            ItemStackTemplate.CODEC.optionalFieldOf("stack", EMPTY_TEMPLATE).forGetter(c -> c.template),
             ItemStackModifier.CODEC.listOf().fieldOf("modifiers").forGetter(c -> c.modifiers)
-        ).apply(i, ItemStackProvider::of)),
-        ItemStack.CODEC
+        ).apply(i, ItemStackProvider::new)),
+        ItemStackTemplate.CODEC
     ).xmap(
         e -> e.map(Function.identity(), ItemStackProvider::of),
-        provider -> provider.modifiers.isEmpty() ? Either.right(provider.stack()) : Either.left(provider)
+        provider -> provider.modifiers.isEmpty() ? Either.right(provider.template) : Either.left(provider)
     );
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ItemStackProvider> STREAM_CODEC = StreamCodec.composite(
-        ItemStack.OPTIONAL_STREAM_CODEC, c -> c.stack(),
+        ItemStackTemplate.STREAM_CODEC, c -> c.template,
         ItemStackModifier.STREAM_CODEC.apply(ByteBufCodecs.list()), c -> c.modifiers,
-        ItemStackProvider::of
+        ItemStackProvider::new
     );
 
     private static final ItemStackProvider EMPTY = of(ItemStack.EMPTY);
@@ -84,11 +86,7 @@ public record ItemStackProvider(
 
     public static ItemStackProvider of(ItemLike item)
     {
-        return new ItemStackProvider(
-            () -> FoodCapability.setTransientNonDecaying(new ItemStack(item)),
-            item::asItem,
-            List.of()
-        );
+        return new ItemStackProvider(new ItemStackTemplate(item.asItem()), List.of());
     }
 
     public static ItemStackProvider of(ItemLike item, ItemStackModifier... modifiers)
@@ -103,11 +101,7 @@ public record ItemStackProvider(
 
     public static ItemStackProvider of(ItemLike item, int count, List<ItemStackModifier> modifiers)
     {
-        return new ItemStackProvider(
-            () -> FoodCapability.setTransientNonDecaying(new ItemStack(item, count)),
-            item::asItem,
-            modifiers
-        );
+        return new ItemStackProvider(new ItemStackTemplate(item.asItem(), count), modifiers);
     }
 
     public static ItemStackProvider of(ItemStack stack)
@@ -127,7 +121,7 @@ public record ItemStackProvider(
 
     public static ItemStackProvider of(ItemStack stack, List<ItemStackModifier> modifiers)
     {
-        return new ItemStackProvider(FoodCapability.setTransientNonDecaying(stack), modifiers);
+        return new ItemStackProvider(stack, modifiers);
     }
 
     /**
@@ -202,7 +196,7 @@ public record ItemStackProvider(
      */
     public ItemStack getStack(ItemStack input, ItemStackModifier.Context context)
     {
-        ItemStack output = stack().copy();
+        ItemStack output = stack();
 
         // Since we might need to be able to apply modifiers to the entire output at once, set the count here.
         if (!input.isEmpty())
@@ -218,7 +212,7 @@ public record ItemStackProvider(
     }
 
     /**
-     * @return {@code true} if the item stack provider is dependent on it's input in such a way that would render the output meaningless without proper inputs.
+     * @return {@code true} if the item stack provider is dependent on its input in such a way that would render the output meaningless without proper inputs.
      */
     public boolean dependsOnInput()
     {
