@@ -61,6 +61,21 @@ jobs:
         env:
           VERSION: 0.0.0-port1
 
+      - name: Verify noexception is embedded in the production JAR
+        run: |
+          jar tf build/libs/TerraFirmaCraft-NeoForge-26.4.1-0.0.0-port1.jar | grep -Fx 'META-INF/jarjar/metadata.json'
+          jar tf build/libs/TerraFirmaCraft-NeoForge-26.4.1-0.0.0-port1.jar | grep -iE '^META-INF/jarjar/.*noexception.*\\.jar
+      - name: Upload JARs
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TerraFirmaCraft-Minecraft-26.4.1-NeoForge
+          path: '**/build/libs/*.jar'
+          if-no-files-found: error
+          retention-days: 14
+
+        shell: bash
+
       - name: Generate TerraFirmaCraft data
         run: ./gradlew runData --no-daemon
         env:
