@@ -28,7 +28,8 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: vladartanimation-cyber/Patchouli
-          ref: port/minecraft-26.4.1-neoforge
+          # Pin the tested Minecraft 26.4.1 NeoForge port revision for reproducible builds.
+          ref: 85e1b2782ef54ec7a14ba97b38bf2b835527cd6d
           path: deps/Patchouli
 
       - name: Set up Python 3.12
