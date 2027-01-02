@@ -124,7 +124,8 @@ public final class InteractionManager
 
     public static void registerDefaultInteractions()
     {
-        registerBlock(Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(TFCTags.Items.THATCH_BED_HIDES)), (stack, context) -> {
+        // Keep the tag as a lazy Ingredient: datapack tags are not bound during FMLCommonSetupEvent.
+        registerBlock(Ingredient.of(TFCTags.Items.THATCH_BED_HIDES), (stack, context) -> {
             final Level level = context.getLevel();
             final Player player = context.getPlayer();
             if (!level.isClientSide() && player != null && player.mayBuild())
