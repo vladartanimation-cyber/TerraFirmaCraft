@@ -126,7 +126,7 @@ public final class DataEntryPoint
             );
             tags.tag(PhysicalDamageType.IS_SLASHING);
         });
-        tags(event, Registries.WORLD_PRESET, (provider, tags) -> tags.tag(WorldPresetTags.NORMAL).add(PRESET));
+        tags(event, Registries.WORLD_PRESET, (provider, tags) -> tags.tag(WorldPresetTags.NORMAL).addOptional(PRESET));
 
         event.addProvider((packOutput, registries) -> new BuiltinDeposits(packOutput, registries));
         event.addProvider((packOutput, registries) -> new BuiltinEntityDamageResist(packOutput, registries));
