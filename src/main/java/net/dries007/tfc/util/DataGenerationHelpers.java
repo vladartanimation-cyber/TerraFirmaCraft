@@ -258,7 +258,7 @@ public interface DataGenerationHelpers
         public void shapeless(ItemStack output)
         {
             shapeless(
-                output.isEmpty() ? new ItemStackTemplate(net.minecraft.world.item.Items.AIR) : ItemStackTemplate.fromStack(output),
+                output.isEmpty() ? new ItemStackTemplate(net.minecraft.world.item.Items.STONE) : ItemStackTemplate.fromStack(output),
                 ItemStackProvider.of(output, outputs),
                 output.isEmpty()
             );
@@ -295,7 +295,7 @@ public interface DataGenerationHelpers
         public void shaped(ItemStack output)
         {
             shaped(
-                output.isEmpty() ? new ItemStackTemplate(net.minecraft.world.item.Items.AIR) : ItemStackTemplate.fromStack(output),
+                output.isEmpty() ? new ItemStackTemplate(net.minecraft.world.item.Items.STONE) : ItemStackTemplate.fromStack(output),
                 ItemStackProvider.of(output, outputs),
                 output.isEmpty()
             );
