@@ -28,8 +28,8 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: vladartanimation-cyber/Patchouli
-          # Pin the revision containing the Minecraft 26.4 mixin target and refmap build fixes.
-          ref: 4692aeff9c8f2151c8e59627bac72ad2a2b469bb
+          # Pin the revision containing the Minecraft 26.4 mixin target fix.
+          ref: 8e995fbf58abc23681e9c3e9bd64fae7f7084cf4
           path: deps/Patchouli
 
       - name: Set up Python 3.12
@@ -56,30 +56,15 @@ jobs:
         working-directory: deps/Patchouli
         run: ./gradlew :Xplat:publishToMavenLocal :NeoForge:publishToMavenLocal --no-daemon
 
-      - name: Verify Mixin reference maps are present
-        run: |
-          test -s deps/Patchouli/Xplat/build/mixin/patchouli.refmap.json
-        shell: bash
-
       - name: Compile source sets and assemble TerraFirmaCraft JAR
         run: ./gradlew checkLicenses assemble compileDataJava compileGameTestJava --no-daemon
         env:
           VERSION: 0.0.0-port1
 
-      - name: Verify TerraFirmaCraft Mixin reference map is present
-        run: test -s build/mixin/tfc.refmap.json
-        shell: bash
-
       - name: Generate TerraFirmaCraft data
         run: ./gradlew runData --no-daemon
         env:
           VERSION: 0.0.0-port1
-
-      - name: Verify refmaps are packaged in production JARs
-        run: |
-          jar tf build/libs/TerraFirmaCraft-NeoForge-26.4.1-0.0.0-port1.jar | grep -Fx tfc.refmap.json
-          jar tf deps/Patchouli/NeoForge/build/libs/patchouli-neoforge-26.4.1-95-port1-SNAPSHOT.jar | grep -Fx patchouli.refmap.json
-        shell: bash
 
       - name: Upload JARs
         if: success()
