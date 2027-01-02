@@ -536,7 +536,6 @@ public final class ClientEventHandler
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.ANVIL.holder(), AnvilBlockEntityRenderer::new);
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.CHARCOAL_FORGE.holder(), CharcoalForgeBlockEntityRenderer::new);
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.NEST_BOX.holder(), NestBoxBlockEntityRenderer::new);
-        BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.BELL.holder(), TFCBellBlockEntityRenderer::new);
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.BOWL.holder(), ctx -> new BowlBlockEntityRenderer());
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.HOT_POURED_GLASS.holder(), ctx -> new HotPouredGlassBlockEntityRenderer());
         BLOCK_ENTITY_RENDERERS.registerRenderer(TFCBlockEntities.GLASS_BASIN.holder(), ctx -> new GlassBasinBlockEntityRenderer());
