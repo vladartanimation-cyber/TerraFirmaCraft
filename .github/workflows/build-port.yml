@@ -28,7 +28,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: vladartanimation-cyber/Patchouli
-          ref: 8e995fbf58abc23681e9c3e9bd64fae7f7084cf4
+          ref: f2bb063b25e95a576132c1c73e0f8ac85fa74f83
           path: deps/Patchouli
 
       - name: Set up Python 3.12
