@@ -28,7 +28,6 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: vladartanimation-cyber/Patchouli
-          # Pin the revision containing the Minecraft 26.4 mixin target fix.
           ref: 8e995fbf58abc23681e9c3e9bd64fae7f7084cf4
           path: deps/Patchouli
 
@@ -61,27 +60,16 @@ jobs:
         env:
           VERSION: 0.0.0-port1
 
+      - name: Generate TerraFirmaCraft data
+        run: ./gradlew runData --no-daemon
+        env:
+          VERSION: 0.0.0-port1
+
       - name: Verify noexception is embedded in the production JAR
         run: |
           jar tf build/libs/TerraFirmaCraft-NeoForge-26.4.1-0.0.0-port1.jar | grep -Fx 'META-INF/jarjar/metadata.json'
           jar tf build/libs/TerraFirmaCraft-NeoForge-26.4.1-0.0.0-port1.jar | grep -i noexception | grep -E '\.jar$'
         shell: bash
-
-      - name: Upload JARs
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: TerraFirmaCraft-Minecraft-26.4.1-NeoForge
-          path: '**/build/libs/*.jar'
-          if-no-files-found: error
-          retention-days: 14
-
-        shell: bash
-
-      - name: Generate TerraFirmaCraft data
-        run: ./gradlew runData --no-daemon
-        env:
-          VERSION: 0.0.0-port1
 
       - name: Upload JARs
         if: success()
