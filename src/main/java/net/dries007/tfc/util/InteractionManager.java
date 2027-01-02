@@ -15,6 +15,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.tags.TagKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -104,6 +105,18 @@ public final class InteractionManager
         register(KeyedIngredient.of(item), target, action);
     }
 
+    /**
+     * Creates an interaction matcher backed by a datapack item tag.
+     * The cache keys are resolved only when the recipe/tag reload completes.
+     */
+    private static KeyedIngredient itemTag(TagKey<Item> tag)
+    {
+        return KeyedIngredient.of(
+            stack -> stack.is(tag),
+            () -> BuiltInRegistries.ITEM.getTagOrEmpty(tag).stream().map(Holder::value).toList()
+        );
+    }
+
     private static synchronized void register(KeyedIngredient input, Target target, OnItemUseAction action)
     {
         ACTIONS.add(new CachedEntry(input, target, action));
@@ -125,7 +138,7 @@ public final class InteractionManager
     public static void registerDefaultInteractions()
     {
         // Keep the tag as a lazy Ingredient: datapack tags are not bound during FMLCommonSetupEvent.
-        registerBlock(Ingredient.of(TFCTags.Items.THATCH_BED_HIDES), (stack, context) -> {
+        registerBlock(itemTag(TFCTags.Items.THATCH_BED_HIDES), (stack, context) -> {
             final Level level = context.getLevel();
             final Player player = context.getPlayer();
             if (!level.isClientSide() && player != null && player.mayBuild())
@@ -238,7 +251,7 @@ public final class InteractionManager
         // - holding log, targeting log pile, shift click = insert one
         // - holding log, targeting log pile, shift double click = insert all
         final BlockItemPlacement logPilePlacement = new BlockItemPlacement(Items.AIR, TFCBlocks.LOG_PILE);
-        registerBlock(Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(TFCTags.Items.LOG_PILE_LOGS)), (stack, context) -> {
+        registerBlock(itemTag(TFCTags.Items.LOG_PILE_LOGS), (stack, context) -> {
             final Player player = context.getPlayer();
             if (player != null && player.mayBuild() && player.isShiftKeyDown())
             {
@@ -350,10 +363,10 @@ public final class InteractionManager
         final BlockItemPlacement ingotPilePlacement = new BlockItemPlacement(Items.AIR, TFCBlocks.INGOT_PILE);
         final BlockItemPlacement doubleIngotPilePlacement = new BlockItemPlacement(Items.AIR, TFCBlocks.DOUBLE_INGOT_PILE);
 
-        registerBlock(Ingredient.of(StreamSupport.stream(BuiltInRegistries.ITEM.getTagOrEmpty(Tags.Items.INGOTS).spliterator(), false).map(Holder::value)), (stack, context) -> doIngotPiling(ingotPilePlacement, stack, context, (IngotPileBlock) TFCBlocks.INGOT_PILE.get(), IngotPileBlock.COUNT, 64));
-        registerBlock(Ingredient.of(StreamSupport.stream(BuiltInRegistries.ITEM.getTagOrEmpty(TFCTags.Items.DOUBLE_INGOTS).spliterator(), false).map(Holder::value)), (stack, context) -> doIngotPiling(doubleIngotPilePlacement, stack, context, (IngotPileBlock) TFCBlocks.DOUBLE_INGOT_PILE.get(), DoubleIngotPileBlock.DOUBLE_COUNT, 36));
+        registerBlock(itemTag(Tags.Items.INGOTS), (stack, context) -> doIngotPiling(ingotPilePlacement, stack, context, (IngotPileBlock) TFCBlocks.INGOT_PILE.get(), IngotPileBlock.COUNT, 64));
+        registerBlock(itemTag(TFCTags.Items.DOUBLE_INGOTS), (stack, context) -> doIngotPiling(doubleIngotPilePlacement, stack, context, (IngotPileBlock) TFCBlocks.DOUBLE_INGOT_PILE.get(), DoubleIngotPileBlock.DOUBLE_COUNT, 36));
 
-        registerBlock(Ingredient.of(StreamSupport.stream(BuiltInRegistries.ITEM.getTagOrEmpty(TFCTags.Items.USABLE_IN_MOLD_TABLE).spliterator(), false).map(Holder::value)), (stack, context) -> {
+        registerBlock(itemTag(TFCTags.Items.USABLE_IN_MOLD_TABLE), (stack, context) -> {
 
             final Player player = context.getPlayer();
             if (player != null && player.mayBuild())
@@ -370,7 +383,7 @@ public final class InteractionManager
             return InteractionResult.PASS;
         });
 
-        register(Ingredient.of(StreamSupport.stream(BuiltInRegistries.ITEM.getTagOrEmpty(TFCTags.Items.SALAD_BOWLS).spliterator(), false).map(Holder::value)), Target.BOTH, (stack, context) -> {
+        register(itemTag(TFCTags.Items.SALAD_BOWLS), Target.BOTH, (stack, context) -> {
             // Only open salads when shift key is down
             // Normally when consuming bowl food (like salads), you'll be holding right click down causing the salad gui to immediately open
             // That feels bad to use, so we require shift to open salads - better in the common case
