@@ -10,23 +10,30 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import com.google.common.collect.ImmutableMap;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.Ingredient;
 
 import net.dries007.tfc.TerraFirmaCraft;
+import net.dries007.tfc.data.Accessors;
 import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.util.data.DataManager;
 
-public abstract class DataManagerProvider<T> implements DataProvider
+public abstract class DataManagerProvider<T> implements DataProvider, Accessors
 {
     private final DataManager<T> manager;
     private final CompletableFuture<HolderLookup.Provider> lookup;
     private final ImmutableMap.Builder<Identifier, T> elements;
     private final PackOutput.PathProvider path;
     protected final CompletableFuture<?> contentDone;
+    private HolderGetter<Item> itemLookup;
 
     protected DataManagerProvider(DataManager<T> manager, PackOutput output, CompletableFuture<HolderLookup.Provider> lookup)
     {
@@ -39,6 +46,7 @@ public abstract class DataManagerProvider<T> implements DataProvider
 
     public void run(HolderLookup.Provider lookup)
     {
+        bindItemLookup(lookup);
         addData(lookup);
         manager.bindValues(elements.buildOrThrow());
     }
@@ -47,6 +55,7 @@ public abstract class DataManagerProvider<T> implements DataProvider
     public CompletableFuture<?> run(CachedOutput output)
     {
         return beforeRun().thenCompose(provider -> {
+            bindItemLookup(provider);
             addData(provider);
             final Map<Identifier, T> map = elements.buildOrThrow();
             manager.bindValues(map);
@@ -61,6 +70,17 @@ public abstract class DataManagerProvider<T> implements DataProvider
     public CompletableFuture<?> output()
     {
         return contentDone;
+    }
+
+    private void bindItemLookup(HolderLookup.Provider provider)
+    {
+        itemLookup = provider.lookupOrThrow(Registries.ITEM);
+    }
+
+    @Override
+    public Ingredient ingredientOf(TagKey<Item> tag)
+    {
+        return Ingredient.of(itemLookup.getOrThrow(tag));
     }
 
     @Override

@@ -9,7 +9,6 @@ package net.dries007.tfc.data.providers;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
@@ -75,6 +74,6 @@ public class BuiltinKnappingTypes extends DataManagerProvider<KnappingType>
 
     private void add(Identifier name, TagKey<Item> item, int amount, int consumeAmount, HolderHolder<SoundEvent> sound, boolean consumeAfterComplete, boolean useDisabledTexture, boolean spawnsParticles, ItemLike jeiIcon)
     {
-        add(name, new KnappingType(new SizedIngredient(Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(item)), amount), amount == consumeAmount ? Optional.empty() : Optional.of(consumeAmount), sound.holder(), consumeAfterComplete, useDisabledTexture, spawnsParticles, new ItemStackTemplate(jeiIcon.asItem())));
+        add(name, new KnappingType(new SizedIngredient(ingredientOf(item), amount), amount == consumeAmount ? Optional.empty() : Optional.of(consumeAmount), sound.holder(), consumeAfterComplete, useDisabledTexture, spawnsParticles, new ItemStackTemplate(jeiIcon.asItem())));
     }
 }
