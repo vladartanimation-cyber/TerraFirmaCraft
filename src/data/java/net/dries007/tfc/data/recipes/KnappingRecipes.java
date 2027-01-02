@@ -123,7 +123,7 @@ public interface KnappingRecipes extends Recipes
     {
         for (RockCategory type : RockCategory.values())
             add(nameOf(TFCItems.ROCK_TOOLS.get(type).get(output)) + (suffix.isEmpty() ? "" : "_" + suffix), new KnappingRecipe(
-                KnappingType.MANAGER.getCheckedReference(BuiltinKnappingTypes.ROCK),
+                KnappingType.MANAGER.getReference(BuiltinKnappingTypes.ROCK),
                 KnappingPattern.from(false, pattern),
                 Optional.of(ingredientOf(TFCTags.Items.STONES_LOOSE_CATEGORY.get(type))),
                 new ItemStackTemplate(TFCItems.ROCK_TOOLS.get(type).get(output).asItem(), count)
@@ -138,7 +138,7 @@ public interface KnappingRecipes extends Recipes
     private void obsidianKnapping(String suffix, ItemLike output, int count, String... pattern)
     {
         add(nameOf(output) + (suffix.isEmpty() ? "" : "_" + suffix), new KnappingRecipe(
-            KnappingType.MANAGER.getCheckedReference(BuiltinKnappingTypes.ROCK),
+            KnappingType.MANAGER.getReference(BuiltinKnappingTypes.ROCK),
             KnappingPattern.from(false, pattern),
             Optional.of(Ingredient.of(TFCBlocks.GROUNDCOVER.get(GroundcoverBlockType.OBSIDIAN_SHARD))),
             new ItemStackTemplate(output.asItem(), count)
@@ -163,7 +163,7 @@ public interface KnappingRecipes extends Recipes
     private void clayKnapping(String suffix, ItemLike output, int count, boolean defaultOn, String... pattern)
     {
         add(nameOf(output) + (suffix.isEmpty() ? "" : "_" + suffix), new KnappingRecipe(
-            KnappingType.MANAGER.getCheckedReference(BuiltinKnappingTypes.CLAY),
+            KnappingType.MANAGER.getReference(BuiltinKnappingTypes.CLAY),
             KnappingPattern.from(defaultOn, pattern),
             Optional.empty(),
             new ItemStackTemplate(output.asItem(), count)
@@ -182,7 +182,7 @@ public interface KnappingRecipes extends Recipes
     private void fireClayKnapping(String suffix, ItemLike output, int count, String... pattern)
     {
         add(nameOf(output) + (suffix.isEmpty() ? "" : "_" + suffix), new KnappingRecipe(
-            KnappingType.MANAGER.getCheckedReference(BuiltinKnappingTypes.FIRE_CLAY),
+            KnappingType.MANAGER.getReference(BuiltinKnappingTypes.FIRE_CLAY),
             KnappingPattern.from(true, pattern),
             Optional.empty(),
             new ItemStackTemplate(output.asItem(), count)
@@ -213,7 +213,7 @@ public interface KnappingRecipes extends Recipes
 
     private void knapping(Identifier knappingType, String[] pattern, ItemStackTemplate output, boolean defaultOn, @Nullable String name)
     {
-        final KnappingRecipe recipe = new KnappingRecipe(KnappingType.MANAGER.getCheckedReference(knappingType), KnappingPattern.from(defaultOn, pattern), Optional.empty(), output);
+        final KnappingRecipe recipe = new KnappingRecipe(KnappingType.MANAGER.getReference(knappingType), KnappingPattern.from(defaultOn, pattern), Optional.empty(), output);
         if (name == null)
         {
             add(recipe);
