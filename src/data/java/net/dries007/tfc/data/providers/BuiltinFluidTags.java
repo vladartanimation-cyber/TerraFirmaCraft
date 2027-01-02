@@ -286,7 +286,7 @@ public class BuiltinFluidTags extends TagsProvider<Fluid> implements Accessors
                 case SimpleFluidIngredient simple -> {
                     // A simple fluid ingredient may wrap a tag reference. Preserve the reference
                     // instead of dereferencing it while this provider is still constructing tags.
-                    simple.fluids().unwrapKey().ifPresentOrElse(
+                    simple.fluidSet().unwrapKey().ifPresentOrElse(
                         this::addTag,
                         () -> simple.fluids().forEach(fluid -> add(fluid.value()))
                     );
