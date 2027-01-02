@@ -169,7 +169,7 @@ public interface KnappingRecipes extends Recipes
             new ItemStackTemplate(output.asItem(), count)
         ));
         // Un-crafting, only for non-suffixed recipes
-        if (suffix.isEmpty()) new Builder((name, r) -> add(nameOf(output) + "_to_clay", r), this::ingredientOf);
+        if (suffix.isEmpty()) new Builder((name, r) -> add(nameOf(output) + "_to_clay", r), this::ingredientOf)
             .input(output)
             .shapeless(Items.CLAY_BALL, 5 / count);
     }
@@ -188,7 +188,7 @@ public interface KnappingRecipes extends Recipes
             new ItemStackTemplate(output.asItem(), count)
         ));
         // Un-crafting, only for non-suffixed recipes
-        if (suffix.isEmpty()) new Builder((name, r) -> add(nameOf(output) + "_to_fire_clay", r), this::ingredientOf);
+        if (suffix.isEmpty()) new Builder((name, r) -> add(nameOf(output) + "_to_fire_clay", r), this::ingredientOf)
             .input(output)
             .shapeless(TFCItems.FIRE_CLAY, 5 / count);
     }
