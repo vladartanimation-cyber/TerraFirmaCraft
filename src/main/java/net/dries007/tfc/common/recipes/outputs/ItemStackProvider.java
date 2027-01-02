@@ -1,12 +1,13 @@
 /*
  * Licensed under the EUPL, Version 1.2.
  * You may obtain a copy of the Licence at:
- * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * https://joinup.ec.europa.eu/collection/eupl/eupl-12
  */
 
 package net.dries007.tfc.common.recipes.outputs;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Function;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
@@ -26,16 +27,26 @@ import net.dries007.tfc.common.component.food.FoodCapability;
  * An item stack output represented by a serializable template. The template is important during
  * data generation: encoding an ItemStack would resolve the item's default components before the
  * registries have finished binding them.
+ *
+ * A missing template represents an empty output, which is needed by recipes whose modifiers
+ * construct their result from the input.
  */
 public record ItemStackProvider(
     ItemStackTemplate template,
     List<ItemStackModifier> modifiers
 ) {
-    private static final ItemStackTemplate EMPTY_TEMPLATE = new ItemStackTemplate(Items.AIR);
+    public ItemStackProvider(Optional<ItemStackTemplate> template, List<ItemStackModifier> modifiers)
+    {
+        this(template.orElse(null), modifiers);
+    }
 
+    /**
+     * Creates a provider from a stack. Empty stacks are represented by an absent template because
+     * ItemStackTemplate rejects AIR and other empty items.
+     */
     public ItemStackProvider(ItemStack stack, List<ItemStackModifier> modifiers)
     {
-        this(stack.isEmpty() ? EMPTY_TEMPLATE : ItemStackTemplate.fromStack(stack), modifiers);
+        this(stack.isEmpty() ? null : ItemStackTemplate.fromStack(stack), modifiers);
     }
 
     /**
@@ -43,7 +54,7 @@ public record ItemStackProvider(
      */
     public ItemStack stack()
     {
-        return FoodCapability.setTransientNonDecaying(template.create());
+        return template == null ? ItemStack.EMPTY : FoodCapability.setTransientNonDecaying(template.create());
     }
 
     /**
@@ -51,22 +62,24 @@ public record ItemStackProvider(
      */
     public Item item()
     {
-        return template.item().value();
+        return template == null ? Items.AIR : template.item().value();
     }
 
     public static final Codec<ItemStackProvider> CODEC = Codec.either(
         RecordCodecBuilder.<ItemStackProvider>create(i -> i.group(
-            ItemStackTemplate.CODEC.optionalFieldOf("stack", EMPTY_TEMPLATE).forGetter(c -> c.template),
+            ItemStackTemplate.CODEC.optionalFieldOf("stack").forGetter(c -> Optional.ofNullable(c.template)),
             ItemStackModifier.CODEC.listOf().fieldOf("modifiers").forGetter(c -> c.modifiers)
         ).apply(i, ItemStackProvider::new)),
         ItemStackTemplate.CODEC
     ).xmap(
         e -> e.map(Function.identity(), ItemStackProvider::of),
-        provider -> provider.modifiers.isEmpty() ? Either.right(provider.template) : Either.left(provider)
+        provider -> provider.modifiers.isEmpty() && provider.template != null
+            ? Either.right(provider.template)
+            : Either.left(provider)
     );
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ItemStackProvider> STREAM_CODEC = StreamCodec.composite(
-        ItemStackTemplate.STREAM_CODEC, c -> c.template,
+        ByteBufCodecs.optional(ItemStackTemplate.STREAM_CODEC), c -> Optional.ofNullable(c.template),
         ItemStackModifier.STREAM_CODEC.apply(ByteBufCodecs.list()), c -> c.modifiers,
         ItemStackProvider::new
     );
@@ -150,7 +163,7 @@ public record ItemStackProvider(
 
     /**
      * @param input An input stack, as matched by the ingredient of a recipe using this provider.
-     * @return The stacks to display in place of {@code input}, which may be empty if this provider produces no output for it.
+     * @return The stacks to display in place of {@code input}, which may be empty if the provider produces no output for it.
      * @see ItemStackModifier#displayInputs(ItemStack)
      */
     public List<ItemStack> displayInputs(ItemStack input)
