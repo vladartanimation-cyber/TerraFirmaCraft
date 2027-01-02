@@ -283,7 +283,14 @@ public class BuiltinFluidTags extends TagsProvider<Fluid> implements Accessors
         {
             switch (ingredient)
             {
-                case SimpleFluidIngredient simple -> simple.fluids().forEach(fluid -> add(fluid.value()));
+                case SimpleFluidIngredient simple -> {
+                    // A simple fluid ingredient may wrap a tag reference. Preserve the reference
+                    // instead of dereferencing it while this provider is still constructing tags.
+                    simple.fluids().unwrapKey().ifPresentOrElse(
+                        this::addTag,
+                        () -> simple.fluids().forEach(fluid -> add(fluid.value()))
+                    );
+                }
                 case CompoundFluidIngredient comp -> comp.children().forEach(this::add);
                 default -> throw new AssertionError("Unhandled ingredient type: " + ingredient);
             }
