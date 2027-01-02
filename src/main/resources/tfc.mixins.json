@@ -64,7 +64,6 @@
     "client.LiquidBlockRendererMixin",
     "client.MinecraftMixin",
     "client.SkeletonModelMixin",
-    "client.SoundEngineMixin",
     "client.WaterDropParticleMixin",
     "client.accessor.BiomeColorsAccessor",
     "client.accessor.GuiAccessor",
