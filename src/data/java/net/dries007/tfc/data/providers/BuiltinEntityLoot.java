@@ -232,7 +232,17 @@ public class BuiltinEntityLoot extends EntityLootSubProvider
             .withPool(lootPool().add(lootTableItem(Items.BONE).apply(setCount(1, 2))))
         );
 
-        // Empty loot tables
+        // Empty loot tables for entities that do not drop items.
+        // Include non-living utility entities as the provider validates every registered TFC entity type.
+        add(TFCEntities.FALLING_BLOCK.get(), lootTable());
+        add(TFCEntities.FISHING_BOBBER.get(), lootTable());
+        add(TFCEntities.GLOW_ARROW.get(), lootTable());
+        add(TFCEntities.THROWN_JAVELIN.get(), lootTable());
+        add(TFCEntities.SEAT.get(), lootTable());
+        add(TFCEntities.CHEST_MINECART.get(), lootTable());
+        add(TFCEntities.HOLDING_MINECART.get(), lootTable());
+        add(TFCEntities.ROPE_KNOT.get(), lootTable());
+
         add(TFCEntities.JELLYFISH.get(), lootTable());
         add(TFCEntities.PANDA.get(), lootTable());
         add(TFCEntities.OCELOT.get(), lootTable());
