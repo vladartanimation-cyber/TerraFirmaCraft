@@ -11,9 +11,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BiConsumer;
+import java.util.function.Function;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.NonNullList;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -83,6 +83,7 @@ public interface DataGenerationHelpers
     class Builder
     {
         final BiConsumer<String, Recipe<?>> onFinish;
+        final Function<TagKey<Item>, Ingredient> tagIngredient;
         @Nullable String name = null;
 
         final List<ItemStackModifier> remainder = new ArrayList<>(); // For advanced recipes, remainder modifiers
@@ -94,9 +95,10 @@ public interface DataGenerationHelpers
         @Nullable Ingredient primaryInput = null;
         boolean needsAdvInput = false, hasAdvInputShaped = false, hasAdvInputShapeless = false;
 
-        public Builder(BiConsumer<String, Recipe<?>> onFinish)
+        public Builder(BiConsumer<String, Recipe<?>> onFinish, Function<TagKey<Item>, Ingredient> tagIngredient)
         {
             this.onFinish = onFinish;
+            this.tagIngredient = tagIngredient;
         }
 
         public void useTool(TagKey<Item> tool, ItemLike input, ItemLike output)
@@ -193,7 +195,7 @@ public interface DataGenerationHelpers
 
         public Builder input(TagKey<Item> item) {return input(item, 1);}
 
-        public Builder input(TagKey<Item> item, int count) {return input(Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(item)), count);}
+        public Builder input(TagKey<Item> item, int count) {return input(tagIngredient.apply(item), count);}
 
         public Builder input(Ingredient item) {return input(item, 1);}
 
@@ -205,7 +207,7 @@ public interface DataGenerationHelpers
 
         public Builder inputIsPrimary(ItemLike item) {return inputIsPrimary(Ingredient.of(item));}
 
-        public Builder inputIsPrimary(TagKey<Item> item) {return inputIsPrimary(Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(item)));}
+        public Builder inputIsPrimary(TagKey<Item> item) {return inputIsPrimary(tagIngredient.apply(item));}
 
         public Builder inputIsPrimary(Ingredient item)
         {
@@ -214,7 +216,7 @@ public interface DataGenerationHelpers
             return input(item);
         }
 
-        public Builder input(char key, TagKey<Item> input) {return input(key, Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(input)));}
+        public Builder input(char key, TagKey<Item> input) {return input(key, tagIngredient.apply(input));}
 
         public Builder input(char key, ItemLike input) {return input(key, Ingredient.of(input));}
 

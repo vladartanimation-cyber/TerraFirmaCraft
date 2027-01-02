@@ -1422,7 +1422,7 @@ public interface CraftingRecipes extends Recipes
         return new Builder((name, r) -> {
             if (name != null) add(name, r);
             else add(r);
-        });
+        }, this::ingredientOf);
     }
 
     /**
@@ -1434,7 +1434,7 @@ public interface CraftingRecipes extends Recipes
             assert !suffix.startsWith("_") : "recipe(String suffix) shouldn't start with an '_', it is added for you!";
             assert name == null : "Cannot use a named recipe and recipe(String suffix) at the same time!";
             add(nameOf(r) + "_" + suffix, r);
-        });
+        }, this::ingredientOf);
     }
 
     /**
@@ -1445,7 +1445,7 @@ public interface CraftingRecipes extends Recipes
         return new Builder((name1, r) -> {
             assert name1 == null : "Cannot used replace() with a named recipe!";
             replace(name, r);
-        });
+        }, this::ingredientOf);
     }
 
     private void addDecorations(ItemLike input, DecorationBlockHolder output)
