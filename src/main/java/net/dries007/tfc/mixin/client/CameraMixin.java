@@ -21,7 +21,7 @@ public abstract class CameraMixin
 {
     @Shadow private boolean initialized;
 
-    @Inject(method = "getFluidInCamera", at=@At("HEAD"), cancellable = true)
+    @Inject(method = "calculateFogType", at = @At("HEAD"), cancellable = true)
     private void getTFCFluid(CallbackInfoReturnable<FogType> cir)
     {
         if (this.initialized)
