@@ -170,7 +170,14 @@ public final class PatchouliClientEventHandler
      */
     private static boolean wouldPatchouliRenderATooltipHere(Minecraft minecraft, ItemStack stack)
     {
-        if (minecraft.player != null && !(minecraft.gui.screen() instanceof GuiBook))
+        // Tooltip events can fire during startup before the client GUI has been created.
+        // In that state, do not attempt to query the current screen or render the TFC book overlay.
+        if (minecraft.player == null || minecraft.gui == null)
+        {
+            return true;
+        }
+
+        if (!(minecraft.gui.screen() instanceof GuiBook))
         {
             for (int i = 0; i < Inventory.getSelectionSize(); i++)
             {
