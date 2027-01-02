@@ -84,6 +84,11 @@ public record ItemStackProvider(
         return COPY_INPUT;
     }
 
+    public static ItemStackProvider of(ItemStackTemplate template)
+    {
+        return new ItemStackProvider(template, List.of());
+    }
+
     public static ItemStackProvider of(ItemLike item)
     {
         return new ItemStackProvider(new ItemStackTemplate(item.asItem()), List.of());
