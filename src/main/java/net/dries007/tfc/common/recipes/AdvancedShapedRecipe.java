@@ -67,7 +67,7 @@ public class AdvancedShapedRecipe extends ShapedRecipe implements IRecipeResult
         super(new Recipe.CommonInfo(showNotification),
             new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, ""),
             pattern,
-            new ItemStackTemplate(Items.AIR));
+            new ItemStackTemplate(Items.STONE));
 
         this.result = result;
         this.remainder = remainder;

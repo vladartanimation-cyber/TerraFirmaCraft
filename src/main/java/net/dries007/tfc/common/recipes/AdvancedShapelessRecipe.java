@@ -82,13 +82,23 @@ public class AdvancedShapelessRecipe extends ShapelessRecipe implements IRecipeR
     {
         super(new Recipe.CommonInfo(false),
             new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, ""),
-            new ItemStackTemplate(Items.AIR),
+            new ItemStackTemplate(Items.STONE),
             ingredients);
 
         this.ingredients = ingredients;
         this.result = result;
         this.remainder = remainder;
         this.primaryIngredient = primaryIngredient;
+    }
+
+    /**
+     * This recipe's output is computed from its input provider rather than a static template.
+     */
+    @Override
+    @org.jetbrains.annotations.Nullable
+    public ItemStackTemplate result()
+    {
+        return null;
     }
 
     @Override
