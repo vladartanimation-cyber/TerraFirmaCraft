@@ -20,14 +20,14 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 public abstract class SoundEngineMixin
 {
     @Shadow @Final
-    private static Set<Identifier> ONLY_WARN_ONCE;
+    private Set<Identifier> alreadyHadWarning;
 
     @ModifyArg(method = "reload", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/sounds/SoundManager;getSoundEvent(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/sounds/WeighedSoundEvents;"))
     private Identifier preventLogSpamFromMissingVanillaSounds(Identifier res)
     {
         if (((SoundEngine) (Object) this).soundManager.getSoundEvent(res) == null && res.getNamespace().equals("minecraft"))
         {
-            ONLY_WARN_ONCE.add(res);
+            this.alreadyHadWarning.add(res);
             return SoundEvents.FIRE_EXTINGUISH.location();
         }
         return res;
