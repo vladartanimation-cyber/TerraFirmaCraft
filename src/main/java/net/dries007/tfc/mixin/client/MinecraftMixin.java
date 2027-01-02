@@ -24,7 +24,7 @@ import net.dries007.tfc.util.SelfTests;
 public abstract class MinecraftMixin
 {
     @Inject(
-        method = "lambda$new$7(Lnet/minecraft/client/Minecraft$GameLoadCookie;)V",
+        method = "lambda$new$5(Lnet/minecraft/client/Minecraft$GameLoadCookie;)V",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/ResourceLoadStateTracker;finishReload()V")
     )
     private void runSelfTests(CallbackInfo ci)
